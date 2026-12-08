@@ -64,10 +64,10 @@ def list_ops(name: str) -> list[dict]:
 @app.post("/api/execute")
 def execute_code(req: ExecuteRequest) -> dict:
     """Run user code statement by statement in a sandbox (see runner.py)."""
-    if req.backend != "torch":
-        raise HTTPException(400, f"The code runner supports 'torch' only, not '{req.backend}'")
+    if req.backend not in ("torch", "numpy"):
+        raise HTTPException(400, f"The code runner supports 'torch' and 'numpy', not '{req.backend}'")
     try:
-        return execute(req.code)
+        return execute(req.code, lib=req.backend)
     except Rejected as e:
         raise HTTPException(400, f"Not allowed: {e}") from e
 

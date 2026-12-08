@@ -69,6 +69,69 @@ probs = torch.softmax(x, dim=1)`,
   },
 ];
 
+const NP_EXAMPLES: { label: string; code: string }[] = [
+  {
+    label: "Zeros in 1-D, 2-D, 3-D",
+    code: `import numpy as np
+
+# the shape is ONE argument: a tuple
+z1 = np.zeros(5)
+z2 = np.zeros((3, 4))
+z3 = np.zeros((2, 3, 4))`,
+  },
+  {
+    label: "Views share memory",
+    code: `import numpy as np
+
+a = np.arange(6.).reshape(2, 3)
+t = a.T              # a view: same memory, new strides
+row = a[0]           # a view too
+c = a.copy()         # a real copy: its own block
+
+t[0, 1] = 100.       # writes into a, t and row at once
+row *= 2             # in place: a and t change as well`,
+  },
+  {
+    label: "Broadcasting",
+    code: `import numpy as np
+
+col = np.arange(3.).reshape(3, 1)
+row = np.arange(4.)
+grid = col + row       # (3, 1) + (4,) -> (3, 4)
+scaled = grid * 0.5`,
+  },
+  {
+    label: "Normalize rows",
+    code: `import numpy as np
+
+x = np.arange(12.).reshape(3, 4)
+mean = x.mean(axis=1, keepdims=True)   # (3, 1): lines up with x
+std = x.std(axis=1, keepdims=True)
+z = (x - mean) / std
+check = z.sum(axis=1)`,
+  },
+  {
+    label: "Sort with argsort",
+    code: `import numpy as np
+
+scores = np.array([[3., 9., 1.], [7., 2., 8.]])
+order = np.argsort(scores, axis=1)
+ranked = np.take_along_axis(scores, order, axis=1)
+best = scores.max(axis=1)`,
+  },
+  {
+    label: "A loop and a function",
+    code: `import numpy as np
+
+def unit(v):
+    return v / np.linalg.norm(v)
+
+acc = np.zeros(3)
+for i in range(3):
+    acc = acc + unit(np.arange(3.) + i)`,
+  },
+];
+
 function codeFromUrl(): string | null {
   return new URLSearchParams(location.search).get("code");
 }
@@ -82,21 +145,13 @@ type PlaygroundProps = {
 };
 
 export function PlaygroundView(props: PlaygroundProps) {
-  if (props.backend !== "torch")
-    return (
-      <div className="pg-soon">
-        <h2>NumPy playground — coming next</h2>
-        <p className="muted">
-          The step-by-step memory debugger runs PyTorch code today. NumPy support (views via <code>.base</code>, in-place
-          updates, broadcasting) is the next wave. Meanwhile every NumPy op page has Learn, Syntax, Animate and Play.
-        </p>
-      </div>
-    );
-  return <Playground {...props} />;
+  return <Playground key={props.backend} {...props} />; // fresh editor per library
 }
 
 function Playground({ backend, ops, onOpenOp }: PlaygroundProps) {
-  const [code, setCode] = useState(() => codeFromUrl() ?? EXAMPLES[0].code);
+  const examples = backend === "numpy" ? NP_EXAMPLES : EXAMPLES;
+  const lib = backend === "numpy" ? "NumPy" : "PyTorch";
+  const [code, setCode] = useState(() => codeFromUrl() ?? examples[0].code);
   const [result, setResult] = useState<ExecResult | null>(null);
   const [error, setError] = useState<string | null>(null); // rejected / network
   const [running, setRunning] = useState(false);
@@ -161,13 +216,15 @@ function Playground({ backend, ops, onOpenOp }: PlaygroundProps) {
         <div>
           <div className="crumbs">Visual PyTorch</div>
           <h2 className="op-name">Code playground</h2>
-          <p className="doc">Write PyTorch, press Run, and watch the shape and values of every tensor after each line.</p>
+          <p className="doc">
+            Write {lib}, press Run, and watch the shape and values of every {backend === "numpy" ? "array" : "tensor"} after each line.
+          </p>
         </div>
         <select
           className="pg-examples"
           value=""
           onChange={(e) => {
-            const ex = EXAMPLES.find((x) => x.label === e.target.value);
+            const ex = examples.find((x) => x.label === e.target.value);
             if (ex) {
               setCode(ex.code);
               setResult(null);
@@ -176,7 +233,7 @@ function Playground({ backend, ops, onOpenOp }: PlaygroundProps) {
           aria-label="Load an example"
         >
           <option value="">Load an example…</option>
-          {EXAMPLES.map((ex) => (
+          {examples.map((ex) => (
             <option key={ex.label}>{ex.label}</option>
           ))}
         </select>

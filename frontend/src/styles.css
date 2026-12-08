@@ -5414,15 +5414,3 @@ a.track:not(.on):hover {
   text-align: left;
 }
 
-.pg-soon {
-  max-width: 640px;
-  margin: 48px auto;
-  padding: 28px;
-  border: 1px dashed var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-}
-
-.pg-soon h2 {
-  margin: 0 0 8px;
-}

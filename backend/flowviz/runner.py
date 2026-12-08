@@ -1,11 +1,11 @@
-"""Code runner: execute user PyTorch code statement by statement.
+"""Code runner: execute user PyTorch or NumPy code statement by statement.
 
 After every top-level statement we snapshot the namespace, so the UI can show
 each tensor's shape and values as the code runs.
 
 This runs on a public server, so it is strict:
   1. The source is parsed and checked against an AST allowlist (no loops, defs,
-     lambdas, with/try, private `_names`, file/system surfaces of torch, ...).
+     with/try, private `_names`, file/system surfaces of torch and numpy, ...).
      Imports are not executed — the allowed modules are bound directly.
   2. Code runs in a separate process (forkserver with torch preloaded) under
      a wall-clock timeout, RLIMIT_CPU and, on Linux, RLIMIT_AS; builtins are
@@ -23,6 +23,11 @@ import time
 from functools import cache
 from typing import Any
 
+from .runner_libs import LIBS
+
+# The library of the run in progress (the sandbox child runs one; tests default to torch).
+LIB = LIBS["torch"]
+
 MAX_CODE_CHARS = 4000
 MAX_STATEMENTS = 80
 MAX_VARS = 12
@@ -32,35 +37,38 @@ PREVIEW_MAX = 256  # preview images are at most this many rows/cols (sampled bey
 
 
 def _preview(td: Any) -> dict | None:
-    """A big tensor as a heatmap image: one byte per (sampled) cell, 0..255 over min..max.
+    """A big array as a heatmap image: one byte per (sampled) cell, 0..255 over min..max.
 
-    The tensor is viewed as (all leading dims × last-but-one, last), so 3-D+
-    tensors become their tiles stacked vertically; `tileRows` marks the seams.
+    The array is viewed as (all leading dims × last-but-one, last), so 3-D+
+    arrays become their tiles stacked vertically; `tileRows` marks the seams.
     """
     import base64
 
-    import torch
+    import numpy as np
 
     try:
-        if td.numel() == 0 or td.is_complex():
+        if LIB.numel(td) == 0:
             return None
-        t = td.detach().to("cpu", torch.float32)
-        rank = t.dim()
-        cols = t.shape[-1] if rank >= 1 else 1
-        rows = t.numel() // max(cols, 1)
-        t = t.reshape(rows, cols)
-        finite = t[torch.isfinite(t)]  # colour range from the whole tensor, not just the sample
-        lo = float(finite.min()) if finite.numel() else 0.0
-        hi = float(finite.max()) if finite.numel() else 0.0
+        a = LIB.to_numpy(td)
+        if a.dtype.kind == "c":
+            return None
+        a = a.astype(np.float32)
+        rank = a.ndim
+        cols = a.shape[-1] if rank >= 1 else 1
+        rows = a.size // max(cols, 1)
+        a = a.reshape(rows, cols)
+        finite = a[np.isfinite(a)]  # colour range from the whole array, not just the sample
+        lo = float(finite.min()) if finite.size else 0.0
+        hi = float(finite.max()) if finite.size else 0.0
         rstep = -(-rows // PREVIEW_MAX)
         cstep = -(-cols // PREVIEW_MAX)
-        t = t[::rstep, ::cstep]
+        a = a[::rstep, ::cstep]
         span = hi - lo or 1.0
-        q = ((torch.nan_to_num(t, nan=lo, posinf=hi, neginf=lo) - lo) / span * 255).round().clamp(0, 255).to(torch.uint8)
+        q = np.clip(np.round((np.nan_to_num(a, nan=lo, posinf=hi, neginf=lo) - lo) / span * 255), 0, 255).astype(np.uint8)
         return {
             "rows": int(q.shape[0]),
             "cols": int(q.shape[1]),
-            "data": base64.b64encode(q.contiguous().numpy().tobytes()).decode("ascii"),
+            "data": base64.b64encode(np.ascontiguousarray(q).tobytes()).decode("ascii"),
             "min": lo,
             "max": hi,
             "rowStep": int(rstep),
@@ -69,6 +77,8 @@ def _preview(td: Any) -> dict | None:
         }
     except Exception:  # a preview is a nicety; never fail the run over it
         return None
+
+
 TIMEOUT_S = 6.0
 CPU_LIMIT_S = 8
 MEMORY_LIMIT = 1_500_000_000  # Linux only
@@ -96,8 +106,7 @@ ANIMATION_MAX_ELEMENTS = 400  # total input elements for a step's op animation (
 ANIMATION_BUDGET_S = 1.5  # total time a run may spend building op animations
 RECURSION_LIMIT = 600
 
-# name -> what the statement binds; nothing else can be imported
-IMPORTABLE = {"torch", "torch.nn", "torch.nn.functional", "math"}
+# Importable modules come from the run's library (runner_libs.py); nothing else can be imported.
 
 DENY_NAMES = {
     "open", "eval", "exec", "compile", "getattr", "setattr", "delattr", "globals", "locals", "vars",
@@ -112,8 +121,10 @@ DENY_ATTRS = {
     "profiler", "export", "from_file", "serialization", "fx", "cpp", "testing", "overrides",
     # storage / memory / raw pointers
     "storage", "untyped_storage", "typed_storage", "data_ptr", "share_memory_", "pin_memory",
-    # numpy escape hatches (x.numpy() is allowed)
-    "tofile", "dump", "dumps", "ctypes", "fromfile", "memmap", "lib",
+    # numpy file / pickle / native surfaces (x.numpy() is allowed)
+    "tofile", "dump", "dumps", "ctypes", "fromfile", "memmap", "lib", "core", "ctypeslib", "f2py",
+    "loads", "savetxt", "savez", "savez_compressed", "loadtxt", "genfromtxt", "fromregex", "DataSource",
+    "ma", "rec", "char", "typing", "info", "source", "lookfor", "show_config", "show_runtime", "get_include",
     # callable-taking hooks
     "register_hook", "register_post_accumulate_grad_hook", "apply_", "map_", "map2_",
 }
@@ -125,7 +136,8 @@ def _deny_attr(attr: str) -> bool:
     return attr.startswith("_") or attr in DENY_ATTRS or attr.startswith("set_")
 
 
-def validate(code: str) -> ast.Module:
+def validate(code: str, lib: str = "torch") -> ast.Module:
+    importable = LIBS[lib].importable
     if len(code) > MAX_CODE_CHARS:
         raise Rejected(f"code is longer than {MAX_CODE_CHARS} characters")
     tree = ast.parse(code)  # SyntaxError is reported to the user as a normal error
@@ -148,10 +160,10 @@ def validate(code: str) -> ast.Module:
                 raise bad(node, f"attribute '.{node.attr}'")
         elif isinstance(node, ast.Import):
             for a in node.names:
-                if a.name not in IMPORTABLE:
-                    raise bad(node, f"import of '{a.name}' (only torch, torch.nn, torch.nn.functional, math)")
+                if a.name not in importable:
+                    raise bad(node, f"import of '{a.name}' (only {', '.join(sorted(importable))})")
         elif isinstance(node, ast.ImportFrom):
-            if node.level or node.module not in IMPORTABLE:
+            if node.level or node.module not in importable:
                 raise bad(node, f"import from '{node.module}'")
             for a in node.names:
                 if a.name == "*" or _deny_attr(a.name):
@@ -223,13 +235,12 @@ USER_FILE = "<user code>"
 RESULT_NAME = "mv_result_"  # hidden: bare expression statements are assigned here so we can show them
 
 
-def _child(conn, code: str) -> None:
+def _child(conn, code: str, lib: str = "torch") -> None:
     """Runs in the sandbox process; streams ("step", dict) then ("done", error, stdout)."""
+    global LIB
     _limit_resources()
-    import torch
-
-    torch.set_num_threads(1)
-    torch.manual_seed(0)
+    LIB = LIBS[lib]
+    LIB.setup_child()
     sys.setrecursionlimit(RECURSION_LIMIT)
     stdout = io.StringIO()
     error = None
@@ -324,10 +335,8 @@ def _user_items(d: dict) -> dict:
 
 
 def _short(v: Any) -> str:
-    import torch
-
-    if isinstance(v, torch.Tensor):
-        return f"tensor {_shape_text(v.shape)}"
+    if LIB.is_array(v):
+        return f"{LIB.noun} {_shape_text(v.shape)}"
     r = repr(v)
     return r if len(r) <= 40 else r[:37] + "..."
 
@@ -341,13 +350,10 @@ def _in_range(line: int | None, stmts: list[ast.stmt]) -> bool:
 def _trace_run(code: str, stdout: io.StringIO, emit) -> None:
     import builtins
 
-    import torch
-    import torch.nn.functional as F
-
     from .backends import get_backends
 
-    backend = get_backends()["torch"]
-    modules = {"torch": torch, "torch.nn": torch.nn, "torch.nn.functional": F, "math": math}
+    backend = get_backends()[LIB.name]
+    modules = LIB.modules()
     tree = ast.parse(code)
     info = _Lines(tree, code)
 
@@ -413,7 +419,7 @@ def _trace_run(code: str, stdout: io.StringIO, emit) -> None:
         stmt = info.stmt(line)
         names = _read_names(stmt)
         values = {n: lookup(f, n) for n in names}
-        before = {n: tuple(v.shape) for n, v in values.items() if isinstance(v, torch.Tensor)}
+        before = {n: tuple(v.shape) for n, v in values.items() if LIB.is_array(v)}
         plan = None
         if state["anim_time"] < ANIMATION_BUDGET_S:
             try:
@@ -436,8 +442,8 @@ def _trace_run(code: str, stdout: io.StringIO, emit) -> None:
             if kind == "return" and fr is current:
                 result, rname = ret, "return"
             for name, v in list(items.items()) + ([(rname, result)] if result is not _MISSING else []):
-                if isinstance(v, torch.Tensor) and v.numel() > MAX_TENSOR_ELEMENTS:
-                    raise _StepError(p["line"], f"Tensor '{name}' has {v.numel():,} elements; the limit is {MAX_TENSOR_ELEMENTS:,}.")
+                if LIB.is_array(v) and LIB.numel(v) > MAX_TENSOR_ELEMENTS:
+                    raise _StepError(p["line"], f"{LIB.noun.capitalize()} '{name}' has {LIB.numel(v):,} elements; the limit is {MAX_TENSOR_ELEMENTS:,}.")
             vars_, prev_vars[id(fr)] = _snapshot(items, prev_vars.get(id(fr), {}), backend, result, rname)
             name = "<module>" if is_mod else fr.f_code.co_name
             frames_out.append({"name": name, "line": p["line"] if fr is p["frame"] else fr.f_lineno, "vars": vars_})
@@ -542,9 +548,6 @@ def _trace_run(code: str, stdout: io.StringIO, emit) -> None:
 
 # ---- per-step op animation ------------------------------------------------------------------
 
-BINOP_OPS = {ast.MatMult: "matmul", ast.Mult: "mul", ast.Add: "add", ast.Sub: "sub", ast.Div: "div", ast.Pow: "pow"}
-METHOD_ALIASES = {"view": "reshape", "t": "transpose"}
-KW_ALIASES = {"axis": "dim", "keepdims": "keepdim"}
 OPERAND_NODES = (ast.Name, ast.Constant, ast.Subscript, ast.Slice, ast.Tuple, ast.UnaryOp, ast.USub, ast.UAdd, ast.Attribute, ast.Load)
 ANIM_DTYPES = {"float32", "float64", "int64", "int32", "bool"}
 
@@ -580,9 +583,7 @@ def _param_value(node: ast.AST, lookup) -> Any:
 
 def _plan_op_call(stmt: ast.stmt | None, lookup, backend) -> dict | None:
     """Map a line to a catalog op call: {"op", "inputs": {name: (source, tensor clone)}, "params"}."""
-    import torch
-    import torch.nn.functional as F
-
+    is_t = LIB.is_array
     value = None
     if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
         value = stmt.value
@@ -599,43 +600,43 @@ def _plan_op_call(stmt: ast.stmt | None, lookup, backend) -> dict | None:
     params: dict[str, Any] = {}
     op = None
 
-    if isinstance(value, ast.BinOp) and type(value.op) in BINOP_OPS:
-        op = BINOP_OPS[type(value.op)]
+    if isinstance(value, ast.BinOp) and type(value.op) in LIB.binops:
+        op = LIB.binops[type(value.op)]
         left, right = _eval_operand(value.left, lookup), _eval_operand(value.right, lookup)
-        if op == "pow":
-            if not isinstance(left, torch.Tensor) or not isinstance(right, (int, float)) or isinstance(right, bool):
+        if op in ("pow", "power"):
+            if not is_t(left) or not isinstance(right, (int, float)) or isinstance(right, bool):
                 return None
             tensors = [(ast.unparse(value.left), left)]
-            params = {"exponent": float(right)}
+            params = {LIB.pow_param: float(right)}
         else:
-            if not any(isinstance(v, torch.Tensor) for v in (left, right)):
+            if not any(is_t(v) for v in (left, right)):
                 return None
-            ref = left if isinstance(left, torch.Tensor) else right
+            ref = left if is_t(left) else right
             for node, v in ((value.left, left), (value.right, right)):
-                if isinstance(v, torch.Tensor):
+                if is_t(v):
                     tensors.append((ast.unparse(node), v))
                 elif isinstance(v, (int, float)) and not isinstance(v, bool) and op != "matmul":
-                    tensors.append((ast.unparse(node), torch.tensor(v, dtype=ref.dtype if ref.is_floating_point() or isinstance(v, int) else torch.float32)))
+                    tensors.append((ast.unparse(node), LIB.scalar_operand(v, ref)))
                 else:
                     return None
     elif isinstance(value, ast.Attribute) and value.attr in ("T", "mT"):
         base = _eval_operand(value.value, lookup)
-        if not isinstance(base, torch.Tensor) or (value.attr == "T" and base.dim() != 2) or base.dim() < 2:
+        params = LIB.transpose_params(value.attr, base) if is_t(base) else None
+        if params is None:
             return None
         op = "transpose"
         tensors = [(ast.unparse(value.value), base)]
-        params = {"dim0": 0, "dim1": 1} if value.attr == "T" else {"dim0": -2, "dim1": -1}
     elif isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute):
         attr = value.func.attr
         base_node = value.func.value
         base = lookup(base_node.id) if isinstance(base_node, ast.Name) else None
-        if base is torch or base is F:
-            op = METHOD_ALIASES.get(attr, attr) if attr == "t" else attr
+        if LIB.is_module_base(base):
+            op = LIB.method_aliases.get(attr, attr) if attr == "t" else attr
         else:
             receiver = _eval_operand(base_node, lookup)
-            if not isinstance(receiver, torch.Tensor):
+            if not is_t(receiver):
                 return None
-            op = METHOD_ALIASES.get(attr, attr)
+            op = LIB.method_aliases.get(attr, attr)
             tensors.append((ast.unparse(base_node), receiver))
         if op not in backend.ops:
             return None
@@ -645,22 +646,22 @@ def _plan_op_call(stmt: ast.stmt | None, lookup, backend) -> dict | None:
                 return None
             if isinstance(arg, (ast.List, ast.Tuple)):
                 items = [_eval_operand(e, lookup) for e in arg.elts]
-                if items and all(isinstance(t, torch.Tensor) for t in items):
+                if items and all(is_t(t) for t in items):
                     tensors += [(ast.unparse(e), t) for e, t in zip(arg.elts, items)]
                     continue
             v = _eval_operand(arg, lookup)
-            if isinstance(v, torch.Tensor):
+            if is_t(v):
                 tensors.append((ast.unparse(arg), v))
             else:
                 positional.append(_param_value(arg, lookup))
         for kw in value.keywords:
             if kw.arg is None:
                 return None
-            if isinstance(_eval_operand(kw.value, lookup), torch.Tensor):
+            if is_t(_eval_operand(kw.value, lookup)):
                 return None
-            params[KW_ALIASES.get(kw.arg, kw.arg)] = _param_value(kw.value, lookup)
+            params[LIB.kw_aliases.get(kw.arg, kw.arg)] = _param_value(kw.value, lookup)
         spec = backend.ops[op]
-        if attr == "t":
+        if attr == "t" and LIB.name == "torch":
             if positional or tensors[0][1].dim() != 2:
                 return None
             params = {"dim0": 0, "dim1": 1}
@@ -672,7 +673,7 @@ def _plan_op_call(stmt: ast.stmt | None, lookup, backend) -> dict | None:
                 params.update({prm.name: v for prm, v in zip(remaining, positional)})
             else:
                 return None
-        for prm in spec.params:  # torch's default for an omitted optional dim is "all dims"
+        for prm in spec.params:  # the default for an omitted optional dim/axis is "all of them"
             if prm.name not in params and prm.kind == "optional_int":
                 params[prm.name] = None
         if any(name not in {prm.name for prm in spec.params} for name in params):
@@ -683,14 +684,13 @@ def _plan_op_call(stmt: ast.stmt | None, lookup, backend) -> dict | None:
     spec = backend.ops.get(op)
     if spec is None or len(tensors) != len(spec.inputs):
         return None
-    if sum(t.numel() for _, t in tensors) > ANIMATION_MAX_ELEMENTS:
+    if sum(LIB.numel(t) for _, t in tensors) > ANIMATION_MAX_ELEMENTS:
         return None
     clones = []
     for (src, t), arg in zip(tensors, spec.inputs):
-        dt = str(t.dtype).removeprefix("torch.")
-        if dt not in ANIM_DTYPES:
+        if LIB.dtype(t) not in ANIM_DTYPES:
             return None
-        clones.append((arg.name, src, t.detach().clone()))
+        clones.append((arg.name, src, LIB.clone(t)))
     return {"op": op, "inputs": clones, "params": params}
 
 
@@ -711,32 +711,30 @@ def _line_result(stmt: ast.stmt | None, f, frame_ns) -> Any:
 def _run_plan(plan: dict, actual: Any, backend) -> tuple[dict | None, dict | None]:
     """Replay the planned call through the catalog and keep it only if it reproduces the line."""
     import numpy as np
-    import torch
 
-    rng = torch.get_rng_state()
+    rng = LIB.rng_state()  # the catalog run seeds the library; the user's random stream must not move
     try:
         inputs = {
-            name: {"values": t.tolist(), "shape": list(t.shape), "dtype": str(t.dtype).removeprefix("torch.")}
+            name: {"values": t.tolist(), "shape": list(t.shape), "dtype": LIB.dtype(t)}
             for name, _, t in plan["inputs"]
         }
         result = backend.run(plan["op"], inputs, plan["params"], 0)
     except Exception:
         return None, None
     finally:
-        torch.set_rng_state(rng)
+        LIB.set_rng_state(rng)
 
-    expected = [actual] if isinstance(actual, torch.Tensor) else list(actual) if isinstance(actual, (tuple, list)) else None
+    expected = LIB.as_outputs(actual) if actual is not _MISSING else None
     outs = [t for t in result["tensors"] if t["role"] == "output"]
-    if not expected or len(expected) != len(outs) or not all(isinstance(e, torch.Tensor) for e in expected):
+    if not expected or len(expected) != len(outs):
         return None, None
     for t, e in zip(outs, expected):
-        e = e.detach()
         if list(e.shape) != t["shape"]:
             return None, None
         got = np.array([np.nan if v is None else v for v in t["data"]], dtype=np.float64)
         for k, sp in t["special"].items():
             got[int(k)] = float(sp)
-        want = e.to(torch.float64).reshape(-1).numpy() if e.dtype != torch.bool else e.reshape(-1).numpy().astype(np.float64)
+        want = LIB.to_numpy(e).astype(np.float64).reshape(-1)
         if not np.allclose(got, want, rtol=1e-4, atol=1e-5, equal_nan=True):
             return None, None
     op_call = {"op": plan["op"], "inputs": {name: src for name, src, _ in plan["inputs"]}, "params": plan["params"]}
@@ -788,6 +786,10 @@ def _is_print(node: ast.AST) -> bool:
 
 
 def _is_plain(v: Any, depth: int = 0) -> bool:
+    import numpy as np
+
+    if isinstance(v, np.generic) and v.dtype.kind in "biuf":  # NumPy scalars, e.g. np.sum(x)
+        return True
     if isinstance(v, (bool, int, float, str)):
         return not isinstance(v, str) or len(v) <= 300
     if isinstance(v, (list, tuple)) and depth < 3 and len(v) <= 100:
@@ -796,19 +798,19 @@ def _is_plain(v: Any, depth: int = 0) -> bool:
 
 
 def _fingerprint(v: Any):
-    import torch
+    import numpy as np
 
-    if isinstance(v, torch.Tensor):
-        t = v.detach()
-        if t.numel() <= 100_000:
-            return ("t", tuple(t.shape), str(t.dtype), t.cpu().clone())
-        return ("t", tuple(t.shape), str(t.dtype), float(t.float().sum()))
+    if LIB.is_array(v):
+        a = LIB.to_numpy(v)
+        if a.size <= 100_000:
+            return ("t", tuple(a.shape), LIB.dtype(v), np.array(a, copy=True))
+        return ("t", tuple(a.shape), LIB.dtype(v), float(a.astype(np.float64).sum()))
     return ("v", repr(v))
 
 
 def _same(a, b) -> bool:
     """Same kind, shape, dtype and values (NaN equals NaN)."""
-    import torch
+    import numpy as np
 
     if a[0] != b[0]:
         return False
@@ -817,16 +819,12 @@ def _same(a, b) -> bool:
     if a[1] != b[1] or a[2] != b[2]:
         return False
     x, y = a[3], b[3]
-    if isinstance(x, torch.Tensor) and isinstance(y, torch.Tensor):
-        if x.is_floating_point() or x.is_complex():
-            return bool(torch.allclose(x, y, rtol=0, atol=0, equal_nan=True))
-        return bool(torch.equal(x, y))
+    if isinstance(x, np.ndarray) and isinstance(y, np.ndarray):
+        return bool(np.array_equal(x, y, equal_nan=x.dtype.kind in "fc"))
     return x == y
 
 
 def _snapshot(ns: dict, prev: dict, backend, result_value, result_name: str = "_") -> tuple[list[dict], dict]:
-    import torch
-
     from .core import OpError, TensorData
 
     entries: list[tuple[str, Any]] = [(k, v) for k, v in ns.items() if k != "__builtins__"]
@@ -836,7 +834,7 @@ def _snapshot(ns: dict, prev: dict, backend, result_value, result_name: str = "_
     new_or_changed, same = [], []
     k = 0
     for name, v in entries:
-        if isinstance(v, torch.Tensor):
+        if LIB.is_array(v):
             kind = "tensor"
         elif _is_plain(v):
             kind = "value"
@@ -849,13 +847,12 @@ def _snapshot(ns: dict, prev: dict, backend, result_value, result_name: str = "_
         status = "new" if pseudo or name not in prev else ("same" if _same(prev[name], fp) else "changed")
         entry: dict[str, Any] = {"name": name, "status": status, "kind": kind, "tensor": None, "shape": None, "dtype": None}
         if kind == "tensor":
-            t = v.detach()
-            entry["shape"] = list(t.shape)
-            entry["dtype"] = str(t.dtype).removeprefix("torch.")
-            if t.numel() <= SHOW_VALUES_UP_TO:
+            entry["shape"] = list(v.shape)
+            entry["dtype"] = LIB.dtype(v)
+            if LIB.numel(v) <= SHOW_VALUES_UP_TO:
                 try:
-                    arr = backend.to_numpy(t)
-                    entry["tensor"] = TensorData.build(f"v{k}", "output", name, arr, backend.dtype_name(t, arr))
+                    arr = LIB.to_numpy(v)
+                    entry["tensor"] = TensorData.build(f"v{k}", "output", name, arr, LIB.dtype(v))
                 except (OpError, TypeError, ValueError):
                     pass
             k += 1
@@ -896,9 +893,7 @@ class MemoryTracker:
         return self.oid_of[key]
 
     def _sid(self, t, oid: str) -> str:
-        st = t.untyped_storage()
-        ptr = st.data_ptr()
-        key = ptr if ptr else -id(st)  # empty storages have no pointer
+        key, _ = LIB.storage(t)
         if key not in self.sid_of:
             self.sid_of[key] = f"s{len(self.sid_of) + 1}"
         sid = self.sid_of[key]
@@ -908,28 +903,24 @@ class MemoryTracker:
     def _tensors_by_name(self, frames: list[tuple[str, dict, list]]) -> list[tuple[str, Any]]:
         """(qualified name, tensor) for every tensor reachable from any frame's names.
         Non-module frames qualify names as "f:x"; lists/tuples are looked into one level."""
-        import torch
-
         found: list[tuple[str, Any]] = []
         for qual, items, extra in frames:
             for name, v in list(items.items()) + list(extra):
                 q = f"{qual}:{name}" if qual else name
-                if isinstance(v, torch.Tensor):
+                if LIB.is_array(v):
                     found.append((q, v))
                 elif isinstance(v, (list, tuple)) and len(v) <= self.MAX_LIST:
                     for i, x in enumerate(v):
-                        if isinstance(x, torch.Tensor):
+                        if LIB.is_array(x):
                             found.append((f"{q}[{i}]", x))
         return found
 
     def reads(self, values: list[Any]) -> list[str]:
         """Object ids for the tensors a line reads (given the values of its names)."""
-        import torch
-
         out: list[str] = []
         for v in values:
-            tensors = [v] if isinstance(v, torch.Tensor) else (
-                [x for x in v if isinstance(x, torch.Tensor)] if isinstance(v, (list, tuple)) and len(v) <= self.MAX_LIST else []
+            tensors = [v] if LIB.is_array(v) else (
+                [x for x in v if LIB.is_array(x)] if isinstance(v, (list, tuple)) and len(v) <= self.MAX_LIST else []
             )
             for t in tensors:
                 fresh = id(t) not in self.oid_of
@@ -958,12 +949,11 @@ class MemoryTracker:
         objects, storages_bytes = [], {}
         created, mutated = [], []
         fps: dict[str, Any] = {}
-        for oid, t in objs.items():
-            td = t.detach()
+        for oid, td in objs.items():
             sid = self._sid(td, oid)
-            sbytes = int(td.untyped_storage().nbytes())
+            sbytes = LIB.storage(td)[1]
             storages_bytes[sid] = sbytes
-            nbytes = int(td.numel() * td.element_size())
+            nbytes = int(LIB.numel(td) * LIB.element_size(td))
             fp = _fingerprint(td)
             fps[oid] = fp
             if oid not in known_before or (oid not in self.prev_live and oid not in self.prev_fp):
@@ -972,10 +962,10 @@ class MemoryTracker:
                 mutated.append(oid)
             names = live[oid]["names"]
             tensor = None
-            if td.numel() <= SHOW_VALUES_UP_TO:
+            if LIB.numel(td) <= SHOW_VALUES_UP_TO:
                 try:
-                    arr = self.backend.to_numpy(td)
-                    tensor = TensorData.build(oid, "output", names[0], arr, self.backend.dtype_name(td, arr))
+                    arr = LIB.to_numpy(td)
+                    tensor = TensorData.build(oid, "output", names[0], arr, LIB.dtype(td))
                 except (OpError, TypeError, ValueError):
                     pass
             preview = _preview(td) if tensor is None else None
@@ -983,9 +973,9 @@ class MemoryTracker:
                 "oid": oid,
                 "storage": sid,
                 "shape": list(td.shape),
-                "dtype": str(td.dtype).removeprefix("torch."),
-                "strides": list(td.stride()),
-                "offset": int(td.storage_offset()),
+                "dtype": LIB.dtype(td),
+                "strides": LIB.strides(td),
+                "offset": LIB.offset(td),
                 "bytes": nbytes,
                 "storageBytes": sbytes,
                 "isView": self.first_oid_of_sid.get(sid) != oid,
@@ -1051,24 +1041,25 @@ def _dotted(node: ast.AST) -> list[str] | None:
 
 
 def _qualname(call: ast.Call, ns: dict) -> tuple[str | None, Any]:
-    """('torch.matmul' | 'torch.nn.functional.relu' | 'torch.Tensor.reshape', callable) or (None, None)."""
-    import torch
+    """('torch.matmul' | 'torch.nn.functional.relu' | 'torch.Tensor.reshape' | 'numpy.sum' |
+    'numpy.ndarray.reshape', callable) or (None, None)."""
+    import types
 
     parts = _dotted(call.func)
     if not parts:
         # A method on an expression, e.g. torch.arange(6.).reshape(2, 3).
-        if isinstance(call.func, ast.Attribute) and hasattr(torch.Tensor, call.func.attr):
-            return f"torch.Tensor.{call.func.attr}", getattr(torch.Tensor, call.func.attr)
+        if isinstance(call.func, ast.Attribute):
+            return LIB.method_qualname(call.func.attr) or (None, None)
         return None, None
     base = ns.get(parts[0])
-    if isinstance(base, type(torch)):  # a module: torch, F, math
+    if isinstance(base, types.ModuleType):  # a module: torch, F, np, math
         mod_name = base.__name__
         obj: Any = base
         for p in parts[1:]:
             obj = getattr(obj, p, None)
         return ".".join([mod_name, *parts[1:]]), obj
-    if isinstance(base, torch.Tensor) and len(parts) == 2:
-        return f"torch.Tensor.{parts[1]}", getattr(torch.Tensor, parts[1], None)
+    if LIB.is_array(base) and len(parts) == 2:
+        return LIB.method_qualname(parts[1]) or (None, None)
     return None, None
 
 
@@ -1076,19 +1067,9 @@ def _qualname(call: ast.Call, ns: dict) -> tuple[str | None, Any]:
 def _summary(qualname: str) -> str:
     from .syntax import parse_docstring
 
-    if not qualname.startswith("torch."):
+    if not qualname.startswith(f"{LIB.name}."):
         return ""
-    import torch
-    import torch.nn.functional as F
-
-    obj: Any = {"torch": torch, "torch.nn.functional": F}.get(qualname.rsplit(".", 1)[0])
-    if qualname.startswith("torch.Tensor."):
-        obj = torch.Tensor
-    elif obj is None:
-        obj = torch
-        for p in qualname.split(".")[1:-1]:
-            obj = getattr(obj, p, None)
-    fn = getattr(obj, qualname.rsplit(".", 1)[1], None) if obj is not None else None
+    fn, fallback = LIB.doc_object(qualname)
     if fn is None:
         return ""
     try:
@@ -1096,8 +1077,8 @@ def _summary(qualname: str) -> str:
     except Exception:
         return ""
     first = text.split(". ")[0].strip().rstrip(".")
-    if first.lower().startswith("see ") and qualname.startswith("torch.Tensor."):
-        return _summary(f"torch.{qualname.rsplit('.', 1)[1]}")  # "See `torch.sum`" -> use that
+    if fallback and (not first or first.lower().startswith(("see ", "refer to "))):
+        return _summary(fallback)  # "See `torch.sum`" / "Refer to `numpy.sum`" -> use that
     return first + "." if first else ""
 
 
@@ -1110,8 +1091,6 @@ def _tensor_names_shapes(nodes: list[ast.AST], ns_before_shapes: dict) -> list[s
 
 
 def _targets_text(stmt: ast.stmt, ns: dict, result_value) -> str:
-    import torch
-
     names: list[str] = []
     if isinstance(stmt, ast.Assign):
         for t in stmt.targets:
@@ -1124,13 +1103,14 @@ def _targets_text(stmt: ast.stmt, ns: dict, result_value) -> str:
     parts = []
     for n in names:
         v = ns.get(n)
-        if isinstance(v, torch.Tensor):
-            parts.append(f"{n} {_shape_text(v.shape)}, {v.numel()} value{'s' if v.numel() != 1 else ''}")
+        if LIB.is_array(v):
+            n_el = LIB.numel(v)
+            parts.append(f"{n} {_shape_text(v.shape)}, {n_el} value{'s' if n_el != 1 else ''}")
         elif v is not None and _is_plain(v):
             r = repr(v)
             parts.append(f"{n} = {r if len(r) <= 60 else r[:57] + '...'}")
-    if not names and isinstance(result_value, torch.Tensor):
-        parts.append(f"result {_shape_text(result_value.shape)}, {result_value.numel()} values")
+    if not names and LIB.is_array(result_value):
+        parts.append(f"result {_shape_text(result_value.shape)}, {LIB.numel(result_value)} values")
     elif not names and result_value is not _MISSING and _is_plain(result_value):
         r = repr(result_value)
         parts.append(f"result = {r if len(r) <= 60 else r[:57] + '...'}")
@@ -1149,7 +1129,7 @@ def _explain(stmt: ast.stmt, ns: dict, before: dict, backend, result_value, prin
     if isinstance(stmt, ast.Assign) and any(isinstance(t, ast.Subscript) for t in stmt.targets):
         t = next(t for t in stmt.targets if isinstance(t, ast.Subscript))
         base = _dotted(t.value)
-        name = base[0] if base else "the tensor"
+        name = base[0] if base else f"the {LIB.noun}"
         return f"Writes into {ast.unparse(t)} in place — {name} keeps its shape{_shape_suffix(ns.get(name))}."
 
     if isinstance(stmt, ast.AugAssign):
@@ -1174,7 +1154,7 @@ def _explain(stmt: ast.stmt, ns: dict, before: dict, backend, result_value, prin
         if qual:
             summary = _summary(qual)
             recv = []
-            if qual.startswith("torch.Tensor.") and isinstance(value.func, ast.Attribute):
+            if qual.startswith(("torch.Tensor.", "numpy.ndarray.")) and isinstance(value.func, ast.Attribute):
                 recv = _tensor_names_shapes([value.func.value], before)
             ins = recv + _tensor_names_shapes(list(value.args), before)
             inputs = f" Input{'s' if len(ins) > 1 else ''}: {', '.join(ins)}." if ins else ""
@@ -1191,16 +1171,14 @@ def _explain(stmt: ast.stmt, ns: dict, before: dict, backend, result_value, prin
 
 
 def _shape_suffix(v) -> str:
-    import torch
-
-    return f" {_shape_text(v.shape)}" if isinstance(v, torch.Tensor) else ""
+    return f" {_shape_text(v.shape)}" if LIB.is_array(v) else ""
 
 
 def _op_of(stmt: ast.stmt, ns: dict, backend) -> str | None:
     value = stmt.value if isinstance(stmt, (ast.Assign, ast.Expr, ast.AugAssign)) else None
     if isinstance(stmt, ast.AugAssign) or isinstance(value, ast.BinOp):
         op = stmt.op if isinstance(stmt, ast.AugAssign) else value.op
-        name = BINOP_WORDS.get(type(op), (None,))[0]
+        name = LIB.binops.get(type(op))
         return name if name in backend.ops else None
     if isinstance(value, ast.Call):
         qual, _ = _qualname(value, ns)
@@ -1224,16 +1202,18 @@ def _context():
     return mp.get_context("spawn")
 
 
-def execute(code: str, timeout: float = TIMEOUT_S) -> dict:
-    """Validate and run `code`; raises Rejected for unsafe code."""
+def execute(code: str, timeout: float = TIMEOUT_S, lib: str = "torch") -> dict:
+    """Validate and run `code` with `lib` ("torch" | "numpy"); raises Rejected for unsafe code."""
+    if lib not in LIBS:
+        raise Rejected(f"unknown library '{lib}'")
     try:
-        validate(code)
+        validate(code, lib)
     except SyntaxError as e:
         return {"steps": [], "error": {"line": e.lineno, "message": f"SyntaxError: {e.msg}"}, "stdout": ""}
 
     ctx = _context()
     parent, child = ctx.Pipe(duplex=False)
-    proc = ctx.Process(target=_child, args=(child, code), daemon=True)
+    proc = ctx.Process(target=_child, args=(child, code, lib), daemon=True)
     proc.start()
     child.close()
 
