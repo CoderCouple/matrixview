@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type InputRequest, type OpSpec, type Setup } from "../api";
 import type { RunResult, TensorData } from "../tensor";
-import { BroadcastToggles, paramGroups, paramLabel } from "./AnimateView";
+import { BROADCAST_OPS, BroadcastPanel, broadcastPlan, paramGroups, paramLabel } from "./AnimateView";
 import { usePersistentState } from "./Chrome";
 import type { ParamValue } from "./Controls";
 
@@ -89,7 +89,15 @@ export function ShapeDiagram({
   const src = sourceOf(result);
   const colorOfId = (id: string) => (id.startsWith("o") ? OUT : COLORS[Number(id.slice(1)) % COLORS.length]);
 
-  const ins = inputs.map((t) => layoutOf(t, inputs.length > 2 ? 90 : 120));
+  // Broadcasting: an input can be redrawn IN PLACE at the output's size (toggled by its + ).
+  const [bopen, setBopen] = useState<string | null>(null);
+  const out0 = outputs.length === 1 ? outputs[0] : null;
+  const plans = Object.fromEntries(
+    inputs.map((t) => [t.id, out0 && !mystery && BROADCAST_OPS.has(opName) ? broadcastPlan(t.shape, out0.shape) : null]),
+  );
+  const stretchedOf = (t: TensorData): TensorData =>
+    out0 ? { ...t, shape: out0.shape, rank: out0.rank, size: out0.size, strides: out0.strides } : t;
+  const ins = inputs.map((t) => layoutOf(bopen === t.id && plans[t.id] ? stretchedOf(t) : t, inputs.length > 2 ? 90 : 120));
   const outs = outputs.map((t) => layoutOf(t, 150));
 
   // Column geometry.
@@ -181,9 +189,48 @@ export function ShapeDiagram({
           </text>
         )}
 
-        {inPos.map(({ l, x, y }) => (
-          <Tensor key={l.t.id} l={l} x={x} y={y} fill={() => colorOfId(l.t.id)} />
-        ))}
+        {inPos.map(({ l, x, y }) => {
+          const plan = plans[l.t.id];
+          const orig = inputs.find((t) => t.id === l.t.id)!;
+          const open = bopen === l.t.id && !!plan;
+          const n = out0?.rank ?? 0;
+          const off = n - orig.rank;
+          return (
+            <g key={l.t.id}>
+              <Tensor
+                l={l}
+                x={x}
+                y={y}
+                fill={() => colorOfId(l.t.id)}
+                faint={
+                  open && out0
+                    ? (flat) => !out0.shape.every((dim, d) => !plan!.stretched[d] || Math.floor(flat / out0.strides[d]) % dim === 0)
+                    : undefined
+                }
+                dimLabel={
+                  open && out0
+                    ? (axis, size) => (plan!.stretched[axis] ? `${axis < off ? "·" : orig.shape[axis - off]}→${size}` : String(size))
+                    : undefined
+                }
+              />
+              {plan && (
+                <g
+                  className={`sd-bc${open ? " open" : ""}`}
+                  transform={`translate(${x + DIM_L + l.w + 4}, ${y - 4})`}
+                  onClick={() => setBopen((o) => (o === l.t.id ? null : l.t.id))}
+                  role="button"
+                  aria-label={open ? `Collapse ${orig.name}` : `Show ${orig.name} broadcast to the output shape`}
+                >
+                  <title>{open ? "Collapse" : `Broadcast ${orig.name} (${orig.shape.join(", ")}) → (${out0!.shape.join(", ")})`}</title>
+                  <circle r={10} />
+                  <text textAnchor="middle" dy="4.5">
+                    {open ? "−" : "+"}
+                  </text>
+                </g>
+              )}
+            </g>
+          );
+        })}
         {mystery &&
           outPos.map(({ l, x, y }) => (
             <g key={l.t.id}>
@@ -216,6 +263,16 @@ export function ShapeDiagram({
           />
         ))}
       </svg>
+      {bopen && out0 && plans[bopen] && (
+        <BroadcastPanel
+          input={inputs.find((t) => t.id === bopen)!}
+          inputs={inputs}
+          out={out0}
+          color={colorOfId(bopen)}
+          colorOf={colorOfId}
+          onClose={() => setBopen(null)}
+        />
+      )}
       {!compact && <figcaption>
         {inputs.length > 0 && (
           <>
@@ -247,7 +304,21 @@ function frontMid(l: Layout) {
 
 const axisColor = (axis: number) => `var(--axis-${axis % 6})`;
 
-function Tensor({ l, x, y, fill }: { l: Layout; x: number; y: number; fill: (flat: number) => string }) {
+function Tensor({
+  l,
+  x,
+  y,
+  fill,
+  faint,
+  dimLabel,
+}: {
+  l: Layout;
+  x: number;
+  y: number;
+  fill: (flat: number) => string;
+  faint?: (flat: number) => boolean; // broadcast copies: drawn faint + dashed
+  dimLabel?: (axis: number, size: number) => string; // e.g. "·→3" for a stretched axis
+}) {
   const { t, rank, rows, cols, cs, d, depth, sheets } = l;
   const per = rows * cols;
   const fx = x + DIM_L; // front face origin
@@ -300,9 +371,10 @@ function Tensor({ l, x, y, fill }: { l: Layout; x: number; y: number; fill: (fla
           y={fy + r * cs}
           width={cs}
           height={cs}
-          style={cellFill(r * cols + c, 28)}
+          style={cellFill(r * cols + c, faint?.(r * cols + c) ? 8 : 28)}
           strokeWidth={sw}
-          strokeOpacity={0.8}
+          strokeOpacity={faint?.(r * cols + c) ? 0.45 : 0.8}
+          strokeDasharray={faint?.(r * cols + c) ? "3 2" : undefined}
         />,
       );
 
@@ -311,13 +383,13 @@ function Tensor({ l, x, y, fill }: { l: Layout; x: number; y: number; fill: (fla
   if (rank >= 1) {
     const yb = fy + H + 10;
     dimsLines.push(
-      <DimLine key="cols" x1={fx} y1={yb} x2={fx + W} y2={yb} label={String(cols)} color={axisColor(rank - 1)} side="below" />,
+      <DimLine key="cols" x1={fx} y1={yb} x2={fx + W} y2={yb} label={dimLabel ? dimLabel(rank - 1, cols) : String(cols)} color={axisColor(rank - 1)} side="below" />,
     );
   }
   if (rank >= 2) {
     const xl = fx - 10;
     dimsLines.push(
-      <DimLine key="rows" x1={xl} y1={fy} x2={xl} y2={fy + H} label={String(rows)} color={axisColor(rank - 2)} side="left" />,
+      <DimLine key="rows" x1={xl} y1={fy} x2={xl} y2={fy + H} label={dimLabel ? dimLabel(rank - 2, rows) : String(rows)} color={axisColor(rank - 2)} side="left" />,
     );
   }
   if (rank >= 3) {
@@ -465,10 +537,7 @@ export function ShapePanel({
       {mode === "compare" && groups.length > 0 && inputs ? (
         <ParamCompare op={op} backend={backend} inputs={inputs} params={params} seed={seed} rank={rank} onApply={onApply} />
       ) : (
-        <>
-          <ShapeDiagram result={result} opName={op.name} paramText={paramsText(op, params)} />
-          <BroadcastToggles result={result} opName={op.name} />
-        </>
+        <ShapeDiagram result={result} opName={op.name} paramText={paramsText(op, params)} />
       )}
     </section>
   );
@@ -612,10 +681,5 @@ export function SetupShape({
   const result = useSetupResult(backend, op, setup);
   if (result === "error") return null;
   if (!result) return <div className="compare-loading muted">…</div>;
-  return (
-    <>
-      <ShapeDiagram result={result} opName={op} paramText={setupParamText(setup)} compact mystery={mystery} />
-      {!mystery && <BroadcastToggles result={result} opName={op} />}
-    </>
-  );
+  return <ShapeDiagram result={result} opName={op} paramText={setupParamText(setup)} compact mystery={mystery} />;
 }

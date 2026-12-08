@@ -5367,3 +5367,36 @@ button.primary:hover:not(:disabled) {
   color: var(--accent);
   background: var(--accent-soft);
 }
+
+/* + on a broadcast input block inside the shape diagram */
+.sd-bc {
+  cursor: pointer;
+}
+
+.sd-bc circle {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.sd-bc text {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--accent);
+  pointer-events: none;
+}
+
+.sd-bc:hover circle,
+.sd-bc.open circle {
+  fill: var(--accent);
+}
+
+.sd-bc:hover text,
+.sd-bc.open text {
+  fill: var(--accent-ink);
+}
+
+.shape-diagram .bc-panel {
+  text-align: left;
+}
