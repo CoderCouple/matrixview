@@ -1,0 +1,133 @@
+op: masked_fill
+summary: Replaces every element where a boolean mask is True with a fixed value, keeping the rest of the tensor.
+intuition: |
+  `masked_fill` is "**overwrite where the mask says so**". The mask is a boolean tensor (broadcastable to
+  `x`): wherever it is `True`, the output gets `value`; wherever it is `False`, the original element is kept.
+
+  It's the standard way to hide positions — e.g. set padded or future tokens to `-inf` before a softmax, so
+  they get zero probability. The shape never changes.
+formula: |
+  $$\text{out}[i, j] = \begin{cases} \text{value} & \text{if mask}[i, j] \\ x[i, j] & \text{otherwise} \end{cases}$$
+shape_rule: |
+  Same shape as `x`: `(2, 3)` → `(2, 3)`. The mask must **broadcast** to x's shape — e.g. a `(3,)` mask
+  masks whole columns of a `(2, 3)` tensor.
+worked: |
+  With `x = arange(6).reshape(2, 3)` = `[[0, 1, 2], [3, 4, 5]]`,
+  `mask = [[True, False, True], [False, True, False]]` and `value = -1`:
+
+  **out[0, 0]** — mask True → $-1$
+
+  **out[0, 1]** — mask False → keeps $x[0, 1] = 1$
+
+  **out[1, 1]** — mask True → $-1$
+
+  So `x.masked_fill(mask, -1)` is `[[-1, 1, -1], [3, -1, 5]]`.
+pitfalls:
+  - "The mask must be **boolean** — an integer 0/1 tensor is rejected."
+  - "`masked_fill` returns a new tensor; `masked_fill_` (trailing underscore) modifies `x` in place."
+  - "True means **replace**, not keep — invert with `~mask` if you have a keep-mask."
+  - "For attention, fill with `float('-inf')` (not a large negative constant on float16) so softmax gives exactly 0."
+related: [where, gt, dropout]
+example:
+  note: A checkerboard-ish mask — True cells become −1, False cells keep x.
+  inputs:
+    x: {shape: [2, 3], init: arange}
+    mask: {shape: [2, 3], dtype: bool, values: [[true, false, true], [false, true, false]]}
+  params: {value: -1.0}
+presets:
+  - label: Mask whole columns
+    note: "A (3,) mask broadcasts across the rows."
+    inputs:
+      x: {shape: [2, 3], init: arange}
+      mask: {shape: [3], dtype: bool, values: [false, true, false]}
+    params: {value: 0.0}
+  - label: Random mask
+    note: About half the cells become −1.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      mask: {shape: [3, 4], dtype: bool, init: bool}
+    params: {value: -1.0}
+  - label: Fill with a big negative
+    note: How attention hides positions before softmax.
+    inputs:
+      x: {shape: [2, 3], init: randn}
+      mask: {shape: [2, 3], dtype: bool, values: [[false, false, true], [false, true, true]]}
+    params: {value: -1000.0}
+challenges:
+  - prompt: "Turn `x = arange(6).reshape(2, 3)` into `[[0, 0, 2], [3, 0, 5]]`."
+    hint: "Mask only the middle column and fill with 0."
+    goal: {shape: [2, 3], values: [0, 0, 2, 3, 0, 5]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+        mask: {shape: [3], dtype: bool, values: [false, true, false]}
+      params: {value: 0.0}
+  - prompt: "Make every element of a `(2, 3)` output equal to 7."
+    hint: "Mask everything."
+    goal: {shape: [2, 3], values: [7, 7, 7, 7, 7, 7]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+        mask: {shape: [2, 3], dtype: bool, values: [[true, true, true], [true, true, true]]}
+      params: {value: 7.0}
+quiz:
+  - type: mcq
+    prompt: "In `x.masked_fill(mask, 0)`, what happens where `mask` is `True`?"
+    choices:
+      - "The element is kept"
+      - "The element is replaced with 0"
+      - "The element is removed from the tensor"
+      - "The element is multiplied by 0 only if positive"
+    answer: 1
+    explain: "True means replace with `value`. Nothing is removed — the shape stays the same."
+  - type: mcq
+    prompt: "`x` has shape `(4, 5)` and `mask` has shape `(5,)`. What does `x.masked_fill(mask, -1)` do?"
+    choices:
+      - "Raises a shape error"
+      - "Fills whole columns where mask is True (the mask broadcasts over rows)"
+      - "Fills whole rows where mask is True"
+      - "Fills only the first row"
+    answer: 1
+    explain: "The `(5,)` mask broadcasts to `(4, 5)` — the same 5 flags apply to every row, so whole columns are filled."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(6.).reshape(2, 3)
+      mask = torch.tensor([False, True, False])
+      out = x.masked_fill(mask, 0.)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+        mask: {shape: [3], dtype: bool, values: [false, true, false]}
+      params: {value: 0.0}
+    answer: [2, 3]
+    explain: "masked_fill keeps x's shape; the mask only decides which values are overwritten."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = torch.arange(6.).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
+      mask = torch.tensor([[True, False, True],
+                           [False, True, False]])
+      out = x.masked_fill(mask, -1.)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+        mask: {shape: [2, 3], dtype: bool, values: [[true, false, true], [false, true, false]]}
+      params: {value: -1.0}
+    index: [1, 2]
+    answer: 5
+    explain: "`mask[1, 2]` is False, so the original `x[1, 2] = 5` is kept."
+  - type: code
+    prompt: "`keep` is a boolean mask where True marks positions to **keep**. Which line zeroes everything else?"
+    choices:
+      - "`x.masked_fill(keep, 0)`"
+      - "`x.masked_fill(~keep, 0)`"
+      - "`x.masked_fill(keep.int(), 0)`"
+      - "`x * keep.masked_fill(keep, 0)`"
+    answer: 1
+    explain: "masked_fill replaces where the mask is True, so invert the keep-mask with `~keep`. Integer masks are rejected."

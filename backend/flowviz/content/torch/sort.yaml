@@ -1,0 +1,122 @@
+op: sort
+summary: Sorts the values along a dimension and also returns where each sorted value came from (its original index).
+intuition: |
+  `sort` reorders every slice along `dim` from smallest to largest (or largest first with
+  `descending=True`). It returns **two** tensors of the same shape: the sorted `values`, and `indices` — the
+  original position of each sorted value, so you can apply the same reordering to something else.
+
+  Nothing is added or removed, so the shape doesn't change; each row is just a permutation of itself.
+formula: |
+  For `dim=1`, each row of `values` is row $i$ of $x$ in order, and
+  $$\text{values}[i, r] = x\big[i,\ \text{indices}[i, r]\big]$$
+shape_rule: |
+  Same shape as the input for both outputs: `(2, 4)` → `values (2, 4)` and `indices (2, 4)`.
+worked: |
+  With `x = [[3, 7, 2, 5], [6, 1, 8, 4]]`, `dim=1`, ascending:
+
+  Row 0: $2 < 3 < 5 < 7$ → `values [2, 3, 5, 7]`, coming from columns `[2, 0, 3, 1]`
+
+  Row 1: $1 < 4 < 6 < 8$ → `values [1, 4, 6, 8]`, coming from columns `[1, 3, 0, 2]`
+
+  Check: `values[1, 2] = x[1, indices[1, 2]] = x[1, 0] = 6`.
+pitfalls:
+  - "sort returns a **pair** `(values, indices)` — unpack it."
+  - "Ascending is the default; pass `descending=True` for largest first."
+  - "`indices[i, r]` says where the r-th smallest came **from**, not where each original element goes."
+  - "Sorting the wrong `dim` reorders columns instead of rows; the default is the last dim."
+related: [topk, argmax, max, gather]
+example:
+  note: Sort each row ascending — distinct values, so the order is unambiguous.
+  inputs:
+    x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+  params: {dim: 1, descending: false}
+presets:
+  - label: Descending
+    note: Largest first.
+    inputs:
+      x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+    params: {dim: 1, descending: true}
+  - label: Sort down the columns (dim=0)
+    note: Each column is ordered independently.
+    inputs:
+      x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+    params: {dim: 0, descending: false}
+  - label: Random integers
+    note: A (3, 4) matrix of small random integers.
+    inputs:
+      x: {shape: [3, 4], init: randint}
+    params: {dim: 1, descending: false}
+challenges:
+  - prompt: "Get **values** `[[7, 5, 3, 2], [8, 6, 4, 1]]` from the example matrix."
+    hint: "Largest first."
+    goal: {output: o0, shape: [2, 4], values: [7, 5, 3, 2, 8, 6, 4, 1]}
+    solution:
+      inputs:
+        x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+      params: {dim: 1, descending: true}
+  - prompt: "Get **indices** `[3, 2, 1, 0]` by sorting the vector `[4, 3, 2, 1]` ascending."
+    hint: "The smallest value sits at position 3."
+    goal: {output: o1, shape: [4], values: [3, 2, 1, 0]}
+    solution:
+      inputs:
+        x: {shape: [4], values: [4, 3, 2, 1]}
+      params: {dim: 0, descending: false}
+quiz:
+  - type: mcq
+    prompt: "What does `torch.sort(x, dim=1)` return?"
+    choices:
+      - "Only the sorted values"
+      - "The sorted values and, for each, its original index along dim 1"
+      - "The rank of every element"
+      - "The values sorted along every dim"
+    answer: 1
+    explain: "sort returns `(values, indices)`; `indices[i, r]` is the original column of the r-th smallest value in row i."
+  - type: mcq
+    prompt: "How does the shape of `values` compare to `x`?"
+    choices:
+      - "Dim 1 is removed"
+      - "It's the same shape"
+      - "It's flattened"
+      - "Dim 1 becomes k"
+    answer: 1
+    explain: "Sorting only reorders each slice, so values (and indices) have exactly x's shape. Shrinking to k is `topk`."
+  - type: shape
+    prompt: |
+      What is the shape of `indices`?
+      ```python
+      x = torch.arange(24.).reshape(2, 3, 4)
+      values, indices = torch.sort(x, dim=1, descending=True)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {dim: 1, descending: true}
+    output: o1
+    answer: [2, 3, 4]
+    explain: "Both outputs keep the input's shape `(2, 3, 4)`."
+  - type: value
+    prompt: |
+      What is `indices[0, 0]`?
+      ```python
+      x = torch.tensor([[3., 7., 2., 5.],
+                        [6., 1., 8., 4.]])
+      values, indices = torch.sort(x, dim=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+      params: {dim: 1, descending: false}
+    output: o1
+    index: [0, 0]
+    answer: 2
+    explain: "Row 0's smallest value is 2, which sat at column **2**, so `indices[0, 0] = 2`."
+  - type: code
+    prompt: "`scores` is `(N,)` and `names` is a list of N strings. Which line gives the indices to list names from highest to lowest score?"
+    choices:
+      - "`order = scores.sort().values`"
+      - "`order = scores.sort(descending=True).indices`"
+      - "`order = scores.sort().indices`"
+      - "`order = scores.argmax()`"
+    answer: 1
+    explain: "You need the original positions, highest first: `.indices` of a descending sort. `.values` gives scores; ascending gives lowest first; argmax gives only the top one."

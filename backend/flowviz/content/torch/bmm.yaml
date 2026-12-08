@@ -1,0 +1,127 @@
+op: bmm
+summary: Batched matrix multiplication — one independent matmul for each index of the leading batch dimension.
+intuition: |
+  `torch.bmm(a, b)` takes a stack of matrices in each input and multiplies them **pair by pair**: batch 0 of
+  `a` with batch 0 of `b`, batch 1 with batch 1, and so on. Batches never mix.
+
+  Inside each batch it's ordinary matrix multiplication: row `i` of `a[n]` meets column `j` of `b[n]`.
+formula: |
+  $$\text{out}[n, i, j] = \sum_k a[n, i, k]\, b[n, k, j]$$
+shape_rule: |
+  `(B, n, k) @ (B, k, m) → (B, n, m)`: the batch sizes must be **equal**, the inner sizes `k` must **match**
+  and disappear. Example: `(2, 2, 3)` and `(2, 3, 2)` → `(2, 2, 2)`. `bmm` needs exactly 3-D inputs (no
+  broadcasting — use `matmul` for that).
+worked: |
+  With `a = arange(12).reshape(2, 2, 3)` and `b = ones(2, 3, 2)`, each output entry sums a row of `a[n]`
+  (because the column of ones just adds):
+
+  - **out[0, 1, 0]** = $3 + 4 + 5 = 12$.
+  - **out[1, 0, 1]** = $6 + 7 + 8 = 21$ — batch 1 only ever uses `a[1]` and `b[1]`.
+pitfalls:
+  - "`bmm` requires 3-D tensors with EQUAL batch sizes; it does not broadcast. `torch.matmul` does."
+  - "The inner sizes must match: `(B, n, k)` with `(B, k, m)`, not `(B, m, k)`."
+  - "`a * b` is elementwise, not a batched matmul."
+related: [matmul, einsum, linear]
+example:
+  note: Two batches; each (2, 3) matrix times a (3, 2) matrix of ones.
+  inputs:
+    a: {shape: [2, 2, 3], init: arange}
+    b: {shape: [2, 3, 2], init: ones}
+  params: {}
+presets:
+  - label: arange @ arange
+    note: Both inputs vary, so each batch gives different products.
+    inputs:
+      a: {shape: [2, 2, 3], init: arange}
+      b: {shape: [2, 3, 2], init: arange}
+    params: {}
+  - label: Batch of dot products
+    note: "(3, 1, 2) @ (3, 2, 1) → (3, 1, 1): one number per batch."
+    inputs:
+      a: {shape: [3, 1, 2], init: arange}
+      b: {shape: [3, 2, 1], init: arange}
+    params: {}
+  - label: Batch of outer products
+    note: "(2, 3, 1) @ (2, 1, 2) → (2, 3, 2)."
+    inputs:
+      a: {shape: [2, 3, 1], init: arange}
+      b: {shape: [2, 1, 2], init: arange}
+    params: {}
+challenges:
+  - prompt: Change `b` so the output has shape **(2, 2, 4)**.
+    hint: The output's last size comes from b's last size.
+    goal: {shape: [2, 2, 4]}
+    solution:
+      inputs:
+        a: {shape: [2, 2, 3], init: arange}
+        b: {shape: [2, 3, 4], init: ones}
+      params: {}
+  - prompt: Make a batch of **3** products with output shape **(3, 2, 2)**.
+    hint: Both inputs need batch size 3.
+    goal: {shape: [3, 2, 2]}
+    solution:
+      inputs:
+        a: {shape: [3, 2, 3], init: arange}
+        b: {shape: [3, 3, 2], init: ones}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "In `torch.bmm(a, b)`, which matrices are multiplied to make `out[1]`?"
+    choices:
+      - "`a[0]` and `b[1]`"
+      - "`a[1]` and `b[1]`"
+      - "All of a with all of b"
+      - "`a[1]` and `b[0]`"
+    answer: 1
+    explain: "`bmm` pairs batches by index: out[n] = a[n] @ b[n]."
+  - type: mcq
+    prompt: "Which pair works with `torch.bmm`?"
+    choices:
+      - "`(2, 3, 4)` and `(2, 4, 5)`"
+      - "`(2, 3, 4)` and `(4, 5)`"
+      - "`(2, 3, 4)` and `(3, 4, 5)`"
+      - "`(2, 3, 4)` and `(2, 5, 4)`"
+    answer: 0
+    explain: "Same batch (2), matching inner size (4). bmm doesn't broadcast a 2-D b, the batches must be equal, and the inner sizes must match."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      a = torch.arange(24.).reshape(4, 2, 3)
+      b = torch.ones(4, 3, 5)
+      out = torch.bmm(a, b)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        a: {shape: [4, 2, 3], init: arange}
+        b: {shape: [4, 3, 5], init: ones}
+      params: {}
+    answer: [4, 2, 5]
+    explain: "Batch 4 stays, the inner 3 disappears, and (2, 3) @ (3, 5) gives (2, 5)."
+  - type: value
+    prompt: |
+      What is `out[1, 1, 0]`?
+      ```python
+      a = torch.arange(12.).reshape(2, 2, 3)
+      b = torch.ones(2, 3, 2)
+      out = torch.bmm(a, b)
+      ```
+    setup:
+      inputs:
+        a: {shape: [2, 2, 3], init: arange}
+        b: {shape: [2, 3, 2], init: ones}
+      params: {}
+    index: [1, 1, 0]
+    answer: 30
+    explain: |
+      Row 1 of `a[1]` is `[9, 10, 11]`; times a column of ones, it sums to $9 + 10 + 11 = 30$.
+  - type: code
+    prompt: "`a` is `(8, 4, 5)` and `w` is `(5, 6)` (shared by every batch). Which line works?"
+    choices:
+      - "`torch.bmm(a, w)`"
+      - "`torch.matmul(a, w)`"
+      - "`a * w`"
+      - "`torch.bmm(w, a)`"
+    answer: 1
+    explain: "`matmul` broadcasts the 2-D `w` across the batch → `(8, 4, 6)`. `bmm` requires both inputs to be 3-D with the same batch size."

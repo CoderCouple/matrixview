@@ -1,0 +1,123 @@
+op: dropout
+summary: During training, zeroes each element at random with probability p and scales the survivors by 1/(1−p).
+intuition: |
+  Dropout **randomly switches off** elements: each one independently becomes 0 with probability `p`. To keep
+  the expected value the same, every surviving element is multiplied by $\frac{1}{1-p}$ — with `p = 0.5` the
+  survivors are doubled.
+
+  It is a regulariser: a network can't rely on any single unit always being there. It's **random** (the
+  visualiser fixes the seed so you can follow along) and it is only active in training mode — in evaluation
+  (`model.eval()` / `training=False`) dropout does nothing.
+formula: |
+  With a random mask $m[i, j] \sim \text{Bernoulli}(1 - p)$:
+  $$\text{out}[i, j] = \frac{m[i, j]\, x[i, j]}{1 - p}$$
+  So each element is either $0$ or $x / (1 - p)$, and $\mathbb{E}[\text{out}] = x$.
+shape_rule: |
+  Elementwise — the shape never changes: `(3, 4)` → `(3, 4)`. Dropped elements are set to 0, not removed.
+worked: |
+  With `x` = a `(3, 4)` tensor of ones and `p = 0.5` (seeded):
+
+  - each element survives with probability 0.5
+  - a survivor becomes $1 / (1 - 0.5) = 2$
+  - a dropped element becomes $0$
+
+  So the output contains only 0s and 2s — about half of each. Its **average** stays close to 1, the average
+  of the input. With `p = 0` nothing is dropped and the output equals `x`.
+pitfalls:
+  - "Survivors are **scaled up** by 1/(1−p); dropout does not just zero values."
+  - "`nn.Dropout` only acts in `model.train()` mode; forgetting `model.eval()` at test time gives random, noisy predictions."
+  - "`F.dropout(x, p)` defaults to `training=True` — in a functional model pass `training=self.training`."
+  - "`p` is the probability of **dropping**, not of keeping."
+related: [mul, masked_fill, relu]
+example:
+  note: A (3, 4) tensor of ones with p = 0.5 — random (seeded), survivors doubled to 2.
+  inputs:
+    x: {shape: [3, 4], init: ones}
+  params: {p: 0.5}
+presets:
+  - label: Light dropout (p = 0.2)
+    note: Most elements survive, each scaled by 1/0.8 = 1.25.
+    inputs:
+      x: {shape: [3, 4], init: ones}
+    params: {p: 0.2}
+  - label: No dropout (p = 0)
+    note: Nothing is dropped and the scale is 1 — the output equals the input.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {p: 0.0}
+  - label: Heavy dropout (p = 0.75)
+    note: Only about a quarter survive, each scaled by 4.
+    inputs:
+      x: {shape: [4, 4], init: ones}
+    params: {p: 0.75}
+challenges:
+  - prompt: Make the output exactly equal to the input — a `(2, 3)` tensor of ones.
+    hint: "Choose p so nothing can be dropped."
+    goal: {shape: [2, 3], values: [1, 1, 1, 1, 1, 1]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: ones}
+      params: {p: 0.0}
+  - prompt: Get an output of shape `(5, 2)`.
+    hint: "Dropout keeps the shape."
+    goal: {shape: [5, 2]}
+    solution:
+      inputs:
+        x: {shape: [5, 2], init: ones}
+      params: {p: 0.5}
+quiz:
+  - type: mcq
+    prompt: "With `p = 0.5`, what happens to an element that is **not** dropped?"
+    choices:
+      - "It stays the same"
+      - "It is doubled"
+      - "It is halved"
+      - "It becomes 1"
+    answer: 1
+    explain: "Survivors are scaled by $1/(1-p) = 1/0.5 = 2$ so the expected value of each element stays equal to the input."
+  - type: mcq
+    prompt: "What does `nn.Dropout(p=0.5)` do after you call `model.eval()`?"
+    choices:
+      - "Drops half the elements, as in training"
+      - "Drops half and halves the survivors"
+      - "Nothing — it returns the input unchanged"
+      - "Raises an error"
+    answer: 2
+    explain: "Dropout is only active in training mode. In eval mode it is the identity, which is why you must call `model.eval()` before testing."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.ones(8, 16)
+      out = F.dropout(x, p=0.3, training=True)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [8, 16], init: ones}
+      params: {p: 0.3}
+    answer: [8, 16]
+    explain: "Dropped elements become 0 — they are not removed — so the shape is unchanged."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = torch.arange(12.).reshape(3, 4)
+      out = F.dropout(x, p=0.0, training=True)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {p: 0.0}
+    index: [1, 2]
+    answer: 6
+    explain: "With `p = 0` nothing is dropped and the scale is $1/(1-0) = 1$, so `out` equals `x`; `x[1, 2]` is 6."
+  - type: code
+    prompt: "Inside `forward`, which dropout call correctly turns itself off when the module is in eval mode?"
+    choices:
+      - "`F.dropout(h, p=0.5)`"
+      - "`F.dropout(h, p=0.5, training=self.training)`"
+      - "`F.dropout(h, p=0.0)`"
+      - "`h * 0.5`"
+    answer: 1
+    explain: "The functional form defaults to `training=True`, so pass `self.training` (or use the `nn.Dropout` module, which does this for you)."

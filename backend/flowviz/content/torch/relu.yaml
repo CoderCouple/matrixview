@@ -1,0 +1,125 @@
+op: relu
+summary: Keeps every positive value and replaces every negative value with 0, element by element.
+intuition: |
+  ReLU is a **gate**: positive numbers pass through untouched, negative numbers are switched off (set to 0).
+  It works on each element on its own, so the output always has the **same shape** as the input.
+
+  That simple kink at 0 is what makes neural networks non-linear: stacking matrix products alone could only
+  ever produce another matrix product, but clipping the negatives lets layers build up curved, piecewise
+  shapes.
+formula: |
+  $$\text{out}[i, j] = \max(0,\ x[i, j])$$
+  Equivalently: $\text{out} = x$ where $x > 0$, and $0$ elsewhere.
+shape_rule: |
+  Elementwise — the shape never changes: `(2, 4)` → `(2, 4)`, `(32, 784)` → `(32, 784)`.
+
+  Only the values change; every output cell depends on exactly one input cell.
+worked: |
+  With `x = [[-2, -1, 0, 1], [2, -3, 4, -4]]`:
+
+  **out[0, 0]** = $\max(0, -2) = 0$
+
+  **out[0, 3]** = $\max(0, 1) = 1$
+
+  **out[1, 2]** = $\max(0, 4) = 4$
+
+  So `F.relu(x)` is `[[0, 0, 0, 1], [2, 0, 4, 0]]` — every negative became 0, the shape stayed `(2, 4)`.
+pitfalls:
+  - "ReLU does **not** rescale positives — `relu(5)` is `5`, not `1`."
+  - "`relu(0)` is `0`; its gradient at exactly 0 is taken as 0 by PyTorch."
+  - "`F.relu(x, inplace=True)` / `x.relu_()` overwrite `x` — don't do that if you still need the original values."
+  - "Units whose inputs are always negative output 0 forever (\"dead ReLUs\"); this is why initialisation and learning rate matter."
+related: [sigmoid, tanh, clamp]
+example:
+  note: A (2, 4) matrix with negatives and positives — the negatives are switched off.
+  inputs:
+    x: {shape: [2, 4], values: [[-2, -1, 0, 1], [2, -3, 4, -4]]}
+  params: {}
+presets:
+  - label: Random normal values
+    note: About half of a standard-normal tensor is negative, so roughly half the outputs become 0.
+    inputs:
+      x: {shape: [3, 4], init: randn}
+    params: {}
+  - label: All positive (arange)
+    note: Nothing is negative, so ReLU returns the input unchanged.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {}
+  - label: A vector around zero
+    note: "-3 … 3: watch the kink at 0."
+    inputs:
+      x: {shape: [7], values: [-3, -2, -1, 0, 1, 2, 3]}
+    params: {}
+challenges:
+  - prompt: Make **every** output value 0 using a `(2, 3)` input.
+    hint: "Feed values that are all ≤ 0."
+    goal: {shape: [2, 3], values: [0, 0, 0, 0, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[-1, -2, -3], [0, -4, -5]]}
+      params: {}
+  - prompt: Produce the output `[0, 0, 0, 1, 2, 3]` from a 1-D input.
+    hint: "Negatives become 0; positives pass through."
+    goal: {shape: [6], values: [0, 0, 0, 1, 2, 3]}
+    solution:
+      inputs:
+        x: {shape: [6], values: [-3, -2, 0, 1, 2, 3]}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "What does `F.relu` do to a value of `-0.5`?"
+    choices:
+      - "Returns `0.5`"
+      - "Returns `0`"
+      - "Returns `-0.5`"
+      - "Returns `0.378` (squashes it)"
+    answer: 1
+    explain: "ReLU is $\\max(0, x)$: any negative input becomes 0. Taking the absolute value would be `abs`, squashing would be `sigmoid`/`tanh`."
+  - type: mcq
+    prompt: "`x` has shape `(32, 128)`. What shape is `F.relu(x)`?"
+    choices:
+      - "`(32,)`"
+      - "`(128,)`"
+      - "`(32, 128)`"
+      - "It depends on how many values are negative"
+    answer: 2
+    explain: "ReLU is elementwise: every cell is processed on its own, so the shape is unchanged. Negative cells become 0 — they are not removed."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(24.).reshape(2, 3, 4) - 12
+      out = F.relu(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {}
+    answer: [2, 3, 4]
+    explain: "Elementwise ops keep the shape exactly; subtracting 12 only changes which values are negative."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = torch.tensor([[-2., -1., 0., 1.],
+                        [ 2., -3., 4., -4.]])
+      out = F.relu(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], values: [[-2, -1, 0, 1], [2, -3, 4, -4]]}
+      params: {}
+    index: [1, 2]
+    answer: 4
+    explain: "`x[1, 2]` is 4, which is positive, so ReLU passes it through: $\\max(0, 4) = 4$."
+  - type: code
+    prompt: "You want ReLU applied to `x` but must keep the original `x` unchanged for later. Which line is safe?"
+    choices:
+      - "`x.relu_()`"
+      - "`F.relu(x, inplace=True)`"
+      - "`y = F.relu(x)`"
+      - "`x[x < 0] = 0`"
+    answer: 2
+    explain: "`F.relu(x)` returns a new tensor. The other three all modify `x` in place (the trailing `_`, `inplace=True`, and the masked assignment)."

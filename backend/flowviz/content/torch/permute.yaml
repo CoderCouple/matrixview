@@ -1,0 +1,127 @@
+op: permute
+summary: Reorders a tensor's dimensions — the same values, with the axes listed in a new order.
+intuition: |
+  Think of each axis as a labelled direction: for a `(2, 3, 4)` tensor, axis 0 has 2 steps, axis 1 has 3 and
+  axis 2 has 4. `permute(dims)` says **which old axis becomes each new axis**. Nothing is added or computed;
+  every value just gets a new address.
+
+  `dims=(2, 0, 1)` reads as "new axis 0 is old axis 2, new axis 1 is old axis 0, new axis 2 is old axis 1".
+  The sizes travel with their axes, so `(2, 3, 4)` becomes `(4, 2, 3)`.
+formula: |
+  For `dims = (2, 0, 1)`:
+  $$\text{out}[i, j, k] = x[j, k, i]$$
+  In general, coordinate $d$ of the output is coordinate $\text{dims}[d]$ of the input.
+shape_rule: |
+  The output shape is the input shape **reordered** by `dims`: `out.shape[d] = x.shape[dims[d]]`.
+
+  Example: `x.shape = (2, 3, 4)` and `dims = (2, 0, 1)` → `(4, 2, 3)`. `dims` must list every axis exactly once.
+  The number of elements never changes, and the result is a **view** (it shares memory with `x`).
+worked: |
+  With `x = arange(24).reshape(2, 3, 4)` and `dims = (2, 0, 1)`, `out` has shape `(4, 2, 3)`.
+
+  - **out[1, 0, 2]** = `x[0, 2, 1]` = $0\cdot12 + 2\cdot4 + 1 = 9$.
+  - **out[3, 1, 0]** = `x[1, 0, 3]` = $1\cdot12 + 0 + 3 = 15$.
+pitfalls:
+  - "`dims` lists the OLD axis for each NEW position — `(2, 0, 1)` is not the same as moving axis 0 to position 2."
+  - "`permute` returns a non-contiguous view, so `.view(...)` afterwards fails — use `.reshape(...)` or `.contiguous().view(...)`."
+  - "Every axis must appear exactly once: `permute(0, 0, 1)` or `permute(0, 1)` on a 3-D tensor raises an error."
+  - "Changing the permuted tensor in place changes the original, because they share memory."
+related: [transpose, reshape, flatten]
+example:
+  note: A (2, 3, 4) block with its last axis moved to the front.
+  inputs:
+    x: {shape: [2, 3, 4], init: arange}
+  params: {dims: [2, 0, 1]}
+presets:
+  - label: Reverse all axes (2, 1, 0)
+    note: "(2, 3, 4) becomes (4, 3, 2)."
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {dims: [2, 1, 0]}
+  - label: Swap the first two (1, 0, 2)
+    note: The last axis stays put; the 2 and 3 trade places.
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {dims: [1, 0, 2]}
+  - label: 2-D permute = transpose
+    note: "On a matrix, permute(1, 0) is exactly .T."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {dims: [1, 0]}
+  - label: Identity (0, 1, 2)
+    note: Every axis stays where it is — nothing changes.
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {dims: [0, 1, 2]}
+challenges:
+  - prompt: Turn the `(2, 3, 4)` input into shape **(4, 3, 2)**.
+    hint: "Read the target sizes back to the old axes: 4 is axis 2, 3 is axis 1, 2 is axis 0."
+    goal: {shape: [4, 3, 2]}
+    solution:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {dims: [2, 1, 0]}
+  - prompt: Produce shape **(3, 2, 4)** from the `(2, 3, 4)` input.
+    hint: Only the first two axes need to trade places.
+    goal: {shape: [3, 2, 4]}
+    solution:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {dims: [1, 0, 2]}
+quiz:
+  - type: mcq
+    prompt: "In `x.permute(2, 0, 1)`, what does the `2` in the first position mean?"
+    choices:
+      - "Move axis 0 to position 2"
+      - "New axis 0 is the old axis 2"
+      - "Repeat axis 2 twice"
+      - "Rotate the tensor by 2 steps"
+    answer: 1
+    explain: "Each entry names the OLD axis that goes in that NEW position, so the output's first axis is the input's axis 2."
+  - type: mcq
+    prompt: "After `y = x.permute(1, 0)`, which call is most likely to fail?"
+    choices:
+      - "`y.reshape(-1)`"
+      - "`y.sum()`"
+      - "`y.view(-1)`"
+      - "`y.contiguous().view(-1)`"
+    answer: 2
+    explain: "`permute` returns a non-contiguous view; `view` needs contiguous memory. `reshape` (or `.contiguous()` first) handles it by copying."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(24.).reshape(2, 3, 4)
+      out = x.permute(1, 2, 0)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {dims: [1, 2, 0]}
+    answer: [3, 4, 2]
+    explain: "New axis 0 is old axis 1 (size 3), new axis 1 is old axis 2 (size 4), new axis 2 is old axis 0 (size 2)."
+  - type: value
+    prompt: |
+      What is `out[3, 1, 2]`?
+      ```python
+      x = torch.arange(24.).reshape(2, 3, 4)
+      out = x.permute(2, 0, 1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {dims: [2, 0, 1]}
+    index: [3, 1, 2]
+    answer: 23
+    explain: |
+      `out[i, j, k] = x[j, k, i]`, so `out[3, 1, 2] = x[1, 2, 3]` $= 1\cdot12 + 2\cdot4 + 3 = 23$.
+  - type: code
+    prompt: "`x` has shape `(8, 32, 3)` (height, width, channels). Which line gives channels-first `(3, 8, 32)`?"
+    choices:
+      - "`x.permute(2, 1, 0)`"
+      - "`x.permute(2, 0, 1)`"
+      - "`x.reshape(3, 8, 32)`"
+      - "`x.transpose(0, 2)`"
+    answer: 1
+    explain: "`(2, 0, 1)` puts channels (old axis 2) first, then height, then width. `reshape` keeps the memory order and scrambles pixels; `(2, 1, 0)` and `transpose(0, 2)` give `(3, 32, 8)`."

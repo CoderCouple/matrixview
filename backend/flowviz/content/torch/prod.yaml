@@ -1,0 +1,119 @@
+op: prod
+summary: Multiplies the elements along one dimension, removing that dimension from the shape.
+intuition: |
+  `prod` is `sum`'s multiplicative twin: instead of adding the values along `dim`, it **multiplies** them.
+  With `dim=1` each row collapses to the product of its entries.
+
+  Products grow (or shrink) very fast, and a single 0 makes the whole product 0 — a quick sanity check when
+  you read the output.
+formula: |
+  For `dim=1`:
+  $$\text{out}[i] = \prod_{j} x[i, j]$$
+shape_rule: |
+  Remove the multiplied dimension: `(2, 3)` with `dim=1` → `(2,)`; `(2, 3, 4)` with `dim=1` → `(2, 4)`.
+worked: |
+  With `x = [[1, 2, 3], [2, 2, 5]]` and `dim=1`:
+
+  **out[0]** = $1 \cdot 2 \cdot 3 = 6$
+
+  **out[1]** = $2 \cdot 2 \cdot 5 = 20$
+
+  So `torch.prod(x, dim=1)` is `[6, 20]`. With `dim=0`: `[2, 4, 15]`.
+pitfalls:
+  - "One zero anywhere in a slice makes that slice's product 0."
+  - "Products overflow quickly — `prod` over many values > 1 can hit `inf`; summing logs is the stable alternative."
+  - "The named `dim` disappears: `dim=1` gives one product per row."
+related: [sum, cumsum, mean]
+example:
+  note: Multiply along each row of a small integer matrix.
+  inputs:
+    x: {shape: [2, 3], values: [[1, 2, 3], [2, 2, 5]]}
+  params: {dim: 1}
+presets:
+  - label: Column products (dim=0)
+    note: One product per column.
+    inputs:
+      x: {shape: [2, 3], values: [[1, 2, 3], [2, 2, 5]]}
+    params: {dim: 0}
+  - label: A zero kills the product
+    note: "Row 1 contains a 0 → its product is 0."
+    inputs:
+      x: {shape: [2, 3], values: [[1, 2, 3], [4, 0, 5]]}
+    params: {dim: 1}
+  - label: Random small integers
+    note: Values 1–3, so products stay readable.
+    inputs:
+      x: {shape: [3, 4], init: randint, low: 1, high: 4}
+    params: {dim: 1}
+challenges:
+  - prompt: "Produce the output `[6, 20]`."
+    hint: "Use the example matrix along its rows."
+    goal: {shape: [2], values: [6, 20]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[1, 2, 3], [2, 2, 5]]}
+      params: {dim: 1}
+  - prompt: Make every output 0 with a `(2, 3)` input that is **not** all zeros.
+    hint: "One zero per row is enough."
+    goal: {shape: [2], values: [0, 0]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[0, 2, 3], [4, 5, 0]]}
+      params: {dim: 1}
+quiz:
+  - type: mcq
+    prompt: "A row contains `[4, 0, 9, 2]`. What is its product?"
+    choices:
+      - "`15`"
+      - "`72`"
+      - "`0`"
+      - "`-1`"
+    answer: 2
+    explain: "Any factor of 0 makes the product 0."
+  - type: mcq
+    prompt: "For `x` of shape `(3, 5)`, what shape is `torch.prod(x, dim=0)`?"
+    choices:
+      - "`(3,)`"
+      - "`(5,)`"
+      - "`(3, 1)`"
+      - "`(1, 5)`"
+    answer: 1
+    explain: "Dim 0 (size 3) is multiplied away, leaving one product per column: `(5,)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.ones(2, 3, 4)
+      out = torch.prod(x, dim=2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: ones}
+      params: {dim: 2}
+    answer: [2, 3]
+    explain: "Dim 2 is multiplied away, leaving `(2, 3)` (and every value is $1 \\cdot 1 \\cdot 1 \\cdot 1 = 1$)."
+  - type: value
+    prompt: |
+      What is `out[1]`?
+      ```python
+      x = torch.tensor([[1., 2., 3.],
+                        [2., 2., 5.]])
+      out = torch.prod(x, dim=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[1, 2, 3], [2, 2, 5]]}
+      params: {dim: 1}
+    index: [1]
+    answer: 20
+    explain: "Row 1 is $2 \\cdot 2 \\cdot 5 = 20$."
+  - type: code
+    prompt: "You need the product of many probabilities in a row without underflowing to 0. Which is the numerically stable choice?"
+    choices:
+      - "`p.prod(dim=1)`"
+      - "`p.log().sum(dim=1)` (work in log space)"
+      - "`p.sum(dim=1)`"
+      - "`p.cumsum(dim=1)[:, -1]`"
+    answer: 1
+    explain: "$\\log \\prod p = \\sum \\log p$, and sums of logs don't underflow the way long products of small numbers do. `sum`/`cumsum` compute a different quantity."

@@ -1,0 +1,121 @@
+op: chunk
+summary: Splits a tensor into a given number of nearly equal pieces along one dimension.
+intuition: |
+  `torch.chunk(x, chunks, dim)` cuts `x` into `chunks` consecutive slices along one axis — like slicing a cake
+  into equal pieces. Each piece is a **view** into the original, so no data is copied.
+
+  When the size doesn't divide evenly, the earlier pieces get the extra elements and the last one is
+  smaller (and you may get fewer pieces than you asked for).
+formula: |
+  With piece size $p = \lceil n / \text{chunks} \rceil$ along `dim`, piece $c$ covers indices
+  $[c\,p,\ \min((c+1)\,p, n))$:
+  $$\text{out}_c[i, j] = x[i,\ c\,p + j] \quad (\text{dim} = 1)$$
+shape_rule: |
+  Each piece keeps every other axis and gets about `n / chunks` along `dim` (rounded up): `(2, 4)` with
+  `chunk(2, dim=1)` → two `(2, 2)`; `(2, 5)` → `(2, 3)` and `(2, 2)`. The pieces' sizes add back up to `n`.
+worked: |
+  With `x = arange(8).reshape(2, 4)` = `[[0, 1, 2, 3], [4, 5, 6, 7]]` and `chunk(2, dim=1)`:
+  `out0 = [[0, 1], [4, 5]]`, `out1 = [[2, 3], [6, 7]]`.
+
+  - **out1[1, 0]** = `x[1, 2 + 0]` = 6.
+  - **out0[0, 1]** = `x[0, 1]` = 1.
+pitfalls:
+  - "Uneven sizes: `chunk(2)` on 5 gives sizes 3 and 2, not 2.5 and 2.5."
+  - "You can get FEWER pieces than requested: `torch.arange(6).chunk(4)` returns 3 pieces of 2."
+  - "`chunk` asks for a NUMBER of pieces; `split` asks for a piece SIZE."
+  - "Pieces are views — writing into a chunk changes the original tensor."
+related: [cat, narrow, stack]
+example:
+  note: A (2, 4) matrix cut into a left half and a right half.
+  inputs:
+    x: {shape: [2, 4], init: arange}
+  params: {chunks: 2, dim: 1}
+presets:
+  - label: Top and bottom (dim=0)
+    note: "(4, 4) → two (2, 4) pieces."
+    inputs:
+      x: {shape: [4, 4], init: arange}
+    params: {chunks: 2, dim: 0}
+  - label: Uneven split
+    note: "(2, 5) into 2 → sizes 3 and 2."
+    inputs:
+      x: {shape: [2, 5], init: arange}
+    params: {chunks: 2, dim: 1}
+  - label: Three pieces
+    note: "(6, 2) along dim 0 → three (2, 2) pieces."
+    inputs:
+      x: {shape: [6, 2], init: arange}
+    params: {chunks: 3, dim: 0}
+challenges:
+  - prompt: Cut a `(6, 2)` tensor into pieces whose **first** piece has shape **(2, 2)**.
+    hint: "6 rows into equal pieces of 2 rows means 3 pieces."
+    goal: {output: o0, shape: [2, 2]}
+    solution:
+      inputs:
+        x: {shape: [6, 2], init: arange}
+      params: {chunks: 3, dim: 0}
+  - prompt: Split a `(2, 5)` tensor in two so the **second** piece is **(2, 2)**.
+    hint: "5 columns into 2 pieces: the first gets 3, the second 2."
+    goal: {output: o1, shape: [2, 2]}
+    solution:
+      inputs:
+        x: {shape: [2, 5], init: arange}
+      params: {chunks: 2, dim: 1}
+quiz:
+  - type: mcq
+    prompt: "What does `torch.arange(5).chunk(2)` return?"
+    choices:
+      - "Two pieces of 2.5 elements"
+      - "Pieces of sizes 3 and 2"
+      - "Pieces of sizes 2 and 3"
+      - "An error"
+    answer: 1
+    explain: "Piece size is $\\lceil 5/2 \\rceil = 3$, so the first piece gets 3 and the last gets the remaining 2."
+  - type: mcq
+    prompt: "What's the difference between `chunk(3)` and `split(3)`?"
+    choices:
+      - "None"
+      - "`chunk(3)` makes 3 pieces; `split(3)` makes pieces of size 3"
+      - "`chunk` copies, `split` doesn't"
+      - "`split` only works on 1-D tensors"
+    answer: 1
+    explain: "`chunk` takes a count of pieces, `split` takes a size per piece."
+  - type: shape
+    prompt: |
+      What is the shape of the FIRST piece?
+      ```python
+      x = torch.arange(16.).reshape(4, 4)
+      out0, out1 = torch.chunk(x, 2, dim=0)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+      params: {chunks: 2, dim: 0}
+    output: o0
+    answer: [2, 4]
+    explain: "4 rows split into 2 pieces of 2 rows; the 4 columns stay."
+  - type: value
+    prompt: |
+      What is `out1[0, 1]`?
+      ```python
+      x = torch.arange(8.).reshape(2, 4)   # [[0, 1, 2, 3], [4, 5, 6, 7]]
+      out0, out1 = torch.chunk(x, 2, dim=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], init: arange}
+      params: {chunks: 2, dim: 1}
+    output: o1
+    index: [0, 1]
+    answer: 3
+    explain: "`out1` holds columns 2–3, so `out1[0, 1] = x[0, 3] = 3`."
+  - type: code
+    prompt: "`qkv` has shape `(10, 96)`. Which line splits it into q, k, v of shape `(10, 32)` each?"
+    choices:
+      - "`q, k, v = qkv.chunk(3, dim=0)`"
+      - "`q, k, v = qkv.chunk(3, dim=1)`"
+      - "`q, k, v = qkv.chunk(32, dim=1)`"
+      - "`q, k, v = qkv.split(3, dim=1)`"
+    answer: 1
+    explain: "Three equal pieces along the 96-wide axis: 96 / 3 = 32 each. `split(3)` would make 32 pieces of size 3."

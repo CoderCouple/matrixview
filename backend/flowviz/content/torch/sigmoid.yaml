@@ -1,0 +1,123 @@
+op: sigmoid
+summary: Squashes every value into the range (0, 1) with the S-shaped logistic curve, element by element.
+intuition: |
+  Sigmoid turns any real number into something that looks like a **probability**: very negative numbers go to
+  almost 0, very positive numbers go to almost 1, and 0 lands exactly in the middle at 0.5.
+
+  It acts on each element separately (the shape never changes) and it is **monotonic** — bigger inputs always
+  give bigger outputs, the curve just flattens out near 0 and 1.
+formula: |
+  $$\text{out}[i, j] = \sigma(x[i, j]) = \frac{1}{1 + e^{-x[i, j]}}$$
+  Useful facts: $\sigma(0) = 0.5$ and $\sigma(-x) = 1 - \sigma(x)$.
+shape_rule: |
+  Elementwise — `(2, 3)` → `(2, 3)`. The output has exactly the input's shape; only the values are squashed
+  into $(0, 1)$.
+worked: |
+  With `x = [[-2, -1, 0], [1, 2, 4]]`:
+
+  **out[0, 2]** = $\frac{1}{1 + e^{0}} = \frac{1}{2} = 0.5$
+
+  **out[1, 1]** = $\frac{1}{1 + e^{-2}} = \frac{1}{1.1353} \approx 0.881$
+
+  **out[0, 0]** = $1 - \sigma(2) \approx 0.119$
+
+  So negatives land below 0.5, positives above, and 4 is already ≈ 0.982 — close to the ceiling of 1.
+pitfalls:
+  - "Sigmoid never outputs exactly 0 or 1 — values approach them but stay strictly inside (0, 1)."
+  - "For large |x| the curve is flat, so gradients vanish; that is why hidden layers usually use ReLU instead."
+  - "For binary classification use `BCEWithLogitsLoss` on raw logits rather than `sigmoid` + `BCELoss` — it is more numerically stable."
+  - "Sigmoid is per-element: outputs of different elements do **not** sum to 1. For a distribution over classes use `softmax`."
+related: [tanh, softmax, relu]
+example:
+  note: A (2, 3) matrix from −2 to 4 — every value is squashed into (0, 1).
+  inputs:
+    x: {shape: [2, 3], values: [[-2, -1, 0], [1, 2, 4]]}
+  params: {}
+presets:
+  - label: Random normal values
+    note: Most outputs land between about 0.1 and 0.9.
+    inputs:
+      x: {shape: [3, 4], init: randn}
+    params: {}
+  - label: Big inputs saturate
+    note: "0 … 11 (arange): everything past ~5 is already ≈ 1."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {}
+  - label: Symmetric around 0
+    note: "σ(−x) = 1 − σ(x): mirror pairs add up to 1."
+    inputs:
+      x: {shape: [5], values: [-2, -1, 0, 1, 2]}
+    params: {}
+challenges:
+  - prompt: Make every output exactly `0.5` with a `(2, 2)` input.
+    hint: "σ(0) = 0.5."
+    goal: {shape: [2, 2], values: [0.5, 0.5, 0.5, 0.5]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], init: zeros}
+      params: {}
+  - prompt: Get an output of shape `(4, 1)`.
+    hint: "Sigmoid keeps the shape — choose the input shape."
+    goal: {shape: [4, 1]}
+    solution:
+      inputs:
+        x: {shape: [4, 1], init: randn}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "What range can the outputs of `torch.sigmoid` take?"
+    choices:
+      - "$[0, 1]$, including both ends"
+      - "$(0, 1)$, strictly between 0 and 1"
+      - "$(-1, 1)$"
+      - "$[0, \\infty)$"
+    answer: 1
+    explain: "$1/(1 + e^{-x})$ gets arbitrarily close to 0 and 1 but never reaches them. $(-1, 1)$ is `tanh`; $[0, \\infty)$ is `relu`."
+  - type: mcq
+    prompt: "You apply `torch.sigmoid` to a row of 4 logits. Do the 4 outputs sum to 1?"
+    choices:
+      - "Yes, always"
+      - "Only if the logits sum to 0"
+      - "No — sigmoid squashes each value independently"
+      - "Only for `dim=1`"
+    answer: 2
+    explain: "Sigmoid is elementwise and has no `dim`. If you need a probability distribution over the 4 entries, use `F.softmax(x, dim=-1)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.zeros(5, 1, 3)
+      out = torch.sigmoid(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [5, 1, 3], init: zeros}
+      params: {}
+    answer: [5, 1, 3]
+    explain: "Sigmoid is elementwise, so the shape — including the size-1 axis — is unchanged."
+  - type: value
+    prompt: |
+      What is `out[0, 2]`?
+      ```python
+      x = torch.tensor([[-2., -1., 0.],
+                        [ 1.,  2., 4.]])
+      out = torch.sigmoid(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[-2, -1, 0], [1, 2, 4]]}
+      params: {}
+    index: [0, 2]
+    answer: 0.5
+    explain: "`x[0, 2]` is 0 and $\\sigma(0) = \\frac{1}{1 + e^{0}} = \\frac{1}{2} = 0.5$."
+  - type: code
+    prompt: "Which expression computes the same thing as `torch.sigmoid(x)`?"
+    choices:
+      - "`1 / (1 + torch.exp(x))`"
+      - "`1 / (1 + torch.exp(-x))`"
+      - "`torch.exp(x) / torch.exp(x).sum()`"
+      - "`torch.tanh(x)`"
+    answer: 1
+    explain: "Sigmoid is $1/(1+e^{-x})$ — note the minus sign. The third option is softmax over all elements; `tanh` ranges over $(-1, 1)$."

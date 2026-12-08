@@ -1,0 +1,121 @@
+op: narrow
+summary: Takes a contiguous slice of `length` elements along one dimension, starting at `start` — a view, no copy.
+intuition: |
+  `narrow` is slicing with explicit numbers: along `dim`, keep `length` consecutive positions starting at
+  `start`, and keep every other dimension whole. `torch.narrow(x, 1, 1, 3)` is the same as `x[:, 1:4]`.
+
+  It returns a **view** — the result shares memory with `x`, so nothing is copied and writing into it changes
+  `x` too.
+formula: |
+  For `dim=1`:
+  $$\text{out}[i, j] = x[i,\ \text{start} + j], \qquad 0 \le j < \text{length}$$
+shape_rule: |
+  Only the narrowed dimension changes, to `length`: `x (4, 5)`, `dim=1`, `length=3` → `(4, 3)`.
+
+  Requires `start + length ≤ size of dim`.
+worked: |
+  With `x = arange(20).reshape(4, 5)`, `dim=1`, `start=1`, `length=3`:
+
+  - row 0 is `[0, 1, 2, 3, 4]` → keep columns 1, 2, 3 → `[1, 2, 3]`
+
+  **out[2, 0]** = $x[2, 1 + 0] = x[2, 1] = 11$
+
+  The result is `x[:, 1:4]`, shape `(4, 3)`.
+pitfalls:
+  - "The third argument is the **length**, not the end index: `narrow(x, 1, 1, 3)` is `x[:, 1:4]`, not `x[:, 1:3]`."
+  - "`start + length` must not exceed the dimension size."
+  - "The result is a view; modify it in place and `x` changes too (use `.clone()` to detach)."
+related: [index_select, chunk, reshape]
+example:
+  note: Keep columns 1–3 of a (4, 5) matrix.
+  inputs:
+    x: {shape: [4, 5], init: arange}
+  params: {dim: 1, start: 1, length: 3}
+presets:
+  - label: Rows instead (dim=0)
+    note: Rows 1 and 2.
+    inputs:
+      x: {shape: [4, 5], init: arange}
+    params: {dim: 0, start: 1, length: 2}
+  - label: The first column only
+    note: "start=0, length=1 keeps the dim as size 1."
+    inputs:
+      x: {shape: [4, 5], init: arange}
+    params: {dim: 1, start: 0, length: 1}
+  - label: The last two columns
+    note: "start = 5 − 2 = 3."
+    inputs:
+      x: {shape: [4, 5], init: arange}
+    params: {dim: 1, start: 3, length: 2}
+challenges:
+  - prompt: "From `x = arange(20).reshape(4, 5)`, get an output of shape **(2, 5)** — the middle two rows."
+    hint: "dim=0, start=1, length=2."
+    goal: {shape: [2, 5], values: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14]}
+    solution:
+      inputs:
+        x: {shape: [4, 5], init: arange}
+      params: {dim: 0, start: 1, length: 2}
+  - prompt: "Get the last column of `x = arange(20).reshape(4, 5)` as shape **(4, 1)**."
+    hint: "Column 4, length 1."
+    goal: {shape: [4, 1], values: [4, 9, 14, 19]}
+    solution:
+      inputs:
+        x: {shape: [4, 5], init: arange}
+      params: {dim: 1, start: 4, length: 1}
+quiz:
+  - type: mcq
+    prompt: "Which slice is the same as `torch.narrow(x, 1, 2, 3)`?"
+    choices:
+      - "`x[:, 2:3]`"
+      - "`x[:, 2:5]`"
+      - "`x[2:5, :]`"
+      - "`x[:, 3:5]`"
+    answer: 1
+    explain: "Start 2, length 3 → positions 2, 3, 4 along dim 1, i.e. `x[:, 2:5]`. The third argument is a length, not an end."
+  - type: mcq
+    prompt: "You do `y = torch.narrow(x, 0, 0, 1)` and then `y.fill_(0)`. What happens to `x`?"
+    choices:
+      - "Nothing — y is a copy"
+      - "Its first row becomes 0, because y is a view of x"
+      - "All of x becomes 0"
+      - "It raises an error"
+    answer: 1
+    explain: "narrow returns a view sharing x's memory, so in-place changes to y show up in x's first row."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(20.).reshape(4, 5)
+      out = torch.narrow(x, 1, 1, 3)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [4, 5], init: arange}
+      params: {dim: 1, start: 1, length: 3}
+    answer: [4, 3]
+    explain: "Dim 1 becomes `length = 3`; the 4 rows are kept."
+  - type: value
+    prompt: |
+      What is `out[2, 0]`?
+      ```python
+      x = torch.arange(20.).reshape(4, 5)
+      # row 2 is [10, 11, 12, 13, 14]
+      out = torch.narrow(x, 1, 1, 3)
+      ```
+    setup:
+      inputs:
+        x: {shape: [4, 5], init: arange}
+      params: {dim: 1, start: 1, length: 3}
+    index: [2, 0]
+    answer: 11
+    explain: "`out[2, 0] = x[2, start + 0] = x[2, 1] = 11`."
+  - type: code
+    prompt: "`x` has shape `(4, 5)`. Which call keeps only the last 2 columns?"
+    choices:
+      - "`torch.narrow(x, 1, 3, 2)`"
+      - "`torch.narrow(x, 1, 3, 5)`"
+      - "`torch.narrow(x, 0, 3, 2)`"
+      - "`torch.narrow(x, 1, 4, 2)`"
+    answer: 0
+    explain: "Columns 3 and 4 → start 3, length 2 along dim 1. A length of 5 runs past the end; start 4 with length 2 also overflows; dim 0 would take rows."

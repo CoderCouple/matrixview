@@ -1,0 +1,138 @@
+op: linear
+summary: A fully connected layer — each output feature is a weighted sum of the input features plus a bias.
+intuition: |
+  `F.linear(x, weight, bias)` computes `x @ weight.T + bias`. Each **row** of `weight` describes one output
+  feature: it says how much of every input feature to mix in. The bias then shifts each output feature.
+
+  `weight` is stored as `(out_features, in_features)` — that's why it's transposed inside the formula. Every
+  sample (row of `x`) is processed the same way.
+formula: |
+  $$\text{out}[n, o] = \sum_i x[n, i]\, W[o, i] + b[o]$$
+  i.e. $\text{out} = x W^\top + b$.
+shape_rule: |
+  `x (N, in)`, `weight (out, in)`, `bias (out,)` → `(N, out)`. The `in` sizes must match (they're summed away);
+  `out` comes from weight's **first** axis. Example: `(2, 3)` with weight `(4, 3)` → `(2, 4)`. The bias
+  broadcasts over every row.
+worked: |
+  With `x = arange(6).reshape(2, 3)` = `[[0, 1, 2], [3, 4, 5]]`, `weight = ones(2, 3)` and
+  `bias = [10, 20]`: each output is a row sum of `x` plus that feature's bias.
+
+  - **out[0, 1]** = $(0 + 1 + 2) + 20 = 23$.
+  - **out[1, 0]** = $(3 + 4 + 5) + 10 = 22$.
+pitfalls:
+  - "`weight` is `(out, in)`, not `(in, out)` — the formula uses `weight.T`."
+  - "The bias has one entry per OUTPUT feature and is added to every row."
+  - "`nn.Linear(in, out)` stores exactly this weight and bias; `F.linear` is the functional form."
+related: [matmul, einsum, add]
+example:
+  note: Two samples, two output features that each sum the inputs, plus biases 10 and 20.
+  inputs:
+    x: {shape: [2, 3], init: arange}
+    weight: {shape: [2, 3], init: ones}
+    bias: {shape: [2], values: [10, 20]}
+  params: {}
+presets:
+  - label: No bias (zeros)
+    note: Just x @ weight.T.
+    inputs:
+      x: {shape: [2, 3], init: arange}
+      weight: {shape: [2, 3], init: ones}
+      bias: {shape: [2], init: zeros}
+    params: {}
+  - label: Pick a feature
+    note: "Weight row [0, 1, 0] copies input feature 1."
+    inputs:
+      x: {shape: [2, 3], init: arange}
+      weight: {shape: [1, 3], values: [[0, 1, 0]]}
+      bias: {shape: [1], init: zeros}
+    params: {}
+  - label: Widen to 4 features
+    note: "(2, 3) → (2, 4) with random weights."
+    inputs:
+      x: {shape: [2, 3], init: arange}
+      weight: {shape: [4, 3], init: randn}
+      bias: {shape: [4], init: zeros}
+    params: {}
+challenges:
+  - prompt: Change the weight and bias so the output has shape **(2, 5)**.
+    hint: The output width is weight's first size — and the bias must match it.
+    goal: {shape: [2, 5]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+        weight: {shape: [5, 3], init: ones}
+        bias: {shape: [5], init: zeros}
+      params: {}
+  - prompt: With `x = ones(2, 3)` and one output feature, make every output equal **4**.
+    hint: "Summing three ones gives 3; the bias can add the rest."
+    goal: {values: [4, 4]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: ones}
+        weight: {shape: [1, 3], init: ones}
+        bias: {shape: [1], values: [1]}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "`nn.Linear(in_features=3, out_features=4)` has a weight of which shape?"
+    choices:
+      - "`(3, 4)`"
+      - "`(4, 3)`"
+      - "`(4,)`"
+      - "`(3,)`"
+    answer: 1
+    explain: "PyTorch stores `(out, in)` and computes `x @ weight.T`."
+  - type: mcq
+    prompt: "What does the bias do?"
+    choices:
+      - "Scales every output"
+      - "Adds one constant per output feature, to every sample"
+      - "Adds one constant per sample"
+      - "Normalizes the output"
+    answer: 1
+    explain: "bias has shape `(out,)` and broadcasts over the rows of the output."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(15.).reshape(5, 3)
+      weight = torch.ones(4, 3)
+      bias = torch.zeros(4)
+      out = F.linear(x, weight, bias)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [5, 3], init: arange}
+        weight: {shape: [4, 3], init: ones}
+        bias: {shape: [4], init: zeros}
+      params: {}
+    answer: [5, 4]
+    explain: "5 samples stay; the 3 input features are mixed into weight's 4 outputs."
+  - type: value
+    prompt: |
+      What is `out[1, 0]`?
+      ```python
+      x = torch.arange(6.).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
+      weight = torch.ones(2, 3)
+      bias = torch.zeros(2)
+      out = F.linear(x, weight, bias)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+        weight: {shape: [2, 3], init: ones}
+        bias: {shape: [2], init: zeros}
+      params: {}
+    index: [1, 0]
+    answer: 12
+    explain: "Weight row 0 is all ones, so out[1, 0] sums row 1 of x: 3 + 4 + 5 = 12."
+  - type: code
+    prompt: "`x` is `(8, 3)`, `W` is `(4, 3)`, `b` is `(4,)`. Which line equals `F.linear(x, W, b)`?"
+    choices:
+      - "`x @ W + b`"
+      - "`x @ W.T + b`"
+      - "`W @ x + b`"
+      - "`(x * W).sum() + b`"
+    answer: 1
+    explain: "The weight is `(out, in)`, so it's transposed: `(8, 3) @ (3, 4) + (4,)` → `(8, 4)`."

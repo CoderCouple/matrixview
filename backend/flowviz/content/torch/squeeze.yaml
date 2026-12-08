@@ -1,0 +1,117 @@
+op: squeeze
+summary: Removes a dimension of size 1, keeping every value.
+intuition: |
+  `squeeze(dim)` is the opposite of `unsqueeze`: it drops a pair of brackets around an axis that has only one
+  entry. A `(1, 4)` row becomes a plain `(4,)` vector.
+
+  If the chosen axis is **not** size 1, nothing happens — the tensor comes back unchanged. Called without a
+  `dim`, `squeeze()` removes **every** size-1 axis, which can surprise you (for example a batch of one).
+formula: |
+  For `dim = 0` on a `(1, n)` tensor:
+  $$\text{out}[j] = x[0, j]$$
+shape_rule: |
+  The `1` at position `dim` disappears: `(1, 4)` → `(4,)`, `(3, 1)` with `dim=1` → `(3,)`, `(1, 3, 1)` with
+  `dim=2` → `(1, 3)`. If that axis isn't size 1 the shape is unchanged. The count never changes and the
+  result is a view.
+worked: |
+  With `x = arange(3).reshape(1, 3)` = `[[0, 1, 2]]` and `dim=0`, `out` = `[0, 1, 2]` with shape `(3,)`.
+
+  - **out[2]** = `x[0, 2]` = 2.
+  - With `dim=1` instead, axis 1 has size 3, so the result is still `(1, 3)`.
+pitfalls:
+  - "`squeeze()` with no dim removes ALL size-1 axes — a batch of one image `(1, 3, H, W)` silently loses its batch axis."
+  - "Squeezing an axis that isn't size 1 is a silent no-op, not an error."
+  - "It returns a view; writes go through to the original tensor."
+related: [unsqueeze, reshape, flatten]
+example:
+  note: A single row (1, 3) turned into a plain vector (3,).
+  inputs:
+    x: {shape: [1, 3], init: arange}
+  params: {dim: 0}
+presets:
+  - label: Column to vector (dim=1)
+    note: "(3, 1) → (3,)."
+    inputs:
+      x: {shape: [3, 1], init: arange}
+    params: {dim: 1}
+  - label: Not size 1 → no change
+    note: "Axis 1 has size 4, so (1, 4) stays (1, 4)."
+    inputs:
+      x: {shape: [1, 4], init: arange}
+    params: {dim: 1}
+  - label: Middle axis of (2, 1, 3)
+    note: "(2, 1, 3) → (2, 3)."
+    inputs:
+      x: {shape: [2, 1, 3], init: arange}
+    params: {dim: 1}
+challenges:
+  - prompt: Turn a `(3, 1)` column into a **(3,)** vector.
+    hint: The size-1 axis is the last one.
+    goal: {shape: [3]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+      params: {dim: 1}
+  - prompt: From `(1, 2, 1, 3)`, remove only the **first** size-1 axis to get **(2, 1, 3)**.
+    hint: Name the axis explicitly so the other size-1 axis survives.
+    goal: {shape: [2, 1, 3]}
+    solution:
+      inputs:
+        x: {shape: [1, 2, 1, 3], init: arange}
+      params: {dim: 0}
+quiz:
+  - type: mcq
+    prompt: "`x` has shape `(1, 3, 1)`. What does `x.squeeze()` (no dim) return?"
+    choices:
+      - "`(3, 1)`"
+      - "`(1, 3)`"
+      - "`(3,)`"
+      - "`(1, 3, 1)`"
+    answer: 2
+    explain: "Without a dim, every size-1 axis is removed, leaving `(3,)`."
+  - type: mcq
+    prompt: "What happens with `x.squeeze(0)` when `x.shape == (2, 3)`?"
+    choices:
+      - "An error"
+      - "Shape becomes (3,)"
+      - "Nothing — axis 0 isn't size 1, so the shape stays (2, 3)"
+      - "Shape becomes (6,)"
+    answer: 2
+    explain: "Squeezing a non-size-1 axis is a silent no-op."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(3.).reshape(1, 3, 1)
+      out = x.squeeze(2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [1, 3, 1], init: arange}
+      params: {dim: 2}
+    answer: [1, 3]
+    explain: "Only axis 2 (size 1) is removed; the leading 1 stays because we named dim 2."
+  - type: value
+    prompt: |
+      What is `out[3]`?
+      ```python
+      x = torch.arange(4.).reshape(1, 4)
+      out = x.squeeze(0)
+      ```
+    setup:
+      inputs:
+        x: {shape: [1, 4], init: arange}
+      params: {dim: 0}
+    index: [3]
+    answer: 3
+    explain: "`out = [0, 1, 2, 3]`, so `out[3] = x[0, 3] = 3`."
+  - type: code
+    prompt: "`batch` has shape `(1, 3, 8, 8)` (one image). Which line safely drops only the batch axis?"
+    choices:
+      - "`batch.squeeze()`"
+      - "`batch.squeeze(0)`"
+      - "`batch.squeeze(1)`"
+      - "`batch.flatten()`"
+    answer: 1
+    explain: "`squeeze(0)` removes exactly the batch axis. `squeeze()` would also remove any other size-1 axes (e.g. a single channel)."

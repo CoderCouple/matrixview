@@ -1,0 +1,118 @@
+op: unsqueeze
+summary: Inserts a new dimension of size 1 at the given position, without changing any values.
+intuition: |
+  `unsqueeze(dim)` wraps the data in one more pair of brackets. A vector `(3,)` can become a row `(1, 3)` or a
+  column `(3, 1)` — same three numbers, but now with an explicit extra axis of size 1.
+
+  That extra axis is what makes **broadcasting** line up the way you want: a `(3, 1)` column plus a `(4,)` row
+  gives a `(3, 4)` grid.
+formula: |
+  For `dim = 1` on a vector:
+  $$\text{out}[i, 0] = x[i]$$
+  The new axis only ever takes index 0.
+shape_rule: |
+  A `1` is inserted at position `dim`: `(3,)` → `(1, 3)` with `dim=0`, `(3, 1)` with `dim=1`; `(2, 3)` →
+  `(2, 1, 3)` with `dim=1`. Negative `dim` counts from the end of the **new** shape (`-1` appends).
+  The element count is unchanged, and the result is a view.
+worked: |
+  With `x = arange(3)` = `[0, 1, 2]` and `dim=1`, `out` has shape `(3, 1)`: `[[0], [1], [2]]`.
+
+  - **out[2, 0]** = `x[2]` = 2.
+  - The only valid index on the new axis is 0.
+pitfalls:
+  - "`unsqueeze(0)` makes a row `(1, n)`, `unsqueeze(1)` makes a column `(n, 1)` — they broadcast very differently."
+  - "`dim` can go up to the new rank: on a `(2, 3)` tensor, `dim=2` (or `-1`) appends a trailing 1."
+  - "It doesn't copy; writing into the result changes the original."
+related: [squeeze, reshape, expand]
+example:
+  note: A vector of 3 turned into a (3, 1) column.
+  inputs:
+    x: {shape: [3], init: arange}
+  params: {dim: 1}
+presets:
+  - label: Row vector (dim=0)
+    note: "(4,) → (1, 4)."
+    inputs:
+      x: {shape: [4], init: arange}
+    params: {dim: 0}
+  - label: Middle of a matrix (dim=1)
+    note: "(2, 3) → (2, 1, 3)."
+    inputs:
+      x: {shape: [2, 3], init: arange}
+    params: {dim: 1}
+  - label: Append with dim=-1
+    note: "(2, 3) → (2, 3, 1)."
+    inputs:
+      x: {shape: [2, 3], init: arange}
+    params: {dim: -1}
+challenges:
+  - prompt: Turn a `(4,)` vector into a **(4, 1)** column.
+    hint: The new size-1 axis must come after the existing one.
+    goal: {shape: [4, 1]}
+    solution:
+      inputs:
+        x: {shape: [4], init: arange}
+      params: {dim: 1}
+  - prompt: Turn a `(2, 3)` matrix into shape **(2, 3, 1)**.
+    hint: Append at the end — position 2, or -1.
+    goal: {shape: [2, 3, 1]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+      params: {dim: 2}
+quiz:
+  - type: mcq
+    prompt: "Why would you `unsqueeze` a `(3,)` vector to `(3, 1)` before adding a `(4,)` vector?"
+    choices:
+      - "To make the addition faster"
+      - "So broadcasting produces a (3, 4) grid instead of failing"
+      - "Because addition needs 2-D inputs"
+      - "To copy the data"
+    answer: 1
+    explain: "`(3,) + (4,)` fails (3 ≠ 4). `(3, 1) + (4,)` broadcasts to `(3, 4)`: every row gets the matching value."
+  - type: mcq
+    prompt: "What does `unsqueeze` do to the number of elements?"
+    choices:
+      - "Doubles it"
+      - "Nothing — a size-1 axis adds no elements"
+      - "Adds one element"
+      - "Depends on dim"
+    answer: 1
+    explain: "Multiplying the size by 1 leaves the count unchanged; only the shape gains an axis."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(6.).reshape(2, 3)
+      out = x.unsqueeze(1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+      params: {dim: 1}
+    answer: [2, 1, 3]
+    explain: "A 1 is inserted at position 1, between the 2 and the 3."
+  - type: value
+    prompt: |
+      What is `out[0, 2]`?
+      ```python
+      x = torch.arange(3.)        # [0, 1, 2]
+      out = x.unsqueeze(0)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3], init: arange}
+      params: {dim: 0}
+    index: [0, 2]
+    answer: 2
+    explain: "`out` is `[[0, 1, 2]]`; `out[0, 2] = x[2] = 2`."
+  - type: code
+    prompt: "`v` has shape `(5,)`. Which line gives shape `(5, 1)`?"
+    choices:
+      - "`v.unsqueeze(0)`"
+      - "`v.unsqueeze(1)`"
+      - "`v.squeeze(1)`"
+      - "`v.reshape(1, 5)`"
+    answer: 1
+    explain: "Inserting the 1 after the existing axis (dim=1) gives a column `(5, 1)`; dim=0 gives a row `(1, 5)`."

@@ -1,0 +1,127 @@
+op: softmax
+summary: Turns each slice along `dim` into a probability distribution — positive values that sum to 1.
+intuition: |
+  Softmax takes a row of arbitrary scores ("logits") and turns them into **probabilities**: it exponentiates
+  every score (so everything becomes positive and bigger scores grow much faster), then divides by the row's
+  total so the row sums to exactly 1.
+
+  Each slice along `dim` is handled **independently**, so with `dim=1` every row becomes its own
+  distribution. The biggest score wins the largest share, but every entry keeps a non-zero probability.
+formula: |
+  For `dim=1`:
+  $$\text{out}[i, j] = \frac{e^{x[i, j]}}{\sum_{k} e^{x[i, k]}}$$
+  Adding the same constant to a whole row doesn't change its softmax.
+shape_rule: |
+  Same shape as the input: `(2, 4)` → `(2, 4)`. The `dim` only decides **which slices** are normalised —
+  with `dim=1`, every row sums to 1; with `dim=0`, every column does.
+worked: |
+  With `x = [[1, 2, 3, 0], [0, 0, 0, 0]]` and `dim=1`:
+
+  Row 0: $e^1, e^2, e^3, e^0 = 2.718, 7.389, 20.086, 1$, total $31.19$
+
+  **out[0, 2]** = $20.086 / 31.19 \approx 0.644$ — the clear winner
+
+  **out[0, 3]** = $1 / 31.19 \approx 0.032$
+
+  Row 1: four equal scores → each gets $1/4 = 0.25$.
+
+  Every row of `F.softmax(x, dim=1)` sums to 1.
+pitfalls:
+  - "Pick `dim` carefully: for a `(batch, classes)` tensor you want `dim=1` (or `-1`) — `dim=0` normalises across the batch."
+  - "Don't apply softmax before `nn.CrossEntropyLoss`; it expects raw logits and applies log-softmax itself."
+  - "Softmax keeps the shape; it doesn't pick a class. Use `argmax` on the result (or on the logits) for the prediction."
+  - "Shifting a row by a constant changes nothing — that's why implementations subtract the row max for numerical stability."
+related: [sigmoid, exp, sum, argmax]
+example:
+  note: Two rows of scores — row 0 has a clear winner (3), row 1 is a 4-way tie.
+  inputs:
+    x: {shape: [2, 4], values: [[1, 2, 3, 0], [0, 0, 0, 0]]}
+  params: {dim: 1}
+presets:
+  - label: Columns sum to 1 (dim=0)
+    note: Normalise down each column instead of across each row.
+    inputs:
+      x: {shape: [2, 4], values: [[1, 2, 3, 0], [0, 0, 0, 0]]}
+    params: {dim: 0}
+  - label: Random logits
+    note: A typical (3, 4) batch of class scores.
+    inputs:
+      x: {shape: [3, 4], init: randn}
+    params: {dim: 1}
+  - label: Shift invariance
+    note: "Row 1 is row 0 + 10 — same probabilities."
+    inputs:
+      x: {shape: [2, 3], values: [[1, 2, 3], [11, 12, 13]]}
+    params: {dim: 1}
+challenges:
+  - prompt: Make every output in a `(2, 4)` result exactly `0.25`.
+    hint: "Equal scores in a row share the probability equally."
+    goal: {shape: [2, 4], values: [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25]}
+    solution:
+      inputs:
+        x: {shape: [2, 4], init: zeros}
+      params: {dim: 1}
+  - prompt: With input `[[0, 0], [0, 0], [0, 0], [0, 0]]` (shape `(4, 2)`), make every output `0.25`.
+    hint: "Which dim has 4 entries?"
+    goal: {shape: [4, 2], values: [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25]}
+    solution:
+      inputs:
+        x: {shape: [4, 2], init: zeros}
+      params: {dim: 0}
+quiz:
+  - type: mcq
+    prompt: "`logits` has shape `(batch, classes) = (32, 10)`. Which call gives each sample a distribution over its 10 classes?"
+    choices:
+      - "`F.softmax(logits, dim=0)`"
+      - "`F.softmax(logits, dim=1)`"
+      - "`torch.sigmoid(logits)`"
+      - "`logits / logits.sum()`"
+    answer: 1
+    explain: "`dim=1` normalises each row (one sample) across its classes. `dim=0` would normalise each class across the batch; sigmoid doesn't make rows sum to 1; dividing by the grand total ignores rows and breaks with negatives."
+  - type: mcq
+    prompt: "What happens to a row's softmax if you add 100 to every entry of that row?"
+    choices:
+      - "All probabilities move closer to 1"
+      - "Nothing — the probabilities are unchanged"
+      - "The largest entry's probability doubles"
+      - "It overflows and returns NaN"
+    answer: 1
+    explain: "$e^{x+c} = e^c e^x$ and the $e^c$ cancels between numerator and denominator. PyTorch subtracts the row max internally, so it doesn't overflow either."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.zeros(3, 5)
+      out = F.softmax(x, dim=0)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 5], init: zeros}
+      params: {dim: 0}
+    answer: [3, 5]
+    explain: "Softmax never changes the shape; `dim=0` only means each column (of 3 values) now sums to 1."
+  - type: value
+    prompt: |
+      What is `out[1, 3]`?
+      ```python
+      x = torch.tensor([[1., 2., 3., 0.],
+                        [0., 0., 0., 0.]])
+      out = F.softmax(x, dim=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], values: [[1, 2, 3, 0], [0, 0, 0, 0]]}
+      params: {dim: 1}
+    index: [1, 3]
+    answer: 0.25
+    explain: "Row 1 has four equal scores, so $e^0 / (4 e^0) = 1/4 = 0.25$ for each entry."
+  - type: code
+    prompt: "You train a classifier with `nn.CrossEntropyLoss`. Which is correct?"
+    choices:
+      - "`loss = loss_fn(F.softmax(logits, dim=1), target)`"
+      - "`loss = loss_fn(logits, target)`"
+      - "`loss = loss_fn(torch.sigmoid(logits), target)`"
+      - "`loss = loss_fn(logits.argmax(dim=1), target)`"
+    answer: 1
+    explain: "`CrossEntropyLoss` applies log-softmax itself, so it wants raw logits. Softmax-ing first double-normalises; argmax isn't differentiable and loses the scores."

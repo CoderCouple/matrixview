@@ -1,0 +1,124 @@
+op: topk
+summary: Returns the k largest values along a dimension (largest first) together with their original indices.
+intuition: |
+  `topk` is a **leaderboard**: along `dim`, find the `k` biggest values, in order from largest down, and
+  report both the values and **where** each one was. With `k = 1` it's the same as `max`; with `k` = the full
+  size it's a descending sort.
+
+  The chosen dimension shrinks to size `k` — every other dimension is kept. It's how you get "top-5
+  predictions" from a row of class scores.
+formula: |
+  For `dim=1`, `values[i, :]` are the $k$ largest entries of row $i$ in descending order, and
+  $$x[i,\ \text{indices}[i, r]] = \text{values}[i, r]$$
+shape_rule: |
+  Dim `dim` becomes `k` in both outputs: `x (2, 4)`, `k=2`, `dim=1` → `values (2, 2)`, `indices (2, 2)`.
+
+  `k` can't exceed the size of `dim`.
+worked: |
+  With `x = [[3, 7, 2, 5], [6, 1, 8, 4]]`, `k=2`, `dim=1`:
+
+  Row 0: ranked $7 > 5 > 3 > 2$ → top 2 are **7** (column 1) and **5** (column 3)
+
+  Row 1: ranked $8 > 6 > 4 > 1$ → **8** (column 2) and **6** (column 0)
+
+  So `values = [[7, 5], [8, 6]]` and `indices = [[1, 3], [2, 0]]`.
+pitfalls:
+  - "topk returns a **pair** `(values, indices)` — unpack it."
+  - "By default the k **largest** come out, largest first; pass `largest=False` for the smallest."
+  - "The `dim` you pass shrinks to `k`; the default is the last dim."
+  - "`k` larger than the dimension size raises an error."
+related: [sort, max, argmax, gather]
+example:
+  note: The top 2 of each row — distinct values, so the ranking is unambiguous.
+  inputs:
+    x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+  params: {k: 2, dim: 1}
+presets:
+  - label: Top 1 = max
+    note: "k = 1 gives each row's maximum (shape (2, 1))."
+    inputs:
+      x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+    params: {k: 1, dim: 1}
+  - label: Down the columns (dim=0)
+    note: The larger value of each column, and which row it came from.
+    inputs:
+      x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+    params: {k: 1, dim: 0}
+  - label: k = full size
+    note: "k = 4 is a full descending sort of each row."
+    inputs:
+      x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+    params: {k: 4, dim: 1}
+challenges:
+  - prompt: "Get **values** of shape `(2, 3)` from the example matrix."
+    hint: "k is the size of the topk dim."
+    goal: {output: o0, shape: [2, 3]}
+    solution:
+      inputs:
+        x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+      params: {k: 3, dim: 1}
+  - prompt: "Get the **indices** output `[[1], [2]]` — where each row's maximum is."
+    hint: "k = 1 along dim 1."
+    goal: {output: o1, shape: [2, 1], values: [1, 2]}
+    solution:
+      inputs:
+        x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+      params: {k: 1, dim: 1}
+quiz:
+  - type: mcq
+    prompt: "What does `torch.topk(x, 3, dim=1)` return for each row?"
+    choices:
+      - "The 3 largest values in their original order"
+      - "The 3 largest values from largest to smallest, plus their indices"
+      - "The 3 smallest values"
+      - "Only the indices of the 3 largest"
+    answer: 1
+    explain: "topk returns `(values, indices)`, sorted largest first by default. `largest=False` gives the smallest."
+  - type: mcq
+    prompt: "`logits` has shape `(32, 1000)`. What shape is `torch.topk(logits, 5, dim=1).indices`?"
+    choices:
+      - "`(5,)`"
+      - "`(32, 5)`"
+      - "`(32, 1000)`"
+      - "`(5, 1000)`"
+    answer: 1
+    explain: "Dim 1 shrinks to k = 5; the batch dim 32 is kept."
+  - type: shape
+    prompt: |
+      What is the shape of `values`?
+      ```python
+      x = torch.arange(24.).reshape(2, 3, 4)
+      values, indices = torch.topk(x, 2, dim=2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {k: 2, dim: 2}
+    answer: [2, 3, 2]
+    explain: "Dim 2 (size 4) becomes k = 2; the other dims stay."
+  - type: value
+    prompt: |
+      What is `indices[1, 1]`?
+      ```python
+      x = torch.tensor([[3., 7., 2., 5.],
+                        [6., 1., 8., 4.]])
+      values, indices = torch.topk(x, 2, dim=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+      params: {k: 2, dim: 1}
+    output: o1
+    index: [1, 1]
+    answer: 0
+    explain: "Row 1's top two are 8 (column 2) then 6 (column **0**), so `indices[1, 1] = 0`."
+  - type: code
+    prompt: "You want the 3 **smallest** values of each row of `x`. Which line?"
+    choices:
+      - "`torch.topk(x, 3, dim=1)`"
+      - "`torch.topk(x, 3, dim=1, largest=False)`"
+      - "`torch.topk(x, -3, dim=1)`"
+      - "`torch.topk(x, 3, dim=0, largest=False)`"
+    answer: 1
+    explain: "`largest=False` flips topk to the smallest values (smallest first). A negative k is invalid; `dim=0` would rank down the columns."

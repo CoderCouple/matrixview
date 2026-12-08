@@ -1,0 +1,135 @@
+op: index_select
+summary: Picks whole slices (rows, columns, …) along a dimension using a 1-D list of indices — repeats allowed.
+intuition: |
+  `index_select` is "give me these rows" (or columns). You pass a **1-D** index tensor and a `dim`; every
+  index selects one **entire slice** along that dim, and the slices are stacked in the order you listed them.
+  An index can appear twice (that slice is copied twice) or not at all.
+
+  Compared with `gather`, which picks individual elements with a full index tensor, `index_select` always
+  copies whole slices with one shared list.
+formula: |
+  For `dim=0` (selecting rows):
+  $$\text{out}[k, :] = x[\text{index}[k], :]$$
+  For `dim=1` (selecting columns): $\text{out}[:, k] = x[:, \text{index}[k]]$.
+shape_rule: |
+  Only the selected dimension changes, to `len(index)`: `x (3, 4)`, `dim=0`, `index` of length 3 →
+  `(3, 4)`; with 5 indices → `(5, 4)`. All other dimensions are kept.
+worked: |
+  With `x = arange(12).reshape(3, 4)`, `index = [2, 0, 2]` and `dim=0`:
+
+  **out[0]** = row 2 = `[8, 9, 10, 11]`
+
+  **out[1]** = row 0 = `[0, 1, 2, 3]`
+
+  **out[2]** = row 2 again = `[8, 9, 10, 11]`
+
+  Shape `(3, 4)`: three selected rows, each with x's 4 columns.
+pitfalls:
+  - "`index` must be a **1-D** integer (long) tensor."
+  - "The result is a **copy**, not a view — writing to it doesn't change `x`."
+  - "Only the `dim` axis changes size (to `len(index)`); `gather` is the op whose output takes the index's full shape."
+  - "Out-of-range indices raise an error."
+related: [gather, narrow, cat]
+example:
+  note: Select rows 2, 0 and 2 again — the repeated index copies row 2 twice.
+  inputs:
+    x: {shape: [3, 4], init: arange}
+    index: {shape: [3], dtype: int64, values: [2, 0, 2]}
+  params: {dim: 0}
+presets:
+  - label: Select columns (dim=1)
+    note: "Columns 3 and 1, in that order."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      index: {shape: [2], dtype: int64, values: [3, 1]}
+    params: {dim: 1}
+  - label: Reverse the rows
+    note: "index [2, 1, 0]."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      index: {shape: [3], dtype: int64, values: [2, 1, 0]}
+    params: {dim: 0}
+  - label: Repeat one row
+    note: "index [1, 1, 1, 1] → four copies of row 1."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      index: {shape: [4], dtype: int64, values: [1, 1, 1, 1]}
+    params: {dim: 0}
+challenges:
+  - prompt: "From `x = arange(12).reshape(3, 4)`, get an output of shape **(5, 4)**."
+    hint: "Five indices along dim 0 (repeats allowed)."
+    goal: {shape: [5, 4]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        index: {shape: [5], dtype: int64, values: [0, 1, 2, 1, 0]}
+      params: {dim: 0}
+  - prompt: "Select only the **first and last columns** of `x = arange(12).reshape(3, 4)`: `[[0, 3], [4, 7], [8, 11]]`."
+    hint: "dim=1 with indices 0 and 3."
+    goal: {shape: [3, 2], values: [0, 3, 4, 7, 8, 11]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        index: {shape: [2], dtype: int64, values: [0, 3]}
+      params: {dim: 1}
+quiz:
+  - type: mcq
+    prompt: "`x` has shape `(10, 6)`. What shape is `torch.index_select(x, 0, torch.tensor([4, 4, 1]))`?"
+    choices:
+      - "`(3,)`"
+      - "`(3, 6)`"
+      - "`(10, 3)`"
+      - "`(2, 6)` — the repeat is removed"
+    answer: 1
+    explain: "Dim 0 becomes `len(index) = 3` (repeats count); the 6 columns are kept."
+  - type: mcq
+    prompt: "What is the main difference between `index_select` and `gather`?"
+    choices:
+      - "There is none"
+      - "`index_select` copies whole slices using one 1-D index list; `gather` picks individual elements with an index tensor of x's rank"
+      - "`index_select` returns a view; `gather` returns a copy"
+      - "`gather` only works on dim 0"
+    answer: 1
+    explain: "`index_select(x, dim, idx)` takes a 1-D list and copies entire slices; `gather` replaces one coordinate per element and its output has the index's shape. Both return copies."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(12.).reshape(3, 4)
+      out = torch.index_select(x, 1, torch.tensor([3, 1]))
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        index: {shape: [2], dtype: int64, values: [3, 1]}
+      params: {dim: 1}
+    answer: [3, 2]
+    explain: "Selecting along dim 1 makes that dim `len(index) = 2`; the 3 rows are kept."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = torch.arange(12.).reshape(3, 4)
+      # [[0, 1,  2,  3],
+      #  [4, 5,  6,  7],
+      #  [8, 9, 10, 11]]
+      out = torch.index_select(x, 0, torch.tensor([2, 0, 2]))
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        index: {shape: [3], dtype: int64, values: [2, 0, 2]}
+      params: {dim: 0}
+    index: [1, 2]
+    answer: 2
+    explain: "`out[1]` is row `index[1] = 0` of x, i.e. `[0, 1, 2, 3]`, and its column 2 is **2**."
+  - type: code
+    prompt: "You want rows 0 and 2 of `x` (shape `(3, 4)`). Which line works?"
+    choices:
+      - "`torch.index_select(x, 0, [0, 2])`"
+      - "`torch.index_select(x, 0, torch.tensor([0, 2]))`"
+      - "`torch.index_select(x, 1, torch.tensor([0, 2]))`"
+      - "`torch.index_select(x, 0, torch.tensor([[0], [2]]))`"
+    answer: 1
+    explain: "The index must be a 1-D integer **tensor** (a Python list fails), and rows are dim 0. Dim 1 would select columns; a 2-D index is rejected."

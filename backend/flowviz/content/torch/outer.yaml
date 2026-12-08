@@ -1,0 +1,125 @@
+op: outer
+summary: Multiplies every element of one vector by every element of another, building a full table of products.
+intuition: |
+  The outer product of `a` (length n) and `b` (length m) is a multiplication table: row `i`, column `j` holds
+  `a[i] · b[j]`. Nothing is summed — every pair gets its own cell.
+
+  It's the opposite of the dot product, which multiplies matching pairs and adds them up into one number.
+formula: |
+  $$\text{out}[i, j] = a[i]\, b[j]$$
+shape_rule: |
+  `(n,) ⊗ (m,) → (n, m)`: the two lengths become the two axes, and they don't have to match. Example:
+  `(3,)` and `(4,)` → `(3, 4)`, 12 products.
+worked: |
+  With `a = arange(3)` = `[0, 1, 2]` and `b = arange(4)` = `[0, 1, 2, 3]`, the table is
+  `[[0, 0, 0, 0], [0, 1, 2, 3], [0, 2, 4, 6]]`.
+
+  - **out[2, 3]** = $2 \cdot 3 = 6$.
+  - **out[1, 2]** = $1 \cdot 2 = 2$.
+pitfalls:
+  - "`outer` sums nothing; `dot` sums everything. Both take two vectors."
+  - "Both inputs must be 1-D — flatten them first if needed."
+  - "The same result comes from broadcasting: `a[:, None] * b[None, :]`."
+related: [dot, mul, matmul]
+example:
+  note: A multiplication table from [0, 1, 2] and [0, 1, 2, 3].
+  inputs:
+    a: {shape: [3], init: arange}
+    b: {shape: [4], init: arange}
+  params: {}
+presets:
+  - label: Times table 1–3 × 1–4
+    note: "Explicit values give the familiar table."
+    inputs:
+      a: {shape: [3], values: [1, 2, 3]}
+      b: {shape: [4], values: [1, 2, 3, 4]}
+    params: {}
+  - label: Scale a vector
+    note: "a = [2] makes one row: 2·b."
+    inputs:
+      a: {shape: [1], values: [2]}
+      b: {shape: [4], init: arange}
+    params: {}
+  - label: Ones ⊗ b
+    note: Every row is a copy of b.
+    inputs:
+      a: {shape: [3], init: ones}
+      b: {shape: [4], init: arange}
+    params: {}
+challenges:
+  - prompt: Make an outer product of shape **(2, 5)**.
+    hint: The output shape is (len(a), len(b)).
+    goal: {shape: [2, 5]}
+    solution:
+      inputs:
+        a: {shape: [2], init: arange}
+        b: {shape: [5], init: arange}
+      params: {}
+  - prompt: Produce exactly **[[1, 2, 3], [2, 4, 6]]**.
+    hint: "Rows are multiples of [1, 2, 3]."
+    goal: {values: [1, 2, 3, 2, 4, 6]}
+    solution:
+      inputs:
+        a: {shape: [2], values: [1, 2]}
+        b: {shape: [3], values: [1, 2, 3]}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "How does `torch.outer(a, b)` differ from `torch.dot(a, b)`?"
+    choices:
+      - "They are the same"
+      - "outer keeps every product in a table; dot sums matching pairs into one number"
+      - "outer needs equal lengths; dot doesn't"
+      - "dot returns a matrix"
+    answer: 1
+    explain: "outer: n × m products, no sum. dot: n matching products, summed to a scalar (and needs equal lengths)."
+  - type: mcq
+    prompt: "Which expression equals `torch.outer(a, b)` for 1-D `a`, `b`?"
+    choices:
+      - "`a * b`"
+      - "`a[:, None] * b[None, :]`"
+      - "`a @ b`"
+      - "`a + b`"
+    answer: 1
+    explain: "Turning a into a column and b into a row lets broadcasting build the (n, m) table."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      a = torch.arange(5.)
+      b = torch.arange(2.)
+      out = torch.outer(a, b)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        a: {shape: [5], init: arange}
+        b: {shape: [2], init: arange}
+      params: {}
+    answer: [5, 2]
+    explain: "Rows come from a (5), columns from b (2)."
+  - type: value
+    prompt: |
+      What is `out[2, 1]`?
+      ```python
+      a = torch.tensor([1., 2., 3.])
+      b = torch.tensor([10., 20.])
+      out = torch.outer(a, b)
+      ```
+    setup:
+      inputs:
+        a: {shape: [3], values: [1, 2, 3]}
+        b: {shape: [2], values: [10, 20]}
+      params: {}
+    index: [2, 1]
+    answer: 60
+    explain: "`out[2, 1] = a[2] · b[1] = 3 · 20 = 60`."
+  - type: code
+    prompt: "`a` is `(3,)`, `b` is `(4,)`. Which line raises an error?"
+    choices:
+      - "`torch.outer(a, b)`"
+      - "`a[:, None] * b`"
+      - "`torch.dot(a, b)`"
+      - "`torch.einsum('i,j->ij', a, b)`"
+    answer: 2
+    explain: "`dot` needs equal lengths (3 ≠ 4). The other three all build the (3, 4) outer product."

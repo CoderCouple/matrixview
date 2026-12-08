@@ -1,0 +1,124 @@
+op: dot
+summary: Multiplies two equal-length vectors element by element and adds up the products into a single number.
+intuition: |
+  The dot product lines the two vectors up, multiplies each matching pair and sums everything. It measures how
+  much the vectors "agree": large when they point the same way, zero when they're perpendicular.
+
+  It's also the building block of matrix multiplication — every entry of `a @ b` is a dot product of a row
+  and a column.
+formula: |
+  $$\text{out} = \sum_i a[i]\, b[i]$$
+shape_rule: |
+  `(n,) · (n,) → ()`: both vectors must have the **same length**, and the result is a **scalar** (0-D
+  tensor, shape `()`). Example: `(3,)` and `(3,)` → `()`.
+worked: |
+  With `a = [1, 2, 3]` and `b = [4, 5, 6]`:
+
+  - Products: $1\cdot4 = 4$, $2\cdot5 = 10$, $3\cdot6 = 18$.
+  - **out** = $4 + 10 + 18 = 32$.
+pitfalls:
+  - "`torch.dot` only takes 1-D tensors; for matrices use `@` / `matmul`."
+  - "Lengths must match exactly — `(3,)` and `(4,)` raise an error."
+  - "The result is a 0-D tensor; use `.item()` to get a Python number."
+related: [outer, matmul, einsum]
+example:
+  note: "[1, 2, 3] · [4, 5, 6] = 4 + 10 + 18."
+  inputs:
+    a: {shape: [3], values: [1, 2, 3]}
+    b: {shape: [3], values: [4, 5, 6]}
+  params: {}
+presets:
+  - label: Sum with ones
+    note: "a · ones adds up a: 0+1+2+3 = 6."
+    inputs:
+      a: {shape: [4], init: arange}
+      b: {shape: [4], init: ones}
+    params: {}
+  - label: Perpendicular vectors
+    note: "[1, 0] · [0, 1] = 0."
+    inputs:
+      a: {shape: [2], values: [1, 0]}
+      b: {shape: [2], values: [0, 1]}
+    params: {}
+  - label: Squared length
+    note: "a · a = 3² + 4² = 25."
+    inputs:
+      a: {shape: [2], values: [3, 4]}
+      b: {shape: [2], values: [3, 4]}
+    params: {}
+challenges:
+  - prompt: Use `a = arange(5)` and `b = ones(5)` to get a dot product of **10**.
+    hint: "Dotting with ones just adds the entries: 0+1+2+3+4."
+    goal: {values: [10]}
+    solution:
+      inputs:
+        a: {shape: [5], init: arange}
+        b: {shape: [5], init: ones}
+      params: {}
+  - prompt: Get a dot product of **14** with two length-3 vectors.
+    hint: "1² + 2² + 3² = 14."
+    goal: {values: [14]}
+    solution:
+      inputs:
+        a: {shape: [3], values: [1, 2, 3]}
+        b: {shape: [3], values: [1, 2, 3]}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "What is the dot product of two perpendicular vectors?"
+    choices:
+      - "1"
+      - "0"
+      - "Their lengths multiplied"
+      - "Undefined"
+    answer: 1
+    explain: "Perpendicular means the matching products cancel out, e.g. [1, 0] · [0, 1] = 0."
+  - type: mcq
+    prompt: "How is `torch.dot` related to matrix multiplication?"
+    choices:
+      - "Unrelated"
+      - "Each entry of `A @ B` is a dot product of a row of A and a column of B"
+      - "`dot` is matmul for 3-D tensors"
+      - "`dot` transposes its input"
+    answer: 1
+    explain: "out[i, j] = Σ_k A[i, k] B[k, j] — a dot product of row i and column j."
+  - type: shape
+    prompt: |
+      What is the shape of the result? (Leave the box empty for a scalar `()`.)
+      ```python
+      a = torch.arange(4.)
+      b = torch.ones(4)
+      out = torch.dot(a, b)
+      ```
+    setup:
+      inputs:
+        a: {shape: [4], init: arange}
+        b: {shape: [4], init: ones}
+      params: {}
+    answer: []
+    explain: "The dot product is a single number — a 0-D tensor with shape `()`."
+  - type: value
+    prompt: |
+      What is `out`?
+      ```python
+      a = torch.arange(4.)    # [0, 1, 2, 3]
+      b = torch.ones(4)
+      out = torch.dot(a, b)
+      ```
+    setup:
+      inputs:
+        a: {shape: [4], init: arange}
+        b: {shape: [4], init: ones}
+      params: {}
+    index: []
+    answer: 6
+    explain: "Multiplying by ones keeps a; summing gives 0 + 1 + 2 + 3 = 6."
+  - type: code
+    prompt: "`a` and `b` are both `(5,)`. Which line does NOT compute their dot product?"
+    choices:
+      - "`torch.dot(a, b)`"
+      - "`(a * b).sum()`"
+      - "`a @ b`"
+      - "`torch.outer(a, b)`"
+    answer: 3
+    explain: "`outer` builds the (5, 5) table of all products without summing. The others all give the scalar Σ a[i] b[i]."

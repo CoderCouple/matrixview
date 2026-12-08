@@ -1,0 +1,117 @@
+op: repeat
+summary: Tiles a tensor along each dimension, making real copies in new memory.
+intuition: |
+  `repeat(a, b)` lays copies of the tensor side by side like floor tiles: `a` times down and `b` times
+  across. Unlike `expand`, every copy is stored separately, so the result uses more memory and can be edited
+  freely.
+
+  The arguments are **counts per axis**, not the final shape — that's the classic difference from `expand`.
+formula: |
+  For a 2-D input of shape $(R, C)$ repeated $(a, b)$ times:
+  $$\text{out}[i, j] = x[i \bmod R,\ j \bmod C]$$
+shape_rule: |
+  Each size is multiplied by its repeat count: `(2, 2).repeat(2, 3)` → `(4, 6)`. Giving more counts than axes
+  adds new leading axes: `(2, 2).repeat(2, 1, 1)` → `(2, 2, 2)`. Memory grows by the product of the counts.
+worked: |
+  With `x = arange(4).reshape(2, 2)` = `[[0, 1], [2, 3]]` and `repeats = (2, 3)`, `out` is `(4, 6)`:
+  the 2×2 block appears 2 times down and 3 times across.
+
+  - **out[3, 5]** = `x[3 mod 2, 5 mod 2]` = `x[1, 1]` = 3.
+  - **out[2, 4]** = `x[0, 0]` = 0.
+pitfalls:
+  - "`repeat` takes counts, `expand` takes the target shape: `x.repeat(3, 4)` on a `(3, 1)` gives `(9, 4)`, not `(3, 4)`."
+  - "It always copies — prefer `expand` (or plain broadcasting) when you only need to read the values."
+  - "`torch.repeat_interleave` repeats each element in place (`1,1,2,2`), while `repeat` tiles the whole block (`1,2,1,2`)."
+related: [expand, cat, stack]
+example:
+  note: A 2×2 block tiled twice down and three times across.
+  inputs:
+    x: {shape: [2, 2], init: arange}
+  params: {repeats: [2, 3]}
+presets:
+  - label: Across only (1, 3)
+    note: "(2, 2) → (2, 6)."
+    inputs:
+      x: {shape: [2, 2], init: arange}
+    params: {repeats: [1, 3]}
+  - label: New leading axis (2, 1, 1)
+    note: "(2, 2) → (2, 2, 2): two stacked copies."
+    inputs:
+      x: {shape: [2, 2], init: arange}
+    params: {repeats: [2, 1, 1]}
+  - label: A vector repeated
+    note: "(3,).repeat(2) → (6,): 0 1 2 0 1 2."
+    inputs:
+      x: {shape: [3], init: arange}
+    params: {repeats: [2]}
+challenges:
+  - prompt: Tile the `(2, 2)` input into shape **(2, 6)**.
+    hint: Keep the rows, triple the columns.
+    goal: {shape: [2, 6]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], init: arange}
+      params: {repeats: [1, 3]}
+  - prompt: Make **two stacked copies** of the `(2, 2)` input — shape **(2, 2, 2)**.
+    hint: An extra leading count adds a new axis.
+    goal: {shape: [2, 2, 2]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], init: arange}
+      params: {repeats: [2, 1, 1]}
+quiz:
+  - type: mcq
+    prompt: "What is the key memory difference between `repeat` and `expand`?"
+    choices:
+      - "None"
+      - "`repeat` copies the data; `expand` is a view that reuses it"
+      - "`expand` copies; `repeat` is a view"
+      - "Both copy"
+    answer: 1
+    explain: "`repeat` writes every tile to new memory; `expand` uses a zero stride to re-read the same values."
+  - type: mcq
+    prompt: "`x = torch.tensor([1, 2])`. What is `x.repeat(2)`?"
+    choices:
+      - "`[1, 1, 2, 2]`"
+      - "`[1, 2, 1, 2]`"
+      - "`[[1, 2], [1, 2]]`"
+      - "`[2, 4]`"
+    answer: 1
+    explain: "`repeat` tiles the whole tensor. `repeat_interleave(2)` would give `[1, 1, 2, 2]`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(6.).reshape(2, 3)
+      out = x.repeat(2, 2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+      params: {repeats: [2, 2]}
+    answer: [4, 6]
+    explain: "Each size is multiplied by its count: $2 \\cdot 2 = 4$ rows, $3 \\cdot 2 = 6$ columns."
+  - type: value
+    prompt: |
+      What is `out[4]`?
+      ```python
+      x = torch.arange(3.)      # [0, 1, 2]
+      out = x.repeat(2)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3], init: arange}
+      params: {repeats: [2]}
+    index: [4]
+    answer: 1
+    explain: "`out = [0, 1, 2, 0, 1, 2]`; position 4 is `x[4 mod 3] = x[1] = 1`."
+  - type: code
+    prompt: "`col` has shape `(3, 1)`. Which line gives shape `(3, 4)` with real copies?"
+    choices:
+      - "`col.repeat(3, 4)`"
+      - "`col.repeat(1, 4)`"
+      - "`col.expand(3, 4)`"
+      - "`col.repeat(4)`"
+    answer: 1
+    explain: "Counts per axis: keep 3 rows (1×), tile the single column 4×. `repeat(3, 4)` gives `(9, 4)`; `expand` doesn't copy."

@@ -1,0 +1,128 @@
+op: einsum
+summary: Describes a tensor operation with index letters — letters kept in the output survive, letters that vanish are summed over.
+intuition: |
+  `torch.einsum("ij,jk->ik", a, b)` reads like the math: `a` is indexed by `i, j`, `b` by `j, k`, and the
+  output by `i, k`. Every letter that appears on the **left but not on the right** (here `j`) is summed away.
+  Letters on the right survive as output axes.
+
+  With that one rule you can write matrix products, transposes, traces, dot and outer products, batched
+  products and more — the equation *is* the documentation.
+formula: |
+  For `"ij,jk->ik"`:
+  $$\text{out}[i, k] = \sum_j a[i, j]\, b[j, k]$$
+shape_rule: |
+  Each letter is one size: a letter used twice must have the same size in both places. The output shape is
+  the sizes of the right-hand letters in order. `"ij,jk->ik"` with `(2, 3)` and `(3, 2)` → `(2, 2)` (j = 3
+  summed away); `"ij,kj->ik"` with `(2, 3)` and `(4, 3)` → `(2, 4)`; `"ij,ij->ij"` keeps everything (no sum).
+worked: |
+  With `a = arange(6).reshape(2, 3)` and `b = ones(3, 2)` and `"ij,jk->ik"`:
+
+  - Each output entry sums row `i` of `a` (b is all ones).
+  - **out[1, 0]** = $3 + 4 + 5 = 12$; **out[0, 1]** = $0 + 1 + 2 = 3$.
+pitfalls:
+  - "A letter that disappears from the output is SUMMED — `'ij->i'` is a row sum, not a selection."
+  - "Repeated letters must have equal sizes: `'ij,jk->ik'` needs a's second size to equal b's first."
+  - "Spaces are fine, but the arrow `->` sets the output order: `'ij->ji'` is a transpose."
+related: [matmul, dot, outer]
+example:
+  note: "'ij,jk->ik' is matrix multiplication; j is summed away."
+  inputs:
+    a: {shape: [2, 3], init: arange}
+    b: {shape: [3, 2], init: ones}
+  params: {equation: "ij,jk->ik"}
+presets:
+  - label: Elementwise product 'ij,ij->ij'
+    note: Nothing disappears, so nothing is summed.
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [2, 3], init: arange}
+    params: {equation: "ij,ij->ij"}
+  - label: a @ bᵀ with 'ij,kj->ik'
+    note: Shared j is summed; b is read with its axes swapped.
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [4, 3], init: ones}
+    params: {equation: "ij,kj->ik"}
+  - label: Row-wise dot 'ij,ij->i'
+    note: Multiply matching entries, sum each row.
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [2, 3], init: ones}
+    params: {equation: "ij,ij->i"}
+challenges:
+  - prompt: With `a (2, 3)` and `b (4, 3)`, write an equation that gives shape **(2, 4)**.
+    hint: The shared letter must be each tensor's second axis.
+    goal: {shape: [2, 4]}
+    solution:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [4, 3], init: ones}
+      params: {equation: "ij,kj->ik"}
+  - prompt: Square every entry of a `(2, 2)` arange using einsum — output **[[0, 1], [4, 9]]**.
+    hint: Pass the same values twice and keep every letter.
+    goal: {values: [0, 1, 4, 9]}
+    solution:
+      inputs:
+        a: {shape: [2, 2], init: arange}
+        b: {shape: [2, 2], init: arange}
+      params: {equation: "ij,ij->ij"}
+quiz:
+  - type: mcq
+    prompt: "In `'ij,jk->ik'`, what happens to `j`?"
+    choices:
+      - "It becomes an output axis"
+      - "It is summed over, because it's missing on the right"
+      - "It must equal i"
+      - "It is ignored"
+    answer: 1
+    explain: "Letters that appear on the left but not in the output are summed — here that's the shared inner index."
+  - type: mcq
+    prompt: "Which equation computes the dot product of two vectors?"
+    choices:
+      - "`'i,j->ij'`"
+      - "`'i,i->i'`"
+      - "`'i,i->'`"
+      - "`'i,j->'`"
+    answer: 2
+    explain: "Same letter (matching entries multiplied) and nothing on the right (everything summed) → a scalar. `'i,j->ij'` is the outer product."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      a = torch.arange(6.).reshape(2, 3)
+      b = torch.ones(4, 3)
+      out = torch.einsum('ij,kj->ik', a, b)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [4, 3], init: ones}
+      params: {equation: "ij,kj->ik"}
+    answer: [2, 4]
+    explain: "i = 2 and k = 4 survive; j = 3 is summed away."
+  - type: value
+    prompt: |
+      What is `out[1]`?
+      ```python
+      a = torch.arange(6.).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
+      b = torch.ones(2, 3)
+      out = torch.einsum('ij,ij->i', a, b)
+      ```
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [2, 3], init: ones}
+      params: {equation: "ij,ij->i"}
+    index: [1]
+    answer: 12
+    explain: "j is summed for each row: row 1 is 3 + 4 + 5 = 12."
+  - type: code
+    prompt: "`a` is `(2, 3)` and `b` is `(3, 4)`. Which einsum is the same as `a @ b`?"
+    choices:
+      - "`torch.einsum('ij,jk->ik', a, b)`"
+      - "`torch.einsum('ij,kj->ik', a, b)`"
+      - "`torch.einsum('ij,jk->ijk', a, b)`"
+      - "`torch.einsum('ij,jk->jk', a, b)`"
+    answer: 0
+    explain: "Sum over the shared inner index j, keep i and k. Keeping j (`->ijk`) skips the sum; `kj` doesn't match b's layout."

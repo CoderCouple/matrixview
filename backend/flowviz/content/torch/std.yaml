@@ -1,0 +1,123 @@
+op: std
+summary: Measures how spread out the values are along a dimension (unbiased standard deviation), removing that dimension.
+intuition: |
+  The standard deviation answers "how far, typically, are the values from their mean?". For each slice along
+  `dim` it computes the mean, measures every value's distance from it, squares and averages those distances
+  (the **variance**), then takes the square root to get back to the original units.
+
+  `torch.std` is **unbiased** by default: it divides the squared distances by $n - 1$ instead of $n$
+  (Bessel's correction), which matters for small slices.
+formula: |
+  For `dim=1` with $n$ = size of dim 1 and $\bar{x}_i$ the row mean:
+  $$\text{out}[i] = \sqrt{\frac{1}{n-1} \sum_{j} \left(x[i, j] - \bar{x}_i\right)^2}$$
+shape_rule: |
+  Remove the reduced dimension: `(2, 3)` with `dim=1` → `(2,)`.
+
+  Each output is computed from one slice of size $n$, and $n - 1$ appears in the divisor.
+worked: |
+  With `x = [[2, 4, 6], [1, 4, 7]]` and `dim=1` ($n = 3$):
+
+  Row 0: mean $= 4$; deviations $-2, 0, 2$; squares $4, 0, 4$; sum $8$; $8 / (3 - 1) = 4$; $\sqrt{4} = 2$
+
+  Row 1: mean $= 4$; deviations $-3, 0, 3$; squares $9, 0, 9$; sum $18$; $18 / 2 = 9$; $\sqrt{9} = 3$
+
+  So `torch.std(x, dim=1)` is `[2, 3]`.
+pitfalls:
+  - "`torch.std` is **unbiased** (divides by n − 1). Pass `correction=0` (older: `unbiased=False`) for the population std that divides by n — e.g. what `layer_norm` uses."
+  - "The std of a single value is NaN under the unbiased formula (division by 0)."
+  - "std needs a floating-point tensor."
+  - "The named `dim` disappears: `dim=1` gives one std per row."
+related: [mean, norm, layer_norm]
+example:
+  note: Two rows with mean 4 — row 1 is more spread out, so its std is larger.
+  inputs:
+    x: {shape: [2, 3], values: [[2, 4, 6], [1, 4, 7]]}
+  params: {dim: 1}
+presets:
+  - label: Column std (dim=0)
+    note: Spread of each column across the two rows.
+    inputs:
+      x: {shape: [2, 3], values: [[2, 4, 6], [1, 4, 7]]}
+    params: {dim: 0}
+  - label: No spread
+    note: "Equal values → std 0."
+    inputs:
+      x: {shape: [2, 4], init: ones}
+    params: {dim: 1}
+  - label: Random normal rows
+    note: Standard-normal values have std close to 1 (noisy for only 4 values).
+    inputs:
+      x: {shape: [3, 4], init: randn}
+    params: {dim: 1}
+challenges:
+  - prompt: "Produce the output `[2, 3]`."
+    hint: "Use the example matrix along its rows."
+    goal: {shape: [2], values: [2, 3]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[2, 4, 6], [1, 4, 7]]}
+      params: {dim: 1}
+  - prompt: Make every output exactly 0 using a `(3, 4)` input.
+    hint: "No spread means equal values in every row."
+    goal: {shape: [3], values: [0, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: ones}
+      params: {dim: 1}
+quiz:
+  - type: mcq
+    prompt: "By default, what does `torch.std` divide the sum of squared deviations by (n values)?"
+    choices:
+      - "$n$"
+      - "$n - 1$"
+      - "$n + 1$"
+      - "$\\sqrt{n}$"
+    answer: 1
+    explain: "`torch.std` is unbiased by default (Bessel's correction) and divides by $n - 1$. Use `correction=0` for division by $n$."
+  - type: mcq
+    prompt: "All values in a row are equal. What is that row's standard deviation?"
+    choices:
+      - "1"
+      - "The value itself"
+      - "0"
+      - "NaN"
+    answer: 2
+    explain: "Every deviation from the mean is 0, so the variance and the std are 0."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.randn(4, 5, 6)
+      out = torch.std(x, dim=1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [4, 5, 6], init: randn}
+      params: {dim: 1}
+    answer: [4, 6]
+    explain: "Dim 1 (size 5) is reduced away, leaving `(4, 6)`."
+  - type: value
+    prompt: |
+      What is `out[0]`?
+      ```python
+      x = torch.tensor([[2., 4., 6.],
+                        [1., 4., 7.]])
+      out = torch.std(x, dim=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[2, 4, 6], [1, 4, 7]]}
+      params: {dim: 1}
+    index: [0]
+    answer: 2
+    explain: "Mean 4, deviations $-2, 0, 2$, squares sum to 8, divided by $n - 1 = 2$ gives 4, and $\\sqrt{4} = 2$."
+  - type: code
+    prompt: "You need the **population** standard deviation of each row of `x` (divide by n, like LayerNorm). Which line?"
+    choices:
+      - "`x.std(dim=1)`"
+      - "`x.std(dim=1, correction=0)`"
+      - "`x.var(dim=1)`"
+      - "`x.std(dim=0, correction=0)`"
+    answer: 1
+    explain: "`correction=0` switches off Bessel's correction so the divisor is n. Plain `std` divides by n − 1; `var` is the square of the std; `dim=0` works per column."

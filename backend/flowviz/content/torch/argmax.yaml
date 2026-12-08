@@ -1,0 +1,124 @@
+op: argmax
+summary: Returns the position (index) of the largest value along a dimension.
+intuition: |
+  `argmax` asks the same question as `max` — "who is biggest?" — but answers with **where** the winner is,
+  not what its value was. With `dim=1` on a matrix you get, for every row, the column number of its largest
+  entry.
+
+  That's exactly how a classifier turns scores into a prediction: the predicted class is the argmax of the
+  logits. The reduced dimension disappears and the result is an integer (`int64`) tensor.
+formula: |
+  For `dim=1`:
+  $$\text{out}[i] = \arg\max_{j}\, x[i, j]$$
+  i.e. the $j$ for which $x[i, j]$ is largest.
+shape_rule: |
+  Remove the reduced dimension: `(2, 4)` with `dim=1` → `(2,)`, dtype `int64`.
+
+  The values in the output are positions along `dim`, so they range from 0 to (size of dim) − 1.
+worked: |
+  With `x = [[3, 7, 2, 5], [6, 1, 8, 4]]` and `dim=1`:
+
+  Row 0: the largest is 7, at column **1**
+
+  Row 1: the largest is 8, at column **2**
+
+  So `torch.argmax(x, dim=1)` is `[1, 2]` — positions, not the values 7 and 8.
+pitfalls:
+  - "argmax returns **indices**, not values — use `max` (or `x.gather`) if you need the values."
+  - "Without `dim`, argmax returns the index into the **flattened** tensor."
+  - "argmax isn't differentiable; train on logits/softmax and use argmax only for predictions."
+  - "Ties: PyTorch doesn't guarantee which of several equal maxima you get."
+related: [max, topk, sort, softmax]
+example:
+  note: The column of each row's maximum — distinct values, no ties.
+  inputs:
+    x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+  params: {dim: 1}
+presets:
+  - label: Which row wins each column (dim=0)
+    note: Positions along dim 0 — row numbers.
+    inputs:
+      x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+    params: {dim: 0}
+  - label: Increasing rows
+    note: "arange: the last column wins every row."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {dim: 1}
+  - label: Random integers
+    note: A (3, 4) matrix of small random integers.
+    inputs:
+      x: {shape: [3, 4], init: randint}
+    params: {dim: 1}
+challenges:
+  - prompt: Get the output `[3, 3, 3]` from a `(3, 4)` input.
+    hint: "Make the last column the biggest in every row."
+    goal: {shape: [3], values: [3, 3, 3]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {dim: 1}
+  - prompt: "Get the output `[0, 2]` from a `(2, 3)` input of your choice."
+    hint: "Row 0's biggest value at column 0, row 1's at column 2."
+    goal: {shape: [2], values: [0, 2]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[9, 1, 2], [0, 4, 7]]}
+      params: {dim: 1}
+quiz:
+  - type: mcq
+    prompt: "What does `torch.argmax(torch.tensor([10., 50., 30.]))` return?"
+    choices:
+      - "`tensor(50.)`"
+      - "`tensor(1)`"
+      - "`tensor(2)`"
+      - "`tensor([0., 1., 0.])`"
+    answer: 1
+    explain: "The largest value, 50, is at position **1**. argmax returns the index, not the value."
+  - type: mcq
+    prompt: "For `x` of shape `(3, 4)`, what does `torch.argmax(x)` (no `dim`) return?"
+    choices:
+      - "One index per row, shape `(3,)`"
+      - "A single index into the flattened tensor (0 … 11)"
+      - "A (row, column) pair"
+      - "One index per column, shape `(4,)`"
+    answer: 1
+    explain: "Without `dim`, argmax looks at all 12 values as if flattened and returns one flat index. Use `dim=` to get per-row or per-column positions."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(24.).reshape(2, 3, 4)
+      out = torch.argmax(x, dim=2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {dim: 2}
+    answer: [2, 3]
+    explain: "Dim 2 (size 4) is reduced away, leaving one index per `(i, j)` position: `(2, 3)`."
+  - type: value
+    prompt: |
+      What is `out[0]`?
+      ```python
+      x = torch.tensor([[3., 7., 2., 5.],
+                        [6., 1., 8., 4.]])
+      out = torch.argmax(x, dim=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+      params: {dim: 1}
+    index: [0]
+    answer: 1
+    explain: "Row 0 is `[3, 7, 2, 5]`; its largest value 7 is at column **1**."
+  - type: code
+    prompt: "`probs` has shape `(32, 10)` (softmax over classes). Which line gives each sample's predicted class?"
+    choices:
+      - "`probs.argmax(dim=0)`"
+      - "`probs.argmax(dim=1)`"
+      - "`probs.max(dim=1).values`"
+      - "`probs.argmax()`"
+    answer: 1
+    explain: "Classes run along dim 1, so the argmax over `dim=1` gives one class index per sample. `.values` would give probabilities, `argmax()` one flat index for the whole batch."

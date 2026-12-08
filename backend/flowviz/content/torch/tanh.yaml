@@ -1,0 +1,122 @@
+op: tanh
+summary: Squashes every value into the range (−1, 1) with the hyperbolic tangent curve, element by element.
+intuition: |
+  `tanh` is sigmoid's **zero-centred** cousin: it is S-shaped too, but its outputs run from −1 to 1 and an
+  input of 0 stays at 0. Small inputs pass through almost unchanged (tanh(x) ≈ x near 0), while large inputs
+  are flattened towards ±1.
+
+  It works element by element, so the shape is always preserved, and it is **odd**: tanh(−x) = −tanh(x), so
+  negatives and positives are treated symmetrically.
+formula: |
+  $$\text{out}[i, j] = \tanh(x[i, j]) = \frac{e^{x[i, j]} - e^{-x[i, j]}}{e^{x[i, j]} + e^{-x[i, j]}}$$
+  It is a rescaled sigmoid: $\tanh(x) = 2\sigma(2x) - 1$.
+shape_rule: |
+  Elementwise — `(2, 3)` → `(2, 3)`. Same shape; values squashed into $(-1, 1)$.
+worked: |
+  With `x = [[-2, -1, 0], [0.5, 1, 2]]`:
+
+  **out[0, 2]** = $\tanh(0) = 0$
+
+  **out[1, 1]** = $\frac{e - e^{-1}}{e + e^{-1}} = \frac{2.350}{3.086} \approx 0.762$
+
+  **out[0, 1]** = $-\tanh(1) \approx -0.762$ (odd symmetry)
+
+  And `tanh(2) ≈ 0.964` — already close to the ceiling of 1.
+pitfalls:
+  - "tanh ranges over (−1, 1), not (0, 1) — don't read its outputs as probabilities."
+  - "Like sigmoid, it saturates for large |x| and gradients vanish there."
+  - "`tanh(x) ≈ x` only near 0; at x = 1 it is already 0.76."
+related: [sigmoid, relu, softmax]
+example:
+  note: A (2, 3) matrix from −2 to 2 — squashed into (−1, 1), with 0 staying 0.
+  inputs:
+    x: {shape: [2, 3], values: [[-2, -1, 0], [0.5, 1, 2]]}
+  params: {}
+presets:
+  - label: Random normal values
+    note: Outputs spread across (−1, 1), centred on 0.
+    inputs:
+      x: {shape: [3, 4], init: randn}
+    params: {}
+  - label: Odd symmetry
+    note: "tanh(−x) = −tanh(x): mirror pairs cancel."
+    inputs:
+      x: {shape: [5], values: [-2, -1, 0, 1, 2]}
+    params: {}
+  - label: Saturation
+    note: "0 … 11: everything past ~3 is ≈ 1."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {}
+challenges:
+  - prompt: Make every output exactly 0 with a `(3,)` input.
+    hint: "tanh(0) = 0."
+    goal: {shape: [3], values: [0, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [3], init: zeros}
+      params: {}
+  - prompt: Get an output of shape `(2, 5)`.
+    hint: "tanh keeps the input's shape."
+    goal: {shape: [2, 5]}
+    solution:
+      inputs:
+        x: {shape: [2, 5], init: randn}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "What is `torch.tanh(torch.tensor(0.))`?"
+    choices:
+      - "`0.5`"
+      - "`0`"
+      - "`1`"
+      - "`-1`"
+    answer: 1
+    explain: "tanh is zero-centred: $\\tanh(0) = 0$. (It's `sigmoid` that gives 0.5 at 0.)"
+  - type: mcq
+    prompt: "Which statement about `tanh` vs `sigmoid` is true?"
+    choices:
+      - "tanh outputs lie in (0, 1)"
+      - "tanh is centred on 0 and ranges over (−1, 1)"
+      - "tanh changes the tensor's shape"
+      - "tanh outputs sum to 1 along the last dim"
+    answer: 1
+    explain: "Both are S-shaped and elementwise, but tanh is centred on 0 with range (−1, 1); sigmoid's range is (0, 1). Neither normalises a row — that's softmax."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.randn(4, 1)
+      out = torch.tanh(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [4, 1], init: randn}
+      params: {}
+    answer: [4, 1]
+    explain: "Elementwise ops keep the shape, including size-1 axes."
+  - type: value
+    prompt: |
+      What is `out[0, 2]`?
+      ```python
+      x = torch.tensor([[-2., -1., 0.],
+                        [0.5, 1., 2.]])
+      out = torch.tanh(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[-2, -1, 0], [0.5, 1, 2]]}
+      params: {}
+    index: [0, 2]
+    answer: 0
+    explain: "`x[0, 2]` is 0 and $\\tanh(0) = \\frac{e^0 - e^0}{e^0 + e^0} = 0$."
+  - type: code
+    prompt: "Which expression equals `torch.tanh(x)`?"
+    choices:
+      - "`2 * torch.sigmoid(2 * x) - 1`"
+      - "`torch.sigmoid(x) - 0.5`"
+      - "`torch.sigmoid(2 * x)`"
+      - "`x.clamp(-1, 1)`"
+    answer: 0
+    explain: "$\\tanh(x) = 2\\sigma(2x) - 1$: stretch the sigmoid's input, then map (0, 1) to (−1, 1). Clamping cuts values off instead of squashing them smoothly."

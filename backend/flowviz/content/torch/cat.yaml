@@ -1,0 +1,127 @@
+op: cat
+summary: Joins tensors end to end along an existing dimension, so that dimension's sizes add up.
+intuition: |
+  `torch.cat([a, b], dim)` glues `b` onto the end of `a` along one axis. With `dim=0` the rows of `b` go
+  under the rows of `a`; with `dim=1` its columns go to the right.
+
+  No new axis is created — that's the difference from `stack`. Every other axis must already match so the
+  pieces line up edge to edge.
+formula: |
+  For `dim = 0` with `a` having $R$ rows:
+  $$\text{out}[i, j] = \begin{cases} a[i, j] & i < R \\ b[i - R, j] & i \ge R \end{cases}$$
+shape_rule: |
+  Sizes **add** along `dim`; all other sizes must be equal. `(2, 3)` + `(2, 3)` with `dim=0` → `(4, 3)`,
+  with `dim=1` → `(2, 6)`. `(2, 3)` + `(4, 3)` with `dim=0` → `(6, 3)`. The result is new memory.
+worked: |
+  With `a = arange(6).reshape(2, 3)` = `[[0, 1, 2], [3, 4, 5]]`, `b = ones(2, 3)` and `dim=0`, the result is
+  `(4, 3)`: a's two rows, then b's two rows of ones.
+
+  - **out[1, 2]** = `a[1, 2]` = 5.
+  - **out[3, 1]** = `b[3 − 2, 1]` = `b[1, 1]` = 1.
+pitfalls:
+  - "`cat` joins along an EXISTING axis; `stack` creates a NEW one. Two `(2, 3)`s: cat → `(4, 3)`, stack → `(2, 2, 3)`."
+  - "All other axes must match exactly: `(2, 3)` and `(2, 4)` can't be joined with `dim=0`."
+  - "Calling `cat` inside a loop to grow a tensor is quadratic — collect pieces in a list and `cat` once."
+related: [stack, chunk, repeat]
+example:
+  note: Two (2, 3) blocks — an arange and ones — joined top to bottom.
+  inputs:
+    a: {shape: [2, 3], init: arange}
+    b: {shape: [2, 3], init: ones}
+  params: {dim: 0}
+presets:
+  - label: Side by side (dim=1)
+    note: "(2, 3) + (2, 3) → (2, 6)."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [2, 3], init: ones}
+    params: {dim: 1}
+  - label: Different row counts
+    note: "(2, 3) + (1, 3) → (3, 3): only the joined axis may differ."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [1, 3], init: ones}
+    params: {dim: 0}
+  - label: Vectors
+    note: "(3,) + (2,) → (5,)."
+    inputs:
+      a: {shape: [3], init: arange}
+      b: {shape: [2], init: ones}
+    params: {dim: 0}
+challenges:
+  - prompt: Join the two `(2, 3)` inputs into shape **(2, 6)**.
+    hint: Put them side by side — the column axis grows.
+    goal: {shape: [2, 6]}
+    solution:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [2, 3], init: ones}
+      params: {dim: 1}
+  - prompt: Join a `(2, 3)` and a `(2, 2)` into shape **(2, 5)**.
+    hint: "3 + 2 = 5 along the columns; the 2 rows already match."
+    goal: {shape: [2, 5]}
+    solution:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [2, 2], init: ones}
+      params: {dim: 1}
+quiz:
+  - type: mcq
+    prompt: "`a` and `b` are both `(2, 3)`. What is the shape of `torch.cat([a, b], dim=0)`?"
+    choices:
+      - "`(2, 2, 3)`"
+      - "`(4, 3)`"
+      - "`(2, 6)`"
+      - "`(4, 6)`"
+    answer: 1
+    explain: "`cat` adds sizes along the joined axis: 2 + 2 = 4 rows. `(2, 2, 3)` is what `stack` would give."
+  - type: mcq
+    prompt: "Which pair can NOT be joined with `torch.cat(..., dim=0)`?"
+    choices:
+      - "`(2, 3)` and `(5, 3)`"
+      - "`(1, 4)` and `(1, 4)`"
+      - "`(2, 3)` and `(2, 4)`"
+      - "`(3,)` and `(7,)`"
+    answer: 2
+    explain: "Joining rows requires the same number of columns; 3 ≠ 4."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      a = torch.arange(6.).reshape(2, 3)
+      b = torch.ones(4, 3)
+      out = torch.cat([a, b], dim=0)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [4, 3], init: ones}
+      params: {dim: 0}
+    answer: [6, 3]
+    explain: "Rows add: 2 + 4 = 6; columns (3) already match."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      a = torch.arange(6.).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
+      b = torch.ones(2, 3)
+      out = torch.cat([a, b], dim=1)
+      ```
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [2, 3], init: ones}
+      params: {dim: 1}
+    index: [1, 2]
+    answer: 5
+    explain: "With `dim=1`, columns 0–2 come from `a` and 3–5 from `b`; `out[1, 2] = a[1, 2] = 5`."
+  - type: code
+    prompt: "You have a list `rows` of 10 tensors, each `(3,)`. Which line makes a `(30,)` tensor?"
+    choices:
+      - "`torch.stack(rows)`"
+      - "`torch.cat(rows)`"
+      - "`torch.stack(rows, dim=1)`"
+      - "`torch.cat(rows, dim=1)`"
+    answer: 1
+    explain: "`cat` along dim 0 joins them end to end: 10 · 3 = 30. `stack` would give `(10, 3)`; there's no dim 1 for 1-D tensors."

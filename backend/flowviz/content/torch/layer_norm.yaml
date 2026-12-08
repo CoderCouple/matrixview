@@ -1,0 +1,123 @@
+op: layer_norm
+summary: Rescales each sample's values to mean 0 and standard deviation 1 over the last dimensions.
+intuition: |
+  Layer normalization looks at one row (one sample's features) at a time: it subtracts the row's mean, then
+  divides by the row's standard deviation. Every row comes out centered at 0 with spread 1, whatever its
+  original scale.
+
+  That keeps activations in a stable range inside deep networks (transformers use it everywhere). Note it
+  normalizes **within** a sample — unlike batch norm, which normalizes across the batch.
+formula: |
+  Over the normalized group (here the last dim):
+  $$\text{out}[i, j] = \frac{x[i, j] - \mu_i}{\sqrt{\sigma_i^2 + \varepsilon}}, \quad
+  \mu_i = \tfrac{1}{n}\sum_j x[i, j], \quad \sigma_i^2 = \tfrac{1}{n}\sum_j (x[i, j] - \mu_i)^2$$
+  ($\varepsilon = 10^{-5}$; the variance is the population one, dividing by $n$).
+shape_rule: |
+  The shape is **unchanged**: `(2, 4)` stays `(2, 4)`. `n` says how many trailing axes form one group:
+  `n = 1` normalizes each row; `n = 2` on `(2, 3, 4)` normalizes each `(3, 4)` block. Learnable scale and shift
+  (gamma, beta) are omitted here.
+worked: |
+  With `x = [[1, 2, 3, 4], [2, 4, 6, 8]]` and `n = 1`:
+
+  - Row 0: mean $2.5$, variance $\tfrac{2.25 + 0.25 + 0.25 + 2.25}{4} = 1.25$, std ≈ $1.118$ → ≈ `[-1.342, -0.447, 0.447, 1.342]`.
+  - Row 1 is row 0 scaled by 2, and normalizes to **the same values** — layer norm removes scale.
+pitfalls:
+  - "It normalizes over the LAST dims of each sample, not over the batch (that's batch norm)."
+  - "The variance divides by n (biased), unlike `torch.std`'s default n − 1."
+  - "A row of identical values has variance 0; ε stops the division by zero and the output is 0."
+  - "nn.LayerNorm adds learnable gamma/beta afterwards; F.layer_norm without weights does not."
+related: [mean, std, softmax]
+example:
+  note: Two rows with different scales normalize to the same pattern.
+  inputs:
+    x:
+      shape: [2, 4]
+      values: [[1, 2, 3, 4], [2, 4, 6, 8]]
+  params: {n: 1}
+presets:
+  - label: Random rows
+    note: Each row ends up with mean 0 and std 1.
+    inputs:
+      x: {shape: [2, 4], init: randn}
+    params: {n: 1}
+  - label: Two values
+    note: "[1, 3] → [-1, 1]: mean 2, std 1."
+    inputs:
+      x: {shape: [1, 2], values: [[1, 3]]}
+    params: {n: 1}
+  - label: Normalize a block (n=2)
+    note: Each (2, 3) block of a (2, 2, 3) tensor is normalized together.
+    inputs:
+      x: {shape: [2, 2, 3], init: arange}
+    params: {n: 2}
+challenges:
+  - prompt: Normalize each **(3, 4)** block of a `(2, 3, 4)` tensor together.
+    hint: The group is the last two axes.
+    goal: {shape: [2, 3, 4]}
+    solution:
+      inputs:
+        x: {shape: [2, 3, 4], init: randn}
+      params: {n: 2}
+  - prompt: Make every output exactly **0** for a `(1, 4)` input.
+    hint: What happens when a row has no spread at all?
+    goal: {values: [0, 0, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [1, 4], init: ones}
+      params: {n: 1}
+quiz:
+  - type: mcq
+    prompt: "Layer norm on a `(batch, features)` tensor normalizes over…"
+    choices:
+      - "The batch axis, for each feature"
+      - "The feature axis, for each sample"
+      - "Every value together"
+      - "Nothing — it only scales"
+    answer: 1
+    explain: "Each sample (row) gets its own mean and std; that's what makes it independent of batch size."
+  - type: mcq
+    prompt: "`x` row is `[2, 4, 6, 8]` and another row is `[1, 2, 3, 4]`. After layer norm (n=1)…"
+    choices:
+      - "The first row's outputs are twice as large"
+      - "Both rows give the same outputs"
+      - "The first row's outputs are shifted by 1"
+      - "Both rows become all zeros"
+    answer: 1
+    explain: "Scaling a row scales its mean and std by the same factor, so the normalized values are identical."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.randn(2, 3, 4)
+      out = F.layer_norm(x, x.shape[-2:])
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: randn}
+      params: {n: 2}
+    answer: [2, 3, 4]
+    explain: "Normalization never changes the shape; `n=2` only decides which values share a mean and std."
+  - type: value
+    prompt: |
+      What is `out[0, 1]` (to 2 decimals)?
+      ```python
+      x = torch.tensor([[1., 3.]])
+      out = F.layer_norm(x, x.shape[-1:])
+      ```
+    setup:
+      inputs:
+        x: {shape: [1, 2], values: [[1, 3]]}
+      params: {n: 1}
+    index: [0, 1]
+    answer: 1
+    explain: "Mean 2, variance $\\frac{1 + 1}{2} = 1$, std 1 → $(3 - 2)/1 = 1$ (ε makes it 0.999995)."
+  - type: code
+    prompt: "`h` is `(batch, seq, d)`. Which line normalizes each token's d features?"
+    choices:
+      - "`F.layer_norm(h, h.shape[-1:])`"
+      - "`F.layer_norm(h, h.shape)`"
+      - "`(h - h.mean()) / h.std()`"
+      - "`F.layer_norm(h, h.shape[:1])`"
+    answer: 0
+    explain: "The normalized shape is the trailing `(d,)`, so each token's features get their own mean and std. Using the full shape normalizes everything together."

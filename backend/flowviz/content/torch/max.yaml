@@ -1,0 +1,123 @@
+op: max
+summary: Finds the largest value along a dimension and returns both the values and their positions (indices).
+intuition: |
+  `torch.max(x, dim)` runs a **competition** along `dim`: within each slice, the biggest value wins. It
+  returns **two** tensors — `values` (the winners) and `indices` (where each winner sat along `dim`).
+
+  The competed dimension disappears from the shape, just like `sum`. Called with no `dim`, `torch.max(x)`
+  returns only the single largest value of the whole tensor.
+formula: |
+  For `dim=1`:
+  $$\text{values}[i] = \max_{j}\, x[i, j], \qquad \text{indices}[i] = \arg\max_{j}\, x[i, j]$$
+shape_rule: |
+  Both outputs drop the reduced dimension: `(2, 4)` with `dim=1` → `values (2,)` and `indices (2,)`.
+
+  `indices` is `int64` — positions along `dim`, not values.
+worked: |
+  With `x = [[3, 7, 2, 5], [6, 1, 8, 4]]` and `dim=1`:
+
+  Row 0: 3 vs 7 → 7, 2 vs 5 → 5, then 7 vs 5 → **7** at column 1
+
+  Row 1: 6 vs 1 → 6, 8 vs 4 → 8, then 6 vs 8 → **8** at column 2
+
+  So `values = [7, 8]` and `indices = [1, 2]`.
+pitfalls:
+  - "With a `dim`, `torch.max` returns a **pair** `(values, indices)` — `torch.max(x, dim=1) + 1` fails; unpack it or use `.values`."
+  - "Without `dim` it returns one value only (no indices) — and `torch.max(a, b)` with two tensors is the **elementwise** maximum."
+  - "On ties PyTorch doesn't promise which index you get; don't rely on it."
+  - "`indices` are positions along `dim` (e.g. column numbers), not flat indices into the tensor."
+related: [argmax, topk, sort, sum]
+example:
+  note: Find each row's maximum and where it is — distinct values, no ties.
+  inputs:
+    x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+  params: {dim: 1}
+presets:
+  - label: Column maxima (dim=0)
+    note: The winner of each column, and which row it came from.
+    inputs:
+      x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+    params: {dim: 0}
+  - label: Random integers
+    note: A (3, 4) matrix of small random integers.
+    inputs:
+      x: {shape: [3, 4], init: randint}
+    params: {dim: 1}
+  - label: Increasing rows
+    note: "arange: the last column always wins → indices are all 3."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {dim: 1}
+challenges:
+  - prompt: Make the **values** output `[3, 7, 11]` using a `(3, 4)` input.
+    hint: "In arange, the biggest entry of each row is its last one."
+    goal: {output: o0, shape: [3], values: [3, 7, 11]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {dim: 1}
+  - prompt: Make the **indices** output `[1, 0, 1, 0]` (shape `(4,)`).
+    hint: "Reduce over the rows of the example matrix (dim=0): which row wins each column?"
+    goal: {output: o1, shape: [4], values: [1, 0, 1, 0]}
+    solution:
+      inputs:
+        x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+      params: {dim: 0}
+quiz:
+  - type: mcq
+    prompt: "What does `torch.max(x, dim=1)` return?"
+    choices:
+      - "Just the maximum values"
+      - "A pair: the maximum values and their indices along dim 1"
+      - "The index of the single largest element"
+      - "The elementwise max of x and 1"
+    answer: 1
+    explain: "With a `dim`, `torch.max` returns a named tuple `(values, indices)`. Use `.values` / `.indices` or unpack it."
+  - type: mcq
+    prompt: "What is `torch.max(a, b)` when `a` and `b` are two tensors of the same shape?"
+    choices:
+      - "The largest value in `a`, ignoring `b`"
+      - "The elementwise maximum of `a` and `b`"
+      - "A pair of (values, indices)"
+      - "An error"
+    answer: 1
+    explain: "With a second tensor, `torch.max` is the elementwise maximum (like `torch.maximum`). Only an integer `dim` makes it a reduction."
+  - type: shape
+    prompt: |
+      What is the shape of `values`?
+      ```python
+      x = torch.arange(24.).reshape(2, 3, 4)
+      values, indices = torch.max(x, dim=1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {dim: 1}
+    answer: [2, 4]
+    explain: "Dim 1 (size 3) is reduced away, leaving `(2, 4)`; `indices` has the same shape."
+  - type: value
+    prompt: |
+      What is `indices[1]`?
+      ```python
+      x = torch.tensor([[3., 7., 2., 5.],
+                        [6., 1., 8., 4.]])
+      values, indices = torch.max(x, dim=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+      params: {dim: 1}
+    output: o1
+    index: [1]
+    answer: 2
+    explain: "Row 1 is `[6, 1, 8, 4]`; its maximum 8 sits at column **2**, so `indices[1] = 2` (and `values[1] = 8`)."
+  - type: code
+    prompt: "`logits` has shape `(32, 10)`. Which line gets the predicted class for every sample?"
+    choices:
+      - "`pred = torch.max(logits, dim=1)`"
+      - "`pred = torch.max(logits, dim=1).indices`"
+      - "`pred = torch.max(logits)`"
+      - "`pred = torch.max(logits, dim=0).values`"
+    answer: 1
+    explain: "The class is the **position** of the largest logit in each row: `.indices` of the max over `dim=1`. The first option is a (values, indices) pair; `dim=0` would compare across the batch."

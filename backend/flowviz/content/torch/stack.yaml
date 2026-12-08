@@ -1,0 +1,128 @@
+op: stack
+summary: Joins same-shaped tensors along a brand-new dimension, like placing sheets on top of each other.
+intuition: |
+  `torch.stack([a, b], dim)` puts the tensors **on top of each other** instead of end to end. A new axis is
+  created whose size is the number of tensors, and it sits at position `dim`.
+
+  All inputs must have exactly the same shape. `stack` is the natural way to turn a list of samples into a
+  batch.
+formula: |
+  For `dim = 0`:
+  $$\text{out}[0] = a, \quad \text{out}[1] = b$$
+  For `dim = 1` on matrices: $\text{out}[i, 0, j] = a[i, j]$, $\text{out}[i, 1, j] = b[i, j]$.
+shape_rule: |
+  A new axis of size **N** (the number of tensors) is inserted at `dim`: two `(2, 3)`s → `(2, 2, 3)` with
+  `dim=0`, `(2, 2, 3)` with `dim=1`, `(2, 3, 2)` with `dim=2`. Shapes must match exactly. New memory.
+worked: |
+  With `a = arange(6).reshape(2, 3)`, `b = ones(2, 3)` and `dim=0`, `out` is `(2, 2, 3)`: `out[0]` is `a`,
+  `out[1]` is `b`.
+
+  - **out[0, 1, 2]** = `a[1, 2]` = 5.
+  - **out[1, 0, 2]** = `b[0, 2]` = 1.
+pitfalls:
+  - "`stack` adds an axis; `cat` doesn't. Two `(2, 3)`s: stack → `(2, 2, 3)`, cat → `(4, 3)`."
+  - "Every tensor must have the SAME shape — `(2, 3)` and `(3, 3)` can't be stacked."
+  - "`dim` can be up to the new rank: `dim=2` on 2-D inputs puts the new axis last."
+related: [cat, unsqueeze, chunk]
+example:
+  note: An arange sheet and a ones sheet stacked into a (2, 2, 3) block.
+  inputs:
+    a: {shape: [2, 3], init: arange}
+    b: {shape: [2, 3], init: ones}
+  params: {dim: 0}
+presets:
+  - label: New axis in the middle (dim=1)
+    note: Row i of out pairs row i of a with row i of b.
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [2, 3], init: ones}
+    params: {dim: 1}
+  - label: New axis last (dim=2)
+    note: "Pairs every a[i, j] with b[i, j]: (2, 3, 2)."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [2, 3], init: ones}
+    params: {dim: 2}
+  - label: Vectors into a matrix
+    note: "Two (3,) vectors → (2, 3)."
+    inputs:
+      a: {shape: [3], init: arange}
+      b: {shape: [3], init: ones}
+    params: {dim: 0}
+challenges:
+  - prompt: Stack the two `(2, 3)` inputs into shape **(2, 3, 2)**.
+    hint: The new axis of size 2 must come last.
+    goal: {shape: [2, 3, 2]}
+    solution:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [2, 3], init: ones}
+      params: {dim: 2}
+  - prompt: Stack two `(3,)` vectors into a **(3, 2)** matrix — one column per vector.
+    hint: Put the new axis after the existing one.
+    goal: {shape: [3, 2]}
+    solution:
+      inputs:
+        a: {shape: [3], init: arange}
+        b: {shape: [3], init: ones}
+      params: {dim: 1}
+quiz:
+  - type: mcq
+    prompt: "You have 8 images, each `(3, 32, 32)`. Which call makes a batch `(8, 3, 32, 32)`?"
+    choices:
+      - "`torch.cat(images)`"
+      - "`torch.stack(images)`"
+      - "`torch.cat(images, dim=1)`"
+      - "`torch.stack(images, dim=3)`"
+    answer: 1
+    explain: "`stack` adds a new leading axis of size 8. `cat` would give `(24, 32, 32)`."
+  - type: mcq
+    prompt: "Which pair can be stacked?"
+    choices:
+      - "`(2, 3)` and `(3, 2)`"
+      - "`(2, 3)` and `(2, 3)`"
+      - "`(2, 3)` and `(4, 3)`"
+      - "`(3,)` and `(3, 1)`"
+    answer: 1
+    explain: "`stack` needs identical shapes."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      a = torch.arange(6.).reshape(2, 3)
+      b = torch.ones(2, 3)
+      out = torch.stack([a, b], dim=2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [2, 3], init: ones}
+      params: {dim: 2}
+    answer: [2, 3, 2]
+    explain: "A new axis of size 2 (two tensors) is inserted at position 2 — the end."
+  - type: value
+    prompt: |
+      What is `out[1, 0, 2]`?
+      ```python
+      a = torch.arange(6.).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
+      b = torch.ones(2, 3)
+      out = torch.stack([a, b], dim=1)
+      ```
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [2, 3], init: ones}
+      params: {dim: 1}
+    index: [1, 0, 2]
+    answer: 5
+    explain: "With `dim=1`, `out[i, k, j]` is tensor k at `[i, j]`; `out[1, 0, 2] = a[1, 2] = 5`."
+  - type: code
+    prompt: "`a` and `b` are both `(4,)`. Which line gives shape `(2, 4)`?"
+    choices:
+      - "`torch.cat([a, b])`"
+      - "`torch.stack([a, b])`"
+      - "`torch.stack([a, b], dim=1)`"
+      - "`torch.cat([a, b], dim=1)`"
+    answer: 1
+    explain: "Stacking along a new first axis gives `(2, 4)`. `cat` gives `(8,)`; `stack(..., dim=1)` gives `(4, 2)`."

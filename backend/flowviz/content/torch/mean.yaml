@@ -1,0 +1,123 @@
+op: mean
+summary: Averages the elements along one dimension (or all of them), removing that dimension from the shape.
+intuition: |
+  `mean` is `sum` followed by a division: add the values along `dim`, then divide by **how many** there were
+  — the size of that dimension. With `dim=1` on a matrix, each **row** collapses to its average.
+
+  Like every reduction, the averaged dimension disappears from the shape unless you pass `keepdim=True`,
+  which keeps it as size 1 so the result can broadcast back against the input (e.g. to centre each row).
+formula: |
+  For `dim=1` with $n$ = the size of dim 1:
+  $$\text{out}[i] = \frac{1}{n} \sum_{j} x[i, j]$$
+  With `dim=None` every element is averaged: $\frac{1}{N} \sum_{i,j} x[i, j]$.
+shape_rule: |
+  Remove the averaged dimension: `(2, 3)` with `dim=1` → `(2,)`; with `keepdim=True` → `(2, 1)`.
+
+  The divisor $n$ is exactly the size you removed — for `(2, 3)` and `dim=1` that is 3.
+worked: |
+  With `x = [[1, 2, 6], [3, 5, 7]]` and `dim=1` ($n = 3$):
+
+  **out[0]** = $(1 + 2 + 6) / 3 = 9 / 3 = 3$
+
+  **out[1]** = $(3 + 5 + 7) / 3 = 15 / 3 = 5$
+
+  So `torch.mean(x, dim=1)` is `[3, 5]`. With `dim=0` you'd get the column means `[2, 3.5, 6.5]`.
+pitfalls:
+  - "`mean` needs a floating-point tensor — `torch.arange(6).mean()` raises an error; use `arange(6.)` or `.float()`."
+  - "The named `dim` is the one that **disappears**: `dim=1` gives one mean per row."
+  - "Centring rows needs `keepdim=True`: `x - x.mean(dim=1, keepdim=True)`."
+  - "`x.mean()` is a 0-d tensor; call `.item()` for a Python number."
+related: [sum, std, norm, layer_norm]
+example:
+  note: Average a (2, 3) matrix along dim=1 — each row collapses to its mean.
+  inputs:
+    x: {shape: [2, 3], values: [[1, 2, 6], [3, 5, 7]]}
+  params: {dim: 1, keepdim: false}
+presets:
+  - label: Column means (dim=0)
+    note: One mean per column.
+    inputs:
+      x: {shape: [2, 3], values: [[1, 2, 6], [3, 5, 7]]}
+    params: {dim: 0, keepdim: false}
+  - label: Row means, keepdim=True
+    note: Shape (2, 1) — ready to subtract from x.
+    inputs:
+      x: {shape: [2, 3], values: [[1, 2, 6], [3, 5, 7]]}
+    params: {dim: 1, keepdim: true}
+  - label: Mean of everything (dim=None)
+    note: A single 0-d result.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {dim: null}
+challenges:
+  - prompt: Get row means with shape **(3, 1)** from a `(3, 4)` input.
+    hint: "Average along the columns and keep the dim."
+    goal: {shape: [3, 1]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {dim: 1, keepdim: true}
+  - prompt: "Produce the column means `[2, 3.5, 6.5]`."
+    hint: "Use the example matrix and average down the rows."
+    goal: {shape: [3], values: [2, 3.5, 6.5]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[1, 2, 6], [3, 5, 7]]}
+      params: {dim: 0, keepdim: false}
+quiz:
+  - type: mcq
+    prompt: "For `x` of shape `(4, 5)`, what does `x.mean(dim=1)` divide each row total by?"
+    choices:
+      - "4"
+      - "5"
+      - "20"
+      - "It doesn't divide; it adds"
+    answer: 1
+    explain: "`dim=1` has size 5, so each row's sum is divided by 5. The divisor is always the size of the reduced dimension."
+  - type: mcq
+    prompt: "What happens with `torch.arange(6).mean()`?"
+    choices:
+      - "Returns `tensor(2.5000)`"
+      - "Returns `tensor(2)`"
+      - "Raises an error: mean needs a floating-point tensor"
+      - "Returns `2.5` as a Python float"
+    answer: 2
+    explain: "`arange(6)` is `int64`, and `mean` is only defined for floating-point (and complex) dtypes. Use `torch.arange(6.)` or `.float().mean()`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(24.).reshape(2, 3, 4)
+      out = torch.mean(x, dim=2, keepdim=True)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {dim: 2, keepdim: true}
+    answer: [2, 3, 1]
+    explain: "Dim 2 (size 4) is averaged and kept as size 1 because of `keepdim=True`."
+  - type: value
+    prompt: |
+      What is `out[1]`?
+      ```python
+      x = torch.tensor([[1., 2., 6.],
+                        [3., 5., 7.]])
+      out = torch.mean(x, dim=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[1, 2, 6], [3, 5, 7]]}
+      params: {dim: 1, keepdim: false}
+    index: [1]
+    answer: 5
+    explain: "Row 1 is $(3 + 5 + 7) / 3 = 15 / 3 = 5$."
+  - type: code
+    prompt: "`x` has shape `(3, 4)`. Which line centres every row (subtracts each row's own mean)?"
+    choices:
+      - "`x - x.mean(dim=0)`"
+      - "`x - x.mean(dim=1)`"
+      - "`x - x.mean(dim=1, keepdim=True)`"
+      - "`x - x.mean()`"
+    answer: 2
+    explain: "Row means need `dim=1`, and `keepdim=True` makes them `(3, 1)` so they broadcast across the 4 columns. `x.mean(dim=1)` is `(3,)`, which fails against 4 columns; `dim=0` centres columns; `x.mean()` uses one global mean."

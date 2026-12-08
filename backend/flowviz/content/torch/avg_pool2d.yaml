@@ -1,0 +1,117 @@
+op: avg_pool2d
+summary: Slides a window over each 2-D map and replaces it with the average of the values inside.
+intuition: |
+  Average pooling shrinks an image by summarizing each patch with its **mean**. With `kernel_size=2` and
+  `stride=2` the 2×2 windows tile the image, so a 4×4 map becomes 2×2 and each output is the average of four
+  input pixels.
+
+  It's like a blur followed by downsampling, and like max pooling it has no learnable weights.
+formula: |
+  For kernel $k$ and stride $s$:
+  $$\text{out}[n, c, i, j] = \frac{1}{k^2} \sum_{0 \le p, q < k} x[n, c,\ i s + p,\ j s + q]$$
+shape_rule: |
+  Batch and channels pass through; each spatial size becomes $\lfloor (H - k) / s \rfloor + 1$.
+  `(1, 1, 4, 4)` with `k = s = 2` → `(1, 1, 2, 2)`; with `k = 3, s = 1` → `(1, 1, 2, 2)`.
+worked: |
+  With `x = arange(16).reshape(1, 1, 4, 4)` and 2×2 windows, stride 2:
+
+  - Top-left window `[0, 1, 4, 5]` → $10 / 4 = 2.5$.
+  - Bottom-right window `[10, 11, 14, 15]` → $50 / 4 = 12.5$.
+  - **out** = `[[2.5, 4.5], [10.5, 12.5]]`.
+pitfalls:
+  - "The divisor is the full window size k² — even for windows that overlap padding, unless you change `count_include_pad`."
+  - "Pooling is per channel; channels never mix."
+  - "In `F.avg_pool2d(x, k)` the stride defaults to the kernel size."
+related: [max_pool2d, conv2d, mean]
+example:
+  note: A 4×4 arange averaged in 2×2 tiles.
+  inputs:
+    x: {shape: [1, 1, 4, 4], init: arange}
+  params: {kernel_size: 2, stride: 2}
+presets:
+  - label: Overlapping windows (stride 1)
+    note: "4×4 with k=2, s=1 → 3×3 smoothed map."
+    inputs:
+      x: {shape: [1, 1, 4, 4], init: arange}
+    params: {kernel_size: 2, stride: 1}
+  - label: Global average (k = 4)
+    note: One window → the mean of all 16 values.
+    inputs:
+      x: {shape: [1, 1, 4, 4], init: arange}
+    params: {kernel_size: 4, stride: 4}
+  - label: 3×3 window
+    note: "k = 3, s = 1 on 4×4 → 2×2."
+    inputs:
+      x: {shape: [1, 1, 4, 4], init: arange}
+    params: {kernel_size: 3, stride: 1}
+challenges:
+  - prompt: Pool the 4×4 arange to shape **(1, 1, 3, 3)**.
+    hint: "⌊(4 − 2)/s⌋ + 1 = 3 → stride 1."
+    goal: {shape: [1, 1, 3, 3]}
+    solution:
+      inputs:
+        x: {shape: [1, 1, 4, 4], init: arange}
+      params: {kernel_size: 2, stride: 1}
+  - prompt: Get the **global average** of the 4×4 arange — a single **7.5**.
+    hint: One window covering the whole map.
+    goal: {values: [7.5]}
+    solution:
+      inputs:
+        x: {shape: [1, 1, 4, 4], init: arange}
+      params: {kernel_size: 4, stride: 4}
+quiz:
+  - type: mcq
+    prompt: "What is the main difference between average and max pooling?"
+    choices:
+      - "Average pooling has learnable weights"
+      - "Average keeps the mean of each window; max keeps the largest value"
+      - "Max pooling changes the number of channels"
+      - "They give the same result"
+    answer: 1
+    explain: "Both slide the same windows with no weights; only the summary (mean vs max) differs."
+  - type: mcq
+    prompt: "What is avg pooling with kernel 2, stride 2 on a constant map of 5s?"
+    choices:
+      - "All 20s"
+      - "All 5s"
+      - "All 2.5s"
+      - "Zeros"
+    answer: 1
+    explain: "The average of four 5s is 5."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(16.).reshape(1, 1, 4, 4)
+      out = F.avg_pool2d(x, 3, 1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [1, 1, 4, 4], init: arange}
+      params: {kernel_size: 3, stride: 1}
+    answer: [1, 1, 2, 2]
+    explain: "$\\lfloor (4 - 3)/1 \\rfloor + 1 = 2$ along each spatial axis."
+  - type: value
+    prompt: |
+      What is `out[0, 0, 1, 1]`?
+      ```python
+      x = torch.arange(16.).reshape(1, 1, 4, 4)
+      out = F.avg_pool2d(x, 2, 2)
+      ```
+    setup:
+      inputs:
+        x: {shape: [1, 1, 4, 4], init: arange}
+      params: {kernel_size: 2, stride: 2}
+    index: [0, 0, 1, 1]
+    answer: 12.5
+    explain: "That window holds 10, 11, 14, 15: $50 / 4 = 12.5$."
+  - type: code
+    prompt: "`fmap` is `(1, 8, 7, 7)`. Which line gives one average per channel, `(1, 8, 1, 1)`?"
+    choices:
+      - "`F.avg_pool2d(fmap, 2, 2)`"
+      - "`F.avg_pool2d(fmap, 7, 7)`"
+      - "`F.avg_pool2d(fmap, 1, 1)`"
+      - "`fmap.mean()`"
+    answer: 1
+    explain: "A 7×7 window covers the whole map → global average pooling. `fmap.mean()` would average the channels together too."

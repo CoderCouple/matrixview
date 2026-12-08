@@ -1,0 +1,119 @@
+op: pad
+summary: Adds a border around the last dimensions — filled with a constant or copied from the edges — to grow the tensor.
+intuition: |
+  `F.pad(x, pad, mode)` puts a frame around the data. The `pad` list gives how much to add on each side,
+  starting from the **last** axis: `(left, right)` for the last axis, then `(top, bottom)` for the one
+  before, and so on.
+
+  `mode` decides what goes in the frame: `constant` fills zeros, `reflect` mirrors the values next to the
+  edge, `replicate` repeats the edge values, `circular` wraps around from the other side.
+formula: |
+  For `constant` padding of 1 on every side of a 2-D map:
+  $$\text{out}[r, c] = \begin{cases} x[r-1, c-1] & \text{inside} \\ 0 & \text{on the border} \end{cases}$$
+shape_rule: |
+  Each padded axis grows by the sum of its two pad amounts. `(1, 3, 3)` with `pad = (1, 1, 1, 1)` →
+  `(1, 5, 5)`; with `pad = (1, 2, 0, 0)` → `(1, 3, 6)` (only the last axis grows). `reflect` needs pads
+  smaller than the axis size.
+worked: |
+  With `x = arange(9).reshape(1, 3, 3)` and `pad = (1, 1, 1, 1)`, constant mode: a ring of zeros surrounds the
+  3×3 block, giving `(1, 5, 5)`.
+
+  - **out[0, 0, 0]** is on the border → 0.
+  - **out[0, 2, 3]** = `x[0, 1, 2]` = 5 (shift every index by the top/left pad of 1).
+pitfalls:
+  - "The pad list starts from the LAST axis: `(left, right, top, bottom)`, not `(top, bottom, left, right)`."
+  - "`reflect` doesn't repeat the edge value itself (`d c b | a b c d`); `replicate` does (`a a | a b c d`)."
+  - "`reflect` and `replicate` need a batch/channel axis in front of the padded axes."
+related: [conv2d, cat, roll]
+example:
+  note: A 3×3 block framed by a ring of zeros.
+  inputs:
+    x: {shape: [1, 3, 3], init: arange}
+  params: {pad: [1, 1, 1, 1], mode: constant}
+presets:
+  - label: Reflect
+    note: The border mirrors the values next to the edge.
+    inputs:
+      x: {shape: [1, 3, 3], init: arange}
+    params: {pad: [1, 1, 1, 1], mode: reflect}
+  - label: Replicate
+    note: The border repeats the edge values.
+    inputs:
+      x: {shape: [1, 3, 3], init: arange}
+    params: {pad: [1, 1, 1, 1], mode: replicate}
+  - label: Circular
+    note: The border wraps around from the opposite side.
+    inputs:
+      x: {shape: [1, 3, 3], init: arange}
+    params: {pad: [1, 1, 1, 1], mode: circular}
+challenges:
+  - prompt: Pad only the **top and bottom** of the 3×3 block to get shape **(1, 5, 3)**.
+    hint: "The first pair is (left, right) — keep it at 0."
+    goal: {shape: [1, 5, 3]}
+    solution:
+      inputs:
+        x: {shape: [1, 3, 3], init: arange}
+      params: {pad: [0, 0, 1, 1], mode: constant}
+  - prompt: Widen the block to **(1, 3, 7)** by padding the left and right only.
+    hint: "3 + left + right = 7."
+    goal: {shape: [1, 3, 7]}
+    solution:
+      inputs:
+        x: {shape: [1, 3, 3], init: arange}
+      params: {pad: [2, 2, 0, 0], mode: constant}
+quiz:
+  - type: mcq
+    prompt: "For a `(1, 4, 4)` tensor, what does `pad=(1, 2, 0, 0)` pad?"
+    choices:
+      - "1 row on top, 2 at the bottom"
+      - "1 column on the left, 2 on the right"
+      - "1 on every side"
+      - "The first axis"
+    answer: 1
+    explain: "Pads start from the last axis: the first pair is (left, right) → shape `(1, 4, 7)`."
+  - type: mcq
+    prompt: "Padding `[1, 2, 3]` by one on each side in `reflect` mode gives…"
+    choices:
+      - "`[1, 1, 2, 3, 3]`"
+      - "`[2, 1, 2, 3, 2]`"
+      - "`[0, 1, 2, 3, 0]`"
+      - "`[3, 1, 2, 3, 1]`"
+    answer: 1
+    explain: "reflect mirrors across the edge without repeating it. replicate gives `[1, 1, 2, 3, 3]`, circular `[3, 1, 2, 3, 1]`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(9.).reshape(1, 3, 3)
+      out = F.pad(x, (1, 2, 0, 0))
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [1, 3, 3], init: arange}
+      params: {pad: [1, 2, 0, 0], mode: constant}
+    answer: [1, 3, 6]
+    explain: "Only the last axis grows: 3 + 1 + 2 = 6."
+  - type: value
+    prompt: |
+      What is `out[0, 0, 1]`?
+      ```python
+      x = torch.arange(9.).reshape(1, 3, 3)   # [[0, 1, 2], [3, 4, 5], [6, 7, 8]]
+      out = F.pad(x, (1, 1, 1, 1), mode='reflect')
+      ```
+    setup:
+      inputs:
+        x: {shape: [1, 3, 3], init: arange}
+      params: {pad: [1, 1, 1, 1], mode: reflect}
+    index: [0, 0, 1]
+    answer: 3
+    explain: "The top border row mirrors row 1 of x, and column 1 of out is column 0 of x: `x[0, 1, 0] = 3`."
+  - type: code
+    prompt: "Which line keeps a `(1, 1, 5, 5)` image at 5×5 after a 3×3 convolution with no conv padding?"
+    choices:
+      - "`F.pad(img, (1, 1))` then conv"
+      - "`F.pad(img, (1, 1, 1, 1))` then conv"
+      - "`F.pad(img, (2, 2, 2, 2))` then conv"
+      - "`F.pad(img, (0, 0, 1, 1))` then conv"
+    answer: 1
+    explain: "Padding 1 on all four sides makes it 7×7; a 3×3 conv then gives 7 − 3 + 1 = 5."

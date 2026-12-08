@@ -1,0 +1,121 @@
+op: norm
+summary: Computes the length (L2 norm) of each slice along a dimension — the square root of the sum of squares.
+intuition: |
+  The L2 norm is the **length of a vector**, Pythagoras in any number of dimensions: square every component,
+  add them up, take the square root. With `dim=1` on a matrix, every row is treated as a vector and you get
+  its length.
+
+  Norms are always ≥ 0 and only 0 for an all-zero vector. Dividing a vector by its norm gives a unit vector —
+  the standard way to normalise embeddings.
+formula: |
+  For `dim=1`:
+  $$\text{out}[i] = \|x[i, :]\|_2 = \sqrt{\sum_{j} x[i, j]^2}$$
+shape_rule: |
+  Remove the reduced dimension: `(2, 3)` with `dim=1` → `(2,)` — one length per row.
+worked: |
+  With `x = [[3, 4, 0], [1, 2, 2]]` and `dim=1`:
+
+  **out[0]** = $\sqrt{3^2 + 4^2 + 0^2} = \sqrt{9 + 16 + 0} = \sqrt{25} = 5$
+
+  **out[1]** = $\sqrt{1 + 4 + 4} = \sqrt{9} = 3$
+
+  So `torch.linalg.vector_norm(x, dim=1)` is `[5, 3]`.
+pitfalls:
+  - "Signs don't matter — values are squared, so `[-3, 4]` and `[3, 4]` both have norm 5."
+  - "To normalise rows use `x / x.norm(dim=1, keepdim=True)` — without `keepdim` the shapes don't broadcast."
+  - "`vector_norm` defaults to L2; pass `ord=1` for the sum of absolute values."
+  - "Normalising an all-zero row divides by 0 — add a small epsilon (or use `F.normalize`)."
+related: [sum, std, mean]
+example:
+  note: Two rows that are Pythagorean triples — lengths 5 and 3.
+  inputs:
+    x: {shape: [2, 3], values: [[3, 4, 0], [1, 2, 2]]}
+  params: {dim: 1}
+presets:
+  - label: Column norms (dim=0)
+    note: Each column treated as a vector.
+    inputs:
+      x: {shape: [2, 3], values: [[3, 4, 0], [1, 2, 2]]}
+    params: {dim: 0}
+  - label: Signs don't matter
+    note: "Negative entries square to the same length."
+    inputs:
+      x: {shape: [2, 2], values: [[-3, 4], [3, -4]]}
+    params: {dim: 1}
+  - label: Rows of ones
+    note: "A row of n ones has length √n."
+    inputs:
+      x: {shape: [2, 4], init: ones}
+    params: {dim: 1}
+challenges:
+  - prompt: "Produce the output `[5, 3]`."
+    hint: "Use the example matrix along its rows."
+    goal: {shape: [2], values: [5, 3]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[3, 4, 0], [1, 2, 2]]}
+      params: {dim: 1}
+  - prompt: Make every row norm exactly 2 using rows of four equal values.
+    hint: "Four ones have length √4."
+    goal: {shape: [3], values: [2, 2, 2]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: ones}
+      params: {dim: 1}
+quiz:
+  - type: mcq
+    prompt: "What is the L2 norm of the vector `[-6, 8]`?"
+    choices:
+      - "`2`"
+      - "`10`"
+      - "`14`"
+      - "`-10`"
+    answer: 1
+    explain: "$\\sqrt{(-6)^2 + 8^2} = \\sqrt{36 + 64} = \\sqrt{100} = 10$. Squaring removes the sign, and a norm is never negative."
+  - type: mcq
+    prompt: "`emb` has shape `(32, 128)`. Which line scales every row to length 1?"
+    choices:
+      - "`emb / emb.norm()`"
+      - "`emb / emb.norm(dim=1)`"
+      - "`emb / emb.norm(dim=1, keepdim=True)`"
+      - "`emb / emb.norm(dim=0, keepdim=True)`"
+    answer: 2
+    explain: "Row lengths come from `dim=1`, and `keepdim=True` gives shape `(32, 1)` so the division broadcasts across the 128 columns. `emb.norm()` is one global length; `dim=0` normalises columns."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.ones(5, 3, 4)
+      out = torch.linalg.vector_norm(x, dim=2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [5, 3, 4], init: ones}
+      params: {dim: 2}
+    answer: [5, 3]
+    explain: "Dim 2 (size 4) is reduced into a length, leaving `(5, 3)`."
+  - type: value
+    prompt: |
+      What is `out[1]`?
+      ```python
+      x = torch.tensor([[3., 4., 0.],
+                        [1., 2., 2.]])
+      out = torch.linalg.vector_norm(x, dim=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[3, 4, 0], [1, 2, 2]]}
+      params: {dim: 1}
+    index: [1]
+    answer: 3
+    explain: "$\\sqrt{1^2 + 2^2 + 2^2} = \\sqrt{9} = 3$."
+  - type: code
+    prompt: "Which expression equals `torch.linalg.vector_norm(x, dim=1)`?"
+    choices:
+      - "`x.pow(2).sum(dim=1).sqrt()`"
+      - "`x.sum(dim=1).pow(2).sqrt()`"
+      - "`x.abs().sum(dim=1)`"
+      - "`x.pow(2).mean(dim=1).sqrt()`"
+    answer: 0
+    explain: "Square first, then sum, then square root. Summing first gives |Σx| instead; the abs-sum is the L1 norm; the mean version is the RMS, which is smaller by √n."

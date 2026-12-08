@@ -1,0 +1,117 @@
+op: roll
+summary: Shifts elements along a dimension by a number of steps, wrapping the ones that fall off the end back to the start.
+intuition: |
+  Picture each row as a circular conveyor belt. `roll(shifts=1, dims=1)` moves every element one step to the
+  right; the last element doesn't disappear — it wraps around to the front.
+
+  Nothing is lost or created, and the shape stays the same. Negative shifts move the other way.
+formula: |
+  For a matrix with $C$ columns rolled by $s$ along axis 1:
+  $$\text{out}[i, j] = x[i,\ (j - s) \bmod C]$$
+shape_rule: |
+  The shape is **unchanged**: `(2, 4)` stays `(2, 4)`. Shifting by the axis size (or a multiple) gives back the
+  original; shifting by `s` is the same as shifting by `s mod size`.
+worked: |
+  With `x = arange(8).reshape(2, 4)` = `[[0, 1, 2, 3], [4, 5, 6, 7]]`, `shifts=1`, `dims=1`:
+  `out = [[3, 0, 1, 2], [7, 4, 5, 6]]`.
+
+  - **out[0, 0]** = `x[0, (0 − 1) mod 4]` = `x[0, 3]` = 3 — it wrapped around.
+  - **out[1, 2]** = `x[1, 1]` = 5.
+pitfalls:
+  - "`roll` wraps around; a plain shift (with zeros filling in) would need slicing or `pad` instead."
+  - "Without `dims`, `torch.roll` flattens the tensor, rolls, and restores the shape — rows bleed into each other."
+  - "A positive shift moves elements toward HIGHER indices (to the right)."
+related: [flip, cat, narrow]
+example:
+  note: Each row shifted one step right; the last element wraps to the front.
+  inputs:
+    x: {shape: [2, 4], init: arange}
+  params: {shifts: 1, dims: 1}
+presets:
+  - label: Shift left (shifts=-1)
+    note: "The first element wraps to the end."
+    inputs:
+      x: {shape: [2, 4], init: arange}
+    params: {shifts: -1, dims: 1}
+  - label: Roll the rows (dims=0)
+    note: The last row moves to the top.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {shifts: 1, dims: 0}
+  - label: Full turn (shifts=4)
+    note: Shifting by the row length returns the original.
+    inputs:
+      x: {shape: [2, 4], init: arange}
+    params: {shifts: 4, dims: 1}
+challenges:
+  - prompt: Roll `arange(4)` so it becomes **[1, 2, 3, 0]**.
+    hint: Move everything one step to the left.
+    goal: {values: [1, 2, 3, 0]}
+    solution:
+      inputs:
+        x: {shape: [4], init: arange}
+      params: {shifts: -1, dims: 0}
+  - prompt: Swap the two rows of a `(2, 4)` arange using `roll`.
+    hint: With two rows, shifting by one row is a swap.
+    goal: {values: [4, 5, 6, 7, 0, 1, 2, 3]}
+    solution:
+      inputs:
+        x: {shape: [2, 4], init: arange}
+      params: {shifts: 1, dims: 0}
+quiz:
+  - type: mcq
+    prompt: "`torch.roll(torch.tensor([1, 2, 3, 4]), 1)` gives…"
+    choices:
+      - "`[2, 3, 4, 1]`"
+      - "`[4, 1, 2, 3]`"
+      - "`[0, 1, 2, 3]`"
+      - "`[1, 2, 3, 4]`"
+    answer: 1
+    explain: "A positive shift moves elements right; the last one (4) wraps to the front."
+  - type: mcq
+    prompt: "What happens to the elements that are shifted past the end?"
+    choices:
+      - "They are dropped"
+      - "They wrap around to the start"
+      - "They become zero"
+      - "The tensor grows"
+    answer: 1
+    explain: "`roll` is circular: nothing is lost and the shape is unchanged."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(12.).reshape(3, 4)
+      out = torch.roll(x, 2, 1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {shifts: 2, dims: 1}
+    answer: [3, 4]
+    explain: "Rolling only moves values; the shape is unchanged."
+  - type: value
+    prompt: |
+      What is `out[1, 0]`?
+      ```python
+      x = torch.arange(12.).reshape(3, 4)
+      out = torch.roll(x, 2, 1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {shifts: 2, dims: 1}
+    index: [1, 0]
+    answer: 6
+    explain: |
+      `out[1, 0] = x[1, (0 − 2) mod 4] = x[1, 2]` $= 4 + 2 = 6$.
+  - type: code
+    prompt: "`x` has shape `(3, 4)`. Which line shifts each row one step LEFT, wrapping?"
+    choices:
+      - "`torch.roll(x, 1, 1)`"
+      - "`torch.roll(x, -1, 1)`"
+      - "`torch.roll(x, -1, 0)`"
+      - "`torch.flip(x, [1])`"
+    answer: 1
+    explain: "Left means toward lower indices: a negative shift along the column axis (1)."

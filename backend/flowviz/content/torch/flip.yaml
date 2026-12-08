@@ -1,0 +1,117 @@
+op: flip
+summary: Reverses the order of elements along the given dimensions.
+intuition: |
+  `flip(dims)` holds a mirror along each listed axis. Flipping axis 1 of a matrix reverses every row;
+  flipping axis 0 turns it upside down; flipping both rotates it by 180°.
+
+  The values never change and the shape stays the same — each element just moves to the mirrored position.
+formula: |
+  For a matrix with $C$ columns flipped along axis 1:
+  $$\text{out}[i, j] = x[i,\ C-1-j]$$
+shape_rule: |
+  The shape is **unchanged**: `(2, 4)` stays `(2, 4)`. `dims` lists the axes to reverse; the others keep
+  their order. Unlike most reordering ops, `flip` copies (PyTorch has no negative strides).
+worked: |
+  With `x = arange(8).reshape(2, 4)` = `[[0, 1, 2, 3], [4, 5, 6, 7]]` and `dims=[1]`:
+  `out = [[3, 2, 1, 0], [7, 6, 5, 4]]`.
+
+  - **out[0, 0]** = `x[0, 3]` = 3.
+  - **out[1, 1]** = `x[1, 2]` = 6.
+pitfalls:
+  - "`dims` is a list: `flip(dims=[1])`, not `flip(1)` for the functional form `torch.flip`."
+  - "Flipping both axes of a matrix is a 180° rotation, not a transpose."
+  - "Unlike NumPy, `torch.flip` copies the data rather than returning a view."
+related: [roll, transpose, permute]
+example:
+  note: Each row of a (2, 4) matrix read right-to-left.
+  inputs:
+    x: {shape: [2, 4], init: arange}
+  params: {dims: [1]}
+presets:
+  - label: Upside down (dims=[0])
+    note: The row order reverses; each row stays as is.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {dims: [0]}
+  - label: Both axes — 180° rotation
+    note: "Flip rows and columns."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {dims: [0, 1]}
+  - label: A vector
+    note: "[0, 1, 2, 3, 4] → [4, 3, 2, 1, 0]."
+    inputs:
+      x: {shape: [5], init: arange}
+    params: {dims: [0]}
+challenges:
+  - prompt: Flip a `(2, 2)` arange so the output is **[[3, 2], [1, 0]]**.
+    hint: Both axes need reversing.
+    goal: {values: [3, 2, 1, 0]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], init: arange}
+      params: {dims: [0, 1]}
+  - prompt: Flip a `(2, 3)` arange so its rows swap — **[[3, 4, 5], [0, 1, 2]]**.
+    hint: Reverse the row axis only.
+    goal: {values: [3, 4, 5, 0, 1, 2]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+      params: {dims: [0]}
+quiz:
+  - type: mcq
+    prompt: "What does flipping a matrix along both axes give?"
+    choices:
+      - "Its transpose"
+      - "A 180° rotation"
+      - "The original matrix"
+      - "A 90° rotation"
+    answer: 1
+    explain: "Reversing rows and columns maps `[i, j]` to `[R-1-i, C-1-j]` — a half turn."
+  - type: mcq
+    prompt: "How does `flip` change the shape?"
+    choices:
+      - "It reverses the shape tuple"
+      - "It doesn't — the shape stays the same"
+      - "The flipped axis shrinks by one"
+      - "It adds an axis"
+    answer: 1
+    explain: "Only the positions of values change; every axis keeps its size."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(24.).reshape(2, 3, 4)
+      out = torch.flip(x, dims=[0, 2])
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {dims: [0, 2]}
+    answer: [2, 3, 4]
+    explain: "Flipping never changes sizes."
+  - type: value
+    prompt: |
+      What is `out[0, 1]`?
+      ```python
+      x = torch.arange(12.).reshape(3, 4)
+      out = torch.flip(x, dims=[0])
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {dims: [0]}
+    index: [0, 1]
+    answer: 9
+    explain: |
+      Row 0 of `out` is the last row of `x`: `out[0, 1] = x[2, 1]` $= 2\cdot4 + 1 = 9$.
+  - type: code
+    prompt: "`x` has shape `(3, 4)`. Which line reverses each row?"
+    choices:
+      - "`torch.flip(x, dims=[0])`"
+      - "`torch.flip(x, dims=[1])`"
+      - "`x.T`"
+      - "`torch.roll(x, 1, 1)`"
+    answer: 1
+    explain: "Reversing within a row means reversing the column axis (1). `dims=[0]` flips the row order instead."

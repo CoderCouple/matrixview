@@ -1,0 +1,140 @@
+op: gather
+summary: Picks values from `x` using an index tensor — along `dim`, each output position takes the element its index points to.
+intuition: |
+  `gather` is a **lookup with a pointer tensor**. With `dim=1`, the row of each output comes from its own
+  position, and the **column comes from the index tensor**: `out[i][j] = x[i][index[i][j]]`. So every row of
+  `index` says "from this row of x, take these columns, in this order" — repeats allowed.
+
+  The output takes the **shape of `index`**, not of `x`. That makes `gather` the tool for "pick one (or k)
+  entries per row" — e.g. selecting the score of the correct class for every sample.
+formula: |
+  For `dim=1`:
+  $$\text{out}[i, j] = x\big[i,\ \text{index}[i, j]\big]$$
+  For `dim=0`: $\text{out}[i, j] = x\big[\text{index}[i, j],\ j\big]$.
+shape_rule: |
+  The output has **index's shape**: `x (3, 4)` with `index (3, 2)` → `out (3, 2)`.
+
+  `index` must have the same number of dimensions as `x`, and on the other dims it can't be larger than `x`.
+  Every index value must be in range for `dim` (0 … size − 1).
+worked: |
+  With `x = arange(12).reshape(3, 4)` = `[[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]`,
+  `index = [[3, 0], [1, 1], [0, 2]]` and `dim=1`:
+
+  **out[0, 0]** = $x[0, \text{index}[0,0]] = x[0, 3] = 3$
+
+  **out[1, 1]** = $x[1, 1] = 5$ (row 1 picks column 1 twice)
+
+  **out[2, 1]** = $x[2, 2] = 10$
+
+  So `torch.gather(x, 1, index)` is `[[3, 0], [5, 5], [8, 10]]` — shape `(3, 2)` like `index`.
+pitfalls:
+  - "The output shape is **index's** shape, not x's."
+  - "`index` must be `int64` (long) and have the same number of dims as `x` — `x.gather(1, idx)` with `idx` of shape `(3,)` fails; use `idx.unsqueeze(1)`."
+  - "Only the `dim` coordinate is replaced by the index; the other coordinates come from the output position."
+  - "Out-of-range index values raise an error (or a CUDA device assert)."
+related: [index_select, topk, sort]
+example:
+  note: Each row of `index` lists which columns of that row to take — row 1 takes column 1 twice.
+  inputs:
+    x: {shape: [3, 4], init: arange}
+    index: {shape: [3, 2], dtype: int64, values: [[3, 0], [1, 1], [0, 2]]}
+  params: {dim: 1}
+presets:
+  - label: Pick one column per row
+    note: "index of shape (3, 1) — e.g. the score of each sample's true class."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      index: {shape: [3, 1], dtype: int64, values: [[2], [0], [3]]}
+    params: {dim: 1}
+  - label: Gather along dim 0
+    note: "index picks the ROW for every column: out[i, j] = x[index[i, j], j]."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      index: {shape: [2, 4], dtype: int64, values: [[2, 0, 1, 2], [0, 0, 2, 1]]}
+    params: {dim: 0}
+  - label: Reverse each row
+    note: "index [3, 2, 1, 0] in every row flips the columns."
+    inputs:
+      x: {shape: [2, 4], init: arange}
+      index: {shape: [2, 4], dtype: int64, values: [[3, 2, 1, 0], [3, 2, 1, 0]]}
+    params: {dim: 1}
+challenges:
+  - prompt: "From the default `x = arange(12).reshape(3, 4)`, gather the **last column** of every row: output `[[3], [7], [11]]`."
+    hint: "An index of shape (3, 1) filled with 3, along dim 1."
+    goal: {shape: [3, 1], values: [3, 7, 11]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        index: {shape: [3, 1], dtype: int64, values: [[3], [3], [3]]}
+      params: {dim: 1}
+  - prompt: "Gather the **diagonal** of `x = arange(9).reshape(3, 3)` as a `(3, 1)` column: `[[0], [4], [8]]`."
+    hint: "Row i should take column i."
+    goal: {shape: [3, 1], values: [0, 4, 8]}
+    solution:
+      inputs:
+        x: {shape: [3, 3], init: arange}
+        index: {shape: [3, 1], dtype: int64, values: [[0], [1], [2]]}
+      params: {dim: 1}
+quiz:
+  - type: mcq
+    prompt: "`x` has shape `(4, 10)` and `index` has shape `(4, 3)`. What shape is `torch.gather(x, 1, index)`?"
+    choices:
+      - "`(4, 10)`"
+      - "`(4, 3)`"
+      - "`(3, 10)`"
+      - "`(12,)`"
+    answer: 1
+    explain: "gather's output always has index's shape — here 3 picks for each of the 4 rows."
+  - type: mcq
+    prompt: "With `dim=1`, which formula describes `torch.gather(x, 1, index)`?"
+    choices:
+      - "`out[i][j] = x[index[i][j]][j]`"
+      - "`out[i][j] = x[i][index[i][j]]`"
+      - "`out[i][j] = x[index[i]][index[j]]`"
+      - "`out[i] = x[index[i]]`"
+    answer: 1
+    explain: "Along `dim=1` the column coordinate is replaced by the index value; the row comes from the output position. The first formula is `dim=0`; the last is `index_select` on dim 0."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(12.).reshape(3, 4)
+      index = torch.tensor([[3, 0], [1, 1], [0, 2]])
+      out = torch.gather(x, 1, index)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        index: {shape: [3, 2], dtype: int64, values: [[3, 0], [1, 1], [0, 2]]}
+      params: {dim: 1}
+    answer: [3, 2]
+    explain: "The output takes index's shape, `(3, 2)`."
+  - type: value
+    prompt: |
+      What is `out[2, 1]`?
+      ```python
+      x = torch.arange(12.).reshape(3, 4)
+      # [[0, 1,  2,  3],
+      #  [4, 5,  6,  7],
+      #  [8, 9, 10, 11]]
+      index = torch.tensor([[3, 0], [1, 1], [0, 2]])
+      out = torch.gather(x, 1, index)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        index: {shape: [3, 2], dtype: int64, values: [[3, 0], [1, 1], [0, 2]]}
+      params: {dim: 1}
+    index: [2, 1]
+    answer: 10
+    explain: "`out[2, 1] = x[2, index[2, 1]] = x[2, 2] = 10`."
+  - type: code
+    prompt: "`scores` is `(N, C)` and `target` is a `(N,)` long tensor of class ids. Which line gets each sample's score for its target class, as shape `(N, 1)`?"
+    choices:
+      - "`scores.gather(1, target)`"
+      - "`scores.gather(1, target.unsqueeze(1))`"
+      - "`scores.gather(0, target.unsqueeze(1))`"
+      - "`scores.index_select(1, target)`"
+    answer: 1
+    explain: "gather needs index with the same number of dims as `scores`, so `target` becomes `(N, 1)`; `dim=1` picks the column per row. `index_select(1, target)` would select N whole columns for every row → `(N, N)`."

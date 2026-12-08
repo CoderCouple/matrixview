@@ -309,6 +309,28 @@ FAMILY_SETUPS.update({
     "cumsum": _R([[1.0, 2.0, 3.0, 4.0], [2.0, 0.0, 1.0, 5.0]]),
 })
 
+# ---- archetype: movement (values move, no arithmetic) ----------------------------------------
+MOVE_OPS = {"reshape", "flatten", "permute", "transpose", "flip", "roll", "unsqueeze", "squeeze", "expand", "repeat",
+            "cat", "stack", "chunk", "narrow", "pad"}
+# Defaults are already small and clear; only transpose (smaller, non-square) and cat/stack
+# (distinct b values) need setups. reshape keeps its lesson example.
+FAMILY_SETUPS.update({
+    "transpose": {"inputs": {"x": {"shape": [2, 3]}}},
+    "cat": {"inputs": {"b": {"values": [[6.0, 7.0, 8.0], [9.0, 10.0, 11.0]], "shape": [2, 3]}}},
+    "stack": {"inputs": {"b": {"values": [[6.0, 7.0, 8.0], [9.0, 10.0, 11.0]], "shape": [2, 3]}}},
+})
+# What PyTorch hands back: a view sharing x's memory, or a fresh copy.
+MEMORY = {
+    "reshape": "a view when the layout allows it (otherwise a copy)", "flatten": "a view when possible",
+    "permute": "a view --- shares memory with $x$", "transpose": "a view --- shares memory with $x$",
+    "flip": "a copy", "roll": "a copy", "unsqueeze": "a view", "squeeze": "a view",
+    "expand": "a view --- no new memory", "repeat": "a copy --- new memory", "cat": "a copy", "stack": "a copy",
+    "chunk": "views into $x$", "narrow": "a view", "pad": "a copy",
+}
+
+# Ops whose lesson example is poor for its video; FAMILY_SETUPS wins for these (see reasons inline).
+FAMILY_FORCE: dict[str, str] = {}
+
 BROADCAST_OPS = {"add": "+", "sub": "-", "mul": r"\times", "div": r"\div", "where": None, "masked_fill": None}
 # Per-axis colours from the UI (frontend/src/styles.css --axis-0..2). The dark-theme values of the
 # same hues are used: the light-theme ones (#c2410c, #0f766e, #7c3aed) are too dark on the video's
@@ -756,6 +778,8 @@ class OpVideo(Scene):
             self.body_broadcast()
         elif self.op in REDUCE_OPS:
             self.body_reduce()
+        elif self.op in MOVE_OPS:
+            self.body_move()
         else:
             getattr(self, f"body_{self.op}", self.body_generic)()
         self.outro()
@@ -1877,6 +1901,505 @@ class OpVideo(Scene):
             self.play(FadeOut(cursor), run_time=0.3)
         self.caption(r"Each output position holds the total of everything up to it --- same shape as $x$.", wait=1.4)
 
+    # ---- archetype: movement (MoveScene) ---------------------------------------------------------
+
+    def mp(self) -> dict:
+        """Movement params parsed back from the code string."""
+        c = self.result["code"]
+        out: dict = {}
+        if m := re.search(r"permute\(x, \(([\d, ]+)\)\)", c):
+            out["dims"] = [int(v) for v in m.group(1).split(",") if v.strip()]
+        if m := re.search(r"transpose\(x, (-?\d+), (-?\d+)\)", c):
+            out["pair"] = (int(m.group(1)), int(m.group(2)))
+        if m := re.search(r"squeeze\(x, (-?\d+)\)", c):
+            out["dim"] = int(m.group(1))
+        if m := re.search(r"dim=(-?\d+)", c):
+            out["dim"] = int(m.group(1))
+        if m := re.search(r"narrow\(x, (\d+), (\d+), (\d+)\)", c):
+            out["dim"], out["start"], out["length"] = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if m := re.search(r"roll\(x, (-?\d+), (-?\d+)\)", c):
+            out["shift"], out["dim"] = int(m.group(1)), int(m.group(2))
+        if m := re.search(r"flip\(x, \(([\d, ]+)\)\)", c):
+            out["dims"] = [int(v) for v in m.group(1).split(",") if v.strip()]
+        if m := re.search(r"pad\(x, \(([\d, ]+)\)", c):
+            out["pad"] = [int(v) for v in m.group(1).split(",") if v.strip()]
+        if m := re.search(r"repeat\(\*\(([\d, ]+)\)\)", c):
+            out["reps"] = [int(v) for v in m.group(1).split(",") if v.strip()]
+        return out
+
+    def axis_sources(self, out_rank: int, in_rank: int) -> list:
+        """For each output axis, the input axis it came from (None = new / re-measured)."""
+        P = self.mp()
+        op = self.op
+        if op == "permute":
+            return P["dims"]
+        if op == "transpose":
+            a, b = (v % in_rank for v in P["pair"])
+            src = list(range(out_rank))
+            src[a], src[b] = b, a
+            return src
+        if op in ("unsqueeze", "stack"):
+            d = P.get("dim", 0) % out_rank
+            return [k if k < d else (None if k == d else k - 1) for k in range(out_rank)]
+        if op == "squeeze":
+            d = P.get("dim", 0) % in_rank
+            return [k if k < d else k + 1 for k in range(out_rank)]
+        if op in ("reshape", "flatten"):
+            return [None] * out_rank
+        return list(range(out_rank))
+
+    def shape_cube(self, shape: list[int], color: str, cell: float = 0.26):
+        """Rank-3 block: the depth axis as stacked layers behind the front grid, with braces for all three."""
+        a = int(np.prod(shape[:-2]))
+        b, c = shape[-2], shape[-1]
+        R = len(shape)
+        dx, dy = 0.2, 0.16
+        layers = VGroup()
+        for l in reversed(range(min(a, 6))):
+            grid = VGroup()
+            for r in range(b):
+                for cc in range(c):
+                    sq = Rectangle(width=cell, height=cell).set_stroke(color, 1.2, opacity=0.9 if l == 0 else 0.45)
+                    sq.set_fill(color if l == 0 else BG, opacity=0.45 if l == 0 else 0.9)
+                    grid.add(sq.move_to([cc * cell + l * dx, -r * cell + l * dy, 0]))
+            layers.add(grid)
+        front = layers[-1]
+        group = VGroup(layers)
+        bb = Brace(front, DOWN, buff=0.06, sharpness=1.2)
+        group.add(bb, MathTex(str(c), color=AXIS_COLORS[(R - 1) % 3]).scale(0.55).next_to(bb, DOWN, buff=0.06))
+        lb = Brace(front, LEFT, buff=0.06, sharpness=1.2)
+        group.add(lb, MathTex(str(b), color=AXIS_COLORS[(R - 2) % 3]).scale(0.55).next_to(lb, LEFT, buff=0.06))
+        corner = front.get_corner(UR)
+        depth = Line(corner + 0.05 * RIGHT, corner + (min(a, 6) - 1) * np.array([dx, dy, 0]) + 0.05 * RIGHT + 0.12 * np.array([dx, dy, 0]),
+                     color=AXIS_COLORS[(R - 3) % 3], stroke_width=3)
+        group.add(depth, MathTex(str(a), color=AXIS_COLORS[(R - 3) % 3]).scale(0.55).next_to(depth, RIGHT, buff=0.08))
+        return group
+
+    def any_block(self, shape: list[int], color: str):
+        return self.shape_cube(shape, color) if len(shape) >= 3 else self.shape_block(shape, None, color, cell=0.32, out_rank=len(shape))
+
+    def move_equation(self) -> str:
+        ins = [t["shape"] for t in self.inputs]
+        outs = [t["shape"] for t in self.result["tensors"] if t["role"] == "output"]
+        P = self.mp()
+        prod = lambda sh: r" \cdot ".join(map(str, sh))  # noqa: E731
+        n_in = int(np.prod(ins[0])) if ins[0] else 1
+        match self.op:
+            case "reshape":
+                return rf"{prod(ins[0])} = {n_in} = {prod(outs[0])}"
+            case "flatten":
+                return rf"{prod(ins[0])} = {n_in}"
+            case "permute":
+                return r"\texttt{dims} = (" + ", ".join(map(str, P["dims"])) + ")"
+            case "transpose":
+                return rf"\text{{swap dims }} {P['pair'][0]} \leftrightarrow {P['pair'][1]}"
+            case "flip" | "roll":
+                return r"\text{same shape}"
+            case "unsqueeze":
+                return rf"\text{{insert a }} 1 \text{{ at dim }} {P.get('dim', 0)}"
+            case "squeeze":
+                return rf"\text{{drop the }} 1 \text{{ at dim }} {P.get('dim', 0)}"
+            case "expand":
+                return " ,\; ".join(f"{a} \\to {b}" for a, b in zip(ins[0], outs[0]) if a != b)
+            case "repeat":
+                return r",\; ".join(f"{a} \\cdot {r} = {a * r}" for a, r in zip(ins[0], P["reps"]))
+            case "cat":
+                d = P.get("dim", 0)
+                return " + ".join(str(s[d]) for s in ins) + f" = {outs[0][d]}"
+            case "stack":
+                return rf"\text{{new dim {P.get('dim', 0)} of size }} {len(ins)}"
+            case "chunk":
+                d = P.get("dim", 0)
+                return f"{ins[0][d]} = " + " + ".join(str(o[d]) for o in outs)
+            case "narrow":
+                return rf"{ins[0][P['dim']]} \to {P['length']}\ \ (\text{{start }} {P['start']})"
+            case "pad":
+                pads = P["pad"]
+                parts = []
+                for k in range(len(pads) // 2):
+                    ax = len(ins[0]) - 1 - k
+                    parts.append(f"{pads[2 * k]} + {ins[0][ax]} + {pads[2 * k + 1]} = {outs[0][ax]}")
+                return r",\; ".join(reversed(parts))
+        return ""
+
+    def move_shape_stage(self):
+        ins = self.inputs
+        outs = [t for t in self.result["tensors"] if t["role"] == "output"]
+        src_axes = self.axis_sources(len(outs[0]["shape"]), len(ins[0]["shape"]))
+        heads_in, heads_out = VGroup(), VGroup()
+        for t in ins:
+            heads_in.add(VGroup(MathTex(symbol(t["name"]) + ":", color=self.colors[t["id"]]), self.shape_text(t["shape"])).arrange(RIGHT, buff=0.2))
+        for t in outs:
+            txt = self.shape_text(t["shape"], [a if a is not None else k for k, a in enumerate(src_axes)])
+            for k, a in enumerate(src_axes):
+                if a is None and self.op in ("unsqueeze", "stack"):
+                    txt[1 + 2 * k].set_color(GOLD)
+            heads_out.add(VGroup(MathTex(symbol(t["name"]) + ":", color=OUT_COLOR), txt).arrange(RIGHT, buff=0.2))
+        heads_in.arrange(DOWN, buff=0.3, aligned_edge=LEFT).move_to([-4.2, 1.55, 0])
+        heads_out.arrange(DOWN, buff=0.3, aligned_edge=LEFT).move_to([4.2, 1.55, 0])
+        blocks_in = VGroup(*[self.any_block(t["shape"], self.colors[t["id"]]) for t in ins]).arrange(RIGHT, buff=0.4)
+        blocks_out = VGroup(*[self.any_block(t["shape"], OUT_COLOR) for t in outs]).arrange(RIGHT, buff=0.4)
+        for grp, x0 in ((blocks_in, -4.2), (blocks_out, 4.2)):
+            grp.scale(min(1.0, 4.4 / grp.width, 2.3 / grp.height)).move_to([x0, -0.75, 0])
+        arrow = MathTex(r"\longrightarrow", font_size=56).move_to([0, 1.55, 0])
+        eq = MathTex(self.move_equation(), font_size=34, color=GREY_A)
+        if eq.width > 4.0:
+            eq.scale_to_fit_width(4.0)
+        eq.next_to(arrow, DOWN, buff=0.3)
+        self.play(FadeIn(heads_in, shift=0.2 * RIGHT), FadeIn(blocks_in, shift=0.2 * UP), run_time=1.2)
+        dims = lambda sh: r" \times ".join(map(str, sh)) or "()"  # noqa: E731
+        self.caption(rf"Start with $x$ of shape ${dims(ins[0]['shape'])}$." if len(ins) == 1 else
+                     rf"Two tensors of shape ${dims(ins[0]['shape'])}$.", wait=0.5)
+        # digits fly from their input axis to the output axis they become (colours travel with them)
+        src_txt = heads_in[0][1]
+        anims = [FadeIn(arrow)]
+        for h in heads_out:
+            txt = h[1]
+            anims.append(FadeIn(h[0]))
+            for k in range(len(src_axes)):
+                a = src_axes[k] if len(txt) > 1 + 2 * k else None
+                part = txt[1 + 2 * k]
+                if a is not None and a < len(ins[0]["shape"]) and self.op not in ("reshape", "flatten"):
+                    anims.append(TransformFromCopy(src_txt[1 + 2 * a], part, path_arc=-0.5))
+                else:
+                    anims.append(FadeIn(part, scale=1.6))
+            anims += [FadeIn(m) for i, m in enumerate(txt) if i % 2 == 0 or i == len(txt) - 1]
+        self.play(*anims, run_time=1.8)
+        self.play(Write(eq), FadeIn(blocks_out, shift=0.2 * UP), run_time=1.4)
+        if self.op in ("unsqueeze", "stack", "squeeze", "expand"):
+            focus = [h[1][1 + 2 * k] for h in (heads_out if self.op != "squeeze" else heads_in)
+                     for k in range(len(h[1]) // 2) if (h[1][1 + 2 * k].tex_string == "1") or self.op == "stack" and k == self.mp().get("dim", 0)]
+            if focus:
+                self.play(*[Indicate(m, scale_factor=1.7, color=GOLD) for m in focus], run_time=1.0)
+        self.caption(rf"No arithmetic --- values only move. The result is {MEMORY[self.op]}.", wait=1.6)
+        stage = [m for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)]
+        self.play(*[FadeOut(m) for m in stage], run_time=0.7)
+
+    def coord_tex(self, t: dict, flat: int, axis_cols: list | None = None):
+        """name[i, j] as MathTex parts, each coordinate digit in its axis colour."""
+        coords = []
+        for s_, st in zip(t["shape"], t["strides"]):
+            coords.append((flat // st) % s_)
+        parts = [symbol(t["name"]) + "["]
+        for k, c in enumerate(coords):
+            parts += ([","] if k else []) + [str(c)]
+        parts.append("]")
+        m = MathTex(*parts, font_size=EQ_FONT)
+        m[0].set_color(OUT_COLOR if t["role"] == "output" else self.colors[t["id"]])
+        for k in range(len(coords)):
+            a = axis_cols[k] if axis_cols is not None else k
+            m[1 + 2 * k].set_color(AXIS_COLORS[(a if a is not None else k) % 3] if a is not None else GOLD)
+        return m
+
+    def body_move(self):
+        self.move_shape_stage()
+        ins = self.inputs
+        outs = [t for t in self.result["tensors"] if t["role"] == "output"]
+        for t in ins:
+            self.mats[t["id"]] = TensorMatrix(t, self.colors[t["id"]])
+        for t in outs:
+            self.mats[t["id"]] = TensorMatrix(t, OUT_COLOR, placeholder=True)
+        self.dest = {}
+        for o, of, i, f in self.result["edges"]:
+            self.dest[(o, of)] = (i, f)
+        self.placed = {}
+        if self.op in ("unsqueeze", "squeeze"):
+            return self.move_in_place_axis()
+        pieces = []
+        for i, t in enumerate(ins):
+            if i:
+                pieces.append(MathTex(",", font_size=48))
+            pieces.append(self.mats[t["id"]])
+        pieces.append(MathTex(r"\longrightarrow", font_size=48))
+        for i, t in enumerate(outs):
+            if i:
+                pieces.append(MathTex(",", font_size=48))
+            pieces.append(self.mats[t["id"]])
+        row = self.layout(pieces, allow_stack=True)
+        self.show_mats(row)
+        getattr(self, f"move_{self.op}", self.move_generic)()
+
+    def land_target(self, oid: str, k: int, src_tid: str | None, ghost: bool = False, fill_color=None):
+        out = self.mats[oid]
+        t = out.entry(k).copy().set_opacity(0.45 if ghost else 1)
+        t.set_color(fill_color or (self.colors[src_tid] if src_tid else GREY_B))
+        self.placed[(oid, k)] = t
+        return t
+
+    def flight(self, oid: str, k: int, arc: float = -0.5, ghost: bool = False):
+        src_tid, f = self.dest[(oid, k)]
+        t = self.land_target(oid, k, src_tid, ghost)
+        return AnimationGroup(TransformFromCopy(self.mats[src_tid].entry(f), t, path_arc=arc),
+                              FadeOut(self.mats[oid].placeholders[k]))
+
+    def move_examples(self, keys: list, arc: float = -0.5):
+        """2–3 values in full: name their source → destination coordinates, then fly."""
+        src_axes = self.axis_sources(len(self.out["shape"]), len(self.inputs[0]["shape"]))
+        for n, (oid, k) in enumerate(keys):
+            src_tid, f = self.dest[(oid, k)]
+            lhs = self.coord_tex(self.tensors[oid], k, src_axes)
+            rhs = self.coord_tex(self.tensors[src_tid], f)
+            arrow = MathTex(r"\longleftarrow", font_size=EQ_FONT)
+            eq = VGroup(lhs, arrow, rhs).arrange(RIGHT, buff=0.3).move_to([0, EQ_Y, 0])
+            src = self.mats[src_tid].entry(f)
+            focus = SurroundingRectangle(self.mats[oid].entry(k), color=OUT_COLOR, buff=0.08)
+            self.play(FadeIn(eq, shift=0.2 * UP), Indicate(src, scale_factor=1.4, color=self.colors[src_tid]), Create(focus),
+                      run_time=0.9 if n == 0 else 0.6)
+            self.play(self.flight(oid, k, arc), *self.lift([src]), run_time=1.1 if n == 0 else 0.8)
+            self.play(FadeOut(eq), FadeOut(focus), run_time=0.4)
+
+    def remaining(self) -> list:
+        return [(o, of) for (o, of) in sorted(self.dest) if (o, of) not in self.placed]
+
+    def fly_rest(self, keys=None, arc=-0.5, lag=0.06, run_time=2.2, caption=r"The rest move together."):
+        keys = keys if keys is not None else self.remaining()
+        if not keys:
+            return
+        if caption:
+            self.caption(caption, wait=0)
+        srcs = [self.mats[self.dest[k][0]].entry(self.dest[k][1]) for k in keys]
+        self.play(LaggedStart(*[self.flight(o, k, arc) for o, k in keys], lag_ratio=lag), *self.lift(srcs), run_time=run_time)
+        self.wait(0.6)
+
+    def pick_examples(self, n: int = 3) -> list:
+        keys = sorted(self.dest)
+        if len(keys) <= n:
+            return keys
+        step = max(1, len(keys) // n)
+        return [keys[i] for i in (1, step + 2, 2 * step + 1) if i < len(keys)][:n]
+
+    def move_generic(self):
+        self.caption(r"Each value travels from its source cell to its new cell.", wait=0.2)
+        self.move_examples(self.pick_examples())
+        self.fly_rest()
+        self.caption(r"Same values, rearranged --- nothing was computed.", wait=1.4)
+
+    def move_permute(self):
+        dims = self.mp()["dims"]
+        self.caption(rf"\texttt{{out[i, j, k] = x[...]}}: axis $d$ of the result is axis \texttt{{dims[d]}} $= {tuple(dims)}$ of $x$.", wait=0.2)
+        self.move_examples(self.pick_examples(), arc=-0.6)
+        self.fly_rest(arc=-0.6, lag=0.04)
+        self.caption(r"Coordinates are reordered; the values themselves never change.", wait=1.4)
+
+    def move_transpose(self):
+        a, b = self.mp()["pair"]
+        self.caption(rf"\texttt{{out[i, j] = x[j, i]}}: the two coordinates swap.", wait=0.2)
+        self.move_examples(self.pick_examples(), arc=-0.7)
+        self.fly_rest(arc=-0.7)
+        self.caption(r"Rows became columns --- a mirror across the diagonal.", wait=1.4)
+
+    def move_through_strip(self):
+        """reshape / flatten: read x in row-major order into a numbered strip, then write it out."""
+        x = self.mats[self.inputs[0]["id"]]
+        n = self.out["size"]
+        idx = VGroup(*[MathTex(f"{p}", font_size=20, color=GREY_B).next_to(e, DOWN, buff=0.05) for p, e in enumerate(x.entries)])
+        self.play(FadeIn(idx, lag_ratio=0.05), run_time=0.8)
+        self.caption(r"Read $x$ in row-major order --- positions $p = 0, 1, 2, \dots$", wait=0.2)
+        strip = Matrix([x.texts], element_to_mobject=MathTex, h_buff=0.95)
+        strip.get_brackets().set_color(GREY_B)
+        strip.get_entries().set_color(BLUE)
+        if strip.width > 12.5:
+            strip.scale_to_fit_width(12.5)
+        strip.move_to([0, EQ_Y, 0])
+        ents = list(strip.get_entries())
+        plabels = VGroup(*[MathTex(str(p), font_size=18, color=GREY_B).next_to(e, UP, buff=0.12) for p, e in enumerate(ents)])
+        self.play(FadeIn(strip.get_brackets()), FadeIn(plabels),
+                  LaggedStart(*[TransformFromCopy(x.entries[p], ents[p], path_arc=0.4) for p in range(n)], lag_ratio=0.12),
+                  *self.lift(x.entries), run_time=2.6)
+        self.wait(0.6)
+        self.caption(r"\dots then write them into the new shape in the same order.", wait=0.2)
+        moves = []
+        for p in range(n):
+            t = self.land_target("o0", p, self.inputs[0]["id"])
+            moves.append(AnimationGroup(ReplacementTransform(ents[p], t, path_arc=-0.4), FadeOut(self.mats["o0"].placeholders[p])))
+        self.play(LaggedStart(*moves, lag_ratio=0.12), FadeOut(strip.get_brackets()), FadeOut(plabels), run_time=2.6)
+        self.wait(0.6)
+        self.play(FadeOut(idx), run_time=0.4)
+
+    def move_reshape(self):
+        self.move_through_strip()
+        n_in = "\\cdot".join(map(str, self.inputs[0]["shape"]))
+        n_out = "\\cdot".join(map(str, self.out["shape"]))
+        self.caption(rf"Same values, new shape: ${n_in} = {n_out} = {self.out['size']}$.", wait=1.4)
+
+    def move_flatten(self):
+        self.move_through_strip()
+        self.caption(rf"All axes merged into one of size {self.out['size']}; the order is row-major.", wait=1.4)
+
+    def copy_in_place(self):
+        """flip / roll: first lay the values into out unchanged (same coordinates)."""
+        x = self.mats[self.inputs[0]["id"]]
+        tmp = []
+        for k in range(self.out["size"]):
+            t = self.mats["o0"].entry(k).copy().set_opacity(1).set_color(BLUE)
+            t.become(MathTex(x.texts[k], color=BLUE).match_height(x.entry(k)).move_to(self.mats["o0"].entry(k)))
+            tmp.append(t)
+        self.play(*[FadeOut(p_) for p_ in self.mats["o0"].placeholders],
+                  LaggedStart(*[TransformFromCopy(x.entry(k), tmp[k]) for k in range(len(tmp))], lag_ratio=0.04), run_time=1.6)
+        return tmp
+
+    def move_flip(self):
+        dims = self.mp()["dims"]
+        rows, cols = as2d(self.out["shape"])
+        self.caption(rf"Lay the values out as they are \dots", wait=0)
+        tmp = self.copy_in_place()
+        self.caption(rf"\dots then mirror them across \texttt{{dim={dims[0]}}}.", wait=0.2)
+        axis = Line(self.mats["o0"].matrix.get_top() + 0.1 * UP, self.mats["o0"].matrix.get_bottom() + 0.1 * DOWN, color=GOLD,
+                    stroke_width=3).move_to(self.mats["o0"].matrix)
+        if dims[0] % len(self.out["shape"]) == 0 and len(self.out["shape"]) == 2:
+            axis.rotate(PI / 2)
+        self.play(Create(axis), run_time=0.6)
+        anims = []
+        for k in range(self.out["size"]):
+            src_tid, f = self.dest[("o0", k)]
+            t = self.land_target("o0", k, src_tid)
+            anims.append(ReplacementTransform(tmp[f], t, path_arc=PI * 0.7))
+        self.play(*anims, run_time=2.0)
+        self.play(FadeOut(axis), run_time=0.4)
+        self.caption(r"\texttt{flip} returns a reversed copy --- each value moved to its mirror position.", wait=1.4)
+
+    def move_roll(self):
+        P = self.mp()
+        sh, d = P["shift"], P["dim"] % len(self.out["shape"])
+        rows, cols = as2d(self.out["shape"])
+        out = self.mats["o0"]
+        self.caption(rf"Lay the values out as they are \dots", wait=0)
+        tmp = self.copy_in_place()
+        self.caption(rf"\dots then shift everything {sh} step{'s' if abs(sh) != 1 else ''} along \texttt{{dim={d}}}; what falls off the end wraps around.",
+                     wait=0.2)
+        step = out.entry(1).get_center() - out.entry(0).get_center() if d == len(self.out["shape"]) - 1 else \
+            out.entry(cols).get_center() - out.entry(0).get_center()
+        exit_edge = out.matrix.get_right()[0] + 0.3 if d == len(self.out["shape"]) - 1 else out.matrix.get_bottom()[1] - 0.3
+        straight, wraps = [], []
+        for k in range(self.out["size"]):
+            src_tid, f = self.dest[("o0", k)]
+            t = self.land_target("o0", k, src_tid)
+            c_src, c_dst = (f % cols, k % cols) if d == len(self.out["shape"]) - 1 else (f // cols, k // cols)
+            if (c_dst - c_src) * np.sign(sh) >= 0:
+                straight.append(ReplacementTransform(tmp[f], t))
+            else:
+                wraps.append((tmp[f], t))
+        self.play(*straight, *[m.animate.shift(abs(sh) * step).set_opacity(0) for m, _ in wraps], run_time=1.4)
+        for m, t in wraps:  # re-enter from the other side
+            t_start = t.copy().shift(-abs(sh) * step).set_opacity(0)
+            self.remove(m)
+            self.add(t_start)
+            self.play(Transform(t_start, t), run_time=0.8)
+            self.remove(t_start)
+            self.add(t)
+        self.caption(r"Values that fell off the right end re-entered on the left --- a circular shift.", wait=1.4)
+
+    def move_in_place_axis(self):
+        """unsqueeze / squeeze: values stay put; only the brackets (the size-1 axis) change around them."""
+        x = self.mats[self.inputs[0]["id"]]
+        out = self.mats["o0"]
+        row = self.layout([x])
+        out.move_to(x, aligned_edge=LEFT)
+        out.matrix.move_to(x.matrix)
+        VGroup(out.label, out.shape_label).next_to(out.matrix, UP, buff=0.25)
+        self.show_mats(VGroup(x))
+        outer = VGroup(MathTex(r"\big[", color=GOLD).stretch_to_fit_height(x.matrix.height + 0.45).next_to(x.matrix, LEFT, buff=0.08),
+                       MathTex(r"\big]", color=GOLD).stretch_to_fit_height(x.matrix.height + 0.45).next_to(x.matrix, RIGHT, buff=0.08))
+        one = MathTex(r"\text{size-}1\text{ axis}", font_size=26, color=GOLD).next_to(outer, DOWN, buff=0.15)
+        if self.op == "unsqueeze":
+            self.caption(r"\texttt{unsqueeze}: the values stay where they are; a new size-$1$ axis wraps around them.", wait=0.3)
+            self.play(GrowFromCenter(outer), FadeIn(one, shift=0.1 * UP), run_time=1.2)
+            self.play(ReplacementTransform(VGroup(x.label, x.shape_label), VGroup(out.label, out.shape_label)), run_time=1.0)
+        else:
+            self.add(outer)
+            self.caption(r"\texttt{squeeze}: the size-$1$ axis around the values is removed; the values stay put.", wait=0.3)
+            self.play(Indicate(outer, color=GOLD), FadeIn(one), run_time=1.0)
+            self.play(FadeOut(outer, scale=1.3), FadeOut(one), ReplacementTransform(VGroup(x.label, x.shape_label),
+                                                                                    VGroup(out.label, out.shape_label)), run_time=1.2)
+        self.wait(0.6)
+        cap = (r"Shape $(4,) \to (1, 4)$: same 4 values, one more axis." if self.op == "unsqueeze"
+               else r"Shape $(1, 4) \to (4,)$: same 4 values, one axis fewer.")
+        self.caption(cap, wait=1.6)
+
+    def move_expand(self):
+        x = self.mats[self.inputs[0]["id"]]
+        self.caption(r"The size-$1$ axis stretches: every cell in a row points at the same value.", wait=0.2)
+        homes = [k for k in range(self.out["size"]) if self.dest[("o0", k)][1] == k // as2d(self.out["shape"])[1] and
+                 k % as2d(self.out["shape"])[1] == 0]
+        self.move_examples([("o0", k) for k in homes[:2]], arc=-0.4)
+        rest = [k for k in self.remaining()]
+        self.caption(r"The other cells are faint \emph{ghosts}: a view, no new memory.", wait=0)
+        srcs = [self.mats[self.dest[k][0]].entry(self.dest[k][1]) for k in rest]
+        self.play(LaggedStart(*[self.flight(o, k, -0.3, ghost=self.dest[(o, k)][1] != k // as2d(self.out["shape"])[1] or k % as2d(self.out["shape"])[1] != 0)
+                                for o, k in rest], lag_ratio=0.08), *self.lift(srcs), run_time=2.2)
+        self.caption(r"\texttt{expand} never copies --- compare \texttt{repeat}, which does.", wait=1.4)
+
+    def move_repeat(self):
+        rows_in, cols_in = as2d(self.inputs[0]["shape"])
+        cols_out = as2d(self.out["shape"])[1]
+        self.caption(r"\texttt{repeat} tiles solid copies of $x$ --- new memory.", wait=0.2)
+        tiles = {}
+        for (o, k) in sorted(self.dest):
+            r, c = divmod(k, cols_out)
+            tiles.setdefault((r // rows_in, c // cols_in), []).append((o, k))
+        first = tiles.pop(min(tiles))
+        self.play(LaggedStart(*[self.flight(o, k, -0.4) for o, k in first], lag_ratio=0.1), run_time=1.4)
+        self.caption(r"The same block, again and again.", wait=0)
+        self.play(LaggedStart(*[AnimationGroup(*[self.flight(o, k, -0.4) for o, k in tile]) for _, tile in sorted(tiles.items())],
+                              lag_ratio=0.35), run_time=3.0)
+        reps = self.mp().get("reps", [])
+        self.caption(rf"Tiled ${' \\times '.join(map(str, reps))}$ times: every value really is stored again.", wait=1.4)
+
+    def move_cat(self):
+        d = self.mp().get("dim", 0)
+        self.caption(rf"$a$ and $b$ slide together along \texttt{{dim={d}}}.", wait=0.2)
+        for t in self.inputs:
+            keys = [k for k in sorted(self.dest) if self.dest[k][0] == t["id"]]
+            self.play(LaggedStart(*[self.flight(o, k, -0.2) for o, k in keys], lag_ratio=0.05), run_time=1.5)
+        self.caption(rf"$a$'s rows, then $b$'s rows: sizes add along \texttt{{dim={d}}}.", wait=1.4)
+
+    def move_stack(self):
+        self.caption(r"$a$ becomes layer $0$ of a new axis \dots", wait=0.2)
+        for i, t in enumerate(self.inputs):
+            if i:
+                self.caption(r"\dots and $b$ slides in as layer $1$.", wait=0.1)
+            keys = [k for k in sorted(self.dest) if self.dest[k][0] == t["id"]]
+            self.play(LaggedStart(*[self.flight(o, k, -0.2) for o, k in keys], lag_ratio=0.05), run_time=1.5)
+        self.caption(r"\texttt{stack} adds a new axis; \texttt{cat} grows an existing one.", wait=1.4)
+
+    def move_chunk(self):
+        d = self.mp().get("dim", 0)
+        self.caption(rf"$x$ splits along \texttt{{dim={d}}} into equal pieces.", wait=0.2)
+        outs = [t["id"] for t in self.result["tensors"] if t["role"] == "output"]
+        for i, oid in enumerate(outs):
+            keys = [k for k in sorted(self.dest) if k[0] == oid]
+            self.play(LaggedStart(*[self.flight(o, k, -0.2) for o, k in keys], lag_ratio=0.06), run_time=1.5)
+        self.caption(r"Each piece is a view of its slice of $x$.", wait=1.4)
+
+    def move_narrow(self):
+        P = self.mp()
+        x = self.mats[self.inputs[0]["id"]]
+        used = {f for (_, f) in self.dest.values()}
+        others = [e for f, e in enumerate(x.entries) if f not in used]
+        self.caption(rf"Keep {P['length']} entries of \texttt{{dim={P['dim']}}} starting at {P['start']}; the rest is left behind.", wait=0.2)
+        self.play(*[e.animate.set_opacity(0.25) for e in others], run_time=0.8)
+        self.move_examples(self.pick_examples(2), arc=-0.3)
+        self.fly_rest(arc=-0.3)
+        self.play(*[e.animate.set_opacity(1) for e in others], run_time=0.5)
+        self.caption(r"\texttt{narrow} is a view: the slice still lives inside $x$.", wait=1.4)
+
+    def move_pad(self):
+        mode = re.search(r"mode='(\w+)'", self.result["code"])
+        self.caption(r"The values keep their places, now framed by a border.", wait=0.2)
+        self.fly_rest(arc=-0.3, caption=None)
+        border = [k for k in range(self.out["size"]) if ("o0", k) not in self.dest]
+        fill = entry_texts(self.out)
+        self.caption(rf"\texttt{{mode='{mode.group(1) if mode else 'constant'}'}}: the border is filled with ${fill[border[0]] if border else 0}$.", wait=0)
+        center = self.mats["o0"].matrix.get_center()
+        anims = []
+        for k in border:
+            t = self.land_target("o0", k, None, fill_color=GREY_A)
+            start = t.copy().move_to(center).set_opacity(0)
+            anims.append(AnimationGroup(FadeOut(self.mats["o0"].placeholders[k]), Transform(start, t)))
+            self.placed[("o0", k)] = start
+        self.play(LaggedStart(*anims, lag_ratio=0.04), run_time=1.8)
+        self.caption(r"Each side grew by its pad amount; nothing inside changed.", wait=1.4)
+
     def body_reshape(self):
         x, out = self.build_mats()
         arrow = MathTex(r"\longrightarrow", font_size=48)
@@ -2009,8 +2532,13 @@ def render(op: str, quality: str) -> Path:
     if op not in backend.ops:
         raise SystemExit(f"unknown op '{op}'")
     inputs, params, note, summary = load_setup(op)
-    if not inputs and not params and op in FAMILY_SETUPS:  # no lesson: use the family's didactic setup
+    source = "lesson" if (inputs or params) else "default"
+    # A lesson's example wins (the video then matches the Learn tab) unless the op is listed in
+    # FAMILY_FORCE because its lesson example is poor for the visual.
+    if op in FAMILY_SETUPS and (source == "default" or op in FAMILY_FORCE):
         inputs, params = FAMILY_SETUPS[op].get("inputs", {}), FAMILY_SETUPS[op].get("params", {})
+        source = "family" + (" (forced over lesson)" if op in FAMILY_FORCE and source == "lesson" else "")
+    print(f"  setup: {source}", flush=True)
     result = backend.run(op, inputs, params, 0)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     dest = OUT_DIR / f"{op}.mp4"

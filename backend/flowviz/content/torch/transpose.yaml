@@ -1,0 +1,120 @@
+op: transpose
+summary: Swaps two dimensions of a tensor, so rows become columns (for a matrix) or any two axes trade places.
+intuition: |
+  `transpose(dim0, dim1)` exchanges two axes and leaves the others alone. For a matrix that is the familiar
+  flip across the diagonal: row `i`, column `j` moves to row `j`, column `i`.
+
+  No values change — each one simply gets a new address. The result is a **view**: PyTorch only swaps the
+  strides, so no memory is copied.
+formula: |
+  For a matrix ($\text{dim0}=0, \text{dim1}=1$):
+  $$\text{out}[i, j] = x[j, i]$$
+  For more dimensions, the two chosen coordinates swap and the rest stay.
+shape_rule: |
+  The sizes of the two chosen axes swap: `x.shape = (3, 4)` → `(4, 3)`; `(2, 3, 4)` with `transpose(0, 2)` →
+  `(4, 3, 2)`. The element count is unchanged, and the result shares memory with `x`.
+worked: |
+  With `x = arange(6).reshape(2, 3)` = `[[0, 1, 2], [3, 4, 5]]`, `out = x.transpose(0, 1)` has shape `(3, 2)`:
+  `[[0, 3], [1, 4], [2, 5]]`.
+
+  - **out[2, 0]** = `x[0, 2]` = 2.
+  - **out[1, 1]** = `x[1, 1]` = 4 (diagonal entries stay put).
+pitfalls:
+  - "Transposing is **not** reshaping: `(2, 3) → (3, 2)` by `reshape` keeps row order, by `transpose` it swaps rows and columns."
+  - "The result is non-contiguous: `.view(...)` after `transpose` fails; use `.reshape(...)` or `.contiguous()`."
+  - "It is a view — writing into the transposed tensor changes the original."
+  - "`x.T` reverses **all** dims (deprecated beyond 2-D); use `transpose(a, b)` or `mT` to swap just two."
+related: [permute, reshape, matmul]
+example:
+  note: A (2, 3) matrix flipped across its diagonal into (3, 2).
+  inputs:
+    x: {shape: [2, 3], init: arange}
+  params: {dim0: 0, dim1: 1}
+presets:
+  - label: Square matrix
+    note: The diagonal stays; everything else mirrors across it.
+    inputs:
+      x: {shape: [3, 3], init: arange}
+    params: {dim0: 0, dim1: 1}
+  - label: 3-D, swap first and last
+    note: "(2, 3, 4) → (4, 3, 2)."
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {dim0: 0, dim1: 2}
+  - label: Batch of matrices (1, 2)
+    note: Transposes every (3, 4) matrix in the batch, keeps the batch axis.
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {dim0: 1, dim1: 2}
+challenges:
+  - prompt: From a `(2, 3, 4)` input, produce shape **(2, 4, 3)**.
+    hint: Swap the last two axes and leave the batch axis alone.
+    goal: {shape: [2, 4, 3]}
+    solution:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {dim0: 1, dim1: 2}
+  - prompt: Transpose a `(2, 2)` arange so the output is exactly **[[0, 2], [1, 3]]**.
+    hint: "arange(4) as (2, 2) is [[0, 1], [2, 3]]."
+    goal: {values: [0, 2, 1, 3]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], init: arange}
+      params: {dim0: 0, dim1: 1}
+quiz:
+  - type: mcq
+    prompt: "`x = torch.arange(6).reshape(2, 3)`. How does `x.transpose(0, 1)` differ from `x.reshape(3, 2)`?"
+    choices:
+      - "They are identical"
+      - "Same shape, different element order"
+      - "Different shapes"
+      - "`transpose` copies the data, `reshape` doesn't"
+    answer: 1
+    explain: "Both are `(3, 2)`, but `transpose` gives `[[0, 3], [1, 4], [2, 5]]` while `reshape` keeps row order: `[[0, 1], [2, 3], [4, 5]]`."
+  - type: mcq
+    prompt: "What does `transpose` do to memory?"
+    choices:
+      - "Copies every element into a new buffer"
+      - "Returns a view with swapped strides — no copy"
+      - "Sorts the elements"
+      - "Frees the original tensor"
+    answer: 1
+    explain: "Only the stride bookkeeping changes. That's why the result is non-contiguous and shares memory with the input."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(24.).reshape(2, 3, 4)
+      out = x.transpose(0, 2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {dim0: 0, dim1: 2}
+    answer: [4, 3, 2]
+    explain: "Axes 0 (size 2) and 2 (size 4) swap; axis 1 (size 3) stays in the middle."
+  - type: value
+    prompt: |
+      What is `out[3, 1]`?
+      ```python
+      x = torch.arange(12.).reshape(3, 4)
+      out = x.transpose(0, 1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {dim0: 0, dim1: 1}
+    index: [3, 1]
+    answer: 7
+    explain: |
+      `out[3, 1] = x[1, 3]` $= 1\cdot4 + 3 = 7$.
+  - type: code
+    prompt: "`y = x.transpose(0, 1)` for a `(3, 4)` tensor `x`. Which line raises an error?"
+    choices:
+      - "`y.reshape(12)`"
+      - "`y.view(12)`"
+      - "`y.contiguous().view(12)`"
+      - "`y.flatten()`"
+    answer: 1
+    explain: "`view` needs contiguous memory and the transposed tensor isn't. The other three copy when necessary."
