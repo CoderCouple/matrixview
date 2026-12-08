@@ -1,0 +1,131 @@
+op: matmul
+summary: Multiplies two matrices so that every output entry is the dot product of a row of `a` with a column of `b`.
+intuition: |
+  Think of `a` as a stack of **rows** and `b` as a stack of **columns**. Each output cell `out[i, j]` asks one
+  question: *how well does row `i` of `a` line up with column `j` of `b`?* You answer it by multiplying the two
+  lists element by element and adding the products up — a dot product.
+
+  That is why the **inner** sizes must match: a row of `a` has as many entries as a column of `b`. The outer
+  sizes survive: `a` decides how many rows the result has, `b` decides how many columns.
+formula: |
+  $$\text{out}[i, j] = \sum_{k} a[i, k] \cdot b[k, j]$$
+
+  The index $k$ runs over the shared inner dimension and disappears from the result; $i$ comes from `a` and
+  $j$ from `b`.
+shape_rule: |
+  `(n, k) @ (k, m) → (n, m)` — the inner sizes `k` must be equal and are summed away.
+
+  Example: `(2, 3) @ (3, 2) → (2, 2)`. A 1-D operand acts as a single row or column and its dimension is
+  dropped: `(4,) @ (4, 3) → (3,)`.
+worked: |
+  With `a = arange(6).reshape(2, 3)` and `b = arange(6).reshape(3, 2)`:
+
+  - `a = [[0, 1, 2], [3, 4, 5]]`
+  - `b = [[0, 1], [2, 3], [4, 5]]`
+
+  **out[0, 0]** = row 0 of `a` · column 0 of `b` = $0\cdot0 + 1\cdot2 + 2\cdot4 = 0 + 2 + 8 = 10$
+
+  **out[1, 1]** = row 1 of `a` · column 1 of `b` = $3\cdot1 + 4\cdot3 + 5\cdot5 = 3 + 12 + 25 = 40$
+
+  The full result is `[[10, 13], [28, 40]]`.
+pitfalls:
+  - "`a * b` is **elementwise** multiplication, not matrix multiplication. Use `a @ b` or `torch.matmul(a, b)`."
+  - "The **inner** dimensions must match: `(3, 4) @ (3, 4)` fails; you probably meant `a @ b.T`."
+  - "`matmul` is not commutative: `a @ b` and `b @ a` usually have different shapes and values."
+  - "`torch.dot` only works on two 1-D tensors; use `matmul` for matrices."
+related: [bmm, outer, dot, einsum]
+example:
+  note: A (2, 3) matrix times a (3, 2) matrix — each output cell is one row · one column.
+  inputs:
+    a: {shape: [2, 3], init: arange}
+    b: {shape: [3, 2], init: arange}
+presets:
+  - label: Square (3, 3) @ (3, 3)
+    note: Same size in and out; every output cell reads 3 + 3 inputs.
+    inputs:
+      a: {shape: [3, 3], init: arange}
+      b: {shape: [3, 3], init: arange}
+  - label: Vector @ matrix (4,) @ (4, 3)
+    note: The 1-D `a` acts as a single row, so the result is 1-D.
+    inputs:
+      a: {shape: [4], init: arange}
+      b: {shape: [4, 3], init: arange}
+  - label: Matrix @ vector (3, 4) @ (4,)
+    note: The 1-D `b` acts as a single column — one dot product per row of `a`.
+    inputs:
+      a: {shape: [3, 4], init: arange}
+      b: {shape: [4], init: arange}
+  - label: Row sums with a ones column
+    note: Multiplying by a column of ones adds up each row of `a`.
+    inputs:
+      a: {shape: [3, 4], init: arange}
+      b: {shape: [4, 1], init: ones}
+challenges:
+  - prompt: Change the input shapes so the output has shape **(2, 5)**.
+    hint: The output takes its rows from `a` and its columns from `b`; the inner sizes must match.
+    goal: {shape: [2, 5]}
+    solution:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [3, 5], init: arange}
+  - prompt: With `a` as `arange` of shape (2, 4), make the output exactly `[[6, 6], [22, 22]]`.
+    hint: Multiplying a row by a column of **ones** just adds the row up.
+    goal: {values: [6, 6, 22, 22]}
+    solution:
+      inputs:
+        a: {shape: [2, 4], init: arange}
+        b: {shape: [4, 2], init: ones}
+quiz:
+  - type: mcq
+    prompt: "In `out = a @ b`, which elements does `out[i, j]` depend on?"
+    choices:
+      - "Row `i` of `a` and column `j` of `b`"
+      - "Column `i` of `a` and row `j` of `b`"
+      - "Only `a[i, j]` and `b[i, j]`"
+      - "Every element of `a` and `b`"
+    answer: 0
+    explain: "Each output cell is the dot product of **row i of a** with **column j of b**. Only `a * b` pairs up `a[i, j]` with `b[i, j]`."
+  - type: mcq
+    prompt: "`a` has shape `(3, 4)`. Which shape of `b` makes `a @ b` valid?"
+    choices: ["(3, 4)", "(4, 5)", "(5, 4)", "(3, 3)"]
+    answer: 1
+    explain: "The inner sizes must match: `a`'s last dim (4) must equal `b`'s first dim. `(3, 4) @ (4, 5) → (3, 5)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      a = torch.ones(4)       # shape (4,)
+      b = torch.ones(4, 3)    # shape (4, 3)
+      out = a @ b
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        a: {shape: [4], init: ones}
+        b: {shape: [4, 3], init: ones}
+    answer: [3]
+    explain: "A 1-D left operand is treated as a single row `(1, 4)`; the product is `(1, 3)` and the temporary dim is dropped, giving `(3,)`."
+  - type: value
+    prompt: |
+      What is `out[1, 0]`?
+      ```python
+      a = torch.arange(6.).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
+      b = torch.ones(3, 2)
+      out = a @ b
+      ```
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [3, 2], init: ones}
+    index: [1, 0]
+    answer: 12
+    explain: "`out[1, 0]` = row 1 of `a` · column 0 of `b` = $3\\cdot1 + 4\\cdot1 + 5\\cdot1 = 12$."
+  - type: code
+    prompt: "`a` has shape `(2, 3)` and `b` has shape `(3, 2)`. Which line computes their **matrix product**?"
+    choices:
+      - "`a * b`"
+      - "`a @ b`"
+      - "`torch.mul(a, b)`"
+      - "`a.dot(b)`"
+    answer: 1
+    explain: "`@` is matrix multiplication. `*` and `torch.mul` are elementwise (and fail here: shapes `(2, 3)` and `(3, 2)` don't broadcast). `Tensor.dot` only accepts 1-D tensors."

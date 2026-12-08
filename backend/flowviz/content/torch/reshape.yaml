@@ -1,0 +1,130 @@
+op: reshape
+summary: Returns the same elements arranged in a new shape, reading and writing them in row-major order.
+intuition: |
+  Picture the tensor's elements laid out in **one long line**, row by row (row-major order). `reshape` never
+  changes that line — it only changes where you cut it into rows, columns and blocks.
+
+  So no arithmetic happens: every output element is a copy of exactly one input element, and the **order** of
+  elements is preserved. Only the total count has to stay the same. A `-1` lets PyTorch work out one size for
+  you.
+formula: |
+  Using flat (row-major) positions:
+  $$\text{out.flat}[n] = x.\text{flat}[n]$$
+  For a $(2, 3) \to (3, 2)$ reshape, $\text{out}[r, c] = x.\text{flat}[2r + c] = x[\lfloor (2r+c)/3 \rfloor,\ (2r+c) \bmod 3]$.
+shape_rule: |
+  The product of the new sizes must equal the number of elements: `(3, 4)` has 12, so `(2, 6)`, `(12,)` and
+  `(2, 2, 3)` all work, `(5, 2)` does not.
+
+  One size may be `-1`: `(3, 4).reshape(4, -1)` → `(4, 3)`.
+worked: |
+  With `x = arange(6).reshape(2, 3)` reshaped to `(3, 2)`:
+
+  - Flat order: `[0, 1, 2, 3, 4, 5]` — unchanged.
+  - Cut into rows of 2: `[[0, 1], [2, 3], [4, 5]]`.
+
+  **out[1, 0]** is flat position $1\cdot2 + 0 = 2$, which is `x[0, 2] = 2`.
+
+  **out[2, 1]** is flat position $2\cdot2 + 1 = 5$, which is `x[1, 2] = 5`.
+pitfalls:
+  - "`reshape` is **not** `transpose`: `(2, 3) → (3, 2)` keeps row-major order, it does not swap rows and columns."
+  - "The element count must match exactly; only one `-1` is allowed."
+  - "`view` requires a contiguous tensor (it fails after `transpose`/`permute`); `reshape` copies when needed."
+  - "Because `reshape` may return a view, modifying the result can modify the original tensor."
+related: [flatten, permute, transpose, squeeze]
+example:
+  note: The 6 elements of a (2, 3) matrix, re-cut into rows of 2.
+  inputs:
+    x: {shape: [2, 3], init: arange}
+  params: {shape: [3, 2]}
+presets:
+  - label: (3, 4) → (2, 6)
+    note: Same 12 elements, longer rows.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {shape: [2, 6]}
+  - label: Flatten to (12,)
+    note: One long row — the row-major order itself.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {shape: [12]}
+  - label: Infer a size with -1
+    note: "(4, -1) on 12 elements gives (4, 3)."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {shape: [4, -1]}
+  - label: Add a dimension (2, 2, 3)
+    note: Two (2, 3) blocks cut from the same line of elements.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {shape: [2, 2, 3]}
+challenges:
+  - prompt: Turn the default `(3, 4)` input into shape **(2, 2, 3)**.
+    hint: "2 × 2 × 3 = 12, the same number of elements."
+    goal: {shape: [2, 2, 3]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {shape: [2, 2, 3]}
+  - prompt: Flatten the `(3, 4)` input to a 1-D tensor of 12 elements **without typing 12**.
+    hint: "A single `-1` means 'whatever size makes the count work'."
+    goal: {shape: [12]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {shape: [-1]}
+quiz:
+  - type: mcq
+    prompt: "`x = torch.arange(6).reshape(2, 3)`. How do `x.reshape(3, 2)` and `x.T` compare?"
+    choices:
+      - "They are identical"
+      - "Same shape, different element order"
+      - "Different shapes"
+      - "`x.reshape(3, 2)` raises an error"
+    answer: 1
+    explain: "Both are `(3, 2)`. `reshape` keeps row-major order → `[[0, 1], [2, 3], [4, 5]]`; `x.T` swaps axes → `[[0, 3], [1, 4], [2, 5]]`."
+  - type: mcq
+    prompt: "What does `-1` mean in `x.reshape(4, -1)`?"
+    choices:
+      - "Reverse that dimension"
+      - "Use the last dimension of `x`"
+      - "Infer that size from the total number of elements"
+      - "Drop that dimension"
+    answer: 2
+    explain: "PyTorch computes the missing size so the element count matches: 12 elements → `(4, 3)`. Only one `-1` is allowed."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(24.).reshape(2, 3, 4)
+      out = x.reshape(4, -1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {shape: [4, -1]}
+    answer: [4, 6]
+    explain: "24 elements with 4 rows leaves $24 / 4 = 6$ columns."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = torch.arange(12.).reshape(3, 4)
+      out = x.reshape(2, 6)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {shape: [2, 6]}
+    index: [1, 2]
+    answer: 8
+    explain: "Row-major order is preserved: `out[1, 2]` is flat position $1\\cdot6 + 2 = 8$, and `arange` stores value 8 there."
+  - type: code
+    prompt: "`x` has shape `(3, 4)`. Which line raises an error?"
+    choices:
+      - "`x.reshape(6, 2)`"
+      - "`x.reshape(2, -1)`"
+      - "`x.reshape(5, -1)`"
+      - "`x.reshape(12)`"
+    answer: 2
+    explain: "12 elements can't be split into rows of 5 — 12 isn't divisible by 5, so `-1` has no valid value."

@@ -1,0 +1,28 @@
+[project]
+name = "flowviz"
+version = "0.1.0"
+description = "Interactive visualizer for tensor library functions (PyTorch first, NumPy next)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "numpy>=1.26",
+    "torch>=2.2",
+    "pyyaml>=6.0.4",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27"]
+video = [
+    "manim>=0.22.1",
+]
+
+[project.scripts]
+flowviz = "flowviz.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["flowviz"]

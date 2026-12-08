@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / Vite
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Deploy tooling / OS
+.vercel/
+.railway/
+.DS_Store
+.env
+.env.local

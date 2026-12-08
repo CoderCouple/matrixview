@@ -1,0 +1,94 @@
+from __future__ import annotations
+
+import os
+from typing import Any
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from .backends import get_backends
+from .core import Backend, OpError
+from .lessons import load_lessons
+from .syntax import syntax
+
+app = FastAPI(title="MatrixView")
+# Comma-separated origins allowed to call the API, e.g. the Vercel frontend:
+# FLOWVIZ_CORS_ORIGINS=https://flowviz.vercel.app,https://flowviz-git-main-me.vercel.app
+CORS_ORIGINS = os.environ.get("FLOWVIZ_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in CORS_ORIGINS.split(",") if o.strip()],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class RunRequest(BaseModel):
+    backend: str
+    op: str
+    inputs: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    params: dict[str, Any] = Field(default_factory=dict)
+    seed: int = 0
+
+
+def backend_or_404(name: str) -> Backend:
+    backend = get_backends().get(name)
+    if backend is None:
+        raise HTTPException(404, f"Unknown backend '{name}'")
+    return backend
+
+
+@app.get("/api/backends")
+def list_backends() -> list[dict]:
+    return [b.describe() for b in get_backends().values()]
+
+
+@app.get("/api/backends/{name}/ops")
+def list_ops(name: str) -> list[dict]:
+    backend = backend_or_404(name)
+    lessons = load_lessons(name)
+    return [
+        {**op, "hasLesson": op["name"] in lessons, "docsUrl": backend.docs_url(backend.api_ref(op["name"])[1])}
+        for op in backend.catalog()
+    ]
+
+
+@app.get("/api/backends/{name}/ops/{op}/syntax")
+def get_syntax(name: str, op: str) -> dict:
+    backend = backend_or_404(name)
+    spec = backend.ops.get(op)
+    if spec is None:
+        raise HTTPException(404, f"Unknown op '{op}'")
+    return syntax(backend, spec, load_lessons(name).get(op))
+
+
+@app.get("/api/backends/{name}/ops/{op}/lesson")
+def get_lesson(name: str, op: str) -> dict:
+    backend_or_404(name)
+    lesson = load_lessons(name).get(op)
+    if lesson is None:
+        raise HTTPException(404, f"No lesson for '{op}' yet")
+    return lesson.public()
+
+
+# Plain `def` (not async): ops are CPU-bound, so FastAPI runs them in a threadpool.
+@app.post("/api/run")
+def run(req: RunRequest) -> dict:
+    backend = backend_or_404(req.backend)
+    try:
+        return backend.run(req.op, req.inputs, req.params, req.seed)
+    except OpError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+def main() -> None:
+    import uvicorn
+
+    uvicorn.run("flowviz.server:app", host="127.0.0.1", port=8000, reload=True)
+
+
+@app.get("/healthz")
+def healthz() -> dict:
+    return {"ok": True}

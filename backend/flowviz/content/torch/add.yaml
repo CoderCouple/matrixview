@@ -1,0 +1,128 @@
+op: add
+summary: Adds two tensors element by element, stretching size-1 or missing dimensions so their shapes line up (broadcasting).
+intuition: |
+  When both tensors have the same shape, `add` simply pairs up matching cells: `out[i, j] = x[i, j] + y[i, j]`.
+
+  The interesting part is **broadcasting**. If one tensor is "smaller" — it has fewer dimensions or some
+  dimensions of size 1 — PyTorch reuses its values along those dimensions instead of failing. A vector of
+  shape `(4,)` added to a `(3, 4)` matrix is added to **every row**; no copy of it is ever made.
+formula: |
+  Same shapes: $$\text{out}[i, j] = x[i, j] + y[i, j]$$
+
+  With broadcasting, e.g. $x \in \mathbb{R}^{3\times4}$, $y \in \mathbb{R}^{4}$:
+  $$\text{out}[i, j] = x[i, j] + y[j]$$
+  The index $i$ is simply ignored for $y$ — the same $y[j]$ is reused for every row.
+shape_rule: |
+  Line the shapes up **from the right**. Each pair of sizes must be equal, or one of them must be 1 (or
+  missing). The output takes the larger size in each position.
+
+  Example: `(3, 4) + (4,)` → compare `4 vs 4` ✓, `3 vs (missing)` ✓ → `(3, 4)`.
+  `(3, 1) + (1, 4)` → `(3, 4)`. `(3, 4) + (3,)` fails because `4 vs 3` doesn't match.
+worked: |
+  With `x = arange(12).reshape(3, 4)` and `y = arange(4)`:
+
+  - `x = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]`
+  - `y = [0, 1, 2, 3]` (reused for each row)
+
+  **out[1, 2]** = $x[1, 2] + y[2] = 6 + 2 = 8$
+
+  **out[2, 3]** = $x[2, 3] + y[3] = 11 + 3 = 14$
+
+  The full result is `[[0, 2, 4, 6], [4, 6, 8, 10], [8, 10, 12, 14]]`.
+pitfalls:
+  - "Shapes are aligned from the **right**, not the left: `(3, 4) + (3,)` fails, while `(3, 4) + (4,)` works."
+  - "To add one value per **row**, give it shape `(3, 1)` (e.g. `b.unsqueeze(1)`), not `(3,)`."
+  - "Broadcasting can silently create a big tensor: `(3, 1) + (1, 4)` gives `(3, 4)`, not an error."
+  - "`x.add_(y)` works in place and cannot grow `x`'s shape — the broadcast result must fit `x`."
+related: [mul, sub, where, expand]
+example:
+  note: A (3, 4) matrix plus a (4,) vector — the vector is reused for every row.
+  inputs:
+    x: {shape: [3, 4], init: arange}
+    y: {shape: [4], init: arange}
+presets:
+  - label: Outer sum (3, 1) + (1, 4)
+    note: Both inputs broadcast; every pair (i, j) gets x[i] + y[j].
+    inputs:
+      x: {shape: [3, 1], init: arange}
+      y: {shape: [1, 4], init: arange}
+  - label: Same shapes
+    note: No broadcasting — each cell pairs with exactly one cell.
+    inputs:
+      x: {shape: [2, 3], init: arange}
+      y: {shape: [2, 3], init: ones}
+  - label: Per-row bias (3, 1)
+    note: A column vector adds one value to each whole row.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [3, 1], init: arange}
+  - label: Scalar-like (1,)
+    note: A single value is added to every element.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [1], init: ones}
+challenges:
+  - prompt: Make the output shape **(3, 4)** while `x` has shape **(3, 1)**.
+    hint: "`y` needs size 4 in the last position; its first dim can be 1."
+    goal: {shape: [3, 4]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+        y: {shape: [1, 4], init: arange}
+  - prompt: Build the addition table `[[0, 1, 2], [1, 2, 3], [2, 3, 4]]` using two `arange` inputs.
+    hint: "Make `x` a column `(3, 1)` and `y` a row `(3,)` so out[i, j] = i + j."
+    goal: {values: [0, 1, 2, 1, 2, 3, 2, 3, 4]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+        y: {shape: [3], init: arange}
+quiz:
+  - type: mcq
+    prompt: "Which of these additions raises a shape error?"
+    choices: ["`(3, 4) + (4,)`", "`(3, 4) + (3, 1)`", "`(3, 4) + (3,)`", "`(3, 4) + (1, 1)`"]
+    answer: 2
+    explain: "Shapes align from the right: `(3,)` lines up with the last dim 4, and `3 ≠ 4` with neither being 1. All the others broadcast."
+  - type: mcq
+    prompt: "In `x + y` with `x` of shape `(3, 4)` and `y` of shape `(4,)`, how many output elements use `y[2]`?"
+    choices: ["1", "3", "4", "12"]
+    answer: 1
+    explain: "`y` is reused for each of the 3 rows, so `y[2]` feeds `out[0, 2]`, `out[1, 2]` and `out[2, 2]`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.ones(2, 1, 3)
+      y = torch.ones(4, 1)
+      out = x + y
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 1, 3], init: ones}
+        y: {shape: [4, 1], init: ones}
+    answer: [2, 4, 3]
+    explain: "Right-align: `(2, 1, 3)` vs `( _, 4, 1)`. Per position: `3 vs 1 → 3`, `1 vs 4 → 4`, `2 vs missing → 2`. Result `(2, 4, 3)`."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = torch.arange(6.).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
+      y = torch.tensor([[10.], [20.]])     # shape (2, 1)
+      out = x + y
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+        y: {shape: [2, 1], values: [[10], [20]]}
+    index: [1, 2]
+    answer: 25
+    explain: "`y` has one value per row, broadcast across columns: $x[1, 2] + y[1, 0] = 5 + 20 = 25$."
+  - type: code
+    prompt: "`x` has shape `(3, 4)` and `b` has shape `(3,)` — one bias **per row**. Which line adds it correctly?"
+    choices:
+      - "`x + b`"
+      - "`x + b.unsqueeze(1)`"
+      - "`x + b.unsqueeze(0)`"
+      - "`x + b.T`"
+    answer: 1
+    explain: "`b.unsqueeze(1)` has shape `(3, 1)`, which broadcasts across the 4 columns. `x + b` and `b.unsqueeze(0)` (shape `(1, 3)`) line `b` up with the columns and fail; `.T` does nothing to a 1-D tensor."

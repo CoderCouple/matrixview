@@ -1,0 +1,579 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { api, type BackendInfo, type InputRequest, type Lesson, type OpSpec, type Setup } from "./api";
+import {
+  InputEditor,
+  OpSidebar,
+  ParamForm,
+  applySetup,
+  initialInput,
+  initialParam,
+  parseShape,
+  type InputState,
+  type ParamValue,
+} from "./components/Controls";
+import { TensorView } from "./components/TensorView";
+import { Logo, ThemeToggle, isNarrow, usePersistentState } from "./components/Chrome";
+import { ChallengesList, LearnView, PresetsBar, QuizView, TABS, WatchView, type Tab } from "./components/Lesson";
+import { AnimateView, ParamVariants } from "./components/AnimateView";
+import { MathCard } from "./components/MathCard";
+import { SyntaxView } from "./components/Syntax";
+import { Connectors, Player, TracePanel } from "./components/Trace";
+import { refsIn, termsOf } from "./expr";
+import { label, type RunResult } from "./tensor";
+import { animationSteps, buildIndex, computeHighlight, linkedTo, type Detail, type ElementRef } from "./trace";
+
+const DEFAULT_OP = "matmul";
+const RUN_DEBOUNCE_MS = 250;
+const STEP_MS = 700; // per animation step at 1×
+
+export default function App() {
+  const [backends, setBackends] = useState<BackendInfo[]>([]);
+  const [backend, setBackend] = useState<string | null>(null);
+  const [ops, setOps] = useState<OpSpec[]>([]);
+  const [opName, setOpName] = useState<string | null>(null);
+  const [inputs, setInputs] = useState<Record<string, InputState>>({});
+  const [params, setParams] = useState<Record<string, ParamValue>>({});
+  const [seed, setSeed] = useState(0);
+  const [result, setResult] = useState<RunResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  // Tracing + animation. Focus precedence: animation step > pinned > hover.
+  const [hover, setHover] = useState<ElementRef | null>(null);
+  const [pinned, setPinned] = useState<ElementRef | null>(null);
+  const [step, setStep] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [detail, setDetail] = useState<Detail>("element");
+  const [termHover, setTermHover] = useState<ElementRef[]>([]);
+  const [navOpen, setNavOpen] = useState(false); // op drawer on small screens
+  const [navCollapsed, setNavCollapsed] = usePersistentState("flowviz.navCollapsed", false); // desktop
+  const [asideCollapsed, setAsideCollapsed] = usePersistentState("flowviz.asideCollapsed", false);
+  const [showLines, setShowLines] = usePersistentState("flowviz.showLines", false); // connector lines across steps
+  const stageRef = useRef<HTMLDivElement>(null);
+  const stageTabRef = useRef(false); // keyboard shortcuts only on Animate / Play
+
+  // Lessons: tab per lesson piece; quiz best scores per "backend/op".
+  const [tab, setTab] = useState<Tab>("learn");
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [videoOps, setVideoOps] = useState<string[] | null>(null); // from the video manifest
+  const [progress, setProgress] = usePersistentState<Record<string, number>>("flowviz.progress", {});
+
+  const op = useMemo(() => ops.find((o) => o.name === opName) ?? null, [ops, opName]);
+
+  useEffect(() => {
+    api
+      .backends()
+      .then((list) => {
+        setBackends(list);
+        setBackend(list[0]?.name ?? null);
+      })
+      .catch((e) => setError(`Can't reach the backend (${e.message}). Is it running on :8000?`));
+  }, []);
+
+  useEffect(() => {
+    if (!backend) return;
+    api
+      .ops(backend)
+      .then((list) => {
+        setOps(list);
+        selectOp(list, list.some((o) => o.name === DEFAULT_OP) ? DEFAULT_OP : list[0]?.name);
+      })
+      .catch((e) => setError(e.message));
+  }, [backend]);
+
+  useEffect(() => {
+    if (!backend) return;
+    api
+      .videos(backend)
+      .then(setVideoOps)
+      .catch(() => setVideoOps(null)); // no manifest yet: fall back to "ops with lessons"
+  }, [backend]);
+
+  function selectOp(list: OpSpec[], name: string | undefined) {
+    const spec = list.find((o) => o.name === name);
+    if (!spec) return;
+    setOpName(spec.name);
+    setInputs(Object.fromEntries(spec.inputs.map((a) => [a.name, initialInput(a)])));
+    setParams(Object.fromEntries(spec.params.map((p) => [p.name, initialParam(p)])));
+    setResult(null);
+    setLesson(null);
+    setTab(spec.hasLesson ? "learn" : "animate");
+    resetTrace();
+  }
+
+  function applyLessonSetup(setup: Setup) {
+    if (!op) return;
+    const applied = applySetup(op, setup);
+    setInputs(applied.inputs);
+    setParams(applied.params);
+    resetTrace();
+  }
+
+  // Load the lesson and start from its example.
+  useEffect(() => {
+    if (!backend || !op?.hasLesson) return;
+    let live = true;
+    api
+      .lesson(backend, op.name)
+      .then((l) => {
+        if (!live) return;
+        setLesson(l);
+        const applied = applySetup(op, l.example);
+        setInputs(applied.inputs);
+        setParams(applied.params);
+      })
+      .catch(() => live && setLesson(null));
+    return () => {
+      live = false;
+    };
+  }, [backend, op]);
+
+  function resetTrace() {
+    setHover(null);
+    setPinned(null);
+    setStep(null);
+    setPlaying(false);
+    setTermHover([]);
+  }
+
+  // Re-run whenever anything changes; abort stale requests.
+  useEffect(() => {
+    if (!backend || !op) return;
+    const req: Record<string, InputRequest> = {};
+    for (const arg of op.inputs) {
+      const s = inputs[arg.name];
+      if (!s) return; // state not initialised for this op yet
+      const shape = parseShape(s.shape);
+      if (!shape) {
+        setError(`Input '${arg.name}': shape must be comma-separated non-negative integers`);
+        return;
+      }
+      req[arg.name] = { shape, init: s.init, dtype: s.dtype, low: s.low, high: s.high, values: s.values };
+    }
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => {
+      setLoading(true);
+      api
+        .run({ backend, op: op.name, inputs: req, params, seed }, ctrl.signal)
+        .then((r) => {
+          setResult(r);
+          setError(null);
+        })
+        .catch((e) => {
+          if (e.name !== "AbortError") setError(e.message);
+        })
+        .finally(() => setLoading(false));
+    }, RUN_DEBOUNCE_MS);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [backend, op, inputs, params, seed]);
+
+  const index = useMemo(() => (result ? buildIndex(result.edges) : null), [result]);
+  const steps = useMemo(() => (result ? animationSteps(result, detail) : []), [result, detail]);
+
+  // A new result can make the pinned element or animation step out of range.
+  useEffect(() => {
+    if (!result) return;
+    const exists = (r: ElementRef | null) => r && result.tensors.some((t) => t.id === r.tid && r.flat < t.size);
+    setPinned((p) => (exists(p) ? p : null));
+    setHover(null);
+    setStep((s) => (s !== null && s < steps.length ? s : null));
+  }, [result, steps.length]);
+
+  // Animation clock.
+  useEffect(() => {
+    if (!playing) return;
+    const id = setInterval(() => setStep((s) => (s === null ? 0 : Math.min(s + 1, steps.length - 1))), STEP_MS / speed);
+    return () => clearInterval(id);
+  }, [playing, speed, steps.length]);
+  useEffect(() => {
+    if (playing && step === steps.length - 1) setPlaying(false);
+  }, [playing, step, steps.length]);
+
+  const play = useCallback(
+    (p: boolean) => {
+      if (p && (step === null || step >= steps.length - 1)) setStep(0);
+      setPlaying(p);
+    },
+    [step, steps.length],
+  );
+
+  const current = step !== null ? (steps[step] ?? null) : null;
+  const focus = useMemo<ElementRef | null>(
+    () => (current ? { tid: current.tid, flat: current.flat } : (pinned ?? hover)),
+    [current?.tid, current?.flat, pinned, hover],
+  );
+  const term = current?.term ?? null;
+  const linked = useMemo(() => (index && focus ? linkedTo(index, focus) : []), [index, focus]);
+  const node = focus ? (result?.explain.items?.[focus.tid]?.[focus.flat] ?? null) : null;
+
+  // Term-by-term animation: earlier terms are "source", the current one "term".
+  const { sources, termRefs } = useMemo(() => {
+    if (term !== null && node) {
+      const terms = termsOf(node);
+      return { sources: terms.slice(0, term).flatMap((t) => refsIn(t)), termRefs: refsIn(terms[term]) };
+    }
+    return { sources: linked, termRefs: termHover };
+  }, [term, node, linked, termHover]);
+  const highlight = useMemo(
+    () => computeHighlight(focus, sources, termRefs, steps, step),
+    [focus, sources, termRefs, steps, step],
+  );
+
+  // Keyboard: Esc clears pin/animation, Space plays, arrows step.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.closest("input, select, textarea") || !stageTabRef.current) return;
+      if (e.key === "Escape") resetTrace();
+      else if (e.key === " " && steps.length) {
+        e.preventDefault();
+        play(!playing);
+      } else if (e.key === "ArrowRight" && steps.length) {
+        setPlaying(false);
+        setStep((s) => Math.min((s ?? -1) + 1, steps.length - 1));
+      } else if (e.key === "ArrowLeft" && step !== null) {
+        setPlaying(false);
+        setStep((s) => Math.max((s ?? 0) - 1, 0));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [play, playing, step, steps.length]);
+
+  const cellAt = (e: MouseEvent): ElementRef | null => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>(".cell[data-tid]");
+    return el ? { tid: el.dataset.tid!, flat: Number(el.dataset.flat) } : null;
+  };
+  const onStageOver = (e: MouseEvent) => {
+    const ref = cellAt(e);
+    setHover((h) => (h?.tid === ref?.tid && h?.flat === ref?.flat ? h : ref));
+  };
+  const onStageClick = (e: MouseEvent) => {
+    const ref = cellAt(e);
+    if (!ref) return;
+    setStep(null);
+    setPlaying(false);
+    setPinned((p) => (p && p.tid === ref.tid && p.flat === ref.flat ? null : ref));
+  };
+
+  const inTensors = result?.tensors.filter((t) => t.role === "input") ?? [];
+  const outTensors = result?.tensors.filter((t) => t.role === "output") ?? [];
+  const info = backends.find((b) => b.name === backend);
+  const stageTab = tab === "play"; // hover/pin stage + player panel
+  stageTabRef.current = stageTab;
+  const stepTensor = step !== null && result ? result.tensors.find((t) => t.id === steps[step]?.tid) : undefined;
+
+  return (
+    <div className={`app${navCollapsed ? " nav-collapsed" : ""}${asideCollapsed || !stageTab ? " aside-collapsed" : ""}`}>
+      <header className="topbar">
+        <button
+          className="icon-btn nav-toggle"
+          onClick={() => (isNarrow() ? setNavOpen((o) => !o) : setNavCollapsed((c) => !c))}
+          aria-label="Toggle op list"
+          title="Toggle op list"
+        >
+          ☰
+        </button>
+        <div className="brand">
+          <Logo />
+          <h1>
+            Matrix<span>View</span>
+          </h1>
+        </div>
+        <div className="lib-switch" role="group" aria-label="Library">
+          {backends.map((b) => (
+            <button key={b.name} className={b.name === backend ? "on" : ""} onClick={() => setBackend(b.name)}>
+              {b.label}
+            </button>
+          ))}
+          <button disabled title="Coming soon">
+            NumPy
+          </button>
+        </div>
+        {info && <span className="version">v{info.version}</span>}
+        <div className="topbar-right">
+          <span className={`status ${loading ? "busy" : error ? "err" : "ok"}`}>
+            <i />
+            {loading ? "running" : error ? "error" : "ready"}
+          </span>
+          <ThemeToggle />
+          <button
+            className={`icon-btn${asideCollapsed ? "" : " on"}`}
+            onClick={() => setAsideCollapsed((c) => !c)}
+            title={asideCollapsed ? "Show player & trace" : "Hide player & trace"}
+            aria-label="Toggle player and trace panel"
+          >
+            ◫
+          </button>
+        </div>
+      </header>
+
+      <OpSidebar
+        ops={ops}
+        selected={opName}
+        open={navOpen}
+        progress={Object.fromEntries(
+          Object.entries(progress)
+            .filter(([k]) => k.startsWith(`${backend}/`))
+            .map(([k, v]) => [k.slice(k.indexOf("/") + 1), v]),
+        )}
+        onSelect={(n) => {
+          selectOp(ops, n);
+          setNavOpen(false);
+        }}
+      />
+      {navOpen && <div className="backdrop" onClick={() => setNavOpen(false)} />}
+
+      <main className="main">
+        {op && (
+          <>
+            <section className="op-header">
+              <div className="crumbs">
+                {info?.label} <span>›</span> {op.category}
+              </div>
+              <h2 className="op-name">
+                <span className="ns">{namespaceOf(op.code, op.name)}</span>
+                {op.name}
+              </h2>
+              <p className="doc">{op.doc}</p>
+              <div className="op-meta">
+                <span className="pill">
+                  {op.inputs.length} input{op.inputs.length === 1 ? "" : "s"}
+                </span>
+                {op.params.length > 0 && (
+                  <span className="pill">
+                    {op.params.length} param{op.params.length === 1 ? "" : "s"}
+                  </span>
+                )}
+                {result && (
+                  <span className="pill">
+                    {outTensors.length} output{outTensors.length === 1 ? "" : "s"}
+                  </span>
+                )}
+                {op.docsUrl && (
+                  <a className="pill pill-link" href={op.docsUrl} target="_blank" rel="noreferrer" title={op.docsUrl}>
+                    {info?.label ?? "Official"} docs ↗
+                  </a>
+                )}
+              </div>
+            </section>
+
+            <nav className="tabs" role="tablist">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  className={tab === t.id ? "on" : ""}
+                  onClick={() => setTab(t.id)}
+                >
+                  <span className="tab-icon">{t.icon}</span>
+                  {t.label}
+                  {t.id === "quiz" && progress[`${backend}/${op.name}`] !== undefined && (
+                    <span className="tab-badge">{progress[`${backend}/${op.name}`]}/5</span>
+                  )}
+                </button>
+              ))}
+            </nav>
+
+            {tab === "learn" && (
+              <LearnView op={op} lesson={lesson} onTab={setTab} onRelated={(n) => selectOp(ops, n)} />
+            )}
+            {tab === "syntax" && backend && (
+              <SyntaxView
+                backend={backend}
+                op={op.name}
+                onTry={(setup) => {
+                  applyLessonSetup(setup);
+                  setTab("play");
+                }}
+              />
+            )}
+            {tab === "watch" && backend && (
+              <WatchView
+                backend={backend}
+                op={op.name}
+                withVideo={videoOps ?? ops.filter((o) => o.hasLesson).map((o) => o.name)}
+                onTab={setTab}
+                onSelect={(n) => {
+                  selectOp(ops, n);
+                  setTab("watch");
+                }}
+              />
+            )}
+            {tab === "quiz" && (
+              <QuizView
+                key={op.name + (lesson ? ":l" : "")}
+                lesson={lesson}
+                best={progress[`${backend}/${op.name}`]}
+                onScore={(score) =>
+                  setProgress((p) => {
+                    const key = `${backend}/${op.name}`;
+                    return { ...p, [key]: Math.max(score, p[key] ?? 0) };
+                  })
+                }
+                onTry={(setup) => {
+                  applyLessonSetup(setup);
+                  setTab("play");
+                }}
+              />
+            )}
+
+            {tab === "animate" && lesson && (
+              <div className="example-bar">
+                <span>
+                  <b>Example:</b> {lesson.example.note || "the lesson's worked example"}
+                </span>
+                <button className="link-btn" onClick={() => applyLessonSetup(lesson.example)}>
+                  reset to example
+                </button>
+              </div>
+            )}
+
+            {tab === "animate" && (
+              <ParamVariants
+                op={op}
+                params={params}
+                rank={inTensors[0]?.rank ?? 1}
+                onSet={(name, v) => setParams((prev) => ({ ...prev, [name]: v }))}
+              />
+            )}
+            {tab === "animate" && error && <div className="error">{error}</div>}
+            {tab === "animate" && result && result.op === op.name && <AnimateView key={op.name} result={result} opName={op.name} />}
+
+            {tab === "play" && lesson && <PresetsBar presets={lesson.presets} onApply={applyLessonSetup} />}
+
+            {tab === "play" && op.inputs.length > 0 && (
+              <section className="panel controls-panel">
+                <div className="panel-head">
+                  <h3>Setup</h3>
+                  <div className="seed">
+                    seed <input type="number" className="num" value={seed} onChange={(e) => setSeed(+e.target.value)} />
+                    <button onClick={() => setSeed((s) => s + 1)} title="New random values">
+                      ⟳ re-roll
+                    </button>
+                  </div>
+                </div>
+                {op.inputs.map((arg) =>
+                  inputs[arg.name] ? (
+                    <InputEditor
+                      key={arg.name}
+                      name={arg.name}
+                      value={inputs[arg.name]}
+                      onChange={(v) => setInputs((prev) => ({ ...prev, [arg.name]: v }))}
+                    />
+                  ) : null,
+                )}
+              </section>
+            )}
+
+            {stageTab && error && <div className="error">{error}</div>}
+
+            {stageTab && (
+            <div
+              className={`stage${error ? " stale" : ""}`}
+              ref={stageRef}
+              onMouseOver={onStageOver}
+              onMouseLeave={() => setHover(null)}
+              onClick={onStageClick}
+            >
+              {inTensors.length > 0 && (
+                <section className="panel">
+                  <h3>
+                    <span className="step-num">1</span> Input{inTensors.length > 1 ? "s" : ""}
+                  </h3>
+                  <div className="tensor-row">
+                    {inTensors.map((t) => (
+                      <TensorView key={t.id} tensor={t} highlight={highlight} />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {inTensors.length > 0 && <div className="flow-arrow" aria-hidden />}
+              <MathCard
+                code={result?.code ?? op.code}
+                params={
+                  <ParamForm
+                    params={op.params}
+                    values={params}
+                    onChange={(name, v) => setParams((prev) => ({ ...prev, [name]: v }))}
+                  />
+                }
+                explain={result?.explain ?? null}
+                tensors={result?.tensors ?? []}
+                focus={focus}
+                linkedCount={linked.length}
+                term={term}
+                onTermHover={setTermHover}
+              />
+
+              <div className="flow-arrow" aria-hidden />
+              <section className="panel panel-output">
+                <h3>
+                  <span className="step-num">3</span> Output{outTensors.length > 1 ? "s" : ""}
+                </h3>
+                <div className="tensor-row">
+                  {outTensors.map((t) => (
+                    <TensorView key={t.id} tensor={t} highlight={highlight} />
+                  ))}
+                </div>
+              </section>
+
+              {showLines && (
+                <Connectors stageRef={stageRef} focus={focus} linked={termRefs.length ? termRefs : sources} layoutKey={result} />
+              )}
+            </div>
+            )}
+
+            {tab === "play" && lesson && <ChallengesList challenges={lesson.challenges} result={result} />}
+          </>
+        )}
+        {!op && error && <div className="error">{error}</div>}
+      </main>
+
+      <aside className="aside">
+        <Player
+          total={steps.length}
+          step={step}
+          playing={playing}
+          speed={speed}
+          onStep={(s) => {
+            setPlaying(false);
+            setStep(s);
+          }}
+          onPlay={play}
+          onSpeed={setSpeed}
+          detail={detail}
+          onDetail={(d) => {
+            setPlaying(false);
+            setStep(null);
+            setDetail(d);
+          }}
+          current={stepTensor && step !== null ? label(stepTensor, steps[step].flat) : null}
+        />
+        <TracePanel
+          tensors={result?.tensors ?? []}
+          focus={focus}
+          linked={linked}
+          pinned={step === null && pinned !== null}
+          traceNote={result?.traceNote ?? null}
+          showLines={showLines}
+          onShowLines={setShowLines}
+        />
+      </aside>
+    </div>
+  );
+}
+
+/** "torch." / "F." / "tensor." prefix shown before the op name, from its code template. */
+function namespaceOf(code: string, name: string): string {
+  const m = code.match(new RegExp(`([\\w.{}]*\\.)${name}\\(`));
+  if (!m) return "";
+  return m[1].startsWith("{") ? "tensor." : m[1];
+}

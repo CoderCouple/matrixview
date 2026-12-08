@@ -1,0 +1,134 @@
+op: sum
+summary: Adds up the elements of a tensor along one dimension (or all of them), removing that dimension from the shape.
+intuition: |
+  `sum` **collapses** a dimension. Picking `dim=1` on a `(rows, cols)` matrix means "walk along the columns and
+  add them up", so each **row** is squashed into a single number. Picking `dim=0` walks down the rows instead,
+  leaving one total per **column**.
+
+  The dimension you sum over disappears from the shape — unless you pass `keepdim=True`, which keeps it as
+  size 1 so the result still lines up with the original tensor for broadcasting.
+formula: |
+  For a matrix and `dim=1`:
+  $$\text{out}[i] = \sum_{j} x[i, j]$$
+  For `dim=0`: $\text{out}[j] = \sum_{i} x[i, j]$. With `dim=None` every element is added: $\text{out} = \sum_{i,j} x[i, j]$.
+shape_rule: |
+  Remove the summed dimension: `(2, 3, 4)` with `dim=1` → `(2, 4)`.
+
+  With `keepdim=True` it stays as size 1: `(2, 3, 4)` → `(2, 1, 4)`. With no `dim` the result is a 0-d
+  tensor of shape `()`.
+worked: |
+  With `x = arange(6).reshape(2, 3)` and `dim=1`:
+
+  - `x = [[0, 1, 2], [3, 4, 5]]`
+
+  **out[0]** = $0 + 1 + 2 = 3$
+
+  **out[1]** = $3 + 4 + 5 = 12$
+
+  So `torch.sum(x, dim=1)` is `[3, 12]` — one total per row. (With `dim=0` you would get `[3, 5, 7]`.)
+pitfalls:
+  - "`dim=1` sums **across columns** and gives one value **per row** — the named dim is the one that disappears."
+  - "Without `keepdim=True`, `x / x.sum(dim=1)` broadcasts wrongly or fails; use `x.sum(dim=1, keepdim=True)`."
+  - "`x.sum()` returns a 0-d tensor, not a Python number; call `.item()` to get the number."
+  - "Summing integers or booleans returns `int64`; summing `float16` can overflow — consider `dtype=torch.float32`."
+related: [mean, cumsum, prod, max]
+example:
+  note: Sum a (2, 3) matrix along dim=1 — each row collapses to one number.
+  inputs:
+    x: {shape: [2, 3], init: arange}
+  params: {dim: 1, keepdim: false}
+presets:
+  - label: Column sums (dim=0)
+    note: Walk down the rows; one total per column.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {dim: 0, keepdim: false}
+  - label: Row sums, keepdim=True
+    note: Same totals as dim=1, but shaped (3, 1) so they broadcast back against x.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {dim: 1, keepdim: true}
+  - label: Grand total (dim=None)
+    note: Every element is added into a single 0-d result.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {dim: null}
+  - label: Middle dim of a 3-D tensor
+    note: Summing dim=1 of (2, 3, 4) adds 3 slices together, leaving (2, 4).
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {dim: 1, keepdim: false}
+challenges:
+  - prompt: Reduce the default `(3, 4)` input to a single scalar (shape `()`).
+    hint: "Set `dim` to `None`."
+    goal: {shape: []}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {dim: null}
+  - prompt: Get column totals with shape **(1, 4)**.
+    hint: "Sum down the rows and keep the summed dim."
+    goal: {shape: [1, 4]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {dim: 0, keepdim: true}
+quiz:
+  - type: mcq
+    prompt: "For `x` of shape `(3, 4)`, what does `x.sum(dim=1)` produce?"
+    choices:
+      - "One total per column, shape `(4,)`"
+      - "One total per row, shape `(3,)`"
+      - "One total per row, shape `(3, 1)`"
+      - "A single number"
+    answer: 1
+    explain: "`dim=1` is the column dimension; adding along it collapses each row into one number, and the dim is removed → `(3,)`. Shape `(3, 1)` needs `keepdim=True`."
+  - type: mcq
+    prompt: "What does `torch.sum(x)` (no `dim`) return for a `(3, 4)` tensor?"
+    choices:
+      - "A tensor of shape `(1,)`"
+      - "A 0-d tensor (shape `()`)"
+      - "A plain Python `float`"
+      - "A tensor of shape `(3, 4)`"
+    answer: 1
+    explain: "Summing everything gives a 0-d tensor. Use `.item()` if you need a Python number."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(24.).reshape(2, 3, 4)
+      out = torch.sum(x, dim=1, keepdim=True)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {dim: 1, keepdim: true}
+    answer: [2, 1, 4]
+    explain: "Dim 1 (size 3) is summed but kept as size 1 because of `keepdim=True`."
+  - type: value
+    prompt: |
+      What is `out[2]`?
+      ```python
+      x = torch.arange(12.).reshape(3, 4)
+      # [[0, 1,  2,  3],
+      #  [4, 5,  6,  7],
+      #  [8, 9, 10, 11]]
+      out = torch.sum(x, dim=0)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {dim: 0, keepdim: false}
+    index: [2]
+    answer: 18
+    explain: "`dim=0` sums down each column. Column 2 is $2 + 6 + 10 = 18$."
+  - type: code
+    prompt: "`x` has shape `(3, 4)`. You want each row's total with shape `(3, 1)` so that `x / totals` normalises every row. Which line?"
+    choices:
+      - "`totals = x.sum(dim=0, keepdim=True)`"
+      - "`totals = x.sum(dim=1)`"
+      - "`totals = x.sum(dim=1, keepdim=True)`"
+      - "`totals = x.sum()`"
+    answer: 2
+    explain: "Row totals come from `dim=1`; `keepdim=True` keeps shape `(3, 1)` so the division broadcasts across columns. `x.sum(dim=1)` has shape `(3,)`, which lines up with the 4 columns and fails."

@@ -1,0 +1,162 @@
+import type { RunResult } from "./tensor";
+
+export interface BackendInfo {
+  name: string;
+  label: string;
+  version: string;
+}
+
+export type InitKind = "arange" | "randn" | "rand" | "randint" | "ones" | "zeros" | "bool";
+export type ParamKind = "int" | "float" | "bool" | "int_list" | "optional_int" | "choice" | "str";
+
+export interface TensorArgSpec {
+  name: string;
+  shape: number[];
+  init: InitKind;
+  dtype: string;
+  low: number;
+  high: number;
+}
+
+export interface ParamSpec {
+  name: string;
+  kind: ParamKind;
+  default: unknown;
+  choices: string[] | null;
+  help: string;
+}
+
+export interface OpSpec {
+  name: string;
+  category: string;
+  inputs: TensorArgSpec[];
+  params: ParamSpec[];
+  code: string;
+  doc: string;
+  rule: string;
+  hasLesson: boolean;
+  docsUrl: string | null; // official library docs page for this op
+}
+
+// ---- syntax tab (backend/flowviz/syntax.py) ---------------------------------------
+
+export interface SyntaxParam {
+  name: string;
+  type: string;
+  desc: string; // markdown (may contain $math$)
+  keyword: boolean;
+}
+
+export interface SyntaxExample {
+  title: string;
+  note: string;
+  code: string;
+  output: string; // exactly what the library prints
+  setup: Setup;
+}
+
+export interface SyntaxInfo {
+  signatures: string[];
+  summary: string;
+  params: SyntaxParam[];
+  qualname: string;
+  docsUrl: string | null;
+  examples: SyntaxExample[];
+}
+
+// ---- lessons (backend/flowviz/lessons.py) ----------------------------------------
+
+export interface Setup {
+  inputs: Record<string, Partial<InputRequest> & { values?: unknown }>;
+  params: Record<string, unknown>;
+}
+
+export interface Preset extends Setup {
+  label: string;
+  note: string;
+}
+
+export interface Challenge {
+  prompt: string;
+  hint: string;
+  goal: { output: string; shape: number[] | null; values: unknown[] | null };
+}
+
+interface QuestionBase {
+  prompt: string;
+  explain: string;
+}
+
+export type Question =
+  | (QuestionBase & { type: "mcq" | "code"; choices: string[]; answer: number })
+  | (QuestionBase & { type: "shape"; setup: Setup; output: string; answer: number[] })
+  | (QuestionBase & { type: "value"; setup: Setup; output: string; index: number[]; answer: number });
+
+export interface Lesson {
+  op: string;
+  summary: string;
+  intuition: string;
+  formula: string;
+  shape_rule: string;
+  worked: string;
+  pitfalls: string[];
+  related: string[];
+  example: Setup & { note: string };
+  presets: Preset[];
+  challenges: Challenge[];
+  quiz: Question[];
+}
+
+export interface InputRequest {
+  shape: number[];
+  init: InitKind;
+  dtype: string;
+  low: number;
+  high: number;
+  values?: unknown; // explicit values (lesson setups); overrides init
+}
+
+export interface RunRequest {
+  backend: string;
+  op: string;
+  inputs: Record<string, InputRequest>;
+  params: Record<string, unknown>;
+  seed: number;
+}
+
+// Empty in dev (Vite proxies /api to :8000); set VITE_API_URL to the hosted
+// backend's origin for deployed builds, e.g. https://flowviz-api.example.com
+const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(API_BASE + path, init);
+  if (!res.ok) {
+    let detail = `${res.status} ${res.statusText}`;
+    try {
+      detail = (await res.json()).detail ?? detail;
+    } catch {
+      /* non-JSON error body */
+    }
+    throw new Error(detail);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  backends: () => request<BackendInfo[]>("/api/backends"),
+  ops: (backend: string) => request<OpSpec[]>(`/api/backends/${backend}/ops`),
+  /** Ops with a rendered video, from the manifest videos/render.py writes next to the mp4s. */
+  videos: (backend: string) =>
+    fetch(`/videos/${backend}/index.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))))
+      .then((m: { videos: string[] }) => m.videos),
+  syntax: (backend: string, op: string) => request<SyntaxInfo>(`/api/backends/${backend}/ops/${op}/syntax`),
+  lesson: (backend: string, op: string) => request<Lesson>(`/api/backends/${backend}/ops/${op}/lesson`),
+  run: (req: RunRequest, signal?: AbortSignal) =>
+    request<RunResult>("/api/run", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(req),
+      signal,
+    }),
+};
