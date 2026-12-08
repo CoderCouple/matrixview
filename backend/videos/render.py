@@ -53,6 +53,7 @@ from manim import (  # noqa: E402
     WHITE,
     YELLOW,
     AnimationGroup,
+    Arrow,
     Axes,
     Brace,
     Create,
@@ -193,6 +194,24 @@ def rule_parts(op: str, result: dict) -> list[tuple[str, str | None]]:
         case "add":
             yi = "y_{j}" if len(ins["y"]["shape"]) == 1 else "y_{ij}"
             return [(out + "_{ij}", "out"), ("=", None), ("x_{ij}", "x"), ("+", None), (yi, "y")]
+        case "mean" | "prod" | "std" | "norm" | "max" | "argmax" | "cumsum":
+            m = re.search(r"dim=(-?\d+)", result["code"])
+            red = "i" if m and int(m.group(1)) % 2 == 0 and len(ins["x"]["shape"]) == 2 else "j"  # the summed-over index
+            kept = "j" if red == "i" else "i"
+            xs = r"x_{ij}"
+            body = {
+                "mean": [(r"\frac{1}{n}\sum_" + red, None), (xs, "x")],
+                "prod": [(r"\prod_" + red, None), (xs, "x")],
+                "std": [(r"\sqrt{\tfrac{1}{n-1}\textstyle\sum_" + red + r"(x_{ij} - \bar{x}_" + kept + r")^2}", "x")],
+                "norm": [(r"\sqrt{\textstyle\sum_" + red + r" x_{ij}^2}", "x")],
+                "argmax": [(r"\operatorname*{argmax}_" + red, None), (xs, "x")],
+                "max": [(r"\max_" + red, None), (xs, "x")],
+            }
+            if op == "cumsum":
+                return [(out + "_{ij}", "out"), ("=", None), (r"\sum_{k \le " + red + "}", None),
+                        ((r"x_{kj}" if red == "i" else r"x_{ik}"), "x")]
+            lhs = (r"\mathrm{val}_" + kept) if op == "max" else (out + "_" + kept)
+            return [(lhs, "out"), ("=", None), *body[op]]
         case "sum":
             m = re.search(r"dim=([^,)]+)", result["code"])
             dim = m.group(1) if m else "None"
@@ -271,6 +290,25 @@ FAMILY_SETUPS.update({
                                "mask": {"values": [True, False, False, True], "shape": [4], "dtype": "bool"}},
                     "params": {"value": -1.0}},                                              # mask (4,) picks whole columns
 })
+# ---- archetype: reductions -------------------------------------------------------------------
+# Small 2-row inputs chosen for whole-number results (sum keeps its lesson example):
+#   mean [[1,2,6],[3,5,7]] → 3, 5          prod [[1,2,3],[2,2,5]] → 6, 20
+#   std  [[2,4,6],[1,4,7]] → 2, 3 (unbiased) norm [[3,4,0],[1,2,2]] → 5, 3
+#   max / argmax [[3,7,2,5],[6,1,8,4]] → 7 @1, 8 @2 (clear winners, no ties)
+#   cumsum [[1,2,3,4],[2,0,1,5]] → running totals
+REDUCE_OPS = {"sum", "mean", "prod", "std", "norm", "max", "argmax", "cumsum"}
+_R = lambda v: {"inputs": {"x": {"values": v, "shape": [len(v), len(v[0])]}}, "params": {"dim": 1}}  # noqa: E731
+FAMILY_SETUPS.update({
+    "sum": _R([[0.0, 1.0, 2.0], [3.0, 4.0, 5.0]]),
+    "mean": _R([[1.0, 2.0, 6.0], [3.0, 5.0, 7.0]]),
+    "prod": _R([[1.0, 2.0, 3.0], [2.0, 2.0, 5.0]]),
+    "std": _R([[2.0, 4.0, 6.0], [1.0, 4.0, 7.0]]),
+    "norm": _R([[3.0, 4.0, 0.0], [1.0, 2.0, 2.0]]),
+    "max": _R([[3.0, 7.0, 2.0, 5.0], [6.0, 1.0, 8.0, 4.0]]),
+    "argmax": _R([[3.0, 7.0, 2.0, 5.0], [6.0, 1.0, 8.0, 4.0]]),
+    "cumsum": _R([[1.0, 2.0, 3.0, 4.0], [2.0, 0.0, 1.0, 5.0]]),
+})
+
 BROADCAST_OPS = {"add": "+", "sub": "-", "mul": r"\times", "div": r"\div", "where": None, "masked_fill": None}
 # Per-axis colours from the UI (frontend/src/styles.css --axis-0..2). The dark-theme values of the
 # same hues are used: the light-theme ones (#c2410c, #0f766e, #7c3aed) are too dark on the video's
@@ -554,11 +592,12 @@ class OpVideo(Scene):
         mob.move_to([0, EQ_Y, 0])
         return mob
 
-    def fill(self, flat: int, src, run_time: float = 1.0):
+    def fill(self, flat: int, src, run_time: float = 1.0, tid: str = "o0"):
         """Fly a copy of `src` into the output entry and reveal it."""
-        out = self.mats["o0"]
-        target = out.entry(flat).copy().set_opacity(1).set_color(OUT_COLOR)
-        self.filled[flat] = target
+        out = self.mats[tid]
+        target = out.entry(flat).copy().set_opacity(1).set_color(out.color)
+        if tid == "o0":
+            self.filled[flat] = target
         # the departing number leaves its source behind invisibly, so it never reads as doubled
         return AnimationGroup(
             ReplacementTransform(src.copy(), target, path_arc=-0.4),
@@ -715,6 +754,8 @@ class OpVideo(Scene):
             self.body_function()
         elif self.op in BROADCAST_OPS:
             self.body_broadcast()
+        elif self.op in REDUCE_OPS:
+            self.body_reduce()
         else:
             getattr(self, f"body_{self.op}", self.body_generic)()
         self.outro()
@@ -1409,6 +1450,432 @@ class OpVideo(Scene):
         self.play(*[FadeOut(VGroup(o, st), shift=0.3 * DOWN) for o, st in zip(olds, strikes)],
                   *[FadeIn(n_, shift=0.5 * DOWN) for n_ in news], run_time=1.2)
         self.wait(0.8)
+
+    # ---- archetype: reductions (ReduceScene) ----------------------------------------------------
+
+    def reduce_dim(self) -> int | None:
+        m = re.search(r"dim=([-\d]+)", self.result["code"])
+        return int(m.group(1)) % len(self.inputs[0]["shape"]) if m else None
+
+    def shape_text(self, shape: list[int], axes: list[int] | None = None):
+        """(2 × 3) as MathTex parts: "(", d0, "×", d1, ")" — digits in their axis colours."""
+        axes = axes if axes is not None else list(range(len(shape)))
+        parts = ["("]
+        for i, v in enumerate(shape):
+            parts += [str(v)] + ([r"\times"] if i < len(shape) - 1 else [])
+        parts += [",)" if len(shape) == 1 else ")"]
+        m = MathTex(*parts)
+        for i, a in enumerate(axes):
+            m[1 + 2 * i].set_color(AXIS_COLORS[a % 3])
+        return m
+
+    def reduce_shape_stage(self, d: int | None):
+        """Shapes first: the reduced axis pulses, its brace shrinks away and the dimension leaves the
+        shape text; then the keepdim=True variant (size 1 instead of gone). cumsum keeps the shape."""
+        sh = list(self.inputs[0]["shape"])
+        R = len(sh)
+        name = MathTex(r"x:", color=BLUE)
+        txt = self.shape_text(sh)
+        head = VGroup(name, txt).arrange(RIGHT, buff=0.25).move_to([-3.4, 1.1, 0])
+        block = self.shape_block(sh, None, BLUE, cell=0.45, out_rank=R).move_to([2.6, 1.0, 0])
+        self.play(FadeIn(head, shift=0.2 * RIGHT), FadeIn(block, shift=0.2 * DOWN), run_time=1.2)
+        dims = r" \times ".join(map(str, sh))
+        self.caption(rf"$x$ has shape ${dims}$.", wait=0.6)
+        if d is None:
+            self.caption(r"\texttt{dim=None}: every axis is reduced.", wait=0.4)
+            out_txt = MathTex("()", color=OUT_COLOR).move_to(txt)
+            self.play(ReplacementTransform(txt, out_txt), block.animate.scale(0.15).set_opacity(0.3), run_time=1.4)
+            self.caption(r"Everything collapses to a single number: shape $()$.", wait=1.0)
+            self.play(FadeOut(VGroup(name, out_txt, block)), run_time=0.6)
+            return
+        digit = txt[1 + 2 * d]
+        brace = VGroup(block[1], block[2]) if d == R - 1 else VGroup(block[3], block[4])
+        verb = {"sum": "sum", "mean": "mean", "prod": "product", "std": "std", "norm": "norm",
+                "max": "max", "argmax": "argmax", "cumsum": "cumsum"}[self.op]
+        self.caption(rf"\texttt{{{verb}}} over \texttt{{dim={d}}}: the axis of size ${sh[d]}$.", wait=0.2)
+        self.play(Indicate(digit, scale_factor=1.6, color=AXIS_COLORS[d % 3]), Indicate(brace, scale_factor=1.2, color=AXIS_COLORS[d % 3]),
+                  run_time=1.4)
+        if self.op == "cumsum":
+            arrow = Arrow(block[0].get_left() + 0.1 * LEFT, block[0].get_right() + 0.1 * RIGHT, buff=0, color=AXIS_COLORS[d % 3],
+                          stroke_width=4).next_to(block, UP, buff=0.2)
+            self.play(Create(arrow), run_time=0.8)
+            self.caption(rf"\texttt{{cumsum}} keeps a running total at every position: same shape $({', '.join(map(str, sh))})$.", wait=1.6)
+            self.play(FadeOut(VGroup(head, block, arrow)), run_time=0.6)
+            return
+        # the axis collapses: brace and size go, cells merge into one
+        keep_sh = [1 if i == d else v for i, v in enumerate(sh)]
+        out_sh = [v for i, v in enumerate(sh) if i != d]
+        squashed = self.shape_block(keep_sh, None, OUT_COLOR, cell=0.45, out_rank=R)
+        squashed = VGroup(squashed[0], *([squashed[3], squashed[4]] if d == R - 1 and len(squashed) > 3 else
+                                         [squashed[1], squashed[2]] if d != R - 1 else []))
+        squashed.move_to(block[0])
+        out_axes = [i for i in range(R) if i != d]
+        new_txt = self.shape_text(out_sh, out_axes).move_to(txt, aligned_edge=LEFT)
+        out_name = MathTex(r"\mathrm{out}:", color=OUT_COLOR).move_to(name, aligned_edge=RIGHT)
+        anims = [ReplacementTransform(txt[0], new_txt[0]), ReplacementTransform(txt[-1], new_txt[-1]),
+                 ReplacementTransform(name, out_name)]
+        kept = [i for i in range(R) if i != d]
+        for j, i in enumerate(kept):
+            anims.append(ReplacementTransform(txt[1 + 2 * i], new_txt[1 + 2 * j]))
+        sep = txt[2 * d] if d == R - 1 else txt[2 + 2 * d]
+        anims += [FadeOut(digit, scale=0.2), FadeOut(sep, scale=0.2)]
+        anims += [ReplacementTransform(t, n) for t, n in zip([txt[2 + 2 * i] for i in range(R - 1) if txt[2 + 2 * i] is not sep],
+                                                               [new_txt[2 + 2 * j] for j in range(len(out_sh) - 1)])]
+        self.play(Transform(block, squashed), *anims, run_time=1.8)
+        what = "row" if d == R - 1 else "column"
+        self.caption(rf"Each {what} collapses to one number; \texttt{{dim={d}}} disappears.", wait=0.4)
+        out_block = self.shape_block(out_sh, None, OUT_COLOR, cell=0.45, out_rank=len(out_sh)).move_to(block)
+        for lbl in [m for m in out_block if isinstance(m, MathTex)]:
+            lbl.set_color(AXIS_COLORS[out_axes[-1] % 3])
+        self.play(Transform(block, out_block), run_time=1.2)
+        self.caption(rf"Result shape: $({', '.join(map(str, out_sh))}{',' if len(out_sh) == 1 else ''})$.", wait=0.8)
+        # keepdim=True: the axis stays, with size 1
+        kd_txt = self.shape_text(keep_sh)
+        kd_txt[1 + 2 * d].set_color(AXIS_COLORS[d % 3])
+        kd_name = Tex(r"\texttt{keepdim=True}:", font_size=34, color=GREY_A)
+        kd_head = VGroup(kd_name, kd_txt).arrange(RIGHT, buff=0.25).move_to([-3.0, -0.9, 0])
+        kd_block = self.shape_block(keep_sh, None, OUT_COLOR, cell=0.45, out_rank=R).move_to([2.6, -1.1, 0])
+        self.play(FadeIn(kd_head, shift=0.2 * UP), FadeIn(kd_block, shift=0.2 * UP), run_time=1.0)
+        self.caption(r"With \texttt{keepdim=True} the axis stays as size $1$, so the result still lines up with $x$ for broadcasting.",
+                     wait=1.6)
+        stage = [m for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)]
+        self.play(*[FadeOut(m) for m in stage], run_time=0.7)
+
+    def body_reduce(self):
+        d = self.reduce_dim()
+        self.reduce_shape_stage(d)
+        x = TensorMatrix(self.inputs[0], BLUE)
+        self.mats[self.inputs[0]["id"]] = x
+        outs = [t for t in self.result["tensors"] if t["role"] == "output"]
+        for t in outs:
+            self.mats[t["id"]] = TensorMatrix(t, OUT_COLOR if t["id"] == "o0" else GOLD, placeholder=True)
+        arrow = MathTex(r"\xrightarrow{\ \texttt{dim=%s}\ }" % (d if d is not None else "None"), font_size=44)
+        pieces = [x, arrow, *[self.mats[t["id"]] for t in outs]]
+        row = self.layout(pieces)
+        self.show_mats(row)
+        n_out = self.out["size"]
+        getattr(self, f"reduce_{self.op}")(n_out, d)
+
+    # -- value stages ---------------------------------------------------------------------------
+
+    def row_sources(self, k: int, tid: str = "o0") -> list[int]:
+        return sorted(f for o, of, i, f in self.result["edges"] if o == tid and of == k and i == self.inputs[0]["id"])
+
+    def merge_row(self, k: int, joiner: str, total, speed: str = "full", lhs: str | None = None):
+        """Entries of the reduced slice slide down into a row, joiners pop in between, the row
+        squeezes and merges into one number. Returns the equation [lhs, =, value]."""
+        rt = 1.0 if speed == "full" else 0.6
+        x = self.mats[self.inputs[0]["id"]]
+        srcs = self.row_sources(k)
+        toks = []
+        for i, f in enumerate(srcs):
+            if i:
+                toks.append(joiner)
+            toks.append(x.texts[f])
+        eq = MathTex(lhs or element_tex(self.out, k), "=", *toks, font_size=EQ_FONT).move_to([0, EQ_Y, 0])
+        eq[0].set_color(OUT_COLOR)
+        for i in range(len(srcs)):
+            eq[2 + 2 * i].set_color(BLUE)
+        self.play(FadeIn(VGroup(eq[0], eq[1])),
+                  LaggedStart(*[TransformFromCopy(x.entry(f), eq[2 + 2 * i], path_arc=-0.3) for i, f in enumerate(srcs)], lag_ratio=0.12),
+                  *self.lift([x.entry(f) for f in srcs]), run_time=1.5 * rt)
+        self.play(LaggedStart(*[FadeIn(eq[3 + 2 * i], scale=0.3) for i in range(len(srcs) - 1)], lag_ratio=0.15), run_time=0.8 * rt)
+        self.wait(0.4 * rt)
+        rhs = VGroup(*eq[2:])
+        self.play(rhs.animate.arrange(RIGHT, buff=0.04).scale(0.85).next_to(eq[1], RIGHT, buff=0.2), run_time=0.7 * rt)
+        val = MathTex(num_tex(total), color=OUT_COLOR, font_size=EQ_FONT).next_to(eq[1], RIGHT, buff=0.2)
+        self.play(ReplacementTransform(rhs, val), run_time=0.9 * rt)
+        return VGroup(eq[0], eq[1], val)
+
+    def land(self, k: int, eq, speed="full", tid="o0"):
+        rt = 1.0 if speed == "full" else 0.6
+        self.wait(0.3 * rt)
+        self.play(self.fill(k, eq[-1], run_time=0.9 * rt, tid=tid))
+        self.play(FadeOut(VGroup(*eq[:-1])), run_time=0.4 * rt)
+
+    def per_row(self, n: int, fn):
+        for k in range(n):
+            if k == 1:
+                self.caption(r"The next one goes the same way.", wait=0)
+            speed = "full" if k == 0 else "fast"
+            on, off = self.highlight(k)
+            self.play(*on, run_time=0.6)
+            fn(k, speed)
+            self.play(*off(), run_time=0.4)
+
+    def reduce_sum(self, n, d):
+        self.caption(r"Slide the entries together and add them up.", wait=0.2)
+        self.per_row(n, lambda k, sp: self.land(k, self.merge_row(k, "+", self.out["data"][k], sp), sp))
+        if d is not None:
+            total = sum(self.inputs[0]["data"])
+            self.caption(rf"With \texttt{{dim=None}} every entry merges into one scalar: ${num_tex(total)}$, shape $()$.", wait=1.4)
+
+    def reduce_prod(self, n, d):
+        self.caption(r"Slide the entries together and multiply them.", wait=0.2)
+        self.per_row(n, lambda k, sp: self.land(k, self.merge_row(k, r"\cdot", self.out["data"][k], sp), sp))
+
+    def reduce_mean(self, n, d):
+        x = self.mats[self.inputs[0]["id"]]
+        size = self.inputs[0]["shape"][d]
+        digit = x.shape_label[0][1 + 2 * d] if len(x.shape_label[0]) > 1 + 2 * d else x.shape_label
+        self.caption(rf"Add the entries up, then divide by $n = {size}$ --- the size of \texttt{{dim={d}}}.", wait=0.2)
+
+        def one(k, sp):
+            rt = 1.0 if sp == "full" else 0.6
+            srcs = self.row_sources(k)
+            total = sum(self.inputs[0]["data"][f] for f in srcs)
+            eq = self.merge_row(k, "+", total, sp)
+            div = MathTex(eq[0].tex_string, "=", num_tex(total), r"\div", str(size), font_size=EQ_FONT).move_to([0, EQ_Y, 0])
+            div[0].set_color(OUT_COLOR)
+            div[4].set_color(AXIS_COLORS[d % 3])
+            self.play(ReplacementTransform(eq[0], div[0]), ReplacementTransform(eq[1], div[1]), ReplacementTransform(eq[2], div[2]),
+                      FadeIn(div[3]), TransformFromCopy(digit, div[4]), Indicate(digit, color=AXIS_COLORS[d % 3]), run_time=1.2 * rt)
+            self.wait(0.5 * rt)
+            val = MathTex(div[0].tex_string, "=", entry_texts(self.out)[k], font_size=EQ_FONT).move_to([0, EQ_Y, 0])
+            val[0].set_color(OUT_COLOR)
+            val[2].set_color(OUT_COLOR)
+            self.play(ReplacementTransform(div[0], val[0]), ReplacementTransform(div[1], val[1]),
+                      ReplacementTransform(VGroup(*div[2:]), val[2]), run_time=0.9 * rt)
+            self.land(k, val, sp)
+
+        self.per_row(n, one)
+
+    def chain(self, stages: list[list[str]], colors: list[dict] | None = None, flies: dict | None = None, rt: float = 1.0):
+        """Morph through a list of equations (each a list of MathTex parts). Matching part counts morph
+        pair by pair; otherwise the right-hand side morphs as a whole. flies[stage][part] = mobject a
+        number flies in from."""
+        mobs = []
+        for i, parts in enumerate(stages):
+            m = MathTex(*parts, font_size=EQ_FONT)
+            if m.width > 12.5:
+                m.scale_to_fit_width(12.5)
+            m.move_to([0, EQ_Y, 0])
+            for j, c in (colors[i] if colors and i < len(colors) else {}).items():
+                if j < len(m):
+                    m[j].set_color(c)
+            mobs.append(m)
+        cur = mobs[0]
+        fl = (flies or {}).get(0, {})
+        self.play(*[TransformFromCopy(fl[j], cur[j]) if j in fl else FadeIn(cur[j]) for j in range(len(cur))],
+                  *self.lift(list(fl.values())), run_time=1.2 * rt)
+        for i, nxt in enumerate(mobs[1:], start=1):
+            self.wait(0.5 * rt)
+            fl = (flies or {}).get(i, {})
+            if len(nxt) == len(cur):
+                anims = [TransformFromCopy(fl[j], nxt[j]) if j in fl else ReplacementTransform(a, nxt[j])
+                         for j, a in enumerate(cur)]
+                anims += [FadeOut(cur[j], rate_func=QUICK) for j in fl]
+            else:
+                anims = [ReplacementTransform(cur[0], nxt[0]), ReplacementTransform(cur[1], nxt[1]),
+                         ReplacementTransform(VGroup(*cur[2:]), VGroup(*nxt[2:]))]
+            self.play(*anims, run_time=1.1 * rt)
+            cur = nxt
+        return cur
+
+    def fast_value(self, k: int, tid: str = "o0", text: str | None = None):
+        val = MathTex(element_tex(self.tensors[tid], k), "=", text or entry_texts(self.tensors[tid])[k], font_size=EQ_FONT)
+        val.move_to([0, EQ_Y, 0])
+        val[0].set_color(OUT_COLOR)
+        val[2].set_color(self.mats[tid].color)
+        self.play(FadeIn(val, shift=0.2 * UP), run_time=0.6)
+        self.land(k, val, "fast", tid)
+
+    def reduce_std(self, n, d):
+        x = self.mats[self.inputs[0]["id"]]
+        k = 0
+        srcs = self.row_sources(k)
+        vals = [self.inputs[0]["data"][f] for f in srcs]
+        m = len(vals)
+        mean = sum(vals) / m
+        dev = [v - mean for v in vals]
+        sq = [v * v for v in dev]
+        var = sum(sq) / (m - 1)
+        T = lambda v: num_tex(v)  # noqa: E731
+        bar = r"\bar{x}"
+        on, off = self.highlight(k)
+        self.play(*on, run_time=0.6)
+        self.caption(r"Step 1: the mean of the row.", wait=0.2)
+        e = self.merge_row(k, "+", sum(vals), "full", lhs=bar)
+        stage = MathTex(bar, "=", T(sum(vals)), r"\div", str(m), "=", T(mean), font_size=EQ_FONT).move_to([0, EQ_Y, 0])
+        self.play(ReplacementTransform(e[0], stage[0]), ReplacementTransform(e[1], stage[1]), ReplacementTransform(e[2], stage[2]),
+                  FadeIn(VGroup(*stage[3:])), run_time=1.1)
+        self.wait(0.8)
+        self.play(FadeOut(stage), run_time=0.4)
+        self.caption(r"Step 2: how far each entry is from the mean.", wait=0.2)
+        parts = [r"x - \bar{x}", ":"]
+        for i, v in enumerate(vals):
+            parts += ([","] if i else []) + [f"{T(v)} - {T(mean)}"]
+        devs = [r"x - \bar{x}", ":"]
+        for i, v in enumerate(dev):
+            devs += ([","] if i else []) + [T(v)]
+        flies = {0: {2 + 2 * i: x.entry(f) for i, f in enumerate(srcs)}}
+        cur = self.chain([parts, devs], flies=flies)
+        self.caption(r"Step 3: square them, add them up \dots", wait=0.2)
+        sqp = [r"(x - \bar{x})^2", ":"]
+        for i, v in enumerate(dev):
+            sqp += ([","] if i else []) + [f"({T(v)})^2"]
+        sqv = [r"(x - \bar{x})^2", ":"]
+        for i, v in enumerate(sq):
+            sqv += ([","] if i else []) + [T(v)]
+        summ = [r"\sum (x - \bar{x})^2", "=", T(sum(sq))]
+        self.play(FadeOut(cur), run_time=0.3)
+        cur = self.chain([sqp, sqv, summ])
+        self.caption(rf"\dots divide by $n - 1 = {m - 1}$ (\texttt{{torch.std}} is unbiased by default) \dots", wait=0.2)
+        self.play(FadeOut(cur), run_time=0.3)
+        cur = self.chain([[r"\mathrm{var}", "=", T(sum(sq)), r"\div", str(m - 1)], [r"\mathrm{var}", "=", T(var)]])
+        self.caption(r"\dots and take the square root.", wait=0.2)
+        self.play(FadeOut(cur), run_time=0.3)
+        lhs = element_tex(self.out, k)
+        cur = self.chain([[lhs, "=", rf"\sqrt{{{T(var)}}}"], [lhs, "=", entry_texts(self.out)[k]]],
+                         colors=[{0: OUT_COLOR}, {0: OUT_COLOR, 2: OUT_COLOR}])
+        self.land(k, cur)
+        self.play(*off(), run_time=0.4)
+        self.caption(r"The other row: same steps.", wait=0)
+        for k in range(1, n):
+            on, off = self.highlight(k)
+            self.play(*on, run_time=0.5)
+            self.fast_value(k)
+            self.play(*off(), run_time=0.3)
+
+    def reduce_norm(self, n, d):
+        x = self.mats[self.inputs[0]["id"]]
+        self.caption(r"$L_2$ norm: square each entry, add them up, take the square root.", wait=0.2)
+        for k in range(n):
+            if k:
+                self.caption(r"The next one goes the same way.", wait=0)
+            rt = 1.0 if k == 0 else 0.6
+            on, off = self.highlight(k)
+            self.play(*on, run_time=0.5)
+            srcs = self.row_sources(k)
+            vals = [self.inputs[0]["data"][f] for f in srcs]
+            lhs = element_tex(self.out, k)
+            a = [lhs, "="] + sum(([("+" if i else None), f"{num_tex(v)}^2"] for i, v in enumerate(vals)), [])
+            a = [p for p in a if p is not None]
+            b = [lhs, "="] + [p for p in sum(([("+" if i else None), num_tex(v * v)] for i, v in enumerate(vals)), []) if p is not None]
+            c = [lhs, "=", rf"\sqrt{{{num_tex(sum(v * v for v in vals))}}}"]
+            e_ = [lhs, "=", entry_texts(self.out)[k]]
+            flies = {0: {2 + 2 * i: x.entry(f) for i, f in enumerate(srcs)}}
+            cols = [{0: OUT_COLOR}] * 3 + [{0: OUT_COLOR, 2: OUT_COLOR}]
+            cur = self.chain([a, b, c, e_], colors=cols, flies=flies, rt=rt)
+            self.land(k, cur, "full" if k == 0 else "fast")
+            self.play(*off(), run_time=0.3)
+
+    def tournament(self, k: int, show_index: bool, speed: str = "full"):
+        """max/argmax as a knock-out: pairs compare, the larger advances with a "max" badge, losers dim.
+        Returns (champion mobject, champion's column index)."""
+        rt = 1.0 if speed == "full" else 0.55
+        x = self.mats[self.inputs[0]["id"]]
+        srcs = self.row_sources(k)
+        vals = [self.inputs[0]["data"][f] for f in srcs]
+        cols = as2d(self.inputs[0]["shape"])[1]
+        level_y = [EQ_Y - 0.5, EQ_Y + 0.1, EQ_Y + 0.7]  # bracket rises from just above the caption
+        span = 7.0
+        xs = [-span / 2 + span * (i + 0.5) / len(vals) for i in range(len(vals))]
+        players = []
+        for i, f in enumerate(srcs):
+            tex = x.texts[f] + (rf"_{{\,{f % cols}}}" if show_index else "")
+            m = MathTex(tex, color=BLUE, font_size=EQ_FONT).move_to([xs[i], level_y[0], 0])
+            players.append((m, vals[i], f % cols))
+        self.play(*[TransformFromCopy(x.entry(f), m) for f, (m, _, _) in zip(srcs, players)], *self.lift([x.entry(f) for f in srcs]),
+                  run_time=1.2 * rt)
+        level = 0
+        lines = VGroup()
+        while len(players) > 1:
+            nxt, anims, losers = [], [], []
+            for i in range(0, len(players), 2):
+                if i + 1 == len(players):
+                    nxt.append(players[i])
+                    continue
+                a, b = players[i], players[i + 1]
+                win, lose = (a, b) if a[1] >= b[1] else (b, a)
+                pos = [(a[0].get_x() + b[0].get_x()) / 2, level_y[min(level + 1, 2)], 0]
+                w = win[0].copy()
+                lines.add(Line(a[0].get_top() + 0.05 * UP, pos + 0.25 * DOWN, color=GREY_B, stroke_width=2),
+                          Line(b[0].get_top() + 0.05 * UP, pos + 0.25 * DOWN, color=GREY_B, stroke_width=2))
+                anims.append(w.animate.move_to(pos))
+                losers.append(lose[0])
+                nxt.append((w, win[1], win[2]))
+            self.play(*[Create(l_) for l_ in lines[-2 * len(losers):]], *anims, *[m.animate.set_opacity(0.3) for m in losers],
+                      run_time=1.0 * rt)
+            players = nxt
+            level += 1
+        champ = players[0]
+        badge = Tex(r"max", font_size=22, color=YELLOW).next_to(champ[0], RIGHT, buff=0.12)
+        self.play(FadeIn(badge, scale=0.5), Indicate(champ[0], color=YELLOW), run_time=0.8 * rt)
+        bracket = VGroup(*[m for m in self.mobjects if isinstance(m, MathTex) and m.get_y() < EQ_Y + 1.0 and m is not champ[0]
+                           and m is not self.caption_mob and m not in (self.title, self.rule)])
+        return champ, badge, lines
+
+    def reduce_max(self, n, d, argmax: bool = False):
+        x = self.mats[self.inputs[0]["id"]]
+        cols = as2d(self.inputs[0]["shape"])[1]
+        idx = VGroup(*[MathTex(str(c), font_size=22, color=GREY_B).next_to(x.entry(c), UP, buff=0.12) for c in range(cols)])
+        self.play(FadeIn(idx, lag_ratio=0.1), run_time=0.6)
+        self.caption(r"A knock-out: compare in pairs, the larger one goes through." if not argmax else
+                     r"A knock-out again --- but what we keep is the winner's \emph{position}.", wait=0.2)
+        has_idx = "o1" in self.mats
+        for k in range(n):
+            if k:
+                self.caption(r"Next row, same knock-out.", wait=0)
+            sp = "full" if k == 0 else "fast"
+            on, off = self.highlight(k)
+            self.play(*on, run_time=0.5)
+            champ, badge, lines = self.tournament(k, show_index=argmax or has_idx, speed=sp)
+            m_, v, c = champ
+            if argmax:
+                i_tex = MathTex(str(c), color=OUT_COLOR, font_size=EQ_FONT).move_to(m_)
+                self.play(Indicate(idx[c], color=YELLOW, scale_factor=1.6), ReplacementTransform(m_, i_tex), run_time=0.8)
+                self.play(self.fill(k, i_tex, run_time=0.9))
+            else:
+                self.play(self.fill(k, m_, run_time=0.9))
+                if has_idx:
+                    i_tex = MathTex(str(c), color=GOLD, font_size=EQ_FONT).move_to(m_)
+                    self.play(Indicate(idx[c], color=GOLD, scale_factor=1.6), FadeIn(i_tex), run_time=0.6)
+                    self.play(self.fill(k, i_tex, run_time=0.8, tid="o1"))
+            leftovers = [m for m in self.mobjects if isinstance(m, (MathTex, Tex)) and EQ_Y - 1.2 < m.get_y() < EQ_Y + 1.1
+                         and m is not self.caption_mob and m.get_x() < 6]
+            self.play(FadeOut(VGroup(*leftovers, lines, badge)), *off(), run_time=0.5)
+        self.play(FadeOut(idx), run_time=0.4)
+        if has_idx:
+            self.caption(r"\texttt{torch.max(x, dim)} returns both: the \texttt{values} and their \texttt{indices}.", wait=1.4)
+
+    def reduce_argmax(self, n, d):
+        self.reduce_max(n, d, argmax=True)
+
+    def reduce_cumsum(self, n, d):
+        x = self.mats[self.inputs[0]["id"]]
+        out = self.mats["o0"]
+        rows, cols = as2d(self.inputs[0]["shape"])
+        self.caption(r"A cursor walks along each row, carrying a running total.", wait=0.2)
+        for r in range(rows):
+            if r:
+                self.caption(r"Next row: the total starts again from $0$.", wait=0)
+            full = r == 0
+            cursor = SurroundingRectangle(x.entry(r * cols), color=YELLOW, buff=0.1)
+            self.play(Create(cursor), run_time=0.4)
+            for c in range(cols):
+                k = r * cols + c
+                if c:
+                    self.play(cursor.animate.move_to(x.entry(k)), run_time=0.35 if not full else 0.5)
+                lhs = element_tex(self.out, k)
+                val_txt = entry_texts(self.out)[k]
+                if full:
+                    if c == 0:
+                        parts, fl = [lhs, "=", x.texts[k]], {0: {2: x.entry(k)}}
+                    else:
+                        parts = [lhs, "=", entry_texts(self.out)[k - 1], "+", x.texts[k]]
+                        fl = {0: {2: self.filled[k - 1], 4: x.entry(k)}}
+                    cur = self.chain([parts, [lhs, "=", val_txt]] if c else [parts],
+                                     colors=[{0: OUT_COLOR, 2: OUT_COLOR if c else BLUE, 4: BLUE}, {0: OUT_COLOR, 2: OUT_COLOR}][: 2 if c else 1],
+                                     flies=fl, rt=0.7)
+                    self.play(self.fill(k, cur[-1], run_time=0.6))
+                    self.play(FadeOut(VGroup(*cur[:-1])), run_time=0.3)
+                else:
+                    t = out.entry(k).copy().set_opacity(1).set_color(OUT_COLOR)
+                    self.filled[k] = t
+                    self.play(FadeOut(out.placeholders[k]), TransformFromCopy(x.entry(k), t), run_time=0.45)
+            self.play(FadeOut(cursor), run_time=0.3)
+        self.caption(r"Each output position holds the total of everything up to it --- same shape as $x$.", wait=1.4)
 
     def body_reshape(self):
         x, out = self.build_mats()
