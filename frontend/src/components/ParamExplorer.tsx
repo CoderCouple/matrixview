@@ -56,7 +56,10 @@ function factorings(n: number): number[][] {
 function listOptions(name: string, op: string, shape: number[], dflt: unknown): number[][] {
   const rank = shape.length;
   const n = shape.reduce((a, b) => a * b, 1);
-  if (name === "shape") return [...factorings(n).slice(0, 5), [-1]];
+  if (name === "shape" && op === "reshape") return [...factorings(n).slice(0, 5), [-1]];
+  if ((name === "shape" || name === "size") && ["zeros", "ones", "full"].includes(op))
+    return [[4], [2, 3], [3, 4], [1, 4], [4, 1], [2, 2, 3]];
+  if (name === "shape" && op === "expand") name = "size"; // np.broadcast_to(x, shape)
   if (name === "dims" && op === "permute") return permutations(rank);
   if (name === "dims") return [...[...Array(rank).keys()].map((d) => [d]), [...Array(rank).keys()]];
   if (name === "repeats") return rank === 1 ? [[1], [2], [3]] : [[1, 1], [2, 1], [1, 2], [2, 2], [1, 3]];
@@ -210,6 +213,18 @@ const COMMON: Record<string, string[]> = {
   arange: ["end", "step"],
   linspace: ["steps"],
   eye: ["n"],
+  zeros: ["size", "shape"],
+  ones: ["size", "shape"],
+  full: ["size", "shape", "fill_value"],
+  full_like: ["fill_value"],
+  round: ["decimals"],
+  min: ["dim", "keepdim"],
+  argmin: ["dim"],
+  var: ["dim", "ddof"],
+  median: ["dim"],
+  cumprod: ["dim"],
+  any: ["dim"],
+  all: ["dim"],
   np_repeat: ["repeats", "dim"],
   diff: ["n", "dim"],
   diag: ["diagonal"],

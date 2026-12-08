@@ -746,6 +746,7 @@ function captionFor(
         const src = tensors.find((t) => t.id === copySource(node!).t);
         return `${lhs} comes from ${src ? label(src, copySource(node!).flat!) : "an input"} — watch it move.`;
       }
+      if (node?.op === "const" && node.text?.includes("(fill)")) return `${lhs} reads nothing — every element is the fill value.`;
       if (sources.length === 0) return `${lhs} doesn't read any input — it's computed from the parameters.`;
       const parts = tensors
         .filter((t) => t.role === "input")
@@ -758,6 +759,7 @@ function captionFor(
       return `${lhs} is built from ${parts.join(" and ")}.`;
     }
     case "gather":
+      if (node?.op === "const") return "It's a constant: no calculation, just the value written in.";
       return copy ? "No arithmetic — this op only moves values around." : "Those values float into the calculation.";
     case "morph": {
       if (copy) return "Its value, unchanged.";
@@ -896,7 +898,7 @@ export function paramGroups(op: OpSpec, rank: number): ParamGroup[] {
 }
 
 export const paramLabel = (name: string, v: ParamValue) =>
-  `${name}=${typeof v === "boolean" ? (v ? "True" : "False") : v}`;
+  `${name}=${typeof v === "boolean" ? (v ? "True" : "False") : typeof v === "string" && /^[\s\d,-]+$/.test(v) && v.includes(",") ? `(${v})` : v}`; // int lists read as tuples
 
 /**
  * Chips for an op's key parameters (dim, keepdim, stride, ...). Clicking one
@@ -942,7 +944,7 @@ export function ParamVariants({
 // ---- broadcasting panel (opened from the ⊕ next to a broadcast input) -------------------------
 
 /** Ops whose inputs are combined under broadcasting rules (stack/unsqueeze only LOOK similar). */
-export const BROADCAST_OPS = new Set(["add", "sub", "mul", "div", "pow", "where", "gt", "masked_fill", "clamp", "linear", "expand"]);
+export const BROADCAST_OPS = new Set(["add", "sub", "mul", "div", "pow", "where", "gt", "masked_fill", "clamp", "linear", "expand", "maximum", "minimum", "mod"]);
 export const isBroadcastOp = (name: string) => BROADCAST_OPS.has(visualOp(name));
 
 /**

@@ -70,6 +70,11 @@ FNS: dict[str, Callable[..., Any]] = {
     "sqrt": np.sqrt,
     "abs": np.abs,
     "tanh": np.tanh,
+    "floor": np.floor,
+    "ceil": np.ceil,
+    "sign": np.sign,
+    "sin": np.sin,
+    "cos": np.cos,
     "max": lambda *a: max(a),
     "min": lambda *a: min(a),
     "mean": lambda *a: float(np.mean(a)),
@@ -273,6 +278,10 @@ def reduce(kind: str) -> Explainer:
                 return call("max", refs) if k == 0 else call("argmax", refs, v=c.out(k, o))
             case "argmax":
                 return call("argmax", refs, v=c.out(k, o))
+            case "min":
+                return call("min", refs)
+            case "argmin":
+                return call("argmin", refs, v=c.out(k, o))
         raise ValueError(kind)
 
     return explain
@@ -281,6 +290,17 @@ def reduce(kind: str) -> Explainer:
 def cumsum(c: Ctx, k: int, o: tuple) -> Node:
     dim = c.kw["dim"] % c.ins[0].ndim
     return add(c.along(0, o, dim, keepdim=True)[: o[dim] + 1])
+
+
+def cumprod(c: Ctx, k: int, o: tuple) -> Node:
+    dim = c.kw["dim"] % c.ins[0].ndim
+    return mul(c.along(0, o, dim, keepdim=True)[: o[dim] + 1])
+
+
+def fill(c: Ctx, k: int, o: tuple) -> Node:
+    """zeros / ones / full (and their *_like forms): every element is the same constant."""
+    v = c.out(k, o)
+    return const(v, text=f"{json_value(v)} (fill)")
 
 
 def ordinal(n: int) -> str:

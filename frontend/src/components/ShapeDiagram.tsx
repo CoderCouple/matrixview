@@ -105,7 +105,7 @@ export function ShapeDiagram({
   const colH = (ls: Layout[]) => ls.reduce((s, l) => s + blockH(l), 0) + Math.max(0, ls.length - 1) * GAP;
   // Creation ops (no tensor inputs): their arguments are the "input", drawn as a box.
   const argsMode = ins.length === 0 && opName !== "";
-  const argLines = argsMode ? (paramText ? paramText.split(", ") : ["no arguments"]) : [];
+  const argLines = argsMode ? (paramText ? paramText.split(/, (?![^()]*\))/) : ["no arguments"]) : [];
   const boxW = argsMode ? Math.max(96, ...argLines.map((t) => t.length * 8.4 + 30)) : 0;
   const boxH = argsMode ? 34 + argLines.length * 20 : 0;
   const inW = argsMode ? boxW : Math.max(60, ...ins.map((l) => l.w));

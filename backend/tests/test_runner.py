@@ -46,7 +46,7 @@ def test_steps_shapes_and_ops():
     assert by["d = c + torch.tensor([1., 2.])"]["op"] == "add"
     assert by["s = torch.sum(d, dim=1)"]["op"] == "sum"
     assert by["r = a.reshape(3, 2)"]["op"] == "reshape"
-    assert by["z = torch.zeros(5)"]["op"] is None
+    assert by["z = torch.zeros(5)"]["op"] == "zeros"
     assert "Matrix product" in by["c = a @ b"]["explanation"] and "(2, 3)" in by["c = a @ b"]["explanation"]
     assert by["print(s)"]["output"] == "tensor([ 9., 27.])\n"
     assert r["stdout"] == "tensor([ 9., 27.])\n"
@@ -449,7 +449,7 @@ def test_view_maps_to_reshape():
 
 
 def test_no_animation_when_too_big_or_unmapped():
-    r = execute("import torch\nbig = torch.ones(30, 30)\ns = big.sum(dim=0)\nz = torch.zeros(3)\nn = 5\n")
+    r = execute("import torch\nbig = torch.ones(30, 30)\ns = big.sum(dim=0)\nz = torch.arange(3).flip(0)\nn = 5\n")
     assert step_at(r, 3)["animation"] is None and step_at(r, 3)["opCall"] is None
     assert step_at(r, 4)["animation"] is None
     assert step_at(r, 5)["animation"] is None

@@ -9,7 +9,7 @@ np_backend = get_backends()["numpy"]
 torch_backend = get_backends()["torch"]
 
 # Ops whose outputs are index arrays / data-dependent: explained by count, not per element.
-PARTIAL = {"nonzero"}
+PARTIAL = {"nonzero", "argwhere", "unique", "inv", "det"}
 
 
 @pytest.mark.parametrize("op", sorted(np_backend.ops))

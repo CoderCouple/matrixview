@@ -85,6 +85,20 @@ class NumpyBackend(Backend):
                    params=[Param("start", "float", 0.0), Param("stop", "float", 1.0), Param("num", "int", 5)],
                    code="np.linspace({start}, {stop}, {num})",
                    doc="`num` evenly spaced values from start to stop, both inclusive."),
+            OpSpec("zeros", "Creation", lambda shape: np.zeros(shape), params=[Param("shape", "int_list", [3, 4])],
+                   code="np.zeros({shape})", doc="An array of the given shape filled with 0 (float64)."),
+            OpSpec("ones", "Creation", lambda shape: np.ones(shape), params=[Param("shape", "int_list", [3, 4])],
+                   code="np.ones({shape})", doc="An array of the given shape filled with 1 (float64)."),
+            OpSpec("full", "Creation", lambda shape, fill_value: np.full(shape, fill_value),
+                   params=[Param("shape", "int_list", [3, 4]), Param("fill_value", "float", 7.0)],
+                   code="np.full({shape}, {fill_value})", doc="An array of the given shape filled with one value."),
+            OpSpec("zeros_like", "Creation", np.zeros_like, [T("x", (2, 3), "randn")], code="np.zeros_like({x})",
+                   doc="Zeros with the same shape and dtype as x (x's values are ignored)."),
+            OpSpec("ones_like", "Creation", np.ones_like, [T("x", (2, 3), "randn")], code="np.ones_like({x})",
+                   doc="Ones with the same shape and dtype as x (x's values are ignored)."),
+            OpSpec("full_like", "Creation", lambda x, fill_value: np.full_like(x, fill_value), [T("x", (2, 3), "randn")],
+                   [Param("fill_value", "float", 7.0)], "np.full_like({x}, {fill_value})",
+                   "fill_value everywhere, with x's shape and dtype (an int x truncates the fill)."),
             OpSpec("eye", "Creation", lambda N: np.eye(N), params=[Param("N", "int", 4)],
                    code="np.eye({N})", doc="Identity matrix (float64)."),
             OpSpec("tril", "Creation", lambda x, k: np.tril(x, k), [T("x", (4, 4))],
@@ -123,6 +137,21 @@ class NumpyBackend(Backend):
             OpSpec("where", "Elementwise", np.where,
                    [T("cond", (3, 4), "bool", "bool"), T("x", (3, 4)), T("y", (3, 4), "zeros")],
                    code="np.where({cond}, {x}, {y})", doc="Pick x where cond is True, else y."),
+            OpSpec("maximum", "Elementwise", np.maximum, [T("x", (3, 4), "randn"), T("y", (4,), "zeros")],
+                   code="np.maximum({x}, {y})", doc="Elementwise larger of two arrays (broadcasts). Not np.max, which reduces."),
+            OpSpec("minimum", "Elementwise", np.minimum, [T("x", (3, 4), "randn"), T("y", (4,), "zeros")],
+                   code="np.minimum({x}, {y})", doc="Elementwise smaller of two arrays (broadcasts). Not np.min, which reduces."),
+            OpSpec("square", "Elementwise", np.square, [T("x", (3, 4), "randn")], code="np.square({x})", doc="x² elementwise."),
+            OpSpec("round", "Elementwise", lambda x, decimals: np.round(x, decimals), [T("x", (3, 4), "randn")],
+                   [Param("decimals", "int", 0)], "np.round({x}, {decimals})",
+                   "Round to `decimals` places. Halves go to the nearest even number: 0.5 → 0, 1.5 → 2."),
+            OpSpec("floor", "Elementwise", np.floor, [T("x", (3, 4), "randn")], code="np.floor({x})",
+                   doc="Largest integer ≤ x (still a float). −1.5 → −2."),
+            OpSpec("sign", "Elementwise", np.sign, [T("x", (3, 4), "randn")], code="np.sign({x})", doc="−1, 0 or +1 by the sign of x."),
+            OpSpec("mod", "Elementwise", np.mod, [T("x", (3, 4)), T("y", (4,), "randint", low=2, high=5)],
+                   code="np.mod({x}, {y})", doc="Remainder of x / y (x % y); takes the sign of y."),
+            OpSpec("sin", "Elementwise", np.sin, [T("x", (3, 4), "randn")], code="np.sin({x})", doc="Sine (radians) elementwise."),
+            OpSpec("cos", "Elementwise", np.cos, [T("x", (3, 4), "randn")], code="np.cos({x})", doc="Cosine (radians) elementwise."),
             OpSpec("greater", "Elementwise", lambda x, other: np.greater(x, other), x34, [Param("other", "float", 5.0)],
                    "np.greater({x}, {other})", "Elementwise x > other → bool array."),
 
@@ -135,6 +164,11 @@ class NumpyBackend(Backend):
                    [axis(1, optional=True), Param("keepdims", "bool", False)],
                    "np.max({x}, axis={axis}, keepdims={keepdims})",
                    "Largest value along `axis` — values only (np.argmax gives the positions)."),
+            OpSpec("min", "Reduction", _reduce(np.min), [T("x", (3, 4), "randint")],
+                   [axis(1, optional=True), Param("keepdims", "bool", False)],
+                   "np.min({x}, axis={axis}, keepdims={keepdims})", "Smallest value along `axis`."),
+            OpSpec("argmin", "Reduction", lambda x, axis: np.argmin(x, axis=axis), [T("x", (3, 4), "randint")],
+                   [axis(1, optional=True)], "np.argmin({x}, axis={axis})", "Index of the min along `axis`."),
             OpSpec("argmax", "Reduction", lambda x, axis: np.argmax(x, axis=axis), [T("x", (3, 4), "randint")],
                    [axis(1, optional=True)], "np.argmax({x}, axis={axis})",
                    "Index of the max along `axis` (None = index into the flattened array)."),
@@ -146,6 +180,18 @@ class NumpyBackend(Backend):
                    [axis(1, optional=True), Param("ddof", "int", 0, help="Divide by n - ddof")],
                    "np.std({x}, axis={axis}, ddof={ddof})",
                    "Standard deviation along `axis`. NumPy divides by n (ddof=0); torch.std divides by n − 1."),
+            OpSpec("var", "Reduction", lambda x, axis, ddof: np.var(x, axis=axis, ddof=ddof), [T("x", (3, 4), "randn")],
+                   [axis(1, optional=True), Param("ddof", "int", 0, help="Divide by n - ddof")],
+                   "np.var({x}, axis={axis}, ddof={ddof})", "Variance along `axis`: mean squared distance from the mean."),
+            OpSpec("median", "Reduction", lambda x, axis: np.median(x, axis=axis), [T("x", (3, 5), "randint")],
+                   [axis(1, optional=True)], "np.median({x}, axis={axis})",
+                   "Middle value of each sorted slice (mean of the two middle values for even lengths)."),
+            OpSpec("cumprod", "Reduction", lambda x, axis: np.cumprod(x, axis=axis), [T("x", (3, 4), "randint", low=1, high=4)],
+                   [axis(1)], "np.cumprod({x}, axis={axis})", "Running product along `axis`."),
+            OpSpec("any", "Reduction", lambda x, axis: np.any(x, axis=axis), [T("x", (3, 4), "bool", "bool")],
+                   [axis(1, optional=True)], "np.any({x}, axis={axis})", "True if any element along `axis` is True (or non-zero)."),
+            OpSpec("all", "Reduction", lambda x, axis: np.all(x, axis=axis), [T("x", (3, 4), "bool", "bool")],
+                   [axis(1, optional=True)], "np.all({x}, axis={axis})", "True if every element along `axis` is True (or non-zero)."),
             OpSpec("norm", "Reduction", lambda x, axis: np.linalg.norm(x, axis=axis), x34, [axis(1, optional=True)],
                    "np.linalg.norm({x}, axis={axis})", "L2 norm along `axis` (None = whole array, Frobenius)."),
             OpSpec("diff", "Reduction", lambda x, n, axis: np.diff(x, n=n, axis=axis), [T("x", (3, 5), "randint")],
@@ -186,6 +232,10 @@ class NumpyBackend(Backend):
                    "np.concatenate([{a}, {b}], axis={axis})", "Join along an existing axis."),
             OpSpec("stack", "Shape", lambda a, b, axis: np.stack([a, b], axis=axis), [T("a", (2, 3)), T("b", (2, 3), "ones")],
                    [axis(0)], "np.stack([{a}, {b}], axis={axis})", "Join along a new axis."),
+            OpSpec("vstack", "Shape", lambda a, b: np.vstack([a, b]), [T("a", (2, 3)), T("b", (2, 3), "ones")],
+                   code="np.vstack([{a}, {b}])", doc="Stack vertically: rows of a, then rows of b (1-D arrays become rows)."),
+            OpSpec("hstack", "Shape", lambda a, b: np.hstack([a, b]), [T("a", (2, 3)), T("b", (2, 2), "ones")],
+                   code="np.hstack([{a}, {b}])", doc="Stack horizontally: columns of a, then columns of b."),
             OpSpec("split", "Shape", lambda x, sections, axis: tuple(np.split(x, sections, axis=axis)), [T("x", (4, 4))],
                    [Param("sections", "int", 2), axis(1)], "np.split({x}, {sections}, axis={axis})",
                    "Split into equal pieces (the axis must divide evenly; np.array_split allows uneven)."),
@@ -206,6 +256,10 @@ class NumpyBackend(Backend):
                    code="np.extract({cond}, {x})", doc="The elements where cond is True, as 1-D (same as x[cond])."),
             OpSpec("nonzero", "Indexing", lambda x: tuple(np.nonzero(x)), [T("x", (3, 4), "randint", low=0, high=2)],
                    code="np.nonzero({x})", doc="Coordinates of the non-zero elements: one index array per axis."),
+            OpSpec("argwhere", "Indexing", np.argwhere, [T("x", (3, 4), "randint", low=0, high=2)], code="np.argwhere({x})",
+                   doc="One row of coordinates per non-zero element: shape (count, ndim)."),
+            OpSpec("unique", "Indexing", np.unique, [T("x", (3, 4), "randint", low=0, high=5)], code="np.unique({x})",
+                   doc="The distinct values, sorted, as 1-D."),
             OpSpec("sort", "Indexing", lambda x, axis: np.sort(x, axis=axis), [T("x", (3, 4), "randint")], [axis(-1)],
                    "np.sort({x}, axis={axis})", "Sorted copy along `axis` (ascending)."),
             OpSpec("argsort", "Indexing", lambda x, axis: np.argsort(x, axis=axis, kind="stable"), [T("x", (3, 4), "randint")],
@@ -229,6 +283,12 @@ class NumpyBackend(Backend):
                    [T("a", (3, 4)), T("b", (4, 2))], [Param("axes", "int", 1, help="How many trailing axes of a meet leading axes of b")],
                    "np.tensordot({a}, {b}, axes={axes})",
                    "Sum over the last `axes` axes of a and the first `axes` of b. axes=0 is the outer product."),
+            OpSpec("trace", "Linear algebra", np.trace, [T("x", (3, 3))], code="np.trace({x})",
+                   doc="Sum of the main diagonal."),
+            OpSpec("inv", "Linear algebra", np.linalg.inv, [T("x", (3, 3), "randn")], code="np.linalg.inv({x})",
+                   doc="Matrix inverse: x @ inv(x) = I. Fails for singular matrices."),
+            OpSpec("det", "Linear algebra", np.linalg.det, [T("x", (3, 3), "randn")], code="np.linalg.det({x})",
+                   doc="Determinant: how much x scales area/volume (0 = singular)."),
             OpSpec("einsum", "Linear algebra", lambda a, b, subscripts: np.einsum(subscripts, a, b),
                    [T("a", (3, 4)), T("b", (4, 2))], [Param("subscripts", "str", "ij,jk->ik")],
                    "np.einsum({subscripts}, {a}, {b})", "General tensor contraction by index notation."),
@@ -241,11 +301,12 @@ class NumpyBackend(Backend):
 
 
 # Where each op lives in numpy (default: numpy.<op>), for signatures and docs links.
-API_NAMES = {"norm": "numpy.linalg.norm"}
+API_NAMES = {"norm": "numpy.linalg.norm", "inv": "numpy.linalg.inv", "det": "numpy.linalg.det"}
 
 # The equivalent PyTorch catalog op, for cross-links and for reusing the
 # torch op's visual archetype (shape diagrams, animations, explorers).
 TWINS = {
+    "zeros": "zeros", "ones": "ones", "full": "full", "zeros_like": "zeros_like", "ones_like": "ones_like",
     "arange": "arange", "linspace": "linspace", "eye": "eye", "tril": "tril", "triu": "triu",
     "add": "add", "multiply": "mul", "subtract": "sub", "divide": "div", "power": "pow", "exp": "exp",
     "log": "log", "sqrt": "sqrt", "abs": "abs", "clip": "clamp", "where": "where", "greater": "gt",
@@ -267,6 +328,35 @@ EXTRA_EXAMPLES: dict[str, list[tuple[str, dict]]] = {
     "arange": [_ex("Custom step", start=2, stop=20, step=3), _ex("Negative start", start=-5, stop=5, step=2)],
     "linspace": [_ex("Symmetric range", start=-1.0, stop=1.0, num=9)],
     "eye": [_ex("3×3 identity", N=3)],
+    "zeros": [_ex("A vector", shape=[5]), _ex("3-D", shape=[2, 3, 4])],
+    "ones": [_ex("A vector", shape=[5]), _ex("A column", shape=[3, 1])],
+    "full": [_ex("Fill with -1", shape=[2, 2], fill_value=-1.0)],
+    "zeros_like": [_ex("Integer input keeps int64", {"x": {"shape": [2, 3], "init": "randint", "dtype": "int64"}})],
+    "ones_like": [_ex("A vector", {"x": {"shape": [4]}})],
+    "full_like": [_ex("Integer input truncates the fill", {"x": {"shape": [2, 3], "init": "randint", "dtype": "int64"}}, fill_value=2.7)],
+    "maximum": [_ex("ReLU by hand", {"x": {"shape": [2, 4], "init": "randn"}, "y": {"shape": [1], "init": "zeros"}})],
+    "minimum": [_ex("Same shapes", {"x": {"shape": [2, 3], "init": "randn"}, "y": {"shape": [2, 3], "init": "randn"}})],
+    "square": [_ex("On a vector", {"x": {"shape": [5]}})],
+    "round": [_ex("One decimal", decimals=1), _ex("Ties go to even", {"x": {"values": [0.5, 1.5, 2.5, -0.5], "shape": [4]}})],
+    "floor": [_ex("On a vector", {"x": {"values": [-1.5, -0.2, 0.0, 0.7, 2.0], "shape": [5]}})],
+    "sign": [_ex("With a zero", {"x": {"values": [-2.0, 0.0, 3.0], "shape": [3]}})],
+    "mod": [_ex("Negative numbers", {"x": {"values": [-7.0, -1.0, 7.0], "shape": [3]}, "y": {"values": [3.0], "shape": [1]}})],
+    "sin": [_ex("Multiples of π/2", {"x": {"values": [0.0, 1.5707963, 3.1415927, 4.712389], "shape": [4]}})],
+    "cos": [_ex("Multiples of π/2", {"x": {"values": [0.0, 1.5707963, 3.1415927, 4.712389], "shape": [4]}})],
+    "min": [_ex("Down the columns", axis=0)],
+    "argmin": [_ex("Flattened index", axis=None)],
+    "var": [_ex("Sample variance", ddof=1)],
+    "median": [_ex("Even length", {"x": {"shape": [2, 4], "init": "randint"}})],
+    "cumprod": [_ex("Down the rows", axis=0)],
+    "any": [_ex("Whole array", axis=None)],
+    "all": [_ex("Down the columns", axis=0)],
+    "vstack": [_ex("Two 1-D arrays become rows", {"a": {"shape": [3]}, "b": {"shape": [3], "init": "ones"}})],
+    "hstack": [_ex("Two 1-D arrays join end to end", {"a": {"shape": [3]}, "b": {"shape": [2], "init": "ones"}})],
+    "argwhere": [_ex("A 1-D input", {"x": {"values": [0, 3, 0, 5], "shape": [4]}})],
+    "unique": [_ex("A short list", {"x": {"values": [3, 1, 3, 2, 1], "shape": [5]}})],
+    "trace": [_ex("A 4×4 matrix", {"x": {"shape": [4, 4]}})],
+    "inv": [_ex("A 2×2 matrix", {"x": {"values": [[4.0, 7.0], [2.0, 6.0]], "shape": [2, 2]}})],
+    "det": [_ex("A 2×2 matrix", {"x": {"values": [[4.0, 7.0], [2.0, 6.0]], "shape": [2, 2]}})],
     "diag": [_ex("Above the main diagonal", k=1), _ex("Read a diagonal out", {"x": {"shape": [3, 3]}})],
     "meshgrid": [_ex("Matrix indexing", indexing="ij")],
     "add": [
@@ -357,6 +447,21 @@ def dot_equation(c: ex.Ctx) -> str | None:
     return {(1, 1): "i,i->", (2, 2): "ij,jk->ik", (2, 1): "ij,j->i", (1, 2): "j,jk->k"}.get((c.ins[0].ndim, c.ins[1].ndim))
 
 
+def minmax(fn: str) -> ex.Explainer:
+    return lambda c, k, o: ex.call(fn, [c.ref(0, c.bcast(0, o)), c.ref(1, c.bcast(1, o))])
+
+
+def stat(fn: str) -> ex.Explainer:
+    """Reductions whose value is easier to take from NumPy than to rebuild (var, median, any, all)."""
+
+    def explain(c: ex.Ctx, k: int, o: tuple) -> ex.Node:
+        refs = c.along(0, o, c.kw["axis"])
+        label = fn if fn != "var" or c.kw["ddof"] == 0 else f"var (ddof={c.kw['ddof']})"
+        return ex.call(label, refs, v=c.out(k, o))
+
+    return explain
+
+
 def std(c: ex.Ctx, k: int, o: tuple) -> ex.Node:
     refs = c.along(0, o, c.kw["axis"])
     ddof = c.kw["ddof"]
@@ -419,6 +524,12 @@ MATH: dict[str, tuple[str, ex.Explainer | None]] = {
     # creation
     "arange": ("out[i] = start + i · step", ex.arange),
     "linspace": ("out[i] = start + i · (stop − start) / (num − 1)", linspace),
+    "zeros": ("out[…] = 0  (every element)", ex.fill),
+    "ones": ("out[…] = 1  (every element)", ex.fill),
+    "full": ("out[…] = fill_value  (every element)", ex.fill),
+    "zeros_like": ("out[…] = 0, with x's shape and dtype", ex.fill),
+    "ones_like": ("out[…] = 1, with x's shape and dtype", ex.fill),
+    "full_like": ("out[…] = fill_value, with x's shape and dtype", ex.fill),
     "eye": ("out[i, j] = 1 if i = j else 0", ex.eye),
     "tril": ("out[i, j] = x[i, j] if j ≤ i + k else 0", renamed(ex.triangle(upper=False), diagonal="k")),
     "triu": ("out[i, j] = x[i, j] if j ≥ i + k else 0", renamed(ex.triangle(upper=True), diagonal="k")),
@@ -437,11 +548,28 @@ MATH: dict[str, tuple[str, ex.Explainer | None]] = {
     "clip": ("out[i, j] = min(max(x[i, j], a_min), a_max)", renamed(ex.clamp, min="a_min", max="a_max")),
     "where": ("out[i, j] = x[i, j] if cond[i, j] else y[i, j]", ex.where_op),
     "greater": ("out[i, j] = x[i, j] > other", ex.greater),
+    "maximum": ("out[i, j] = max(x[i, j], y[j])", minmax("max")),
+    "minimum": ("out[i, j] = min(x[i, j], y[j])", minmax("min")),
+    "square": ("out[i, j] = x[i, j]²", lambda c, k, o: ex.pow_(c.ref(0, o), ex.const(2))),
+    "round": ("out[i, j] = x[i, j] rounded to `decimals` places (ties to even)",
+              lambda c, k, o: ex.call("round", [c.ref(0, o)], v=c.out(k, o))),
+    "floor": ("out[i, j] = ⌊x[i, j]⌋", ex.unary("floor")),
+    "sign": ("out[i, j] = −1, 0 or 1", ex.unary("sign")),
+    "mod": ("out[i, j] = x[i, j] mod y[j]", lambda c, k, o: ex.call("mod", [c.ref(0, c.bcast(0, o)), c.ref(1, c.bcast(1, o))], v=c.out(k, o))),
+    "sin": ("out[i, j] = sin(x[i, j])", ex.unary("sin")),
+    "cos": ("out[i, j] = cos(x[i, j])", ex.unary("cos")),
     # reduction
     "sum": ("out[i] = Σⱼ x[i, j]", renamed(ex.reduce("sum"), **AXK)),
     "mean": ("out[i] = (Σⱼ x[i, j]) / n", renamed(ex.reduce("mean"), **AXK)),
     "max": ("out[i] = maxⱼ x[i, j]", renamed(ex.reduce("max"), **AXK)),
     "argmax": ("out[i] = argmaxⱼ x[i, j]  (position of the largest)", renamed(ex.reduce("argmax"), **AX)),
+    "min": ("out[i] = minⱼ x[i, j]", renamed(ex.reduce("min"), **AXK)),
+    "argmin": ("out[i] = argminⱼ x[i, j]  (position of the smallest)", renamed(ex.reduce("argmin"), **AX)),
+    "var": ("out[i] = Σⱼ (x[i, j] − mean)² / (n − ddof)", stat("var")),
+    "median": ("out[i] = middle value of sorted x[i, :]", stat("median")),
+    "cumprod": ("out[i, j] = x[i, 0] · x[i, 1] · … · x[i, j]", renamed(ex.cumprod, **AX)),
+    "any": ("out[i] = x[i, 0] or x[i, 1] or …", stat("any")),
+    "all": ("out[i] = x[i, 0] and x[i, 1] and …", stat("all")),
     "prod": ("out[i] = Πⱼ x[i, j]", renamed(ex.reduce("prod"), **AX)),
     "cumsum": ("out[i, j] = x[i, 0] + x[i, 1] + … + x[i, j]", renamed(ex.cumsum, **AX)),
     "std": ("out[i] = √( Σⱼ (x[i, j] − mean)² / (n − ddof) )", std),
@@ -461,6 +589,8 @@ MATH: dict[str, tuple[str, ex.Explainer | None]] = {
     "roll": ("out[i, j] = x[i, (j − shift) mod cols]  (values move, no math)", ex.copy),
     "concatenate": ("out = a's rows, then b's rows  (values move, no math)", ex.copy),
     "stack": ("out[0] = a, out[1] = b  (new leading axis, no math)", ex.copy),
+    "vstack": ("out = a's rows, then b's rows  (values move, no math)", ex.copy),
+    "hstack": ("out = a's columns, then b's columns  (values move, no math)", ex.copy),
     "split": ("out0 / out1 = consecutive slices of x along axis  (no math)", ex.copy),
     "pad": ("out = x surrounded by pad values (constant) or edge/mirrored/wrapped copies", ex.copy),
     # indexing
@@ -476,6 +606,9 @@ MATH: dict[str, tuple[str, ex.Explainer | None]] = {
     "outer": ("out[i, j] = a[i] · b[j]", ex.einsum_eq("i,j->ij")),
     "inner": ("out[i, j] = Σₖ a[i, k] · b[j, k]   (last axes meet)", ex.einsum_eq(inner_equation)),
     "tensordot": ("sum over the last `axes` axes of a and the first `axes` axes of b", ex.einsum_eq(tensordot_equation)),
+    "trace": ("out = Σᵢ x[i, i]", lambda c, k, o: ex.add([c.ref(0, (i, i)) for i in range(min(c.ins[0].shape))])),
+    "inv": ("x @ out = I   (every output element depends on every input element)", None),
+    "det": ("out = Σ over permutations σ of sign(σ) · Πᵢ x[i, σ(i)]", None),
     "einsum": ("letters in the output are kept; every other letter is summed over",
                ex.einsum_eq(lambda c: c.kw["subscripts"])),
 }
