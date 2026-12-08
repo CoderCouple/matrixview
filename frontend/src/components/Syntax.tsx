@@ -1,8 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { api, type InputRequest, type Setup, type SyntaxExample, type SyntaxInfo } from "../api";
-import type { RunResult } from "../tensor";
+import { api, type Setup, type SyntaxExample, type SyntaxInfo } from "../api";
 import { Md } from "./Lesson";
-import { ShapeDiagram } from "./ShapeDiagram";
+import { SetupShape } from "./ShapeDiagram";
 
 /** Signature, parameters and runnable examples with the library's real output. */
 export function SyntaxView({ backend, op, onTry }: { backend: string; op: string; onTry: (setup: Setup) => void }) {
@@ -194,43 +193,10 @@ function highlightPython(code: string): ReactNode {
 
 /** The shape & size diagram for one example, from running its exact setup. */
 function ExampleShape({ backend, op, example }: { backend: string; op: string; example: SyntaxExample }) {
-  const [result, setResult] = useState<RunResult | null>(null);
-  const [failed, setFailed] = useState(false);
-  const key = JSON.stringify(example.setup);
-
-  useEffect(() => {
-    let live = true;
-    const ctrl = new AbortController();
-    setResult(null);
-    setFailed(false);
-    api
-      .run(
-        {
-          backend,
-          op,
-          // Lesson/syntax setups are partial input specs; the backend fills in defaults.
-          inputs: example.setup.inputs as Record<string, InputRequest>,
-          params: example.setup.params,
-          seed: 0,
-        },
-        ctrl.signal,
-      )
-      .then((r) => live && setResult(r))
-      .catch((e) => live && e.name !== "AbortError" && setFailed(true));
-    return () => {
-      live = false;
-      ctrl.abort();
-    };
-  }, [backend, op, key]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (failed) return null;
-  const params = Object.entries(example.setup.params ?? {})
-    .map(([k, v]) => `${k}=${v === null ? "None" : Array.isArray(v) ? `(${v.join(", ")})` : String(v)}`)
-    .join(", ");
   return (
     <div className="example-shape">
       <div className="output-label example-shape-label">Shape &amp; size</div>
-      {result ? <ShapeDiagram result={result} opName={op} paramText={params} compact /> : <div className="compare-loading muted">…</div>}
+      <SetupShape backend={backend} op={op} setup={example.setup} />
     </div>
   );
 }

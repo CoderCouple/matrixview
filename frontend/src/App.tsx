@@ -433,6 +433,7 @@ export default function App() {
             )}
             {tab === "quiz" && (
               <QuizView
+                backend={backend ?? ""}
                 key={op.name + (lesson ? ":l" : "")}
                 lesson={lesson}
                 best={progress[`${backend}/${op.name}`]}

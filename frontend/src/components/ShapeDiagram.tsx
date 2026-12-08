@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type InputRequest, type OpSpec } from "../api";
+import { api, type InputRequest, type OpSpec, type Setup } from "../api";
 import type { RunResult, TensorData } from "../tensor";
 import { paramGroups, paramLabel } from "./AnimateView";
 import { usePersistentState } from "./Chrome";
@@ -76,11 +76,13 @@ export function ShapeDiagram({
   opName,
   paramText,
   compact = false,
+  mystery = false,
 }: {
   result: RunResult;
   opName: string;
   paramText: string;
   compact?: boolean; // small card in the comparison grid: no caption
+  mystery?: boolean; // hide the output's shape (quiz: "predict the shape")
 }) {
   const inputs = result.tensors.filter((t) => t.role === "input");
   const outputs = result.tensors.filter((t) => t.role === "output");
@@ -164,7 +166,26 @@ export function ShapeDiagram({
         {inPos.map(({ l, x, y }) => (
           <Tensor key={l.t.id} l={l} x={x} y={y} fill={() => colorOfId(l.t.id)} />
         ))}
-        {outPos.map(({ l, x, y }) => (
+        {mystery &&
+          outPos.map(({ l, x, y }) => (
+            <g key={l.t.id}>
+              <rect
+                x={x + DIM_L}
+                y={y + frontMid(l) - 34}
+                width={68}
+                height={68}
+                rx={8}
+                className="sd-mystery"
+              />
+              <text x={x + DIM_L + 34} y={y + frontMid(l) + 12} textAnchor="middle" className="sd-mystery-q">
+                ?
+              </text>
+              <text x={x + DIM_L + 34} y={y + frontMid(l) + 58} textAnchor="middle" className="sd-shape">
+                shape = ?
+              </text>
+            </g>
+          ))}
+        {!mystery && outPos.map(({ l, x, y }) => (
           <Tensor
             key={l.t.id}
             l={l}
@@ -192,7 +213,7 @@ export function ShapeDiagram({
         {outputs.map((t, i) => (
           <span key={t.id}>
             {i > 0 && <span className="muted"> , </span>}
-            <b style={{ color: OUT }}>{t.name}</b> {dims(t.shape)}
+            <b style={{ color: OUT }}>{t.name}</b> {mystery ? <span className="sd-dims">(?)</span> : dims(t.shape)}
           </span>
         ))}
         {inputs.length > 1 && <span className="muted sd-legend"> · output cells are coloured by the input they come from</span>}
@@ -521,4 +542,54 @@ function ParamCompare({
       ))}
     </div>
   );
+}
+
+// ---- diagrams for lesson / syntax setups -------------------------------------------------
+
+/** Run a (partial) lesson/syntax setup and return its result, or "error". */
+export function useSetupResult(backend: string, op: string, setup: Setup): RunResult | "error" | null {
+  const [result, setResult] = useState<RunResult | "error" | null>(null);
+  const key = JSON.stringify(setup);
+  useEffect(() => {
+    let live = true;
+    const ctrl = new AbortController();
+    setResult(null);
+    api
+      .run(
+        // Setups are partial input specs; the backend fills in defaults.
+        { backend, op, inputs: setup.inputs as Record<string, InputRequest>, params: setup.params ?? {}, seed: 0 },
+        ctrl.signal,
+      )
+      .then((r) => live && setResult(r))
+      .catch((e) => live && e.name !== "AbortError" && setResult("error"));
+    return () => {
+      live = false;
+      ctrl.abort();
+    };
+  }, [backend, op, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return result;
+}
+
+export function setupParamText(setup: Setup): string {
+  return Object.entries(setup.params ?? {})
+    .map(([k, v]) => `${k}=${v === null ? "None" : Array.isArray(v) ? `(${v.join(", ")})` : String(v)}`)
+    .join(", ");
+}
+
+/** Shape diagram for a lesson/syntax setup (fetches its run). */
+export function SetupShape({
+  backend,
+  op,
+  setup,
+  mystery = false,
+}: {
+  backend: string;
+  op: string;
+  setup: Setup;
+  mystery?: boolean;
+}) {
+  const result = useSetupResult(backend, op, setup);
+  if (result === "error") return null;
+  if (!result) return <div className="compare-loading muted">…</div>;
+  return <ShapeDiagram result={result} opName={op} paramText={setupParamText(setup)} compact mystery={mystery} />;
 }

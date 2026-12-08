@@ -6,6 +6,7 @@ import "katex/dist/katex.min.css";
 import type { Challenge, Lesson, OpSpec, Preset, Question, Setup } from "../api";
 import type { RunResult } from "../tensor";
 import { parseShape } from "./Controls";
+import { SetupShape } from "./ShapeDiagram";
 
 export function Md({ children }: { children: string }) {
   return (
@@ -268,11 +269,13 @@ function isCorrect(q: Question, response: string): boolean {
 }
 
 export function QuizView({
+  backend,
   lesson,
   best,
   onScore,
   onTry,
 }: {
+  backend: string;
   lesson: Lesson | null;
   best: number | undefined;
   onScore: (score: number) => void;
@@ -314,6 +317,15 @@ export function QuizView({
               <span className="q-kind">{KIND_LABEL[q.type]}</span>
             </div>
             <Md>{q.prompt}</Md>
+
+            {(q.type === "shape" || q.type === "value") && (
+              <div className="q-shape">
+                <div className="q-shape-label">
+                  {q.type === "shape" && !a.checked ? "Shape & size — what goes in the ? box" : "Shape & size"}
+                </div>
+                <SetupShape backend={backend} op={lesson.op} setup={q.setup} mystery={q.type === "shape" && !a.checked} />
+              </div>
+            )}
 
             {(q.type === "mcq" || q.type === "code") && (
               <div className="choices">

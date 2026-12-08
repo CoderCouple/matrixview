@@ -3015,3 +3015,44 @@ button.primary:hover:not(:disabled) {
     grid-template-columns: 1fr;
   }
 }
+
+/* quiz: shape diagram for shape/value questions */
+.q-shape {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.q-shape-label {
+  padding: 6px 12px;
+  background: var(--surface-2);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+
+.q-shape .shape-diagram {
+  padding: 10px;
+  border: none;
+  box-shadow: none;
+}
+
+.q-shape .shape-diagram.compact svg {
+  max-height: 230px;
+}
+
+.sd-mystery {
+  fill: color-mix(in oklab, var(--tout) 10%, var(--surface));
+  stroke: var(--tout);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.sd-mystery-q {
+  font-family: var(--sans);
+  font-size: 34px;
+  font-weight: 700;
+  fill: var(--tout);
+}
