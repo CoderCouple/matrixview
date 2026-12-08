@@ -349,6 +349,28 @@ export default function App() {
           </button>
         </div>
         {info && <span className="version">v{info.version}</span>}
+        <nav className="top-links" aria-label="Sections">
+          <a
+            href="/"
+            className={`top-link${route.kind === "home" ? " on" : ""}`}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate("/");
+            }}
+          >
+            Home
+          </a>
+          <a
+            href="/pytorch/playground"
+            className={`top-link${route.kind === "playground" ? " on" : ""}`}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate("/pytorch/playground");
+            }}
+          >
+            ⌨ Playground
+          </a>
+        </nav>
         <div className="topbar-right">
           <span className={`status ${loading ? "busy" : error ? "err" : "ok"}`}>
             <i />
