@@ -3934,3 +3934,32 @@ button.primary:hover:not(:disabled) {
     flex-basis: 100%;
   }
 }
+
+/* the call being animated, as a title (like the videos) */
+.anim-code {
+  display: flex;
+  justify-content: center;
+  margin: -4px 0 18px;
+}
+
+.anim-code code {
+  padding: 7px 16px;
+  border-radius: 10px;
+  background: #0f1117;
+  color: #e6e8ef;
+  font-size: 17px;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  white-space: pre-wrap;
+  text-align: center;
+}
+
+.anim-code .tk-fn {
+  color: #82aaff;
+}
+
+@media (max-width: 720px) {
+  .anim-code code {
+    font-size: 14px;
+  }
+}

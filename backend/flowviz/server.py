@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from .backends import get_backends
 from .core import Backend, OpError
 from .lessons import load_lessons
+from .runner import Rejected, execute
 from .syntax import syntax
 
 app = FastAPI(title="MatrixView")
@@ -23,6 +24,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+class ExecuteRequest(BaseModel):
+    backend: str = "torch"
+    code: str
 
 
 class RunRequest(BaseModel):
@@ -53,6 +59,17 @@ def list_ops(name: str) -> list[dict]:
         {**op, "hasLesson": op["name"] in lessons, "docsUrl": backend.docs_url(backend.api_ref(op["name"])[1])}
         for op in backend.catalog()
     ]
+
+
+@app.post("/api/execute")
+def execute_code(req: ExecuteRequest) -> dict:
+    """Run user code statement by statement in a sandbox (see runner.py)."""
+    if req.backend != "torch":
+        raise HTTPException(400, f"The code runner supports 'torch' only, not '{req.backend}'")
+    try:
+        return execute(req.code)
+    except Rejected as e:
+        raise HTTPException(400, f"Not allowed: {e}") from e
 
 
 @app.get("/api/backends/{name}/ops/{op}/syntax")

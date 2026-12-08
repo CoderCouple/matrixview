@@ -304,14 +304,14 @@ export function PlaygroundView({
 
 /** One new/changed variable: its shape & size drawing and its values. */
 function VarCard({ v }: { v: ExecVar }) {
-  const tensor: TensorData | null = v.tensor ? { ...v.tensor, name: v.name, role: "output" } : null;
+  const tensor: TensorData | null = v.tensor ? { ...v.tensor, name: v.name === "_" ? "result" : v.name, role: "output" } : null;
   const shapeOnly: RunResult | null = tensor
     ? { version: 1, backend: "", op: "", code: "", tensors: [tensor], edges: [], traceNote: null, explain: { rule: "", items: null, note: null } }
     : null;
   return (
     <article className={`var-card ${v.status}`}>
       <header>
-        <code className="var-name">{v.name}</code>
+        <code className="var-name">{v.name === "_" ? "result" : v.name}</code>
         <span className={`var-status ${v.status}`}>{v.status}</span>
         {v.shape && (
           <span className="muted var-meta">

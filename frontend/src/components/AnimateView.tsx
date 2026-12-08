@@ -4,6 +4,7 @@ import { label, rawValue, type ExprNode, type RunResult, type TensorData } from 
 import { buildIndex, compactRefs, keyOf, linkedTo, type ElementRef, type Highlight } from "../trace";
 import type { OpSpec } from "../api";
 import type { ParamValue } from "./Controls";
+import { highlightPython } from "./highlight";
 import { TensorView } from "./TensorView";
 
 /**
@@ -300,6 +301,9 @@ export function AnimateView({ result, opName }: { result: RunResult; opName: str
   return (
     <div className="anim">
       <div className="anim-stage" ref={stageRef}>
+        <div className="anim-code" title="The exact call being animated">
+          <code>{highlightPython(result.code)}</code>
+        </div>
         <div className="anim-row">
           {inputs.map((t, i) => (
             <div key={t.id} className="anim-item">
