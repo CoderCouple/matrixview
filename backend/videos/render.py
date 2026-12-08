@@ -80,6 +80,16 @@ OUT_COLOR = YELLOW
 FALLBACK_COLORS = [TEAL, PURPLE, GOLD]
 
 TITLE_Y, RULE_Y, MATS_Y, EQ_Y, CAPTION_Y = 3.35, 2.65, 0.55, -2.2, -3.4
+
+
+def LATE(t: float) -> float:
+    """Start only in the last sixth of an animation (incoming glyphs wait for the others to land)."""
+    return max(0.0, 6.0 * t - 5.0)
+
+
+def QUICK(t: float) -> float:
+    """Finish in the first sixth of an animation (outgoing glyphs clear the way early)."""
+    return min(1.0, 6.0 * t)
 EQ_FONT = 40
 MATS_MAX_W, MATS_MAX_H = 12.8, 3.6
 
@@ -386,7 +396,7 @@ class OpVideo(Scene):
         # the departing number leaves its source behind invisibly, so it never reads as doubled
         return AnimationGroup(
             ReplacementTransform(src.copy(), target, path_arc=-0.4),
-            src.animate(rate_func=lambda t: min(1.0, 3 * t)).set_opacity(0),
+            src.animate(rate_func=QUICK).set_opacity(0),
             FadeOut(out.placeholders[flat]),
             run_time=run_time,
         )
@@ -458,16 +468,17 @@ class OpVideo(Scene):
             flown = []
             for s, n, tok in zip(sym[2:], num[2:], num_toks):
                 if tok.flat is not None:
-                    anims += [FadeOut(s, shift=0.2 * UP), TransformFromCopy(src_of(tok), n, rate_func=smooth)]
+                    # the symbol is gone before its number arrives in the same slot
+                    anims += [FadeOut(s, shift=0.2 * UP, rate_func=QUICK), TransformFromCopy(src_of(tok), n, rate_func=smooth)]
                     flown.append(src_of(tok))
-                else:
-                    anims.append(ReplacementTransform(s, n, rate_func=smooth))
+                else:  # operators step aside while numbers fly, and return once they've landed
+                    anims += [FadeOut(s, rate_func=QUICK), FadeIn(n, rate_func=LATE)]
             self.play(*anims, *self.lift(flown), run_time=1.9)
         else:
             anims = [FadeIn(num[0]), FadeIn(num[1])]
             flown = [src_of(tok) for tok in num_toks if tok.flat is not None]
             for n, tok in zip(num[2:], num_toks):
-                anims.append(TransformFromCopy(src_of(tok), n) if tok.flat is not None else FadeIn(n))
+                anims.append(TransformFromCopy(src_of(tok), n) if tok.flat is not None else FadeIn(n, rate_func=LATE))
             self.play(*anims, *self.lift(flown), run_time=1.0)
         self.wait(0.9 * rt)
         current, cur_toks = num, num_toks
@@ -720,7 +731,7 @@ class OpVideo(Scene):
         self.wait(0.5)
         num, _ = self.equation(flat, "num")
         self.play(ReplacementTransform(sym[0], num[0]), ReplacementTransform(sym[1], num[1]),
-                  FadeOut(sym[2], shift=0.2 * UP), TransformFromCopy(self.mats[toks[0].tid].entry(toks[0].flat), num[2]),
+                  FadeOut(sym[2], shift=0.2 * UP, rate_func=QUICK), TransformFromCopy(self.mats[toks[0].tid].entry(toks[0].flat), num[2]),
                   *self.lift([self.mats[toks[0].tid].entry(toks[0].flat)]), run_time=1.3)
         self.wait(1.2)
         self.play(FadeOut(num), *off(), run_time=0.6)
