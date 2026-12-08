@@ -59,7 +59,9 @@ from manim import (  # noqa: E402
     Create,
     DashedLine,
     Dot,
+    GrowArrow,
     GrowFromCenter,
+    GrowFromEdge,
     Line,
     FadeIn,
     FadeOut,
@@ -330,6 +332,9 @@ MEMORY = {
 
 # Ops whose lesson example is poor for its video; FAMILY_SETUPS wins for these (see reasons inline).
 FAMILY_FORCE: dict[str, str] = {}
+
+# ---- archetype: indexing / selection ----------------------------------------------------------
+SELECT_OPS = {"gather", "index_select", "topk", "sort", "tril", "triu"}
 
 BROADCAST_OPS = {"add": "+", "sub": "-", "mul": r"\times", "div": r"\div", "where": None, "masked_fill": None}
 # Per-axis colours from the UI (frontend/src/styles.css --axis-0..2). The dark-theme values of the
@@ -780,6 +785,8 @@ class OpVideo(Scene):
             self.body_reduce()
         elif self.op in MOVE_OPS:
             self.body_move()
+        elif self.op in SELECT_OPS:
+            self.body_select()
         else:
             getattr(self, f"body_{self.op}", self.body_generic)()
         self.outro()
@@ -2279,13 +2286,21 @@ class OpVideo(Scene):
                 straight.append(ReplacementTransform(tmp[f], t))
             else:
                 wraps.append((tmp[f], t))
-        self.play(*straight, *[m.animate.shift(abs(sh) * step).set_opacity(0) for m, _ in wraps], run_time=1.4)
-        for m, t in wraps:  # re-enter from the other side
-            t_start = t.copy().shift(-abs(sh) * step).set_opacity(0)
+        # wrapping values leave over the top of the matrix and drop back in at the far side, so they never
+        # pass through a bracket
+        lift = (out.matrix.get_top()[1] + 0.45) - out.entry(0).get_y()
+        lift_v = lift * UP if d == len(self.out["shape"]) - 1 else (out.matrix.get_right()[0] + 0.45 - out.entry(0).get_x()) * RIGHT
+        self.play(*straight, *[m.animate.shift(lift_v + 0.4 * step).set_opacity(0) for m, _ in wraps], run_time=1.4)
+        for m, t in wraps:
             self.remove(m)
-            self.add(t_start)
-            self.play(Transform(t_start, t), run_time=0.8)
-            self.remove(t_start)
+        starts = []
+        for m, t in wraps:
+            st = t.copy().shift(lift_v - 0.4 * step).set_opacity(0)
+            starts.append((st, t))
+            self.add(st)
+        self.play(*[Transform(st, t, path_arc=0.6) for st, t in starts], run_time=1.2)
+        for st, t in starts:
+            self.remove(st)
             self.add(t)
         self.caption(r"Values that fell off the right end re-entered on the left --- a circular shift.", wait=1.4)
 
@@ -2399,6 +2414,301 @@ class OpVideo(Scene):
             self.placed[("o0", k)] = start
         self.play(LaggedStart(*anims, lag_ratio=0.04), run_time=1.8)
         self.caption(r"Each side grew by its pad amount; nothing inside changed.", wait=1.4)
+
+    # ---- archetype: indexing / selection (SelectScene) -------------------------------------------
+
+    def select_shape_stage(self):
+        ins, outs = self.inputs, [t for t in self.result["tensors"] if t["role"] == "output"]
+        c = self.result["code"]
+        heads_in = VGroup(*[VGroup(MathTex(symbol(t["name"]) + ":", color=self.colors[t["id"]]), self.shape_text(t["shape"]))
+                            .arrange(RIGHT, buff=0.2) for t in ins]).arrange(DOWN, buff=0.3, aligned_edge=LEFT).move_to([-4.2, 1.55, 0])
+        heads_out = VGroup(*[VGroup(MathTex(symbol(t["name"]) + ":", color=OUT_COLOR if t["id"] == "o0" else GOLD), self.shape_text(t["shape"]))
+                             .arrange(RIGHT, buff=0.2) for t in outs]).arrange(DOWN, buff=0.3, aligned_edge=LEFT).move_to([4.2, 1.55, 0])
+        blocks_in = VGroup(*[self.any_block(t["shape"], self.colors[t["id"]]) for t in ins]).arrange(RIGHT, buff=0.5)
+        blocks_out = VGroup(*[self.any_block(t["shape"], OUT_COLOR if t["id"] == "o0" else GOLD) for t in outs]).arrange(RIGHT, buff=0.5)
+        for grp, x0 in ((blocks_in, -4.2), (blocks_out, 4.2)):
+            grp.scale(min(1.0, 4.4 / grp.width, 2.2 / grp.height)).move_to([x0, -0.8, 0])
+        arrow = MathTex(r"\longrightarrow", font_size=56).move_to([0, 1.55, 0])
+        sh = lambda t: "(" + ", ".join(map(str, t["shape"])) + ("," if len(t["shape"]) == 1 else "") + ")"  # noqa: E731
+        x = ins[0]
+        dim = int(m.group(1)) if (m := re.search(r"dim=(-?\d+)", c)) else None
+        cap = {
+            "gather": lambda: rf"\texttt{{gather}}: the output takes the \emph{{index}}'s shape ${sh(ins[1])}$.",
+            "index_select": lambda: rf"\texttt{{index\_select}} on \texttt{{dim=0}}: that axis becomes \texttt{{len(index)}} $= {ins[1]['shape'][0]}$.",
+            "topk": lambda: rf"\texttt{{topk}}: \texttt{{dim={dim}}} shrinks to $k = {outs[0]['shape'][-1]}$; two outputs of the same shape: values and indices.",
+            "sort": lambda: rf"\texttt{{sort}}: same shape ${sh(x)}$, two outputs: the sorted values and where each came from.",
+            "tril": lambda: rf"\texttt{{tril}}: same shape ${sh(x)}$ --- only a triangle is kept, the rest becomes $0$.",
+            "triu": lambda: rf"\texttt{{triu}}: same shape ${sh(x)}$ --- only a triangle is kept, the rest becomes $0$.",
+        }[self.op]()
+        self.play(FadeIn(heads_in, shift=0.2 * RIGHT), FadeIn(blocks_in, shift=0.2 * UP), run_time=1.2)
+        self.caption(r"First, the shapes.", wait=0.3)
+        src = heads_in[1][1] if self.op == "gather" else heads_in[0][1]
+        anims = [FadeIn(arrow)]
+        for h in heads_out:
+            anims += [FadeIn(h[0]), TransformFromCopy(src, h[1])]
+        self.play(*anims, FadeIn(blocks_out, shift=0.2 * UP), run_time=1.6)
+        if self.op == "gather":
+            self.play(Indicate(heads_in[1][1], color=GOLD), Indicate(blocks_in[1], color=GOLD, scale_factor=1.1), run_time=1.0)
+        self.caption(cap, wait=1.6)
+        stage = [m for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)]
+        self.play(*[FadeOut(m) for m in stage], run_time=0.7)
+
+    def body_select(self):
+        self.select_shape_stage()
+        ins, outs = self.inputs, [t for t in self.result["tensors"] if t["role"] == "output"]
+        for t in ins:
+            self.mats[t["id"]] = TensorMatrix(t, self.colors[t["id"]])
+        for t in outs:
+            self.mats[t["id"]] = TensorMatrix(t, OUT_COLOR if t["id"] == "o0" else GOLD, placeholder=True)
+        pieces = []
+        for i, t in enumerate(ins):
+            pieces += ([MathTex(",", font_size=48)] if i else []) + [self.mats[t["id"]]]
+        pieces.append(MathTex(r"\longrightarrow", font_size=48))
+        for i, t in enumerate(outs):
+            pieces += ([MathTex(",", font_size=48)] if i else []) + [self.mats[t["id"]]]
+        row = self.layout(pieces)
+        if self.op in ("sort", "topk"):  # leave the lower band free for the bars
+            row.scale(min(1.0, 2.5 / row.height)).move_to([0, 1.0, 0])
+        self.show_mats(row)
+        getattr(self, f"select_{self.op}")()
+
+    def drop(self, oid: str, k: int, src, color=None, run_time=0.9):
+        out = self.mats[oid]
+        t = out.entry(k).copy().set_opacity(1).set_color(color or out.color)
+        if oid == "o0":
+            self.filled[k] = t
+        return AnimationGroup(ReplacementTransform(src, t, path_arc=-0.4), FadeOut(out.placeholders[k]), run_time=run_time)
+
+    def select_gather(self):
+        x, idx, out = (self.mats[t["id"]] for t in (self.inputs[0], self.inputs[1], self.out))
+        cols_i = as2d(self.inputs[1]["shape"])[1]
+        rows_x, cols_x = as2d(self.inputs[0]["shape"])
+        heads = VGroup(*[MathTex(str(c), font_size=24, color=GOLD).next_to(x.entry(c), UP, buff=0.14) for c in range(cols_x)])
+        self.play(FadeIn(heads, lag_ratio=0.1), run_time=0.6)
+        self.caption(r"The \emph{row} comes from the output position; the \emph{index} value chooses the column.", wait=0.4)
+        n = self.out["size"]
+        for k in range(n):
+            i, j = divmod(k, cols_i)
+            v = int(self.inputs[1]["data"][k])
+            f = i * cols_x + v
+            row = SurroundingRectangle(VGroup(*[x.entry(i * cols_x + c) for c in range(cols_x)]), color=BLUE, buff=0.08, stroke_width=2)
+            col = SurroundingRectangle(VGroup(*[x.entry(r * cols_x + v) for r in range(rows_x)]), color=GOLD, buff=0.08, stroke_width=2)
+            if k < 3:
+                full = k == 0
+                eq1 = MathTex(rf"\mathrm{{out}}[{i},{j}]", "=", rf"x[{i},\ ", rf"\mathrm{{index}}[{i},{j}]", "]", font_size=EQ_FONT)
+                eq2 = MathTex(rf"\mathrm{{out}}[{i},{j}]", "=", rf"x[{i},\ ", str(v), "]", font_size=EQ_FONT)
+                eq3 = MathTex(rf"\mathrm{{out}}[{i},{j}]", "=", entry_texts(self.out)[k], font_size=EQ_FONT)
+                for e in (eq1, eq2, eq3):
+                    e.move_to([0, EQ_Y, 0])
+                    e[0].set_color(OUT_COLOR)
+                for e in (eq1, eq2):
+                    e[2].set_color(BLUE)
+                    e[4].set_color(BLUE)
+                    e[3].set_color(GOLD)
+                eq3[2].set_color(OUT_COLOR)
+                foc = SurroundingRectangle(out.entry(k), color=OUT_COLOR, buff=0.08)
+                self.play(Create(foc), FadeIn(eq1), run_time=0.8 if full else 0.5)
+                self.play(Create(row), run_time=0.6 if full else 0.4)
+                if full:
+                    self.caption(rf"Output row ${i}$ $\Rightarrow$ row ${i}$ of $x$.", wait=0.3)
+                ghost = idx.entry(k).copy()
+                self.play(Indicate(idx.entry(k), color=GOLD, scale_factor=1.4), ReplacementTransform(eq1, eq2),
+                          TransformFromCopy(idx.entry(k), eq2[3]), run_time=1.0 if full else 0.6)
+                self.play(ghost.animate.move_to(heads[v]).set_opacity(0), Indicate(heads[v], color=GOLD, scale_factor=1.6), Create(col),
+                          run_time=1.0 if full else 0.6)
+                self.remove(ghost)
+                if full:
+                    self.caption(rf"\texttt{{index[{i},{j}]}} $= {v}$ $\Rightarrow$ column ${v}$: they cross at \texttt{{x[{i},{v}]}}.", wait=0.4)
+                self.play(Indicate(x.entry(f), color=YELLOW, scale_factor=1.5), run_time=0.6)
+                self.play(ReplacementTransform(eq2, eq3), TransformFromCopy(x.entry(f), eq3[2]), run_time=0.8)
+                self.play(self.drop("o0", k, eq3[2]), FadeOut(VGroup(*eq3[:2])), run_time=0.9)
+                self.play(FadeOut(VGroup(row, col, foc)), run_time=0.4)
+                if k == 2:
+                    self.caption(r"The rest the same way.", wait=0)
+            else:
+                t = out.entry(k).copy().set_opacity(1).set_color(OUT_COLOR)
+                self.filled[k] = t
+                self.play(Create(row), Create(col), Indicate(idx.entry(k), color=GOLD), run_time=0.5)
+                self.play(TransformFromCopy(x.entry(f), t, path_arc=-0.4), FadeOut(out.placeholders[k]), FadeOut(VGroup(row, col)),
+                          run_time=0.7)
+        self.play(FadeOut(heads), run_time=0.4)
+        self.caption(r"Same shape as \texttt{index}; each value picked from its own row of $x$.", wait=1.4)
+
+    def select_index_select(self):
+        x, idx, out = (self.mats[t["id"]] for t in (self.inputs[0], self.inputs[1], self.out))
+        rows_x, cols = as2d(self.inputs[0]["shape"])
+        self.caption(r"Each index entry picks a whole \emph{row} of $x$ and copies it.", wait=0.3)
+        seen = set()
+        for k, v in enumerate(int(a) for a in self.inputs[1]["data"]):
+            v = int(v)
+            row = VGroup(*[x.entry(v * cols + c) for c in range(cols)])
+            rect = SurroundingRectangle(row, color=GOLD, buff=0.08)
+            # from just under the index entry to just outside x's right bracket, level with the row
+            start = [idx.entry(k).get_x(), idx.matrix.get_bottom()[1] - 0.12, 0]
+            end = [x.matrix.get_right()[0] + 0.12, rect.get_y(), 0]
+            ptr = Arrow(start, end, buff=0, color=GOLD, stroke_width=4, max_tip_length_to_length_ratio=0.12)
+            lbl = MathTex(rf"\mathrm{{out}}[{k}, :] = x[{v}, :]", font_size=EQ_FONT).move_to([0, EQ_Y, 0])
+            lbl[0][:3].set_color(OUT_COLOR)
+            self.play(Indicate(idx.entry(k), color=GOLD, scale_factor=1.4), GrowArrow(ptr), Create(rect), FadeIn(lbl), run_time=0.9)
+            if v in seen:
+                self.caption(rf"Index ${v}$ again --- the same row is copied a second time.", wait=0.2)
+            seen.add(v)
+            moves = []
+            for c in range(cols):
+                t = out.entry(k * cols + c).copy().set_opacity(1).set_color(OUT_COLOR)
+                self.filled[k * cols + c] = t
+                moves.append(AnimationGroup(TransformFromCopy(x.entry(v * cols + c), t, path_arc=-0.3), FadeOut(out.placeholders[k * cols + c])))
+            self.play(LaggedStart(*moves, lag_ratio=0.1), run_time=1.1)
+            self.play(FadeOut(VGroup(ptr, rect, lbl)), run_time=0.4)
+        self.caption(rf"Output rows: ${', '.join(str(int(v)) for v in self.inputs[1]['data'])}$ of $x$, in that order.", wait=1.4)
+
+    def bars(self, vals: list[float], width: float = 8.0):
+        """Bars (height ∝ value) along the lower band, each with its value on top and column index below."""
+        n = len(vals)
+        top = max(vals) or 1
+        base_y = EQ_Y - 0.5
+        xs = [-width / 2 + width * (i + 0.5) / n for i in range(n)]
+        group = []
+        for i, v in enumerate(vals):
+            h = 1.3 * v / top
+            bar = Rectangle(width=0.55, height=max(h, 0.04)).set_fill(BLUE, 0.7).set_stroke(BLUE, 2)
+            bar.move_to([xs[i], base_y + h / 2, 0])
+            val = MathTex(num_tex(v), color=WHITE).scale(0.6).next_to(bar, UP, buff=0.06)
+            ix = MathTex(str(i), color=GREY_B).scale(0.55).next_to(bar, DOWN, buff=0.08)
+            group.append(VGroup(bar, val, ix))
+        return group, xs, base_y
+
+    def sort_like(self, k_keep: int | None):
+        x = self.mats[self.inputs[0]["id"]]
+        vals_o, idx_o = self.mats["o0"], self.mats["o1"]
+        rows, cols = as2d(self.inputs[0]["shape"])
+        desc = "descending=True" in self.result["code"] or self.op == "topk"
+        kc = as2d(self.out["shape"])[1]
+        for r in range(rows):
+            row_vals = self.inputs[0]["data"][r * cols:(r + 1) * cols]
+            if r == 0:
+                self.caption(r"Draw the row as bars; the grey number under each bar is its column." , wait=0.2)
+                bars, xs, base = self.bars(row_vals)
+                self.play(LaggedStart(*[TransformFromCopy(x.entry(r * cols + i), b_[1]) for i, b_ in enumerate(bars)], lag_ratio=0.1),
+                          LaggedStart(*[GrowFromEdge(b_[0], DOWN) for b_ in bars], lag_ratio=0.1),
+                          FadeIn(VGroup(*[b_[2] for b_ in bars])), run_time=1.6)
+                order = sorted(range(cols), key=lambda i: row_vals[i], reverse=desc)
+                if k_keep is None:
+                    self.caption(r"The bars glide into %s order --- each keeps its column label." % ("descending" if desc else "ascending"), wait=0.2)
+                    self.play(*[bars[i].animate.move_to([xs[pos], bars[i].get_y(), 0]) for pos, i in enumerate(order)], run_time=1.8)
+                    keep = order
+                else:
+                    keep = order[:k_keep]
+                    self.caption(rf"The ${k_keep}$ tallest bars lift out, in order; the rest drop away.", wait=0.2)
+                    rest = [i for i in range(cols) if i not in keep]
+                    self.play(*[bars[i].animate.set_opacity(0.2) for i in rest],
+                              *[bars[i].animate.move_to([xs[pos], bars[i].get_y() + 0.25, 0]) for pos, i in enumerate(keep)], run_time=1.6)
+                self.wait(0.4)
+                self.caption(r"Values go to \texttt{values}; the column labels travel to \texttt{indices}.", wait=0.2)
+                anims = []
+                for pos, i in enumerate(keep):
+                    k = r * kc + pos
+                    anims.append(self.drop("o0", k, bars[i][1].copy(), run_time=1.0))
+                    anims.append(self.drop("o1", k, bars[i][2].copy(), run_time=1.0))
+                self.play(LaggedStart(*anims, lag_ratio=0.1), run_time=2.2)
+                self.play(FadeOut(VGroup(*bars)), run_time=0.5)
+                if rows > 1:
+                    self.caption(r"Next row, same steps.", wait=0)
+            else:
+                order = sorted(range(cols), key=lambda i: row_vals[i], reverse=desc)[: (k_keep or cols)]
+                anims = []
+                for pos, i in enumerate(order):
+                    k = r * kc + pos
+                    for oid, col in (("o0", None), ("o1", None)):
+                        t = self.mats[oid].entry(k).copy().set_opacity(1).set_color(self.mats[oid].color)
+                        src = x.entry(r * cols + i) if oid == "o0" else MathTex(str(i), color=GREY_B).scale(0.55).next_to(x.entry(r * cols + i), DOWN, buff=0.05)
+                        anims.append(AnimationGroup(TransformFromCopy(src, t, path_arc=-0.4) if oid == "o0" else ReplacementTransform(src, t, path_arc=-0.4),
+                                                    FadeOut(self.mats[oid].placeholders[k])))
+                self.play(LaggedStart(*anims, lag_ratio=0.08), run_time=2.0)
+        fin = (r"\texttt{indices} tell you where each sorted value used to be." if k_keep is None
+               else rf"\texttt{{topk}} = the first $k$ of a descending sort: values and their original columns.")
+        self.caption(fin, wait=1.4)
+
+    def select_sort(self):
+        self.sort_like(None)
+
+    def select_topk(self):
+        self.sort_like(as2d(self.out["shape"])[1])
+
+    def tri_overlay(self, mat, d: int, rows: int, cols: int, upper: bool, color=GOLD):
+        """Outline the cells on the diagonal j − i = d (a line would strike through the digits)."""
+        return VGroup(*[SurroundingRectangle(mat.entry(i * cols + i + d), color=color, buff=0.1, stroke_width=3)
+                        for i in range(rows) if 0 <= i + d < cols])
+
+    def select_tril(self, upper: bool = False):
+        x = self.mats[self.inputs[0]["id"]]
+        out = self.mats["o0"]
+        rows, cols = as2d(self.inputs[0]["shape"])
+        d = int(m.group(1)) if (m := re.search(r"diagonal=(-?\d+)", self.result["code"])) else 0
+        rel = r"\ge" if upper else r"\le"
+        line = self.tri_overlay(x, d, rows, cols, upper)
+        self.caption(rf"Gold cells are the diagonal $j - i = {d}$; keep cells with $j - i {rel} {d}$, zero the rest.", wait=0.2)
+        self.play(Create(line), run_time=1.0)
+        keep = [(i * cols + j) for i in range(rows) for j in range(cols) if ((j - i >= d) if upper else (j - i <= d))]
+        drop = [k for k in range(rows * cols) if k not in keep]
+        # two worked cells: one kept, one zeroed
+        for k in (keep[len(keep) // 2], drop[len(drop) // 2]):
+            i, j = divmod(k, cols)
+            ok = k in keep
+            eq = MathTex(rf"[{i},{j}]:\ j - i = {j} - {i} = {j - i}", rf"{rel if ok else (r'>' if not upper else '<')} {d}",
+                         r"\ \Rightarrow\ " + (r"\text{keep}" if ok else r"0"), font_size=EQ_FONT).move_to([0, EQ_Y, 0])
+            eq[1].set_color(GREEN if ok else RED)
+            foc = SurroundingRectangle(x.entry(k), color=GREEN if ok else RED, buff=0.08)
+            self.play(Create(foc), FadeIn(eq, shift=0.2 * UP), run_time=0.9)
+            self.wait(0.8)
+            self.play(FadeOut(foc), FadeOut(eq), run_time=0.4)
+        self.caption(r"Kept cells copy over; the others become $0$.", wait=0)
+        moves = []
+        for k in keep:
+            t = out.entry(k).copy().set_opacity(1).set_color(OUT_COLOR)
+            self.filled[k] = t
+            moves.append(AnimationGroup(TransformFromCopy(x.entry(k), t, path_arc=-0.3), FadeOut(out.placeholders[k])))
+        zeros = []
+        for k in drop:
+            t = out.entry(k).copy().set_opacity(0.45).set_color(GREY_B)
+            self.filled[k] = t
+            zeros.append(AnimationGroup(FadeOut(out.placeholders[k]), FadeIn(t, scale=0.6)))
+        self.play(*[x.entry(k).animate.set_opacity(0.3) for k in drop], run_time=0.6)
+        self.play(LaggedStart(*moves, lag_ratio=0.06), run_time=1.8)
+        self.play(LaggedStart(*zeros, lag_ratio=0.05), run_time=1.2)
+        self.wait(0.6)
+        self.diagonal_strip(upper)
+
+    def select_triu(self):
+        self.select_tril(upper=True)
+
+    def diagonal_strip(self, upper: bool):
+        """diagonal = 2, 1, 0, −1, −2 on a 5×5 of ones: what `diagonal` selects."""
+        self.play(*[FadeOut(m) for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)], run_time=0.7)
+        rel = r"\ge" if upper else r"\le"
+        self.caption(rf"What \texttt{{diagonal}} means (rule: $j - i {rel} d$):", wait=0.2)
+        labels = {2: r"2 above the main diagonal", 1: r"1 above", 0: r"main", -1: r"1 below", -2: r"2 below"}
+        panels = VGroup()
+        cell = 0.34
+        for d in (2, 1, 0, -1, -2):
+            grid = VGroup()
+            for i in range(5):
+                for j in range(5):
+                    kept = (j - i >= d) if upper else (j - i <= d)
+                    on_diag = j - i == d
+                    sq = Rectangle(width=cell, height=cell).move_to([j * cell, -i * cell, 0])
+                    sq.set_stroke(GOLD if on_diag else GREY_B, 3 if on_diag else 1, opacity=1 if on_diag else 0.5)
+                    sq.set_fill(OUT_COLOR if kept else GREY_D, opacity=0.6 if kept else 0.12)
+                    grid.add(sq)
+            ttl = MathTex(rf"d = {d}", color=GOLD).scale(0.6).next_to(grid, UP, buff=0.15)
+            sub = Tex(labels[d], font_size=22, color=GREY_A).next_to(grid, DOWN, buff=0.15)
+            panels.add(VGroup(ttl, grid, sub))
+        panels.arrange(RIGHT, buff=0.45).move_to([0, 0.2, 0])
+        if panels.width > 13:
+            panels.scale_to_fit_width(13)
+        self.play(LaggedStart(*[FadeIn(p_, shift=0.2 * UP) for p_ in panels], lag_ratio=0.25), run_time=2.4)
+        self.caption(rf"Gold cells are the diagonal $j - i = d$; filled cells are kept by \texttt{{{'triu' if upper else 'tril'}}}.", wait=2.0)
+        self.caption(r"Positive $d$ moves the line up and right; negative $d$ moves it down and left.", wait=2.0)
 
     def body_reshape(self):
         x, out = self.build_mats()
