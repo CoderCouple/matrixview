@@ -4456,3 +4456,90 @@ button.primary:hover:not(:disabled) {
   max-width: 100%;
   overflow-x: auto;
 }
+
+/* playground: memory and step detail side by side */
+.pg-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.pg-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pg-col-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pg-opcall {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pg-detail-col .anim-stage {
+  padding: 16px 14px 18px;
+}
+
+.pg-detail-col .anim-eq {
+  font-size: 17px;
+  min-height: 6em;
+}
+
+.pg-detail-col .eq-value {
+  font-size: 20px;
+}
+
+.pg-detail-col .anim-caption {
+  font-size: 15px;
+}
+
+.pg-detail-col .anim .cell {
+  font-size: 12px;
+  padding: 5px 7px;
+  min-width: 2.4em;
+}
+
+.pg-detail-col .anim-code code {
+  font-size: 14px;
+}
+
+.pg-detail-col .anim-controls {
+  padding: 10px 12px;
+}
+
+.pg-detail-col .ac-row {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pg-detail-col .var-body {
+  grid-template-columns: 1fr;
+}
+
+.pg-mem-col .mem-wrap {
+  gap: 40px;
+}
+
+@media (max-width: 1200px) {
+  .pg-split {
+    grid-template-columns: 1fr;
+  }
+}

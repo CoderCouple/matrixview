@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type ExecResult, type ExecStep, type ExecVar, type OpSpec } from "../api";
 import type { RunResult, TensorData } from "../tensor";
-import { usePersistentState } from "./Chrome";
+import { AnimateView } from "./AnimateView";
 import { MemoryView } from "./MemoryView";
 import { ShapeDiagram } from "./ShapeDiagram";
 import { TensorView } from "./TensorView";
@@ -92,7 +92,6 @@ export function PlaygroundView({
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const textRef = useRef<HTMLTextAreaElement>(null);
-  const [view, setView] = usePersistentState<"memory" | "details">("flowviz.pgView", "memory");
   const prevStep = useRef(0);
   const forward = step === prevStep.current + 1;
   useEffect(() => {
@@ -299,39 +298,53 @@ export function PlaygroundView({
             <p className="pg-explain">{cur.explanation}</p>
             {cur.output && <pre className="output-block pg-out">{cur.output}</pre>}
 
-            <div className="seg pg-view" role="group" aria-label="View">
-              <button className={view === "memory" ? "on" : ""} onClick={() => setView("memory")}>
-                Memory
-              </button>
-              <button className={view === "details" ? "on" : ""} onClick={() => setView("details")}>
-                Details
-              </button>
-            </div>
-
-            {view === "memory" && cur.memory && <MemoryView steps={steps} step={step} forward={forward} />}
-            {(view === "details" || !cur.memory) && (
-            <>
-            <div className="pg-vars">
-              {cur.vars
-                .filter((v) => v.status !== "same")
-                .map((v) => (
-                  <VarCard key={v.name} v={v} />
-                ))}
-            </div>
-            {cur.vars.some((v) => v.status === "same") && (
-              <div className="pg-scope">
-                <span className="muted">Also in scope:</span>
-                {cur.vars
-                  .filter((v) => v.status === "same")
-                  .map((v) => (
-                    <span key={v.name} className="pill">
-                      <b>{v.name}</b> {v.shape ? `(${v.shape.join(", ")}${v.shape.length === 1 ? "," : ""})` : v.repr}
-                    </span>
-                  ))}
+            <div className="pg-split">
+              <div className="pg-col pg-mem-col">
+                <div className="pg-col-title">Memory after this line</div>
+                {cur.memory ? <MemoryView steps={steps} step={step} forward={forward} /> : <div className="muted">No memory data.</div>}
               </div>
-            )}
-            </>
-            )}
+
+              <div className="pg-col pg-detail-col">
+                <div className="pg-col-title">
+                  This step in detail
+                  {cur.opCall && (
+                    <code className="pg-opcall">
+                      {cur.opCall.op}({Object.entries(cur.opCall.inputs).map(([k, v]) => `${k}=${v}`).join(", ")}
+                      {Object.keys(cur.opCall.params).length > 0 &&
+                        `, ${Object.entries(cur.opCall.params).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(", ")}`}
+                      )
+                    </code>
+                  )}
+                </div>
+                {cur.animation && (
+                  <div className="pg-anim">
+                    <AnimateView key={step} result={cur.animation} opName={cur.animation.op} />
+                  </div>
+                )}
+                <div className="pg-vars">
+                  {cur.vars
+                    .filter((v) => v.status !== "same")
+                    .map((v) => (
+                      <VarCard key={v.name} v={v} />
+                    ))}
+                  {cur.vars.every((v) => v.status === "same") && !cur.animation && (
+                    <p className="muted">Nothing changed on this line.</p>
+                  )}
+                </div>
+                {cur.vars.some((v) => v.status === "same") && (
+                  <div className="pg-scope">
+                    <span className="muted">Also in scope:</span>
+                    {cur.vars
+                      .filter((v) => v.status === "same")
+                      .map((v) => (
+                        <span key={v.name} className="pill">
+                          <b>{v.name}</b> {v.shape ? `(${v.shape.join(", ")}${v.shape.length === 1 ? "," : ""})` : v.repr}
+                        </span>
+                      ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </section>
         </>
       )}

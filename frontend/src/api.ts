@@ -90,6 +90,9 @@ export interface MemoryState {
 
 export interface ExecStep {
   memory?: MemoryState;
+  /** Full op animation for this line (e.g. x @ w, x.T), computed with the actual tensors. */
+  animation?: import("./tensor").RunResult | null;
+  opCall?: { op: string; inputs: Record<string, string>; params: Record<string, unknown> } | null;
   index: number;
   line: number;
   endLine: number;
