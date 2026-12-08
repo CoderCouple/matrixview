@@ -3056,3 +3056,171 @@ button.primary:hover:not(:disabled) {
   font-weight: 700;
   fill: var(--tout);
 }
+
+/* ==========================================================================
+   Value grids in the shape-diagram style: joined cells, solid outline,
+   a dimension bracket per axis, shape + size underneath.
+   ========================================================================== */
+
+:root {
+  --grid-line: color-mix(in oklab, var(--text) 18%, transparent);
+  --grid-edge: color-mix(in oklab, var(--text) 62%, transparent);
+}
+
+.mtile {
+  display: inline-grid;
+  gap: 0;
+  align-items: stretch;
+}
+
+.mtile .cell {
+  border-radius: 0;
+  border: none;
+  border-right: 1px solid var(--grid-line);
+  border-bottom: 1px solid var(--grid-line);
+  padding: 6px 8px;
+}
+
+.mtile .cell.r0,
+.scalar .cell.r0 {
+  border-top: 1.5px solid var(--grid-edge);
+}
+
+.mtile .cell.rl,
+.scalar .cell.rl {
+  border-bottom: 1.5px solid var(--grid-edge);
+}
+
+.mtile .cell.c0,
+.scalar .cell.c0 {
+  border-left: 1.5px solid var(--grid-edge);
+}
+
+.mtile .cell.cl,
+.scalar .cell.cl {
+  border-right: 1.5px solid var(--grid-edge);
+}
+
+.scalar .cell {
+  border-radius: 0;
+}
+
+.mtile .cell:hover {
+  border-color: var(--grid-line);
+  background-image: linear-gradient(color-mix(in oklab, var(--accent) 10%, transparent), color-mix(in oklab, var(--accent) 10%, transparent));
+}
+
+/* highlights sit above the joined borders */
+.mtile .cell.mark-focus,
+.mtile .cell.mark-source,
+.mtile .cell.mark-term {
+  position: relative;
+  z-index: 1;
+}
+
+.mtile .col-hdr {
+  padding-bottom: 3px;
+}
+
+/* dimension brackets */
+.dim {
+  position: relative;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dim-v {
+  width: 26px;
+  min-height: 20px;
+}
+
+.dim-v::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  right: 6px;
+  width: 6px;
+  border: 1.5px solid currentColor;
+  border-right: none;
+}
+
+.dim-v span {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 1;
+}
+
+.dim-h {
+  height: 24px;
+  min-width: 20px;
+}
+
+.dim-h::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 5px;
+  height: 6px;
+  border: 1.5px solid currentColor;
+  border-top: none;
+}
+
+.dim-h span {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  line-height: 1;
+}
+
+/* blocks of tiles (rank >= 3) get their own bracket */
+.block-wrap {
+  display: inline-flex;
+}
+
+.block-wrap-h {
+  flex-direction: column;
+}
+
+.block-wrap-h > .dim-h {
+  margin-top: 4px;
+}
+
+.block-wrap-v {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+/* shape + size footer, as under the diagrams */
+.tensor-foot {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 4px;
+  padding-left: 52px;
+}
+
+.foot-shape {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.foot-x {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.foot-size {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.anim .mtile .cell {
+  padding: 7px 10px;
+}
