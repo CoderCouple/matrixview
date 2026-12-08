@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type ExecResult, type ExecStep, type ExecVar, type OpSpec } from "../api";
 import type { RunResult, TensorData } from "../tensor";
 import { AnimateView } from "./AnimateView";
-import { MemoryView } from "./MemoryView";
+import { MemoryMeter, MemoryView } from "./MemoryView";
 import { ShapeDiagram } from "./ShapeDiagram";
 import { TensorView } from "./TensorView";
 
@@ -298,10 +298,12 @@ export function PlaygroundView({
             <p className="pg-explain">{cur.explanation}</p>
             {cur.output && <pre className="output-block pg-out">{cur.output}</pre>}
 
+            <MemoryMeter steps={steps} step={step} />
+
             <div className="pg-split">
               <div className="pg-col pg-mem-col">
                 <div className="pg-col-title">Memory after this line</div>
-                {cur.memory ? <MemoryView steps={steps} step={step} forward={forward} /> : <div className="muted">No memory data.</div>}
+                {cur.memory ? <MemoryView steps={steps} step={step} forward={forward} meter={false} /> : <div className="muted">No memory data.</div>}
               </div>
 
               <div className="pg-col pg-detail-col">

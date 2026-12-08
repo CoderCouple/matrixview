@@ -19,7 +19,17 @@ import { axisColor, cellColor, makeFormatter, type TensorData } from "../tensor"
 
 const human = (b: number) => (b < 1024 ? `${b} B` : b < 1024 * 1024 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`);
 
-export function MemoryView({ steps, step, forward }: { steps: ExecStep[]; step: number; forward: boolean }) {
+export function MemoryView({
+  steps,
+  step,
+  forward,
+  meter = true,
+}: {
+  steps: ExecStep[];
+  step: number;
+  forward: boolean;
+  meter?: boolean; // false when the page shows <MemoryMeter> elsewhere (e.g. full width)
+}) {
   const cur = steps[step];
   const mem = cur?.memory;
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -28,7 +38,6 @@ export function MemoryView({ steps, step, forward }: { steps: ExecStep[]; step: 
   const prevNodes = useRef<Map<string, HTMLElement>>(new Map());
   const [arrows, setArrows] = useState<{ d: string; key: string; fresh: boolean }[]>([]);
 
-  const maxBytes = useMemo(() => Math.max(1, ...steps.map((s) => s.memory?.totalBytes ?? 0)), [steps]);
 
   // Group objects by storage, in first-seen order.
   const storages = useMemo(() => {
@@ -212,20 +221,9 @@ export function MemoryView({ steps, step, forward }: { steps: ExecStep[]; step: 
 
   if (!mem) return <div className="muted">Run the code to see memory.</div>;
 
-  const pct = (mem.totalBytes / maxBytes) * 100;
   return (
     <div className="mem">
-      <div className="mem-meter">
-        <span className="mem-meter-label">Memory in use</span>
-        <div className="mem-bar">
-          <div className="mem-bar-fill" style={{ width: `${pct}%` }} />
-        </div>
-        <span className="mem-meter-num">{human(mem.totalBytes)}</span>
-        <span className="muted mem-meter-sub">
-          {mem.objects.length} tensor{mem.objects.length === 1 ? "" : "s"} · {mem.storages} storage{mem.storages === 1 ? "" : "s"}
-          {mem.freed.length > 0 && <span className="mem-freed-note"> · freed {mem.freed.map((f) => f.names.join("/") || f.oid).join(", ")}</span>}
-        </span>
-      </div>
+      {meter && <MemoryMeter steps={steps} step={step} />}
 
       <div className="mem-wrap" ref={wrapRef}>
         <div className="mem-names">
@@ -482,4 +480,25 @@ function rgb(token: string): number[] {
   const m = getComputedStyle(probe).color.match(/[\d.]+/g) ?? ["0", "0", "0"];
   probe.remove();
   return m.slice(0, 3).map(Number);
+}
+
+/** "Memory in use" bar: total bytes after this step, scaled to the run's peak. */
+export function MemoryMeter({ steps, step }: { steps: ExecStep[]; step: number }) {
+  const maxBytes = useMemo(() => Math.max(1, ...steps.map((s) => s.memory?.totalBytes ?? 0)), [steps]);
+  const mem = steps[step]?.memory;
+  if (!mem) return null;
+  return (
+    <div className="mem-meter">
+      <span className="mem-meter-label">Memory in use</span>
+      <div className="mem-bar">
+        <div className="mem-bar-fill" style={{ width: `${(mem.totalBytes / maxBytes) * 100}%` }} />
+      </div>
+      <span className="mem-meter-num">{human(mem.totalBytes)}</span>
+      <span className="muted mem-meter-sub">
+        {mem.objects.length} tensor{mem.objects.length === 1 ? "" : "s"} · {mem.storages} storage{mem.storages === 1 ? "" : "s"}
+        {mem.freed.length > 0 && <span className="mem-freed-note"> · freed {mem.freed.map((f) => f.names.join("/") || f.oid).join(", ")}</span>}
+        <span className="mem-peak"> · peak {human(maxBytes)}</span>
+      </span>
+    </div>
+  );
 }
