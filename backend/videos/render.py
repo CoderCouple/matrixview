@@ -60,6 +60,8 @@ from manim import (  # noqa: E402
     DashedLine,
     Dot,
     GrowArrow,
+    NumberLine,
+    Circle,
     GrowFromCenter,
     GrowFromEdge,
     Line,
@@ -335,6 +337,13 @@ FAMILY_FORCE: dict[str, str] = {}
 
 # ---- archetype: indexing / selection ----------------------------------------------------------
 SELECT_OPS = {"gather", "index_select", "topk", "sort", "tril", "triu"}
+
+# ---- archetypes: contractions, sliding windows, normalization, creation -----------------------
+CONTRACT_OPS = {"matmul", "bmm", "dot", "outer", "einsum", "linear"}
+WINDOW_OPS = {"conv1d", "conv2d", "max_pool2d", "avg_pool2d"}
+NORM_OPS = {"softmax", "layer_norm"}
+CREATE_OPS = {"arange", "linspace", "eye"}
+SHARED_K = PINK  # colour of a contracted (summed-away) index
 
 BROADCAST_OPS = {"add": "+", "sub": "-", "mul": r"\times", "div": r"\div", "where": None, "masked_fill": None}
 # Per-axis colours from the UI (frontend/src/styles.css --axis-0..2). The dark-theme values of the
@@ -787,6 +796,14 @@ class OpVideo(Scene):
             self.body_move()
         elif self.op in SELECT_OPS:
             self.body_select()
+        elif self.op in CONTRACT_OPS:
+            self.body_contract()
+        elif self.op in WINDOW_OPS:
+            self.body_window()
+        elif self.op in NORM_OPS:
+            self.body_norm()
+        elif self.op in CREATE_OPS:
+            self.body_create()
         else:
             getattr(self, f"body_{self.op}", self.body_generic)()
         self.outro()
@@ -2709,6 +2726,461 @@ class OpVideo(Scene):
         self.play(LaggedStart(*[FadeIn(p_, shift=0.2 * UP) for p_ in panels], lag_ratio=0.25), run_time=2.4)
         self.caption(rf"Gold cells are the diagonal $j - i = d$; filled cells are kept by \texttt{{{'triu' if upper else 'tril'}}}.", wait=2.0)
         self.caption(r"Positive $d$ moves the line up and right; negative $d$ moves it down and left.", wait=2.0)
+
+    # ---- archetype: contractions (ContractScene) -----------------------------------------------
+
+    def contract_letters(self):
+        """[(tensor, letters, shown shape)] for the inputs, plus the output's letters."""
+        ins = self.inputs
+        c = self.result["code"]
+        if self.op == "einsum":
+            eq = re.search(r"einsum\('([^']+)'", c).group(1).replace(" ", "")
+            lhs, out = eq.split("->")
+            return [(t, l, t["shape"]) for t, l in zip(ins, lhs.split(","))], out
+        if self.op == "linear":
+            x, w, b = ins
+            return [(x, "nk", x["shape"]), (w, "ko", w["shape"][::-1]), (b, "o", b["shape"])], "no"
+        if self.op == "bmm":
+            return [(ins[0], "bik", ins[0]["shape"]), (ins[1], "bkj", ins[1]["shape"])], "bij"
+        if self.op == "dot":
+            return [(ins[0], "k", ins[0]["shape"]), (ins[1], "k", ins[1]["shape"])], ""
+        if self.op == "outer":
+            return [(ins[0], "i", ins[0]["shape"]), (ins[1], "j", ins[1]["shape"])], "ij"
+        ra, rb = len(ins[0]["shape"]), len(ins[1]["shape"])
+        la = {1: "k", 2: "ik"}[ra]
+        lb = {1: "k", 2: "kj"}[rb]
+        lo = "".join(ch for ch in la + lb if ch != "k")
+        return [(ins[0], la, ins[0]["shape"]), (ins[1], lb, ins[1]["shape"])], lo
+
+    def contract_shape_stage(self):
+        rows, out_letters = self.contract_letters()
+        summed = {ch for _, l, _ in rows for ch in l if ch not in out_letters}
+        colour = lambda ch: SHARED_K if ch in summed else AXIS_COLORS[out_letters.index(ch) % 3]  # noqa: E731
+        lines = VGroup()
+        size_of: dict[str, list] = {}
+        for k, (t, letters, shape) in enumerate(rows):
+            name = symbol(t["name"]) + (r"^{\mathsf T}" if self.op == "linear" and t["name"] == "weight" else "")
+            parts = [name + ":", "("]
+            for i, v in enumerate(shape):
+                parts += ([r"\times"] if i else []) + [str(v)]
+            parts += [",)" if len(shape) == 1 else ")"]
+            m = MathTex(*parts)
+            m[0].set_color(self.colors[t["id"]])
+            for i, ch in enumerate(letters):
+                d = m[2 + 2 * i]
+                d.set_color(colour(ch))
+                lab = MathTex(ch, color=colour(ch)).scale(0.5).next_to(d, DOWN, buff=0.08)
+                m.add(lab)
+                size_of.setdefault(ch, []).append(VGroup(d, lab))
+            lines.add(m)
+        lines.arrange(DOWN, buff=0.45, aligned_edge=LEFT).move_to([-3.2, 1.1, 0])
+        if lines.height > 3.2:
+            lines.scale_to_fit_height(3.2)
+        blocks = VGroup(*[self.any_block(sh, self.colors[t["id"]]) for t, _, sh in rows]).arrange(RIGHT, buff=0.45)
+        blocks.scale(min(1.0, 5.2 / blocks.width, 1.6 / blocks.height)).move_to([3.4, 1.4, 0])
+        self.play(LaggedStart(*[FadeIn(m, shift=0.2 * RIGHT) for m in lines], lag_ratio=0.2), FadeIn(blocks), run_time=1.6)
+        self.caption({
+            "matmul": r"Matrix product: the \emph{inner} sizes must match.",
+            "bmm": r"Batched matmul: the batch axis $b$ passes straight through.",
+            "dot": r"Dot product: both vectors share their only axis.",
+            "outer": r"Outer product: nothing is shared --- the sizes multiply out.",
+            "einsum": r"\texttt{einsum}: every axis gets a letter.",
+            "linear": r"\texttt{linear} is $x \, w^{\mathsf T} + \beta$: $w$ is stored as (out $\times$ in), so it is transposed.",
+        }[self.op], wait=0.6)
+        links = VGroup()
+        for ch in summed:
+            g = size_of.get(ch, [])
+            for a_, b_ in zip(g, g[1:]):
+                links.add(DashedLine(a_[0].get_right() + 0.1 * RIGHT, b_[0].get_right() + 0.1 * RIGHT, color=SHARED_K, stroke_width=3))
+        if len(links):
+            note = Tex(r"must be equal", font_size=26, color=SHARED_K).next_to(links, RIGHT, buff=0.15)
+            self.play(Create(links), FadeIn(note), *[Indicate(m[0], color=SHARED_K, scale_factor=1.4) for ch in summed for m in size_of[ch]],
+                      run_time=1.4)
+            self.caption(r"The shared size (pink) is summed over, so it disappears from the result.", wait=0.4)
+            self.play(*[m.animate.set_opacity(0.2) for ch in summed for m in size_of[ch]], FadeOut(links), FadeOut(note), run_time=1.0)
+        # the result: surviving letters, in the output's order
+        first_of = {}
+        for _, letters, shape in rows:
+            for ch, v in zip(letters, shape):
+                first_of.setdefault(ch, v)
+        parts = [r"\mathrm{out}:", "("]
+        for i, ch in enumerate(out_letters):
+            parts += ([r"\times"] if i else []) + [str(first_of[ch])]
+        parts += [(",)" if len(out_letters) == 1 else ")") if out_letters else ")"]
+        om = MathTex(*parts).next_to(lines, DOWN, buff=0.6, aligned_edge=LEFT)
+        om[0].set_color(OUT_COLOR)
+        anims = [FadeIn(om[0]), FadeIn(om[1]), FadeIn(om[-1])]
+        for i, ch in enumerate(out_letters):
+            d = om[2 + 2 * i]
+            d.set_color(colour(ch))
+            anims.append(TransformFromCopy(size_of[ch][0][0], d, path_arc=-0.4))
+            if i:
+                anims.append(FadeIn(om[1 + 2 * i]))
+        oblock = self.any_block([first_of[ch] for ch in out_letters] or [1], OUT_COLOR)
+        oblock.scale(min(1.0, 1.4 / oblock.height)).move_to([3.4, -1.0, 0])
+        self.play(*anims, FadeIn(oblock, shift=0.2 * DOWN), run_time=1.4)
+        dims = r" \times ".join(str(first_of[ch]) for ch in out_letters) or "()"
+        self.caption({
+            "dot": r"$(n,) \cdot (n,) \to ()$: a single number.",
+            "outer": rf"$(n,) \otimes (m,) \to ({dims})$: one cell for every pair, no sum.",
+            "einsum": rf"Letters right of \texttt{{->}} survive; letters only on the left are summed: $({dims})$.",
+            "bmm": rf"$(b \times n \times k) @ (b \times k \times m) \to ({dims})$.",
+        }.get(self.op, rf"The outer sizes survive: the result is $({dims})$."), wait=1.4)
+        stage = [m for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)]
+        self.play(*[FadeOut(m) for m in stage], run_time=0.7)
+
+    def body_contract(self):
+        self.contract_shape_stage()
+        if self.op == "matmul":
+            return self.body_matmul()
+        row = self.layout(self.build_mats(), allow_stack=True)
+        self.show_mats(row)
+        n = self.out["size"]
+        if self.op == "bmm":
+            self.caption(r"Inside batch $0$ it is an ordinary matmul: row times column.", wait=0.3)
+            self.explain(0, "full")
+            self.explain(1, "fast")
+            per = n // self.out["shape"][0]
+            self.quick_fill(list(range(per)), r"Batch $0$ done.")
+            self.caption(r"Batch $1$ runs the same way, completely independently.", wait=0)
+            self.quick_fill(list(range(n)))
+        elif self.op == "outer":
+            self.caption(r"Every pair $(a_i, b_j)$ multiplies into its own cell.", wait=0.3)
+            cols = as2d(self.out["shape"])[1]
+            for k in (cols + 1, 2 * cols - 1)[: n]:
+                self.explain(min(k, n - 1), "full" if k == cols + 1 else "fast")
+            self.quick_fill(list(range(n)), r"A multiplication table --- nothing is summed.")
+        elif self.op == "dot":
+            self.caption(r"Line the vectors up, multiply pairwise, add.", wait=0.3)
+            self.explain(0, "full")
+        elif self.op == "einsum":
+            j = next(ch for ch in "".join(l for _, l, _ in self.contract_letters()[0]) if ch not in self.contract_letters()[1])
+            self.caption(rf"Same as matmul, spelled with letters: for each output cell, ${j}$ runs over every value and the products add.", wait=0.3)
+            self.explain(0, "full")
+            self.explain(min(n - 1, 3), "fast")
+            self.quick_fill(list(range(n)))
+        elif self.op == "linear":
+            self.caption(r"Row of $x$ times row of $w$ (= column of $w^{\mathsf T}$), then $+\,\beta_o$.", wait=0.3)
+            self.explain(0, "full")
+            self.explain(min(n - 1, 3), "fast")
+            self.quick_fill(list(range(n)), r"The bias $\beta$ is added to every row: broadcast down the rows.")
+        self.caption(r"Shared index summed away; the outer indices survive.", wait=1.0)
+
+    # ---- archetype: sliding windows (WindowScene) -------------------------------------------------
+
+    def window_geometry(self):
+        c = self.result["code"]
+        x = self.inputs[0]
+        spatial = x["shape"][2:]
+        if self.op.startswith("conv"):
+            ks = self.inputs[1]["shape"][2:]
+            stride = int(m.group(1)) if (m := re.search(r"stride=(\d+)", c)) else 1
+            pad = int(m.group(1)) if (m := re.search(r"padding=(\d+)", c)) else 0
+        else:
+            m = re.search(r"pool2d\(x, (\d+), (\d+)\)", c)
+            k, stride = int(m.group(1)), int(m.group(2))
+            ks, pad = [k] * len(spatial), 0
+        outs = [(n + 2 * pad - k) // stride + 1 for n, k in zip(spatial, ks)]
+        return spatial, ks, stride, pad, outs
+
+    def window_shape_stage(self):
+        spatial, ks, stride, pad, outs = self.window_geometry()
+        R = len(spatial)
+        names = ["H", "W"] if R == 2 else ["L"]
+        eqs = VGroup()
+        for a, (n, k, o) in enumerate(zip(spatial, ks, outs)):
+            col = AXIS_COLORS[(a + 1) % 3]
+            m = MathTex(rf"{names[a]}':\ \Big\lfloor \frac{{{n} + 2\cdot{pad} - {k}}}{{{stride}}} \Big\rfloor + 1 = {o}", color=col)
+            eqs.add(m)
+        eqs.arrange(DOWN, buff=0.35, aligned_edge=LEFT).move_to([-3.6, 1.2, 0])
+        # input grid (one row of it for 1-D) with padding border, window at the first position
+        H, W = (spatial[0], spatial[1]) if R == 2 else (1, spatial[0])
+        kh, kw = (ks[0], ks[1]) if R == 2 else (1, ks[0])
+        ph = pad if R == 2 else 0
+        cell = min(0.42, 4.6 / (W + 2 * pad), 2.6 / (H + 2 * ph))
+        grid = VGroup()
+        for r in range(-ph, H + ph):
+            for cc in range(-pad, W + pad):
+                inside = 0 <= r < H and 0 <= cc < W
+                sq = Rectangle(width=cell, height=cell).move_to([cc * cell, -r * cell, 0])
+                sq.set_stroke(BLUE if inside else GREY_D, 1.4).set_fill(BLUE if inside else GREY_D, 0.35 if inside else 0.08)
+                grid.add(sq)
+        grid.move_to([3.2, 0.9, 0])
+        origin = grid[0].get_center()
+
+        def win(r0, c0):
+            tl = origin + np.array([c0 * cell, -r0 * cell, 0])
+            rect = Rectangle(width=kw * cell, height=kh * cell, color=MAROON, stroke_width=4).set_fill(MAROON, 0.2)
+            return rect.move_to(tl + np.array([(kw - 1) * cell / 2, -(kh - 1) * cell / 2, 0]))
+
+        self.play(FadeIn(grid), LaggedStart(*[Write(m) for m in eqs], lag_ratio=0.3), run_time=1.8)
+        if pad:
+            self.caption(rf"Padding adds a border of {pad} (faint cells) on every side.", wait=0.4)
+        w0 = win(0, 0)
+        self.play(FadeIn(w0), run_time=0.6)
+        ticks = VGroup()
+        for c0 in range(outs[-1]):
+            pos = origin + np.array([(c0 * stride + (kw - 1) / 2) * cell, cell * 0.75, 0])
+            ticks.add(Line(pos, pos + 0.18 * UP, color=GOLD, stroke_width=3))
+        for i, t_ in enumerate(ticks):
+            self.play(w0.animate.become(win(0, i * stride)), FadeIn(t_), run_time=0.45)
+        cnt = MathTex(rf"{outs[-1]}\ \text{{positions}}", color=GOLD).scale(0.6).next_to(ticks, UP, buff=0.12)
+        self.play(FadeIn(cnt), run_time=0.5)
+        n, k, o = spatial[-1], ks[-1], outs[-1]
+        expr = rf"{n} + 2\cdot{pad} - {k}" if pad else rf"{n} - {k}"
+        expr = rf"({expr})/{stride}" if stride != 1 else expr
+        per = "per row" if R == 2 else "along the signal"
+        oshape = r" \times ".join(map(str, outs))
+        self.caption(rf"${expr} + 1 = {o}$ positions {per} $\to$ out is ${oshape}$.", wait=1.4)
+        if self.op.startswith("conv"):
+            self.caption(r"$(N, C_{in}, \dots) \star (C_{out}, C_{in}, k, \dots) \to (N, C_{out}, \dots)$: each output channel sums over \emph{all} input channels.",
+                         wait=1.6)
+        else:
+            self.caption(rf"No weights --- just the {'max' if self.op.startswith('max') else 'average'} of each window.", wait=1.2)
+        stage = [m for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)]
+        self.play(*[FadeOut(m) for m in stage], run_time=0.7)
+
+    def body_window(self):
+        self.window_shape_stage()
+        if self.op == "conv2d":
+            return self.body_conv2d()
+        row = self.layout(self.build_mats())
+        self.show_mats(row)
+        x = self.mats[self.inputs[0]["id"]]
+        n = self.out["size"]
+
+        def window(k):
+            cells = [x.entry(f) for o, of, i, f in self.result["edges"] if o == "o0" and of == k and i == self.inputs[0]["id"]]
+            return SurroundingRectangle(VGroup(*cells), color=MAROON, buff=0.06, stroke_width=4).set_fill(MAROON, 0.15)
+
+        win = window(0)
+        self.play(FadeIn(win), run_time=0.6)
+        self.caption({"conv1d": r"Multiply the window by the kernel and add up.",
+                      "max_pool2d": r"Keep the largest value in the window.",
+                      "avg_pool2d": r"Average the window: add up, divide by $k^2$."}[self.op], wait=0.2)
+        if self.op == "max_pool2d":
+            srcs = [f for o, of, i, f in self.result["edges"] if o == "o0" and of == 0]
+            best = max(srcs, key=lambda f: self.inputs[0]["data"][f])
+            self.play(Indicate(x.entry(best), color=YELLOW, scale_factor=1.6), run_time=0.8)
+        self.explain(0, "full")
+        self.caption(r"Slide the window and repeat.", wait=0)
+        for k in range(1, n):
+            self.play(win.animate.become(window(k)), run_time=0.8)
+            if self.op == "max_pool2d":
+                srcs = [f for o, of, i, f in self.result["edges"] if o == "o0" and of == k]
+                best = max(srcs, key=lambda f: self.inputs[0]["data"][f])
+                self.play(Indicate(x.entry(best), color=YELLOW, scale_factor=1.5), run_time=0.5)
+                lift = x.entry(best).copy().set_color(OUT_COLOR)
+                self.play(self.fill(k, lift, run_time=0.8))
+            else:
+                val = self.value_equation(k)
+                self.play(FadeIn(val, shift=0.2 * UP), run_time=0.5)
+                self.play(self.fill(k, val[2], run_time=0.8))
+                self.play(FadeOut(val), run_time=0.3)
+        self.play(FadeOut(win), run_time=0.4)
+        self.caption(r"One output value per window position.", wait=1.2)
+
+    # ---- archetype: normalization (NormScene) -----------------------------------------------------
+
+    def signed_bars(self, vals, scale, base_y, width=7.0, color=BLUE, fmt=lambda v: f"{v:.2f}"):
+        n = len(vals)
+        xs = [-width / 2 + width * (i + 0.5) / n for i in range(n)]
+        group = VGroup()
+        for i, v in enumerate(vals):
+            h = max(abs(v) * scale, 0.03)
+            bar = Rectangle(width=0.6, height=h).set_fill(color, 0.7).set_stroke(color, 2)
+            bar.move_to([xs[i], base_y + (h / 2 if v >= 0 else -h / 2), 0])
+            lbl = MathTex(fmt(v).replace("-", "-"), color=WHITE).scale(0.55)
+            lbl.next_to(bar, UP if v >= 0 else DOWN, buff=0.06)
+            group.add(VGroup(bar, lbl))
+        return group
+
+    def body_norm(self):
+        x_t = self.inputs[0]
+        rows, cols = as2d(x_t["shape"])
+        # shape stage: same shape, one bracket per normalized row
+        txt = VGroup(MathTex("x:", color=BLUE), self.shape_text(x_t["shape"]), MathTex(r"\longrightarrow"), MathTex(r"\mathrm{out}:", color=OUT_COLOR),
+                     self.shape_text(self.out["shape"])).arrange(RIGHT, buff=0.25).move_to([0, 1.6, 0])
+        blk = self.shape_block(x_t["shape"], None, BLUE, cell=0.45, out_rank=len(x_t["shape"])).move_to([0, -0.3, 0])
+        self.play(FadeIn(txt), FadeIn(blk), run_time=1.2)
+        self.caption(rf"Same shape in, same shape out: $({', '.join(map(str, x_t['shape']))})$.", wait=0.6)
+        grid = blk[0]
+        brs = VGroup(*[SurroundingRectangle(VGroup(*grid[r * cols:(r + 1) * cols]), color=GOLD, buff=0.06, stroke_width=3) for r in range(rows)])
+        self.play(LaggedStart(*[Create(b_) for b_ in brs], lag_ratio=0.3), run_time=1.0)
+        self.caption(r"Each row is handled on its own --- afterwards every row sums to $1$." if self.op == "softmax"
+                     else r"Each row is normalized on its own --- afterwards every row has mean $0$, std $1$.", wait=1.4)
+        stage = [m for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)]
+        self.play(*[FadeOut(m) for m in stage], run_time=0.6)
+
+        x, out = self.build_mats()
+        arrow = MathTex(r"\longrightarrow", font_size=48)
+        row = self.layout([x, arrow, out])
+        row.scale(min(1.0, 2.3 / row.height)).move_to([0, 1.25, 0])
+        self.show_mats(row)
+        vals = x_t["data"][:cols]
+        base = EQ_Y - 0.4 if self.op == "softmax" else EQ_Y + 0.4  # layer_norm has negative bars below its baseline
+        on, off = self.highlight(0)
+        self.play(*on, run_time=0.5)
+        if self.op == "softmax":
+            self.norm_softmax(x, vals, base)
+        else:
+            self.norm_layer(x, vals, base)
+        self.play(*off(), run_time=0.4)
+        if rows > 1:
+            self.caption(r"The other rows: same steps.", wait=0)
+            for k in range(cols, self.out["size"]):
+                t = self.mats["o0"].entry(k).copy().set_opacity(1).set_color(OUT_COLOR)
+                self.filled[k] = t
+            self.play(LaggedStart(*[AnimationGroup(FadeOut(self.mats["o0"].placeholders[k]), FadeIn(self.filled[k], scale=1.4))
+                                    for k in range(cols, self.out["size"])], lag_ratio=0.12), run_time=1.8)
+        self.caption(r"Each row of the output sums to $1$." if self.op == "softmax" else
+                     r"Each row now has mean $0$ and std $1$ (no learned scale/shift here).", wait=1.4)
+
+    def norm_softmax(self, x, vals, base):
+        import math as _m
+        ex = [_m.exp(v) for v in vals]
+        tot = sum(ex)
+        p = [e / tot for e in ex]
+        sc = 1.2 / max(max(abs(v) for v in vals), 1)
+        bars = self.signed_bars(vals, sc, base)
+        self.caption(r"Row $0$ as bars.", wait=0)
+        self.play(LaggedStart(*[TransformFromCopy(x.entry(i), b_[1]) for i, b_ in enumerate(bars)], lag_ratio=0.1),
+                  LaggedStart(*[GrowFromEdge(b_[0], DOWN) for b_ in bars], lag_ratio=0.1), run_time=1.4)
+        self.caption(r"Step 1: exponentiate --- every bar becomes $e^{x}$ (always positive).", wait=0.2)
+        e_bars = self.signed_bars(ex, 1.3 / max(ex), base)
+        self.play(*[Transform(a, b_) for a, b_ in zip(bars, e_bars)], run_time=1.6)
+        self.wait(0.5)
+        self.caption(r"Step 2: add them up.", wait=0.2)
+        sig = MathTex(r"\Sigma = " + f"{tot:.2f}", color=GOLD).scale(0.8).move_to([5.0, base + 0.8, 0])
+        flying = [b_[1].copy() for b_ in bars]
+        self.play(*[m.animate.move_to(sig).set_opacity(0) for m in flying], FadeIn(sig, rate_func=LATE), run_time=1.2)
+        self.remove(*flying)
+        self.caption(r"Step 3: divide each by $\Sigma$ --- the bars now share out exactly $1$.", wait=0.2)
+        p_bars = self.signed_bars(p, 1.3 / max(p), base)
+        self.play(*[Transform(a, b_) for a, b_ in zip(bars, p_bars)], Indicate(sig, color=GOLD), run_time=1.6)
+        # stack them into one unit column
+        col_h = 2.0
+        stack, y = VGroup(), base
+        palette = [BLUE, TEAL, PURPLE, ORANGE, GREEN, RED]
+        for i, v in enumerate(p):
+            r_ = Rectangle(width=0.45, height=v * col_h).set_fill(palette[i % len(palette)], 0.75).set_stroke(WHITE, 1)
+            r_.move_to([5.0, y + v * col_h / 2, 0])
+            y += v * col_h
+            stack.add(r_)
+        check = MathTex(r"\textstyle\sum = 1.00", color=GOLD).scale(0.6).next_to(stack, LEFT, buff=0.15)
+        self.play(FadeOut(sig), *[TransformFromCopy(b_[0], s_) for b_, s_ in zip(bars, stack)], run_time=1.4)
+        self.play(FadeIn(check), run_time=0.5)
+        self.wait(0.6)
+        self.play(*[self.fill(i, b_[1], run_time=1.0) for i, b_ in enumerate(bars)], run_time=1.2)
+        self.play(FadeOut(VGroup(bars, stack, check)), run_time=0.5)
+
+    def norm_layer(self, x, vals, base):
+        n = len(vals)
+        mu = sum(vals) / n
+        dev = [v - mu for v in vals]
+        var = sum(d * d for d in dev) / n
+        sd = (var + 1e-5) ** 0.5
+        z = [d / sd for d in dev]
+        sc = 1.1 / max(max(abs(v) for v in vals), 1)
+        bars = self.signed_bars(vals, sc, base, fmt=lambda v: num_tex(v))
+        self.caption(r"Row $0$ as bars.", wait=0)
+        self.play(LaggedStart(*[TransformFromCopy(x.entry(i), b_[1]) for i, b_ in enumerate(bars)], lag_ratio=0.1),
+                  LaggedStart(*[GrowFromEdge(b_[0], DOWN) for b_ in bars], lag_ratio=0.1), run_time=1.4)
+        self.caption(rf"Step 1: the mean $\mu = {num_tex(sum(vals))} / {n} = {num_tex(mu)}$.", wait=0.2)
+        mline = DashedLine([-4, base + mu * sc, 0], [4, base + mu * sc, 0], color=GOLD, stroke_width=3)
+        mlab = MathTex(r"\mu", color=GOLD).scale(0.7).next_to(mline, RIGHT, buff=0.1)
+        self.play(Create(mline), FadeIn(mlab), run_time=1.0)
+        self.caption(r"Step 2: subtract it --- the bars re-centre around $0$.", wait=0.2)
+        d_bars = self.signed_bars(dev, sc, base, fmt=lambda v: num_tex(v))
+        self.play(*[Transform(a, b_) for a, b_ in zip(bars, d_bars)], mline.animate.move_to([0, base, 0]), mlab.animate.shift(-mu * sc * UP),
+                  run_time=1.6)
+        self.caption(rf"Step 3: the spread $\sigma = \sqrt{{\mathrm{{var}} + \varepsilon}} = \sqrt{{{var:.2f}}} \approx {sd:.2f}$ "
+                     r"(population variance: divide by $n$).", wait=0.6)
+        self.caption(r"Step 4: divide by $\sigma$ --- unit spread.", wait=0.2)
+        zsc = 0.75
+        z_bars = self.signed_bars(z, zsc, base)
+        guides = VGroup(*[DashedLine([-4, base + s_ * zsc, 0], [4, base + s_ * zsc, 0], color=GREY_B, stroke_width=2) for s_ in (1, -1)])
+        glab = VGroup(*[MathTex(t_, color=GREY_B).scale(0.5).next_to(g, RIGHT, buff=0.1) for t_, g in zip(("+1", "-1"), guides)])
+        self.play(*[Transform(a, b_) for a, b_ in zip(bars, z_bars)], FadeIn(guides), FadeIn(glab), run_time=1.6)
+        self.wait(0.6)
+        self.play(*[self.fill(i, b_[1], run_time=1.0) for i, b_ in enumerate(bars)], run_time=1.2)
+        self.play(FadeOut(VGroup(bars, guides, glab, mline, mlab)), run_time=0.5)
+
+    # ---- archetype: creation (CreateScene) --------------------------------------------------------
+
+    def body_create(self):
+        c = self.result["code"]
+        args = re.search(r"\((.*)\)", c).group(1)
+        out_t = self.out
+        names = {"arange": ["start", "end", "step"], "linspace": ["start", "end", "steps"], "eye": ["n"]}[self.op]
+        vals = [v.strip() for v in args.split(",")]
+        box_txt = MathTex(r",\ ".join(rf"\mathrm{{{nm}}}={v}" for nm, v in zip(names, vals)), font_size=34)
+        box = VGroup(SurroundingRectangle(box_txt, color=GREY_B, buff=0.2), box_txt).move_to([-4.0, 1.4, 0])
+        arr = VGroup(Arrow(LEFT, RIGHT, color=GREY_B), Tex(r"\texttt{" + self.op + "}", font_size=28)).arrange(DOWN, buff=0.1)
+        arr.next_to(box, RIGHT, buff=0.4)
+        oshape = VGroup(MathTex(r"\mathrm{out}:", color=OUT_COLOR), self.shape_text(out_t["shape"])).arrange(RIGHT, buff=0.2)
+        oshape.next_to(arr, RIGHT, buff=0.4).align_to(box, DOWN).shift(0.05 * UP)
+        oblock = self.any_block(out_t["shape"], OUT_COLOR)
+        oblock.scale(min(1.0, 4.5 / oblock.width, 1.8 / oblock.height)).next_to(oshape, DOWN, buff=0.6)
+        self.play(FadeIn(box), run_time=0.8)
+        self.caption(r"No input tensor --- only arguments.", wait=0.4)
+        self.play(GrowArrow(arr[0]), FadeIn(arr[1]), FadeIn(oshape), FadeIn(oblock), run_time=1.4)
+        f = [float(v) for v in vals]
+        if self.op == "arange":
+            n = out_t["size"]
+            self.caption(rf"$\lceil ({vals[1]} - {vals[0]}) / {vals[2]} \rceil = {n}$ values --- \texttt{{end}} is \emph{{excluded}}.", wait=1.6)
+        elif self.op == "linspace":
+            self.caption(rf"Exactly \texttt{{steps}} $= {vals[2]}$ values, both ends included.", wait=1.6)
+        else:
+            self.caption(rf"An ${vals[0]} \times {vals[0]}$ matrix.", wait=1.2)
+        stage = [m for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)]
+        self.play(*[FadeOut(m) for m in stage], run_time=0.6)
+
+        out = TensorMatrix(out_t, OUT_COLOR, placeholder=True)
+        self.mats["o0"] = out
+        if self.op == "eye":
+            out.scale(min(1.0, 3.2 / out.height)).move_to([0, 0.4, 0])
+            self.play(FadeIn(out), run_time=0.8)
+            nn = int(f[0])
+            self.caption(r"Start from zeros everywhere \dots", wait=0)
+            zeros = []
+            for k in range(out_t["size"]):
+                z = MathTex("0", color=GREY_B).match_height(out.entry(k)).move_to(out.entry(k))
+                zeros.append(z)
+            self.play(*[FadeOut(p_) for p_ in out.placeholders], LaggedStart(*[FadeIn(z) for z in zeros], lag_ratio=0.03), run_time=1.2)
+            self.caption(r"\dots then $\mathrm{out}[i, j] = 1$ where $i = j$: the diagonal lights up.", wait=0)
+            for i in range(nn):
+                k = i * nn + i
+                one = out.entry(k).copy().set_opacity(1).set_color(OUT_COLOR)
+                self.play(ReplacementTransform(zeros[k], one), Indicate(one, color=YELLOW, scale_factor=1.4), run_time=0.6)
+            self.caption(r"\texttt{eye} is the identity: $A \, I = A$ for any matrix $A$.", wait=1.6)
+            return
+        out.scale(min(1.0, 12.0 / out.width)).move_to([0, -1.6, 0])
+        lo, hi = f[0], f[1]
+        step = f[2] if self.op == "arange" else (hi - lo) / (f[2] - 1)
+        nl = NumberLine(x_range=[lo, hi, step], length=10, include_numbers=True, font_size=28, color=GREY_B).move_to([0, 0.9, 0])
+        self.play(Create(nl), FadeIn(out), run_time=1.4)
+        if self.op == "arange":
+            end = Circle(radius=0.1, color=RED, stroke_width=3).move_to(nl.n2p(hi))
+            self.play(Create(end), run_time=0.4)
+            self.caption(r"Hop from \texttt{start} by \texttt{step}; the open circle at \texttt{end} is never reached.", wait=0.2)
+        else:
+            gap = Brace(Line(nl.n2p(lo), nl.n2p(lo + step)), UP, buff=0.35)
+            gl = MathTex(rf"\tfrac{{{num_tex(hi)} - {num_tex(lo)}}}{{{int(f[2])} - 1}} = {num_tex(step)}", color=GOLD).scale(0.6).next_to(gap, UP, buff=0.08)
+            self.play(FadeIn(gap), FadeIn(gl), run_time=0.8)
+            self.caption(r"Evenly spaced points; the first and last land exactly on \texttt{start} and \texttt{end}.", wait=0.2)
+        dot = Dot(nl.n2p(lo), color=YELLOW, radius=0.1)
+        self.play(FadeIn(dot, scale=0.5), run_time=0.4)
+        txts = entry_texts(out_t)
+        for k, v in enumerate(out_t["data"]):
+            if k:
+                self.play(dot.animate(path_arc=-PI / 2).move_to(nl.n2p(float(v))), run_time=0.45)
+            mark = Dot(nl.n2p(float(v)), color=OUT_COLOR, radius=0.06)
+            lab = MathTex(txts[k], color=OUT_COLOR).scale(0.7).next_to(dot, UP, buff=0.15)
+            self.add(mark)
+            self.play(FadeIn(lab, shift=0.1 * UP), run_time=0.25)
+            self.play(self.fill(k, lab, run_time=0.6))
+        self.caption(rf"{out_t['size']} values, written into \texttt{{out}} in order.", wait=1.4)
 
     def body_reshape(self):
         x, out = self.build_mats()
