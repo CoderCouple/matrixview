@@ -5122,3 +5122,181 @@ button.primary:hover:not(:disabled) {
 .px-showall .muted {
   font-size: 12px;
 }
+
+/* ---- broadcasting (⊕ next to a broadcast input in Animate) ---------------------------- */
+
+.anim-tensor-wrap {
+  position: relative;
+}
+
+.bc-toggle {
+  position: absolute;
+  top: -6px;
+  right: -12px;
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.bc-toggle:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.bc-toggle.open {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.bc-panel {
+  margin: 18px 0 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1.5px solid color-mix(in oklab, var(--accent) 45%, var(--border));
+  background: color-mix(in oklab, var(--accent) 4%, var(--surface));
+  animation: caption-in 280ms ease both;
+}
+
+.bc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.bc-head h4 {
+  margin: 0;
+  font-size: 15px;
+  font-family: var(--mono);
+}
+
+.bc-head .bc-toggle {
+  position: static;
+}
+
+.bc-body {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.bc-step {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.bc-align table {
+  border-collapse: separate;
+  border-spacing: 14px 6px;
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.bc-align th {
+  text-align: right;
+  font-size: 15px;
+}
+
+.bc-align td {
+  text-align: right;
+  min-width: 2ch;
+  white-space: nowrap;
+}
+
+.bc-align tr.focus td,
+.bc-align tr.focus th {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 50%, transparent);
+  text-underline-offset: 6px;
+}
+
+.bc-missing {
+  color: var(--muted);
+}
+
+.bc-chip {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  text-decoration: none;
+  display: inline-block;
+}
+
+.bc-rule,
+.bc-note {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.bc-grid {
+  display: inline-grid;
+  gap: 3px;
+}
+
+.bc-cell {
+  min-width: 34px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.bc-cell.orig {
+  background: color-mix(in oklab, var(--tcolor) 28%, var(--surface));
+  border: 1.5px solid var(--tcolor);
+  font-weight: 700;
+}
+
+.bc-cell.copy {
+  background: color-mix(in oklab, var(--tcolor) 10%, var(--surface));
+  border: 1.5px dashed color-mix(in oklab, var(--tcolor) 50%, transparent);
+  color: var(--muted);
+}
+
+.bc-key {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: middle;
+  margin: 0 4px 0 8px;
+}
+
+.bc-key.orig {
+  background: color-mix(in oklab, var(--t1) 30%, var(--surface));
+  border: 1.5px solid var(--t1);
+}
+
+.bc-key.copy {
+  border: 1.5px dashed var(--t1);
+}
+
+@media (max-width: 900px) {
+  .bc-body {
+    grid-template-columns: 1fr;
+  }
+}

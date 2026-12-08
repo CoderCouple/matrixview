@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fmtNum, prec, refsIn, termsOf, toText, visibleIndices } from "../expr";
-import { label, rawValue, type ExprNode, type RunResult, type TensorData } from "../tensor";
+import { label, makeFormatter, rawValue, type ExprNode, type RunResult, type TensorData } from "../tensor";
 import { buildIndex, compactRefs, keyOf, linkedTo, type ElementRef, type Highlight } from "../trace";
 import type { OpSpec } from "../api";
 import type { ParamValue } from "./Controls";
@@ -107,6 +107,7 @@ export function AnimateView({ result, opName }: { result: RunResult; opName: str
   const eqRef = useRef<HTMLDivElement>(null);
   const prevStep = useRef(-1);
   const [boxes, setBoxes] = useState<GroupBox[]>([]);
+  const [openBcast, setOpenBcast] = useState<string | null>(null); // input id whose broadcasting panel is expanded
   const [resizeTick, setResizeTick] = useState(0);
   useEffect(() => {
     const bump = () => setResizeTick((t) => t + 1);
@@ -305,17 +306,41 @@ export function AnimateView({ result, opName }: { result: RunResult; opName: str
           <code>{highlightPython(result.code)}</code>
         </div>
         <div className="anim-row">
-          {inputs.map((t, i) => (
-            <div key={t.id} className="anim-item">
-              {i > 0 && <span className="anim-glyph">{glyph}</span>}
-              <TensorView tensor={t} highlight={highlight} color={colorOf(t.id)} badge={rest ? null : badgeFor(t)} />
-            </div>
-          ))}
+          {inputs.map((t, i) => {
+            const bc = outputs[0] && broadcastPlan(t.shape, outputs[0].shape);
+            return (
+              <div key={t.id} className="anim-item">
+                {i > 0 && <span className="anim-glyph">{glyph}</span>}
+                <div className="anim-tensor-wrap">
+                  {bc && (
+                    <button
+                      className={`bc-toggle${openBcast === t.id ? " open" : ""}`}
+                      onClick={() => setOpenBcast((o) => (o === t.id ? null : t.id))}
+                      title={openBcast === t.id ? "Hide broadcasting" : `Show how ${t.name} is broadcast to (${outputs[0].shape.join(", ")})`}
+                      aria-expanded={openBcast === t.id}
+                      aria-label={`Broadcasting of ${t.name}`}
+                    >
+                      {openBcast === t.id ? "−" : "+"}
+                    </button>
+                  )}
+                  <TensorView tensor={t} highlight={highlight} color={colorOf(t.id)} badge={rest ? null : badgeFor(t)} />
+                </div>
+              </div>
+            );
+          })}
           <span className="anim-glyph eq">{inputs.length ? eqSign : ""}</span>
           {outputs.map((t) => (
             <TensorView key={t.id} tensor={t} highlight={highlight} color={OUT_COLOR} />
           ))}
         </div>
+
+        {openBcast &&
+          (() => {
+            const t = inputs.find((x) => x.id === openBcast);
+            return t && outputs[0] ? (
+              <BroadcastPanel input={t} inputs={inputs} out={outputs[0]} color={colorOf(t.id)} colorOf={colorOf} onClose={() => setOpenBcast(null)} />
+            ) : null;
+          })()}
 
         <div className="anim-caption" key={step}>
           {caption}
@@ -904,5 +929,133 @@ export function ParamVariants({
         </span>
       ))}
     </div>
+  );
+}
+
+// ---- broadcasting panel (opened from the ⊕ next to a broadcast input) -------------------------
+
+/**
+ * How `shape` lines up with `out` under broadcasting (dimensions matched from the
+ * right; a missing or size-1 dim stretches). null if nothing is broadcast.
+ */
+function broadcastPlan(shape: number[], out: number[]): { aligned: (number | null)[]; stretched: boolean[] } | null {
+  if (shape.length > out.length) return null;
+  const off = out.length - shape.length;
+  const aligned = out.map((_, d) => (d < off ? null : shape[d - off]));
+  const stretched = out.map((o, d) => aligned[d] === null || (aligned[d] === 1 && o !== 1));
+  for (let d = 0; d < out.length; d++) if (aligned[d] !== null && aligned[d] !== 1 && aligned[d] !== out[d]) return null;
+  return stretched.some(Boolean) ? { aligned, stretched } : null;
+}
+
+function BroadcastPanel({
+  input,
+  inputs,
+  out,
+  color,
+  colorOf,
+  onClose,
+}: {
+  input: TensorData;
+  inputs: TensorData[];
+  out: TensorData;
+  color: string;
+  colorOf: (tid: string) => string;
+  onClose: () => void;
+}) {
+  const plan = broadcastPlan(input.shape, out.shape)!;
+  const n = out.rank;
+  const fmt = useMemo(() => {
+    const f = makeFormatter(input);
+    return (flat: number) => f(flat);
+  }, [input]);
+
+  // Rows of the alignment table: every input, then out.
+  const rowFor = (t: TensorData) => {
+    const off = n - t.rank;
+    return out.shape.map((_, d) => (d < off ? null : t.shape[d - off]));
+  };
+
+  // The stretched view of `input` at out's size (rank <= 2 drawn as a grid).
+  const cols = n >= 1 ? out.shape[n - 1] : 1;
+  const rows = n >= 2 ? out.size / cols : 1;
+  const srcFlat = (oflat: number) => {
+    const coords = out.shape.map((dim, d) => Math.floor(oflat / out.strides[d]) % dim);
+    const off = n - input.rank;
+    let f = 0;
+    for (let d = 0; d < input.rank; d++) {
+      const c = input.shape[d] === 1 ? 0 : coords[d + off];
+      f += c * input.strides[d];
+    }
+    return { f, original: coords.every((c, d) => !plan.stretched[d] || c === 0) };
+  };
+  const cells = [];
+  if (out.size <= 120)
+    for (let i = 0; i < rows; i++)
+      for (let j = 0; j < cols; j++) {
+        const { f, original } = srcFlat(i * cols + j);
+        cells.push(
+          <div key={`${i}-${j}`} className={`bc-cell${original ? " orig" : " copy"}`} style={{ "--tcolor": color } as React.CSSProperties}>
+            {fmt(f)}
+          </div>,
+        );
+      }
+
+  const stretchedAxes = plan.stretched.map((s, d) => (s ? d : -1)).filter((d) => d >= 0);
+  return (
+    <section className="bc-panel">
+      <header className="bc-head">
+        <h4>
+          Broadcasting <code style={{ color }}>{input.name}</code> ({input.shape.join(", ")}
+          {input.shape.length === 1 ? "," : ""}) → ({out.shape.join(", ")})
+        </h4>
+        <button className="bc-toggle open" onClick={onClose} aria-label="Hide broadcasting">
+          −
+        </button>
+      </header>
+      <div className="bc-body">
+        <div className="bc-align">
+          <div className="bc-step">1 · Line the shapes up from the right</div>
+          <table>
+            <tbody>
+              {[...inputs, out].map((t) => (
+                <tr key={t.id} className={t.id === input.id ? "focus" : ""}>
+                  <th style={{ color: t.role === "output" ? "var(--tout)" : colorOf(t.id) }}>{t.name}</th>
+                  {rowFor(t).map((v, d) => (
+                    <td key={d} style={{ color: `var(--axis-${d % 6})` }}>
+                      {v === null ? <span className="bc-missing">·</span> : v}
+                      {t.id === input.id && plan.stretched[d] && (
+                        <span className="bc-chip">
+                          {v === null ? "missing → 1" : "1"} → {out.shape[d]}
+                        </span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="bc-rule">
+            Dimensions are matched from the <b>right</b>. A dimension that is <b>missing</b> or of <b>size 1</b> is stretched
+            to match; any other mismatch is an error.
+          </p>
+        </div>
+        <div className="bc-view">
+          <div className="bc-step">
+            2 · {input.name} is reused along dim{stretchedAxes.length > 1 ? "s" : ""} {stretchedAxes.join(", ")}
+          </div>
+          {cells.length > 0 ? (
+            <div className="bc-grid" style={{ gridTemplateColumns: `repeat(${cols}, auto)` }}>
+              {cells}
+            </div>
+          ) : (
+            <div className="muted">({out.shape.join(" × ")}) — too large to draw every cell</div>
+          )}
+          <p className="bc-note">
+            <span className="bc-key orig" /> original values <span className="bc-key copy" /> reused (no memory is copied — broadcasting is a
+            view)
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
