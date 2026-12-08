@@ -1,0 +1,118 @@
+op: sub
+summary: Subtracts one tensor from another element by element, broadcasting size-1 or missing dimensions so the shapes line up.
+intuition: |
+  `x - y` pairs up matching cells and takes their difference. Like `add`, the power is in **broadcasting**:
+  subtract a `(4,)` vector from a `(3, 4)` matrix and the same vector is taken away from **every row** —
+  the standard way to centre data (`x - x.mean(dim=0)`) or remove a per-feature offset.
+
+  Order matters, unlike addition: `x - y` and `y - x` are negatives of each other.
+formula: |
+  Same shapes: $$\text{out}[i, j] = x[i, j] - y[i, j]$$
+
+  Broadcasting a row vector $y \in \mathbb{R}^{4}$ over $x \in \mathbb{R}^{3\times4}$:
+  $$\text{out}[i, j] = x[i, j] - y[j]$$
+shape_rule: |
+  Same rule as every elementwise op: align shapes **from the right**; each pair of sizes must match or one
+  must be 1 (or missing). The output takes the larger size in each position.
+
+  Example: `(3, 4) - (4,)` → `(3, 4)`; `(3, 1) - (1, 4)` → `(3, 4)`; `(3, 4) - (3,)` fails (4 vs 3).
+worked: |
+  With `x = [[10, 20, 30, 40], [50, 60, 70, 80], [90, 100, 110, 120]]` and `y = [1, 2, 3, 4]` (reused for each row):
+
+  - The shapes `(3, 4)` and `(4,)` broadcast to `(3, 4)`.
+  - **out[0, 1]** = $x[0, 1] - y[1] = 20 - 2 = 18$
+  - **out[2, 3]** = $x[2, 3] - y[3] = 120 - 4 = 116$
+
+  The full result is `[[9, 18, 27, 36], [49, 58, 67, 76], [89, 98, 107, 116]]`.
+pitfalls:
+  - "Order matters: `x - y = -(y - x)`."
+  - "To subtract one value per **row**, `y` must be `(3, 1)`, not `(3,)` — `(3,)` lines up with the columns."
+  - "Centring per column: `x - x.mean(dim=0)` works because the mean has shape `(4,)`; per row you need `keepdim=True`."
+  - "Unsigned ints (`uint8`) wrap around instead of going negative: `0 - 1 = 255`."
+related: [add, mul, div, mean]
+example:
+  note: A (3, 4) matrix minus a (4,) vector — the vector is taken away from every row.
+  inputs:
+    x: {shape: [3, 4], values: [[10, 20, 30, 40], [50, 60, 70, 80], [90, 100, 110, 120]]}
+    y: {shape: [4], values: [1, 2, 3, 4]}
+presets:
+  - label: Same shapes
+    note: Each cell pairs with exactly one cell.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [3, 4], init: ones}
+  - label: Per-row offset (3, 1)
+    note: A column vector removes one value from each whole row.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [3, 1], init: arange}
+  - label: Pairwise differences
+    note: (3, 1) − (1, 4) gives every x[i] − y[j].
+    inputs:
+      x: {shape: [3, 1], init: arange}
+      y: {shape: [1, 4], init: arange}
+challenges:
+  - prompt: Make every element of the result **0** with `x = arange` of shape (2, 3).
+    hint: "Subtract the same values — any shape that broadcasts to (2, 3) with matching numbers."
+    goal: {values: [0, 0, 0, 0, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+        y: {shape: [2, 3], init: arange}
+  - prompt: Build the difference table `out[i, j] = i − j` with shape **(3, 3)**.
+    hint: "x is a column (3, 1), y is a row (3,)."
+    goal: {values: [0, -1, -2, 1, 0, -1, 2, 1, 0]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+        y: {shape: [3], init: arange}
+quiz:
+  - type: mcq
+    prompt: "`x` has shape `(5, 3)`. Which `y` subtracts one value from each **column**?"
+    choices: ["`(5,)`", "`(3,)`", "`(5, 1)`", "`(1, 5)`"]
+    answer: 1
+    explain: "Aligned from the right, `(3,)` matches the 3 columns and is reused down all 5 rows. `(5, 1)` would be one value per row."
+  - type: mcq
+    prompt: "What is `torch.tensor([3]) - torch.tensor([5])` compared with `torch.tensor([5]) - torch.tensor([3])`?"
+    choices: ["Equal", "Negatives of each other", "Both are 2", "An error"]
+    answer: 1
+    explain: "Subtraction is not commutative: −2 versus 2."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.ones(4, 1)
+      y = torch.ones(3)
+      out = x - y
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [4, 1], init: ones}
+        y: {shape: [3], init: ones}
+    answer: [4, 3]
+    explain: "Right-align `(4, 1)` and `(_, 3)`: `1 vs 3 → 3`, `4 vs missing → 4`. Result `(4, 3)`."
+  - type: value
+    prompt: |
+      What is `out[1, 0]`?
+      ```python
+      x = torch.arange(6.).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
+      y = torch.tensor([10., 20., 30.])
+      out = x - y
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+        y: {shape: [3], values: [10, 20, 30]}
+    index: [1, 0]
+    answer: -7
+    explain: "$x[1, 0] - y[0] = 3 - 10 = -7$; `y` is reused for each row."
+  - type: code
+    prompt: "`x` has shape `(N, D)`. Which line centres every **row** to mean 0?"
+    choices:
+      - "`x - x.mean(dim=1)`"
+      - "`x - x.mean(dim=1, keepdim=True)`"
+      - "`x - x.mean(dim=0)`"
+      - "`x - x.mean()`"
+    answer: 1
+    explain: "`keepdim=True` keeps shape `(N, 1)`, which broadcasts across the D columns. Without it the mean is `(N,)` and lines up with the columns instead (wrong, or an error when N ≠ D)."

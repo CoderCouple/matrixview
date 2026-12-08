@@ -1,0 +1,120 @@
+op: tril
+summary: Keeps the lower triangle of a matrix — the diagonal and everything below it (shifted by `diagonal`) — and sets the rest to 0.
+intuition: |
+  Draw the main diagonal from the top-left to the bottom-right corner. `tril` ("triangle, lower") keeps
+  every cell **on or below** that line and zeroes everything above it. The `diagonal` argument slides the
+  line: positive values let more cells survive (the line moves up-right), negative values cut deeper.
+
+  The classic use is the **causal mask** in transformers: position `i` may only look at positions `j ≤ i`,
+  which is exactly the lower triangle.
+formula: |
+  $$\text{out}[i, j] = \begin{cases} x[i, j] & \text{if } j \le i + d \\ 0 & \text{otherwise} \end{cases} \qquad d = \text{diagonal}$$
+shape_rule: |
+  **Same shape** as the input — nothing moves, cells are only kept or zeroed. It works on the last two
+  dimensions, so a `(B, n, n)` batch gets the triangle in every matrix.
+
+  Example: `tril` of a `(4, 4)` matrix is `(4, 4)`; with `diagonal = 0`, $4 + 3 + 2 + 1 = 10$ cells survive.
+worked: |
+  With `x = arange(16).reshape(4, 4)` and `diagonal = -1` (cut one below the main diagonal):
+
+  - The shape stays `(4, 4)`.
+  - **out[2, 1]**: is $1 \le 2 + (-1) = 1$? Yes → keep $x[2, 1] = 9$.
+  - **out[2, 2]**: is $2 \le 1$? No → 0. The main diagonal itself is removed.
+
+  The full result is `[[0, 0, 0, 0], [4, 0, 0, 0], [8, 9, 0, 0], [12, 13, 14, 0]]`.
+pitfalls:
+  - "`diagonal > 0` keeps **more** (the line moves up-right); `diagonal < 0` keeps less — it is easy to flip the sign."
+  - "`tril` zeroes cells, it doesn't remove them — the shape never changes."
+  - "For an attention mask you usually want booleans: `torch.tril(torch.ones(n, n)).bool()`."
+  - "It acts on the **last two** dims; a 1-D input is an error."
+related: [triu, eye, masked_fill]
+example:
+  note: A 4 × 4 matrix with diagonal = −1 — the main diagonal itself is cut away too.
+  inputs:
+    x: {shape: [4, 4], init: arange}
+  params: {diagonal: -1}
+presets:
+  - label: Main diagonal (d = 0)
+    note: The diagonal and everything below survive.
+    params: {diagonal: 0}
+  - label: One above (d = 1)
+    note: The line moves up-right — one more diagonal survives.
+    params: {diagonal: 1}
+  - label: Causal mask of ones
+    note: Ones on and below the diagonal — the transformer mask.
+    inputs:
+      x: {shape: [4, 4], init: ones}
+    params: {diagonal: 0}
+  - label: Non-square (3, 5)
+    note: Works on rectangles too.
+    inputs:
+      x: {shape: [3, 5], init: arange}
+    params: {diagonal: 0}
+challenges:
+  - prompt: Keep exactly the **10** cells on and below the main diagonal of a 4 × 4 matrix of ones (so the values sum to 10).
+    hint: "Ones input, diagonal 0."
+    goal: {values: [1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1]}
+    solution:
+      inputs:
+        x: {shape: [4, 4], init: ones}
+      params: {diagonal: 0}
+  - prompt: On a 4 × 4 `arange` input, keep everything **except** the top-right corner cell.
+    hint: "Move the line up by two so only out[0, 3] falls above it."
+    goal: {values: [0, 1, 2, 0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}
+    solution:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+      params: {diagonal: 2}
+quiz:
+  - type: mcq
+    prompt: "In `torch.tril(x, diagonal=0)` on a (5, 5) matrix, how many cells keep their value?"
+    choices: ["5", "10", "15", "20"]
+    answer: 2
+    explain: "Row i keeps columns 0…i: $1 + 2 + 3 + 4 + 5 = 15$ cells."
+  - type: mcq
+    prompt: "Compared with `diagonal=0`, what does `diagonal=1` do?"
+    choices: [
+      "Keeps one more diagonal above the main one",
+      "Removes the main diagonal",
+      "Shifts every value down one row",
+      "Keeps only the main diagonal"
+    ]
+    answer: 0
+    explain: "The condition is $j \\le i + 1$, so the diagonal just above the main one survives too. `diagonal=-1` would remove the main diagonal."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.ones(2, 3, 3)
+      out = torch.tril(x)
+      ```
+      Answer as a comma-separated shape, e.g. `3, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 3], init: ones}
+      params: {diagonal: 0}
+    answer: [2, 3, 3]
+    explain: "`tril` never changes the shape; it applies the triangle to each of the 2 matrices in the batch."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = torch.arange(16.).reshape(4, 4)
+      out = torch.tril(x, diagonal=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+      params: {diagonal: 1}
+    index: [1, 2]
+    answer: 6
+    explain: "Keep when $j \\le i + 1$: $2 \\le 1 + 1$ ✓, so the value $x[1, 2] = 6$ survives."
+  - type: code
+    prompt: "Which line builds a **causal** (lower-triangular) boolean mask of size n × n?"
+    choices:
+      - "`torch.triu(torch.ones(n, n)).bool()`"
+      - "`torch.tril(torch.ones(n, n)).bool()`"
+      - "`torch.eye(n).bool()`"
+      - "`torch.tril(torch.zeros(n, n)).bool()`"
+    answer: 1
+    explain: "Position i may attend to j ≤ i: that's the lower triangle of ones. `triu` is the opposite, `eye` allows only j = i, and zeros give an all-False mask."

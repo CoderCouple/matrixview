@@ -1,0 +1,100 @@
+op: log
+summary: Applies the natural logarithm $\ln x$ to every element — defined for positive values, with ln(1) = 0.
+intuition: |
+  `log` is the inverse of `exp`: it asks "e to what power gives this number?". It squeezes large numbers
+  together (`ln(1000) ≈ 6.9`) and stretches small ones apart, turns products into sums
+  ($\ln ab = \ln a + \ln b$), and crosses zero exactly at x = 1.
+
+  Inputs must be positive: `log(0)` is `-inf` and the log of a negative number is `nan`.
+formula: |
+  $$\text{out}[i, j] = \ln x[i, j], \qquad x > 0$$
+shape_rule: |
+  **Same shape** as the input.
+
+  Example: `log` of a `(2, 3)` tensor is `(2, 3)`.
+worked: |
+  With `x = [[0.5, 1, 2], [4, 8, 16]]`:
+
+  - The shape stays `(2, 3)`.
+  - **out[0, 1]** = $\ln 1 = 0$
+  - **out[0, 0]** = $\ln 0.5 \approx -0.693$ — values between 0 and 1 give negatives.
+  - **out[1, 0]** = $\ln 4 \approx 1.386$, and each doubling adds the same $\ln 2 \approx 0.693$.
+
+  The full result is ≈ `[[-0.693, 0, 0.693], [1.386, 2.079, 2.773]]`.
+pitfalls:
+  - "`log(0) = -inf` and `log(negative) = nan` — clamp or add a small epsilon first."
+  - "`torch.log` is the **natural** log (base e); use `log2` / `log10` for other bases."
+  - "Numbers between 0 and 1 give negative logs; only x = 1 gives 0."
+related: [exp, softmax, sqrt]
+example:
+  note: Positive inputs; each doubling adds the same amount (ln 2).
+  inputs:
+    x: {shape: [2, 3], values: [[0.5, 1, 2], [4, 8, 16]]}
+presets:
+  - label: Powers of e
+    note: ln(e^k) = k.
+    inputs:
+      x: {shape: [3], values: [1, 2.718282, 7.389056]}
+  - label: Below and above 1
+    note: The sign flips at 1.
+    inputs:
+      x: {shape: [4], values: [0.25, 0.5, 2, 4]}
+  - label: Zero and negative
+    note: log(0) = −inf, log(−1) = nan.
+    inputs:
+      x: {shape: [3], values: [0, -1, 1]}
+challenges:
+  - prompt: Produce exactly `[0, 0]`.
+    hint: "Where does ln cross zero?"
+    goal: {values: [0, 0]}
+    solution:
+      inputs:
+        x: {shape: [2], init: ones}
+  - prompt: Make an output of shape **(3, 3)** with only finite values.
+    hint: "Positive inputs of shape (3, 3)."
+    goal: {shape: [3, 3]}
+    solution:
+      inputs:
+        x: {shape: [3, 3], init: ones}
+quiz:
+  - type: mcq
+    prompt: "What is `torch.log(torch.tensor([0.]))`?"
+    choices: ["0", "`-inf`", "`nan`", "An error"]
+    answer: 1
+    explain: "ln x → −∞ as x → 0⁺, and PyTorch returns `-inf` without an error."
+  - type: mcq
+    prompt: "For which inputs is `torch.log(x)` negative?"
+    choices: ["x < 0", "0 < x < 1", "x > 1", "Never"]
+    answer: 1
+    explain: "ln x < 0 exactly when 0 < x < 1; negative x gives `nan`, not a negative number."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.ones(2, 4)
+      out = torch.log(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 4], init: ones}
+    answer: [2, 4]
+    explain: "Elementwise — the shape is unchanged (and every value is ln 1 = 0)."
+  - type: value
+    prompt: |
+      What is `out[2]` (to 3 decimals)?
+      ```python
+      x = torch.tensor([1., 2., 4.])
+      out = torch.log(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3], values: [1, 2, 4]}
+    index: [2]
+    answer: 1.386
+    explain: "$\\ln 4 = 2 \\ln 2 \\approx 1.386$."
+  - type: code
+    prompt: "`p` contains probabilities, some exactly 0. Which line avoids `-inf` in the log?"
+    choices: ["`torch.log(p)`", "`torch.log(p + 1e-8)`", "`torch.log(p) + 1e-8`", "`torch.exp(p)`"]
+    answer: 1
+    explain: "Add the epsilon **inside** the log so the argument is never 0. Adding it outside doesn't help — `-inf + 1e-8` is still `-inf`."

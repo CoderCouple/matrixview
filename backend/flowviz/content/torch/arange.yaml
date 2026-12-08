@@ -1,0 +1,100 @@
+op: arange
+summary: Creates a 1-D tensor of evenly spaced values from `start` up to — but not including — `end`, stepping by `step`.
+intuition: |
+  `arange` is PyTorch's version of Python's `range`: start somewhere, keep adding `step`, and stop **before**
+  you reach `end`. The result is always a single row of numbers — a vector.
+
+  Because `end` is excluded, `torch.arange(0, 10)` gives exactly 10 values (`0 … 9`), which makes it the
+  standard way to build index vectors and simple test inputs.
+formula: |
+  $$\text{out}[i] = \text{start} + i \cdot \text{step}, \qquad 0 \le i < \left\lceil \frac{\text{end} - \text{start}}{\text{step}} \right\rceil$$
+shape_rule: |
+  The output is always **1-D** with
+  $$n = \left\lceil \frac{\text{end} - \text{start}}{\text{step}} \right\rceil$$
+  elements, so the shape is `(n,)`.
+
+  Example: `arange(2, 11, 3)` → $\lceil 9/3 \rceil = 3$ values `[2, 5, 8]`, shape `(3,)`.
+  `arange(0, 10, 1)` → 10 values, shape `(10,)`.
+worked: |
+  With `start = 0, end = 10, step = 2`:
+
+  - $n = \lceil (10 - 0) / 2 \rceil = 5$ values, so the shape is `(5,)`.
+  - **out[3]** = $0 + 3 \cdot 2 = 6$
+  - **out[4]** = $0 + 4 \cdot 2 = 8$ — the next value would be 10, which equals `end`, so it is **not** included.
+
+  The full result is `[0, 2, 4, 6, 8]`.
+pitfalls:
+  - "`end` is **exclusive**: `arange(0, 10, 2)` stops at 8, never 10."
+  - "Integer arguments give an **int64** tensor; write `arange(5.)` (or pass `dtype=torch.float32`) when you need floats."
+  - "With a fractional `step` like 0.1, floating-point rounding can add or drop the last element — use `linspace` when you need an exact count."
+  - "`arange` always returns 1-D; chain `.reshape(...)` to get a matrix."
+related: [linspace, reshape, eye]
+example:
+  note: Count from 0 up to 10 in steps of 2 — 10 itself is excluded.
+  params: {start: 0, end: 10, step: 2}
+presets:
+  - label: Default 0 … 9
+    note: Ten values, because the end (10) is excluded.
+    params: {start: 0, end: 10, step: 1}
+  - label: Start at 2, step 3
+    note: 2, 5, 8 — the next value, 11, would pass the end.
+    params: {start: 2, end: 11, step: 3}
+  - label: Negative range
+    note: Steps can start below zero.
+    params: {start: -4, end: 5, step: 2}
+  - label: Counting down
+    note: A negative step walks downwards; end is still excluded.
+    params: {start: 5, end: 0, step: -1}
+challenges:
+  - prompt: Produce exactly the values `[3, 6, 9, 12]`.
+    hint: "Start at 3, step by 3, and choose an `end` just past 12 (it is excluded)."
+    goal: {values: [3, 6, 9, 12]}
+    solution:
+      params: {start: 3, end: 13, step: 3}
+  - prompt: Make an output of shape **(7,)** that starts at 0.
+    hint: "With step 1 you need `end = 7`; with step 2 you need `end` between 13 and 14."
+    goal: {shape: [7]}
+    solution:
+      params: {start: 0, end: 7, step: 1}
+quiz:
+  - type: mcq
+    prompt: "What does `torch.arange(0, 10, 2)` return?"
+    choices: ["`[0, 2, 4, 6, 8, 10]`", "`[0, 2, 4, 6, 8]`", "`[2, 4, 6, 8, 10]`", "`[0, 1, 2, 3, 4]`"]
+    answer: 1
+    explain: "`end` is exclusive, so the last value is 8; the next value, 10, equals `end` and is left out."
+  - type: mcq
+    prompt: "What is the dtype of `torch.arange(5)`?"
+    choices: ["`torch.float32`", "`torch.int64`", "`torch.int32`", "`torch.float64`"]
+    answer: 1
+    explain: "All-integer arguments give an `int64` tensor. Use `torch.arange(5.)` or `dtype=torch.float32` for floats."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      out = torch.arange(2, 11, 3)
+      ```
+      Answer as a comma-separated shape, e.g. `4`.
+    setup:
+      params: {start: 2, end: 11, step: 3}
+    answer: [3]
+    explain: "$\\lceil (11 - 2) / 3 \\rceil = 3$ values: `[2, 5, 8]`. The output is always 1-D, so the shape is `(3,)`."
+  - type: value
+    prompt: |
+      What is `out[4]`?
+      ```python
+      out = torch.arange(-4, 5, 2)
+      ```
+    setup:
+      params: {start: -4, end: 5, step: 2}
+    index: [4]
+    answer: 4
+    explain: "$\\text{out}[4] = -4 + 4 \\cdot 2 = 4$. The full result is `[-4, -2, 0, 2, 4]`."
+  - type: code
+    prompt: "You need the **floats** `0.0, 0.5, 1.0, 1.5`. Which line gives exactly that?"
+    choices:
+      - "`torch.arange(0, 2, 0.5)`"
+      - "`torch.arange(0, 1.5, 0.5)`"
+      - "`torch.arange(4) / 2`"
+      - "Both the first and the third"
+    answer: 3
+    explain: "`arange(0, 2, 0.5)` stops before 2 → `[0, 0.5, 1, 1.5]`; `arange(4) / 2` divides `[0, 1, 2, 3]` → the same values as floats. `arange(0, 1.5, 0.5)` excludes 1.5."

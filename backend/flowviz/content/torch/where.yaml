@@ -1,0 +1,121 @@
+op: where
+summary: Picks each element from `x` where the condition is True and from `y` where it is False — an elementwise if/else.
+intuition: |
+  `torch.where(cond, x, y)` walks over the cells together: if `cond` is True at a position it takes `x`'s
+  value there, otherwise `y`'s. It is a vectorised `if/else` — no loops, and all three inputs broadcast, so
+  `y` can be a single fallback value.
+
+  Typical uses: replacing bad values (`where(x > 0, x, 0)`), merging two predictions with a mask, or
+  implementing piecewise functions.
+formula: |
+  $$\text{out}[i, j] = \begin{cases} x[i, j] & \text{if } \text{cond}[i, j] \\ y[i, j] & \text{otherwise} \end{cases}$$
+shape_rule: |
+  `cond`, `x` and `y` **broadcast together** (aligned from the right, sizes equal or 1); the output has the
+  combined shape.
+
+  Example: `cond (2, 4)`, `x (2, 4)`, `y (4,)` → `(2, 4)` — `y`'s row is reused as the fallback in every row.
+worked: |
+  With `cond = [[T, F, T, F], [F, T, F, T]]`, `x = [[1, 2, 3, 4], [5, 6, 7, 8]]` and `y = [-1, -2, -3, -4]`:
+
+  - The three shapes broadcast to `(2, 4)`.
+  - **out[0, 0]**: cond is True → take $x[0, 0] = 1$.
+  - **out[0, 1]**: cond is False → take $y[1] = -2$.
+
+  The full result is `[[1, -2, 3, -4], [-1, 6, -3, 8]]`.
+pitfalls:
+  - "Both branches are always computed — `where(x > 0, log(x), 0)` still evaluates `log` of negatives (harmless here, but gradients can become `nan`)."
+  - "`cond` must be boolean; a float mask needs `mask > 0` first."
+  - "The single-argument form `torch.where(cond)` returns **indices**, not values."
+related: [masked_fill, gt, clamp]
+example:
+  note: True cells take x, False cells take the y fallback (broadcast as a row).
+  inputs:
+    cond: {shape: [2, 4], values: [[true, false, true, false], [false, true, false, true]]}
+    x: {shape: [2, 4], values: [[1, 2, 3, 4], [5, 6, 7, 8]]}
+    y: {shape: [4], values: [-1, -2, -3, -4]}
+presets:
+  - label: Scalar-like fallback
+    note: y of shape (1,) is used wherever cond is False.
+    inputs:
+      cond: {shape: [2, 3], values: [[true, false, true], [false, false, true]]}
+      x: {shape: [2, 3], init: arange}
+      y: {shape: [1], init: zeros}
+  - label: All True
+    note: The result is just x.
+    inputs:
+      cond: {shape: [2, 2], values: [[true, true], [true, true]]}
+      x: {shape: [2, 2], init: arange}
+      y: {shape: [2, 2], init: zeros}
+  - label: Per-row condition (2, 1)
+    note: One decision per row, broadcast across the columns.
+    inputs:
+      cond: {shape: [2, 1], values: [[true], [false]]}
+      x: {shape: [2, 3], init: arange}
+      y: {shape: [2, 3], init: ones}
+challenges:
+  - prompt: Produce `[0, 1, 0, 3]` from `x = arange(4)` by replacing the even **positions** with 0.
+    hint: "cond is True at positions 1 and 3; y is all zeros."
+    goal: {values: [0, 1, 0, 3]}
+    solution:
+      inputs:
+        cond: {shape: [4], values: [false, true, false, true]}
+        x: {shape: [4], init: arange}
+        y: {shape: [4], init: zeros}
+  - prompt: Make the output shape **(3, 4)** with `cond` of shape (3, 1).
+    hint: "x or y must supply the 4 columns."
+    goal: {shape: [3, 4]}
+    solution:
+      inputs:
+        cond: {shape: [3, 1], values: [[true], [false], [true]]}
+        x: {shape: [3, 4], init: arange}
+        y: {shape: [4], init: zeros}
+quiz:
+  - type: mcq
+    prompt: "In `torch.where(c, a, b)`, where does a cell come from when `c` is False?"
+    choices: ["`a`", "`b`", "It becomes 0", "It becomes `nan`"]
+    answer: 1
+    explain: "True picks the second argument, False picks the third."
+  - type: mcq
+    prompt: "Which line replaces every negative value of `x` with 0?"
+    choices: ["`torch.where(x > 0, 0, x)`", "`torch.where(x < 0, 0., x)`", "`torch.where(x < 0, x, 0.)`", "`torch.where(x)`"]
+    answer: 1
+    explain: "Where the condition (negative) holds take 0, otherwise keep x. The others swap the branches or use the index-returning one-argument form."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      cond = torch.ones(3, 1, dtype=torch.bool)
+      x = torch.ones(4)
+      y = torch.zeros(1)
+      out = torch.where(cond, x, y)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        cond: {shape: [3, 1], values: [[true], [true], [true]]}
+        x: {shape: [4], init: ones}
+        y: {shape: [1], init: zeros}
+    answer: [3, 4]
+    explain: "All three broadcast together: `(3, 1)`, `(4,)`, `(1,)` → `(3, 4)`."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      cond = torch.tensor([[True, False, True], [False, True, False]])
+      x = torch.arange(6.).reshape(2, 3)    # [[0, 1, 2], [3, 4, 5]]
+      y = torch.tensor([10., 20., 30.])
+      out = torch.where(cond, x, y)
+      ```
+    setup:
+      inputs:
+        cond: {shape: [2, 3], values: [[true, false, true], [false, true, false]]}
+        x: {shape: [2, 3], init: arange}
+        y: {shape: [3], values: [10, 20, 30]}
+    index: [1, 2]
+    answer: 30
+    explain: "cond[1, 2] is False, so the value comes from y, broadcast per column: $y[2] = 30$."
+  - type: code
+    prompt: "Which line gives the **positions** where `x > 0` (not the values)?"
+    choices: ["`torch.where(x > 0, x, 0)`", "`torch.where(x > 0)`", "`x[x > 0]`", "`torch.where(x, x > 0, 0)`"]
+    answer: 1
+    explain: "With one argument, `torch.where(cond)` returns a tuple of index tensors (like `nonzero`). `x[x > 0]` returns the values themselves."

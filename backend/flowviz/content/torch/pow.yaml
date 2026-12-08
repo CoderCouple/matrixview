@@ -1,0 +1,110 @@
+op: pow
+summary: Raises every element to the given exponent — squares, cubes, square roots and more, element by element.
+intuition: |
+  `torch.pow(x, p)` (or `x ** p`) applies the same power to each value independently. Squaring
+  (`p = 2`) turns negatives positive and makes big values much bigger — the heart of squared errors and
+  variances. Fractional exponents undo it: `p = 0.5` is a square root.
+
+  Negative exponents give reciprocals (`x ** -1 = 1 / x`); a negative base with a fractional exponent has
+  no real answer, so you get `nan`.
+formula: |
+  $$\text{out}[i, j] = x[i, j]^{\,p}$$
+shape_rule: |
+  **Same shape** as the input — it is a pure elementwise function. (With a tensor exponent, the two shapes
+  broadcast like any binary op.)
+
+  Example: `pow` of a `(2, 3)` tensor is `(2, 3)`.
+worked: |
+  With `x = [[-2, -1, 0], [1, 2, 3]]` and `exponent = 2`:
+
+  - The shape stays `(2, 3)`.
+  - **out[0, 0]** = $(-2)^2 = 4$ — squaring removes the sign.
+  - **out[1, 2]** = $3^2 = 9$
+
+  The full result is `[[4, 1, 0], [1, 4, 9]]`.
+pitfalls:
+  - "Squaring loses the sign: `(-2) ** 2 = 4` — you can't recover x from x² alone."
+  - "Negative bases with fractional exponents give `nan`: `(-4) ** 0.5`."
+  - "`x ** -1` at `x = 0` gives `inf`."
+  - "`x ** 2` is elementwise; the matrix square is `x @ x`."
+related: [sqrt, exp, mul, norm]
+example:
+  note: Square every value — negatives become positive and the parabola shape appears.
+  inputs:
+    x: {shape: [2, 3], values: [[-2, -1, 0], [1, 2, 3]]}
+  params: {exponent: 2.0}
+presets:
+  - label: Square root (p = 0.5)
+    note: The inverse of squaring for non-negative values.
+    inputs:
+      x: {shape: [2, 3], values: [[0, 1, 4], [9, 16, 25]]}
+    params: {exponent: 0.5}
+  - label: Cube (p = 3)
+    note: Odd powers keep the sign.
+    inputs:
+      x: {shape: [2, 3], values: [[-2, -1, 0], [1, 2, 3]]}
+    params: {exponent: 3.0}
+  - label: Reciprocal (p = −1)
+    note: x ** −1 = 1 / x.
+    inputs:
+      x: {shape: [4], values: [1, 2, 4, 5]}
+    params: {exponent: -1.0}
+challenges:
+  - prompt: Turn `[1, 4, 9, 16]` into `[1, 2, 3, 4]`.
+    hint: "Which exponent undoes squaring?"
+    goal: {values: [1, 2, 3, 4]}
+    solution:
+      inputs:
+        x: {shape: [4], values: [1, 4, 9, 16]}
+      params: {exponent: 0.5}
+  - prompt: Produce `[1, 8, 27]` from `[1, 2, 3]`.
+    hint: "Cube it."
+    goal: {values: [1, 8, 27]}
+    solution:
+      inputs:
+        x: {shape: [3], values: [1, 2, 3]}
+      params: {exponent: 3.0}
+quiz:
+  - type: mcq
+    prompt: "What is `torch.tensor([-3.]) ** 2`?"
+    choices: ["`-9`", "`9`", "`-6`", "`nan`"]
+    answer: 1
+    explain: "Squaring a negative number gives a positive one: $(-3)^2 = 9$."
+  - type: mcq
+    prompt: "What is `torch.tensor([-4.]) ** 0.5`?"
+    choices: ["`2`", "`-2`", "`nan`", "An error"]
+    answer: 2
+    explain: "There is no real square root of a negative number, so the result is `nan` (no exception)."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(12.).reshape(3, 4)
+      out = torch.pow(x, 3)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {exponent: 3.0}
+    answer: [3, 4]
+    explain: "`pow` with a number exponent works on every element independently; the shape is unchanged."
+  - type: value
+    prompt: |
+      What is `out[1, 0]`?
+      ```python
+      x = torch.tensor([[1., 2.], [3., 4.]])
+      out = torch.pow(x, 2)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 2], values: [[1, 2], [3, 4]]}
+      params: {exponent: 2.0}
+    index: [1, 0]
+    answer: 9
+    explain: "$3^2 = 9$."
+  - type: code
+    prompt: "`a` is a (3, 3) matrix. Which line computes the **matrix** square $A \\cdot A$?"
+    choices: ["`a ** 2`", "`torch.pow(a, 2)`", "`a @ a`", "`a * 2`"]
+    answer: 2
+    explain: "`**` and `pow` square each element. The matrix product of `a` with itself is `a @ a`."

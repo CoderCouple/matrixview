@@ -1,0 +1,115 @@
+op: div
+summary: Divides one tensor by another element by element (true division, always float), broadcasting size-1 or missing dimensions.
+intuition: |
+  `x / y` pairs matching cells and divides. It is **true division**: even integer inputs give a float result
+  (`7 / 2 = 3.5`). With broadcasting you can normalise each row or column by its own number — e.g. divide
+  every row by its sum so the rows add up to 1.
+
+  Dividing by zero does not raise an error: it produces `inf` (or `nan` for `0 / 0`).
+formula: |
+  $$\text{out}[i, j] = \frac{x[i, j]}{y[i, j]}$$
+  With a row vector $y \in \mathbb{R}^{3}$ over $x \in \mathbb{R}^{2\times3}$: $\text{out}[i, j] = x[i, j] / y[j]$.
+shape_rule: |
+  Elementwise broadcasting: align from the right; sizes must match or be 1.
+
+  Example: `(2, 3) / (3,)` → `(2, 3)`, each column divided by its own value. `(2, 3) / (2, 1)` divides each row.
+worked: |
+  With `x = [[2, 6, 12], [4, 9, 8]]` and `y = [2, 3, 4]` (reused for each row):
+
+  - `(2, 3) / (3,)` → `(2, 3)`.
+  - **out[0, 2]** = $12 / 4 = 3$
+  - **out[1, 1]** = $9 / 3 = 3$
+
+  The full result is `[[1, 2, 3], [2, 3, 2]]`.
+pitfalls:
+  - "`/` is true division even for ints (`7 / 2 = 3.5`); use `//` or `torch.div(x, y, rounding_mode='floor')` for integer division."
+  - "Division by zero gives `inf` / `nan` silently — add a small epsilon when normalising."
+  - "To divide each **row** by its sum, keep the dim: `x / x.sum(dim=1, keepdim=True)`."
+  - "Order matters: `x / y` is not `y / x`."
+related: [mul, sub, softmax, mean]
+example:
+  note: Each column of a (2, 3) matrix divided by its own value — whole-number results.
+  inputs:
+    x: {shape: [2, 3], values: [[2, 6, 12], [4, 9, 8]]}
+    y: {shape: [3], values: [2, 3, 4]}
+presets:
+  - label: Same shapes
+    note: Each cell divided by its partner.
+    inputs:
+      x: {shape: [2, 3], values: [[6, 8, 9], [10, 12, 15]]}
+      y: {shape: [2, 3], values: [[3, 4, 3], [5, 6, 5]]}
+  - label: Per-row divisor (2, 1)
+    note: A column vector divides each whole row.
+    inputs:
+      x: {shape: [2, 3], values: [[2, 4, 6], [3, 6, 9]]}
+      y: {shape: [2, 1], values: [[2], [3]]}
+  - label: Divide by zero
+    note: 1/0 → inf and 0/0 → nan — no error.
+    inputs:
+      x: {shape: [3], values: [1, 0, 4]}
+      y: {shape: [3], values: [0, 0, 2]}
+challenges:
+  - prompt: Normalise the rows of `[[1, 3], [2, 2]]` so each row sums to 1 (result `[[0.25, 0.75], [0.5, 0.5]]`).
+    hint: "Divide by a (2, 1) column holding each row's sum."
+    goal: {values: [0.25, 0.75, 0.5, 0.5]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], values: [[1, 3], [2, 2]]}
+        y: {shape: [2, 1], values: [[4], [4]]}
+  - prompt: Make the output shape **(3, 4)** with `x` of shape (3, 1).
+    hint: "`y` needs size 4 in the last position."
+    goal: {shape: [3, 4]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: ones}
+        y: {shape: [4], values: [1, 2, 4, 8]}
+quiz:
+  - type: mcq
+    prompt: "What is `torch.tensor([7]) / torch.tensor([2])`?"
+    choices: ["`tensor([3])`", "`tensor([3.5000])`", "`tensor([4])`", "An error"]
+    answer: 1
+    explain: "`/` is true division and returns float even for integer inputs. Floor division is `//`."
+  - type: mcq
+    prompt: "What does `torch.tensor([1., 0.]) / torch.tensor([0., 0.])` give?"
+    choices: ["An error", "`[inf, nan]`", "`[0, 0]`", "`[inf, inf]`"]
+    answer: 1
+    explain: "Floating-point division by zero is not an error: 1/0 = inf, 0/0 = nan."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.ones(2, 3, 4)
+      y = torch.ones(3, 1)
+      out = x / y
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: ones}
+        y: {shape: [3, 1], init: ones}
+    answer: [2, 3, 4]
+    explain: "`(3, 1)` right-aligns with `(3, 4)`: 4 vs 1 → 4, 3 vs 3 → 3, and the leading 2 passes through."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = torch.tensor([[2., 4., 6.], [3., 6., 9.]])
+      y = torch.tensor([[2.], [3.]])   # (2, 1)
+      out = x / y
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[2, 4, 6], [3, 6, 9]]}
+        y: {shape: [2, 1], values: [[2], [3]]}
+    index: [1, 2]
+    answer: 3
+    explain: "Row 1 is divided by $y[1, 0] = 3$: $9 / 3 = 3$."
+  - type: code
+    prompt: "`x` is `(N, D)` and non-negative. Which line makes every **row** sum to 1?"
+    choices:
+      - "`x / x.sum()`"
+      - "`x / x.sum(dim=1, keepdim=True)`"
+      - "`x / x.sum(dim=0)`"
+      - "`x / x.sum(dim=1)`"
+    answer: 1
+    explain: "The row sums need shape `(N, 1)` to broadcast across the columns — that's `keepdim=True`. `x.sum()` normalises the whole tensor; `dim=0` normalises columns; `(N,)` lines up with the columns."

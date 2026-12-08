@@ -1,0 +1,107 @@
+op: gt
+summary: Compares every element with a threshold and returns a boolean tensor — True where the element is strictly greater.
+intuition: |
+  `x > other` (or `torch.gt`) asks one yes/no question per cell. The answer is a **boolean mask** of the
+  same shape — a step function that jumps from False to True right after the threshold. The threshold itself
+  is **not** greater than itself, so it maps to False.
+
+  Masks like this feed straight into `where`, `masked_fill` and boolean indexing (`x[x > 0]`).
+formula: |
+  $$\text{out}[i, j] = \begin{cases} \text{True} & \text{if } x[i, j] > \text{other} \\ \text{False} & \text{otherwise} \end{cases}$$
+shape_rule: |
+  **Same shape** as the input (with a tensor `other`, the two broadcast), but the dtype is **bool**.
+
+  Example: `gt` of a `(2, 4)` float tensor is a `(2, 4)` bool tensor.
+worked: |
+  With `x = [[-2, -1, 0, 1], [2, 3, -3, 4]]` and `other = 0`:
+
+  - The output is a `(2, 4)` boolean tensor.
+  - **out[0, 2]**: is $0 > 0$? No → False (equal is not greater).
+  - **out[0, 3]**: is $1 > 0$? Yes → True.
+
+  The full result is `[[F, F, F, T], [T, T, F, T]]`.
+pitfalls:
+  - "`>` is **strict**: the threshold itself gives False; use `ge` / `>=` to include it."
+  - "The result is bool — call `.float()` before averaging it (`(x > 0).float().mean()` = fraction positive)."
+  - "Comparing floats with `==` is fragile; prefer `torch.isclose`."
+related: [where, masked_fill, clamp]
+example:
+  note: Which values are strictly above 0? The threshold itself counts as False.
+  inputs:
+    x: {shape: [2, 4], values: [[-2, -1, 0, 1], [2, 3, -3, 4]]}
+  params: {other: 0.0}
+presets:
+  - label: Above 5
+    note: The default threshold on 0…11.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {other: 5.0}
+  - label: Threshold between values
+    note: 2.5 splits 0…5 into three and three.
+    inputs:
+      x: {shape: [6], init: arange}
+    params: {other: 2.5}
+  - label: Nothing passes
+    note: A very high threshold gives all False.
+    inputs:
+      x: {shape: [4], init: arange}
+    params: {other: 100.0}
+challenges:
+  - prompt: On `x = arange(6)`, make exactly the last **two** values True.
+    hint: "Pick a threshold so that only 4 and 5 are strictly greater."
+    goal: {values: [false, false, false, false, true, true]}
+    solution:
+      inputs:
+        x: {shape: [6], init: arange}
+      params: {other: 3.0}
+  - prompt: Make an output of shape **(2, 5)**.
+    hint: "Same shape as the input."
+    goal: {shape: [2, 5]}
+    solution:
+      inputs:
+        x: {shape: [2, 5], init: arange}
+      params: {other: 0.0}
+quiz:
+  - type: mcq
+    prompt: "What is `torch.tensor([3.]) > 3`?"
+    choices: ["`tensor([True])`", "`tensor([False])`", "`tensor([1.])`", "An error"]
+    answer: 1
+    explain: "`>` is strict: 3 is not greater than 3. Use `>=` to include equality."
+  - type: mcq
+    prompt: "What is the dtype of `x > 0` for a float32 `x`?"
+    choices: ["`torch.float32`", "`torch.bool`", "`torch.int64`", "`torch.uint8`"]
+    answer: 1
+    explain: "Comparisons return boolean masks of the same shape."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(12.).reshape(3, 4)
+      out = torch.gt(x, 5)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {other: 5.0}
+    answer: [3, 4]
+    explain: "One True/False per input value — same shape `(3, 4)`, dtype bool."
+  - type: value
+    prompt: |
+      Is `out[1, 2]` True or False? Answer **1** for True, **0** for False.
+      ```python
+      x = torch.arange(12.).reshape(3, 4)   # row 1 = [4, 5, 6, 7]
+      out = torch.gt(x, 5)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {other: 5.0}
+    index: [1, 2]
+    answer: 1
+    explain: "$x[1, 2] = 6 > 5$, so it is True."
+  - type: code
+    prompt: "Which line gives the **fraction** of positive values in `x`?"
+    choices: ["`(x > 0).sum()`", "`(x > 0).float().mean()`", "`(x > 0).mean()`", "`x[x > 0].mean()`"]
+    answer: 1
+    explain: "Turn the mask into 0/1 floats and average it. `.sum()` gives a count, `.mean()` on a bool tensor raises an error, and the last line averages the positive values themselves."

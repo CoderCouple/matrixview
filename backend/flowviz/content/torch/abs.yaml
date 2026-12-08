@@ -1,0 +1,102 @@
+op: abs
+summary: Replaces every element with its absolute value — its distance from zero, always ≥ 0.
+intuition: |
+  `abs` throws away the sign: negatives flip to positive and everything else is unchanged. On a graph it is
+  a **V** with its point at 0. It measures "how far from zero" regardless of direction — the building block
+  of L1 losses and of comparing values by size.
+formula: |
+  $$\text{out}[i, j] = |x[i, j]| = \begin{cases} x[i, j] & x \ge 0 \\ -x[i, j] & x < 0 \end{cases}$$
+shape_rule: |
+  **Same shape** as the input.
+
+  Example: `abs` of a `(2, 4)` tensor is `(2, 4)`.
+worked: |
+  With `x = [[-3, -1, 0, 2], [-2, 4, -5, 1]]`:
+
+  - The shape stays `(2, 4)`.
+  - **out[0, 0]** = $|-3| = 3$ — the sign is dropped.
+  - **out[0, 3]** = $|2| = 2$ — positives are unchanged.
+
+  The full result is `[[3, 1, 0, 2], [2, 4, 5, 1]]`.
+pitfalls:
+  - "`abs` loses the sign for good — keep `torch.sign(x)` if you need it back."
+  - "For the most negative int (e.g. −128 in int8) `abs` overflows back to itself."
+  - "The gradient at exactly 0 is 0 in PyTorch (abs isn't differentiable there)."
+related: [sqrt, clamp, relu, pow]
+example:
+  note: Negatives flip to positive, positives stay — the V-shaped function.
+  inputs:
+    x: {shape: [2, 4], values: [[-3, -1, 0, 2], [-2, 4, -5, 1]]}
+presets:
+  - label: All negative
+    note: Every value flips sign.
+    inputs:
+      x: {shape: [4], values: [-1, -2, -3, -4]}
+  - label: All positive
+    note: Nothing changes.
+    inputs:
+      x: {shape: [4], values: [1, 2, 3, 4]}
+  - label: Decimals around 0
+    note: Distance from zero, whatever the direction.
+    inputs:
+      x: {shape: [4], values: [-0.5, -0.1, 0.1, 0.5]}
+challenges:
+  - prompt: Produce exactly `[3, 3, 3]` from an input that contains at least one negative number.
+    hint: "Mix 3 and −3."
+    goal: {values: [3, 3, 3]}
+    solution:
+      inputs:
+        x: {shape: [3], values: [-3, 3, -3]}
+  - prompt: Make an output of shape **(2, 3)**.
+    hint: "Same shape as the input."
+    goal: {shape: [2, 3]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+quiz:
+  - type: mcq
+    prompt: "What is `torch.abs(torch.tensor([-2.5, 2.5]))`?"
+    choices: ["`[-2.5, 2.5]`", "`[2.5, 2.5]`", "`[2.5, -2.5]`", "`[0, 5]`"]
+    answer: 1
+    explain: "Both values are 2.5 away from zero."
+  - type: mcq
+    prompt: "Which expression equals `torch.abs(x)` for every real x?"
+    choices: ["`x ** 2`", "`torch.sqrt(x ** 2)`", "`torch.relu(x)`", "`-x`"]
+    answer: 1
+    explain: "$\\sqrt{x^2} = |x|$. `relu` zeroes negatives instead of flipping them."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.ones(5, 1)
+      out = torch.abs(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [5, 1], init: ones}
+    answer: [5, 1]
+    explain: "Elementwise — the shape is unchanged."
+  - type: value
+    prompt: |
+      What is `out[0, 2]`?
+      ```python
+      x = torch.tensor([[-3., -1., -7.], [2., 0., 5.]])
+      out = torch.abs(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[-3, -1, -7], [2, 0, 5]]}
+    index: [0, 2]
+    answer: 7
+    explain: "$|-7| = 7$."
+  - type: code
+    prompt: "Which line computes the mean absolute error between `pred` and `target`?"
+    choices: [
+      "`(pred - target).mean()`",
+      "`torch.abs(pred - target).mean()`",
+      "`torch.abs(pred.mean() - target.mean())`",
+      "`((pred - target) ** 2).mean()`"
+    ]
+    answer: 1
+    explain: "Take each error's size first, then average. Averaging signed errors lets them cancel; the last line is the mean **squared** error."

@@ -1,0 +1,114 @@
+op: triu
+summary: Keeps the upper triangle of a matrix — the diagonal and everything above it (shifted by `diagonal`) — and sets the rest to 0.
+intuition: |
+  `triu` ("triangle, upper") is the mirror image of `tril`: draw the main diagonal and keep every cell **on
+  or above** it, zeroing everything below. `diagonal` slides the line: positive values cut deeper into the
+  top-right (keeping less), negative values let more cells survive.
+
+  Upper triangles appear in look-ahead masks (`triu(..., diagonal=1)` marks the "future" positions to
+  hide), in pairwise-distance tables where each pair is counted once, and in triangular solvers.
+formula: |
+  $$\text{out}[i, j] = \begin{cases} x[i, j] & \text{if } j \ge i + d \\ 0 & \text{otherwise} \end{cases} \qquad d = \text{diagonal}$$
+shape_rule: |
+  **Same shape** as the input; it acts on the last two dimensions (batches get the triangle per matrix).
+
+  Example: `triu` of a `(4, 4)` matrix stays `(4, 4)`; with `diagonal = 1` only $3 + 2 + 1 = 6$ cells survive.
+worked: |
+  With `x = arange(16).reshape(4, 4)` and `diagonal = 1` (strictly above the diagonal):
+
+  - The shape stays `(4, 4)`.
+  - **out[0, 1]**: is $1 \ge 0 + 1$? Yes → keep $x[0, 1] = 1$.
+  - **out[2, 2]**: is $2 \ge 3$? No → 0. The main diagonal is removed.
+
+  The full result is `[[0, 1, 2, 3], [0, 0, 6, 7], [0, 0, 0, 11], [0, 0, 0, 0]]`.
+pitfalls:
+  - "`triu` keeps the **upper** triangle; with `diagonal=1` it excludes the diagonal — the usual look-ahead mask."
+  - "Positive `diagonal` keeps **less** for `triu` (the opposite feeling from `tril`)."
+  - "The shape never changes; cells are zeroed, not removed."
+  - "`triu(x) + tril(x, -1)` rebuilds `x` exactly — handy to check your offsets."
+related: [tril, eye, masked_fill]
+example:
+  note: A 4 × 4 matrix with diagonal = 1 — strictly above the diagonal, the look-ahead pattern.
+  inputs:
+    x: {shape: [4, 4], init: arange}
+  params: {diagonal: 1}
+presets:
+  - label: Main diagonal (d = 0)
+    note: The diagonal and everything above survive.
+    params: {diagonal: 0}
+  - label: One below (d = −1)
+    note: The line moves down-left — one more diagonal survives.
+    params: {diagonal: -1}
+  - label: Look-ahead mask
+    note: Ones strictly above the diagonal mark the future positions.
+    inputs:
+      x: {shape: [4, 4], init: ones}
+    params: {diagonal: 1}
+challenges:
+  - prompt: On a 4 × 4 matrix of ones, keep only the **6** cells strictly above the diagonal.
+    hint: "Exclude the diagonal with diagonal = 1."
+    goal: {values: [0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [4, 4], init: ones}
+      params: {diagonal: 1}
+  - prompt: On a 4 × 4 `arange` input, keep only the top-right corner value (3).
+    hint: "Only out[0, 3] satisfies j ≥ i + 3."
+    goal: {values: [0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+      params: {diagonal: 3}
+quiz:
+  - type: mcq
+    prompt: "How many cells keep their value in `torch.triu(x, diagonal=1)` for a (4, 4) `x`?"
+    choices: ["4", "6", "10", "16"]
+    answer: 1
+    explain: "Strictly above the diagonal: $3 + 2 + 1 + 0 = 6$ cells."
+  - type: mcq
+    prompt: "Which pair rebuilds `x` exactly when added together?"
+    choices: [
+      "`triu(x) + tril(x)`",
+      "`triu(x) + tril(x, diagonal=-1)`",
+      "`triu(x, 1) + tril(x, 1)`",
+      "`triu(x, -1) + tril(x, -1)`"
+    ]
+    answer: 1
+    explain: "`triu(x)` has the diagonal and above, `tril(x, -1)` strictly below — together every cell exactly once. `triu(x) + tril(x)` counts the diagonal twice."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.ones(3, 5)
+      out = torch.triu(x)
+      ```
+      Answer as a comma-separated shape, e.g. `3, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 5], init: ones}
+      params: {diagonal: 0}
+    answer: [3, 5]
+    explain: "`triu` keeps the shape — rectangles included."
+  - type: value
+    prompt: |
+      What is `out[2, 1]`?
+      ```python
+      x = torch.arange(16.).reshape(4, 4)
+      out = torch.triu(x, diagonal=-1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+      params: {diagonal: -1}
+    index: [2, 1]
+    answer: 9
+    explain: "Keep when $j \\ge i + d$: $1 \\ge 2 - 1 = 1$ ✓, so $x[2, 1] = 9$ survives."
+  - type: code
+    prompt: "Which line marks the **future** positions (j > i) that a decoder must not attend to?"
+    choices:
+      - "`torch.triu(torch.ones(n, n), diagonal=1).bool()`"
+      - "`torch.tril(torch.ones(n, n)).bool()`"
+      - "`torch.triu(torch.ones(n, n)).bool()`"
+      - "`torch.eye(n).bool()`"
+    answer: 0
+    explain: "j > i means strictly above the diagonal: `triu(..., diagonal=1)`. Without the offset the diagonal (j = i, the token itself) would be masked too."

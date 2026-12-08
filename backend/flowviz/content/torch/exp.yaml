@@ -1,0 +1,100 @@
+op: exp
+summary: Applies the exponential function $e^x$ to every element — always positive, and fast-growing.
+intuition: |
+  `exp` turns any real number into a **positive** one: negative inputs become small positives
+  (`e^{-2} ≈ 0.135`), zero becomes exactly 1, and positive inputs grow very quickly (`e^3 ≈ 20.1`).
+
+  That "make everything positive, keep the order, exaggerate the big ones" behaviour is why `exp` is the
+  first step of softmax, and why it turns log-probabilities back into probabilities.
+formula: |
+  $$\text{out}[i, j] = e^{\,x[i, j]}$$
+shape_rule: |
+  **Same shape** as the input — one output per input value.
+
+  Example: `exp` of a `(2, 3)` tensor is `(2, 3)`.
+worked: |
+  With `x = [[-2, -1, 0], [1, 2, 3]]`:
+
+  - The shape stays `(2, 3)`.
+  - **out[0, 2]** = $e^0 = 1$
+  - **out[1, 0]** = $e^1 \approx 2.718$
+  - **out[0, 0]** = $e^{-2} \approx 0.135$ — negative in, small positive out.
+
+  The full result is ≈ `[[0.135, 0.368, 1.0], [2.718, 7.389, 20.086]]`.
+pitfalls:
+  - "`exp` overflows to `inf` around x ≈ 89 in float32 — subtract the max first (as softmax does)."
+  - "Its output is never negative or zero, even for very negative inputs (it underflows towards 0)."
+  - "`exp` and `log` are inverses only on positive numbers: `log(exp(x)) = x`, but `exp(log(x))` needs x > 0."
+related: [log, softmax, sigmoid, pow]
+example:
+  note: Negatives become small positives, 0 becomes 1, positives grow fast.
+  inputs:
+    x: {shape: [2, 3], values: [[-2, -1, 0], [1, 2, 3]]}
+presets:
+  - label: Around zero
+    note: e^0 = 1 is the pivot.
+    inputs:
+      x: {shape: [5], values: [-1, -0.5, 0, 0.5, 1]}
+  - label: Large values
+    note: Growth explodes quickly.
+    inputs:
+      x: {shape: [4], values: [2, 4, 6, 8]}
+  - label: Very negative
+    note: Squashed towards 0 but never reaching it.
+    inputs:
+      x: {shape: [3], values: [-5, -10, -20]}
+challenges:
+  - prompt: Produce exactly `[1, 1, 1]`.
+    hint: "Which input makes e^x equal to 1?"
+    goal: {values: [1, 1, 1]}
+    solution:
+      inputs:
+        x: {shape: [3], init: zeros}
+  - prompt: Make an output of shape **(4, 2)**.
+    hint: "The output shape equals the input shape."
+    goal: {shape: [4, 2]}
+    solution:
+      inputs:
+        x: {shape: [4, 2], init: arange}
+quiz:
+  - type: mcq
+    prompt: "What is `torch.exp(torch.tensor([0.]))`?"
+    choices: ["0", "1", "e", "undefined"]
+    answer: 1
+    explain: "$e^0 = 1$ — the pivot of the exponential."
+  - type: mcq
+    prompt: "Can `torch.exp(x)` ever be negative?"
+    choices: ["Yes, for negative x", "Only for x < −1", "No, never", "Only for integers"]
+    answer: 2
+    explain: "$e^x > 0$ for every real x; negative inputs give small positive outputs."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.zeros(3, 1, 2)
+      out = torch.exp(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 1, 2], init: zeros}
+    answer: [3, 1, 2]
+    explain: "Elementwise functions keep the shape exactly — size-1 dims included."
+  - type: value
+    prompt: |
+      What is `out[1]` (to 3 decimals)?
+      ```python
+      x = torch.tensor([0., 1., 2.])
+      out = torch.exp(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3], values: [0, 1, 2]}
+    index: [1]
+    answer: 2.718
+    explain: "$e^1 = e \\approx 2.718$."
+  - type: code
+    prompt: "`logp` holds log-probabilities. Which line turns them back into probabilities?"
+    choices: ["`torch.log(logp)`", "`torch.exp(logp)`", "`logp ** 2`", "`1 / logp`"]
+    answer: 1
+    explain: "`exp` undoes `log`: $e^{\\log p} = p$."

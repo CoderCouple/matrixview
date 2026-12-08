@@ -1,0 +1,99 @@
+op: sqrt
+summary: Takes the square root of every element — defined for values ≥ 0.
+intuition: |
+  `sqrt` answers "which non-negative number squared gives this?". It undoes squaring for non-negative
+  values, grows slowly (`sqrt(100) = 10`), and is the last step of every standard deviation and Euclidean
+  norm.
+
+  Negative inputs have no real square root, so they produce `nan`.
+formula: |
+  $$\text{out}[i, j] = \sqrt{x[i, j]}, \qquad x \ge 0$$
+shape_rule: |
+  **Same shape** as the input.
+
+  Example: `sqrt` of a `(2, 3)` tensor is `(2, 3)`.
+worked: |
+  With `x = [[0, 1, 4], [9, 16, 25]]`:
+
+  - The shape stays `(2, 3)`.
+  - **out[0, 2]** = $\sqrt{4} = 2$
+  - **out[1, 2]** = $\sqrt{25} = 5$
+
+  The full result is `[[0, 1, 2], [3, 4, 5]]`.
+pitfalls:
+  - "Negative inputs give `nan` — clamp to ≥ 0 if rounding can make values slightly negative."
+  - "The gradient of sqrt at 0 is infinite; add a tiny epsilon inside (`sqrt(x + 1e-8)`) in losses."
+  - "`sqrt(x ** 2)` is `abs(x)`, not `x`."
+related: [pow, abs, norm, std]
+example:
+  note: Perfect squares give whole-number roots.
+  inputs:
+    x: {shape: [2, 3], values: [[0, 1, 4], [9, 16, 25]]}
+presets:
+  - label: Non-squares
+    note: Roots of 2, 3, 5 are irrational.
+    inputs:
+      x: {shape: [3], values: [2, 3, 5]}
+  - label: Between 0 and 1
+    note: The root of a fraction is larger than the fraction.
+    inputs:
+      x: {shape: [3], values: [0.01, 0.25, 0.81]}
+  - label: Negative input
+    note: sqrt(−4) = nan.
+    inputs:
+      x: {shape: [2], values: [-4, 4]}
+challenges:
+  - prompt: Produce exactly `[1, 2, 3, 4]`.
+    hint: "Square those numbers to get the inputs."
+    goal: {values: [1, 2, 3, 4]}
+    solution:
+      inputs:
+        x: {shape: [4], values: [1, 4, 9, 16]}
+  - prompt: Make an output of shape **(2, 2)** equal to `[[10, 0], [1, 7]]`.
+    hint: "Each input is the square of the output."
+    goal: {values: [10, 0, 1, 7]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], values: [[100, 0], [1, 49]]}
+quiz:
+  - type: mcq
+    prompt: "What is `torch.sqrt(torch.tensor([-9.]))`?"
+    choices: ["`-3`", "`3`", "`nan`", "An error"]
+    answer: 2
+    explain: "There is no real square root of a negative number; PyTorch returns `nan`."
+  - type: mcq
+    prompt: "Which is always equal to `torch.sqrt(x ** 2)`?"
+    choices: ["`x`", "`abs(x)`", "`x ** 2`", "`-x`"]
+    answer: 1
+    explain: "Squaring drops the sign and sqrt returns the non-negative root: $\\sqrt{x^2} = |x|$."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(6.)
+      out = torch.sqrt(x)
+      ```
+      Answer as a comma-separated shape, e.g. `6`.
+    setup:
+      inputs:
+        x: {shape: [6], init: arange}
+    answer: [6]
+    explain: "Elementwise: a 1-D tensor of 6 values stays `(6,)`."
+  - type: value
+    prompt: |
+      What is `out[1, 1]`?
+      ```python
+      x = torch.tensor([[4., 9.], [16., 36.]])
+      out = torch.sqrt(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 2], values: [[4, 9], [16, 36]]}
+    index: [1, 1]
+    answer: 6
+    explain: "$\\sqrt{36} = 6$."
+  - type: code
+    prompt: "`v` is a 1-D vector. Which line computes its Euclidean length?"
+    choices: ["`torch.sqrt(v).sum()`", "`torch.sqrt((v ** 2).sum())`", "`(v ** 2).sqrt()`", "`torch.sqrt(v.sum()) ** 2`"]
+    answer: 1
+    explain: "Length = square root of the **sum** of squares: $\\sqrt{\\sum v_i^2}$. Summing square roots (or rooting before summing) gives something else."

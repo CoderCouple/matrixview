@@ -1,0 +1,95 @@
+op: eye
+summary: Creates an `n × n` identity matrix — ones on the main diagonal, zeros everywhere else.
+intuition: |
+  The identity matrix is the "1" of matrix multiplication: multiplying any matrix by it changes nothing,
+  $A \cdot I = A$. Its structure is as simple as it gets — cell `(i, j)` is 1 exactly when the row and
+  column numbers match.
+
+  You reach for `eye` to start from "no change" (e.g. initialising a transform), to build one-hot rows
+  (`eye(n)[labels]`), or to add a small value to a matrix's diagonal (`A + 0.1 * eye(n)`).
+formula: |
+  $$\text{out}[i, j] = \begin{cases} 1 & \text{if } i = j \\ 0 & \text{otherwise} \end{cases}$$
+shape_rule: |
+  `eye(n)` is always **square**: shape `(n, n)`, with $n^2$ values of which only $n$ are ones.
+
+  Example: `eye(4)` → shape `(4, 4)`, 16 values, 4 ones on the diagonal.
+worked: |
+  With `n = 4`:
+
+  - The shape is `(4, 4)` — 16 cells.
+  - **out[2, 2]** = 1, because the row and column are equal.
+  - **out[2, 3]** = 0, because $2 \ne 3$.
+
+  The full result has 1s at `(0,0), (1,1), (2,2), (3,3)` and 0 everywhere else.
+pitfalls:
+  - "`eye(n)` is float (`1.0`), not int — pass `dtype` if you need integers or booleans."
+  - "`torch.eye(3, 4)` makes a non-square (3, 4) matrix with ones on the leading diagonal only."
+  - "One-hot rows: `torch.eye(num_classes)[labels]` — but `F.one_hot` gives int64 and is clearer."
+  - "Adding `eye` to a matrix only touches the diagonal; multiplying by it changes nothing."
+related: [tril, triu, matmul]
+example:
+  note: A 4 × 4 identity — the diagonal lights up, everything else stays 0.
+  params: {n: 4}
+presets:
+  - label: 2 × 2
+    note: The smallest interesting identity.
+    params: {n: 2}
+  - label: 3 × 3
+    note: Three ones out of nine cells.
+    params: {n: 3}
+  - label: 5 × 5
+    note: n ones among n² cells.
+    params: {n: 5}
+challenges:
+  - prompt: Make an identity matrix with **36** values in total.
+    hint: "`eye(n)` has n² values."
+    goal: {shape: [6, 6]}
+    solution:
+      params: {n: 6}
+  - prompt: Produce exactly the 3 × 3 identity `[[1,0,0],[0,1,0],[0,0,1]]`.
+    hint: "Choose n."
+    goal: {values: [1, 0, 0, 0, 1, 0, 0, 0, 1]}
+    solution:
+      params: {n: 3}
+quiz:
+  - type: mcq
+    prompt: "How many non-zero values does `torch.eye(5)` contain?"
+    choices: ["25", "5", "10", "1"]
+    answer: 1
+    explain: "Only the diagonal is 1: one per row, so 5 ones among 25 cells."
+  - type: mcq
+    prompt: "For a (4, 4) matrix `A`, what is `A @ torch.eye(4)`?"
+    choices: ["A matrix of zeros", "`A` itself", "Its transpose", "Its diagonal"]
+    answer: 1
+    explain: "The identity is the neutral element of matrix multiplication: $A \\cdot I = A$."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      out = torch.eye(3)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 2`.
+    setup:
+      params: {n: 3}
+    answer: [3, 3]
+    explain: "`eye(n)` is square: `(3, 3)`."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      out = torch.eye(4)
+      ```
+    setup:
+      params: {n: 4}
+    index: [1, 2]
+    answer: 0
+    explain: "Row 1 and column 2 differ, so the cell is off the diagonal: 0."
+  - type: code
+    prompt: "Which line adds 0.1 to **only the diagonal** of a (3, 3) matrix `A`?"
+    choices:
+      - "`A + 0.1`"
+      - "`A + 0.1 * torch.eye(3)`"
+      - "`A * torch.eye(3) + 0.1`"
+      - "`A @ (0.1 * torch.eye(3))`"
+    answer: 1
+    explain: "`0.1 * eye(3)` is 0.1 on the diagonal and 0 elsewhere, so adding it only changes the diagonal. `A + 0.1` changes every cell; the others zero out or scale `A`."
