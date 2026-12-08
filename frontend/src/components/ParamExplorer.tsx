@@ -12,16 +12,63 @@ import type { ParamValue } from "./Controls";
  * Everything comes from real runs; no per-example scripting.
  */
 
-type Num = number;
+/** One value a parameter can take: how to show it and what to send to /api/run. */
+interface Opt {
+  key: string;
+  label: string;
+  send: unknown;
+  num?: number; // numeric value (for highlights / captions)
+}
 
 interface Explorable {
   p: ParamSpec;
-  values: Num[]; // slider range (inclusive)
-  strip: Num[]; // values shown side by side
+  options: Opt[];
+  strip: Opt[]; // shown side by side
 }
 
 const DIM_LIKE = new Set(["dim", "dim0", "dim1", "start_dim"]);
 const MIN_ONE = new Set(["stride", "k", "kernel_size", "chunks", "steps", "n"]);
+
+const numOpt = (v: number): Opt => ({ key: String(v), label: String(v), send: String(v), num: v });
+const listOpt = (v: number[]): Opt => ({ key: v.join(","), label: `(${v.join(", ")}${v.length === 1 ? "," : ""})`, send: v.join(", ") });
+
+function permutations(n: number): number[][] {
+  if (n <= 1) return [[0].slice(0, n)];
+  const out: number[][] = [];
+  const rec = (pre: number[], rest: number[]) => {
+    if (!rest.length) out.push(pre);
+    rest.forEach((x, i) => rec([...pre, x], rest.filter((_, k) => k !== i)));
+  };
+  rec([], [...Array(n).keys()]);
+  return out;
+}
+
+function factorings(n: number): number[][] {
+  const out: number[][] = [[n]];
+  for (let d = 2; d < n; d++) if (n % d === 0) out.push([d, n / d]);
+  for (let d = 2; d < n; d++)
+    if (n % d === 0)
+      for (let e = 2; e < n / d; e++) if ((n / d) % e === 0) out.push([d, e, n / d / e]);
+  return out;
+}
+
+function listOptions(name: string, op: string, shape: number[], dflt: unknown): number[][] {
+  const rank = shape.length;
+  const n = shape.reduce((a, b) => a * b, 1);
+  if (name === "shape") return [...factorings(n).slice(0, 5), [-1]];
+  if (name === "dims" && op === "permute") return permutations(rank);
+  if (name === "dims") return [...[...Array(rank).keys()].map((d) => [d]), [...Array(rank).keys()]];
+  if (name === "repeats") return rank === 1 ? [[1], [2], [3]] : [[1, 1], [2, 1], [1, 2], [2, 2], [1, 3]];
+  if (name === "size") {
+    const ones = shape.map((s, i) => (s === 1 ? i : -1)).filter((i) => i >= 0);
+    const opts = [shape];
+    for (const k of [2, 3, 4]) opts.push(shape.map((s, i) => (ones.includes(i) ? k : s)));
+    opts.push([2, ...shape]);
+    return opts;
+  }
+  if (name === "pad") return [[0, 0, 0, 0], [1, 1, 0, 0], [0, 0, 1, 1], [1, 1, 1, 1], [2, 0, 0, 2]];
+  return Array.isArray(dflt) ? [dflt as number[]] : [];
+}
 
 function explorables(op: OpSpec, shape: number[]): Explorable[] {
   const rank = shape.length;
@@ -29,46 +76,87 @@ function explorables(op: OpSpec, shape: number[]): Explorable[] {
   const cols = rank >= 1 ? shape[rank - 1] : 1;
   const out: Explorable[] = [];
   for (const p of op.params) {
-    if (p.kind !== "int" && p.kind !== "float") continue; // bools/choices/lists live in "Compare parameters"
-    const d = Number(p.default);
-    let lo: number;
-    let hi: number;
-    if (p.name === "diagonal") [lo, hi] = [-(Math.min(rows, cols) - 1), Math.max(rows, cols) - 1];
-    else if (DIM_LIKE.has(p.name)) [lo, hi] = [-rank, rank - 1];
-    else if (p.name === "shifts") [lo, hi] = [-cols, cols];
-    else if (MIN_ONE.has(p.name)) [lo, hi] = [1, Math.max(d + 3, 4)];
-    else if (p.kind === "int") [lo, hi] = [Math.min(0, d - 3), d + 3];
-    else [lo, hi] = [d - 2, d + 2];
-    const step = p.kind === "float" ? 0.5 : 1;
-    const values: number[] = [];
-    for (let v = lo; v <= hi + 1e-9; v += step) values.push(Number(v.toFixed(2)));
-    if (values.length < 2) continue;
-    // Five values spread around the default (always including it).
-    const i0 = Math.max(0, values.findIndex((v) => v >= d));
-    let strip = values.slice(Math.max(0, i0 - 2), Math.max(0, i0 - 2) + 5);
-    if (strip.length < 5) strip = values.slice(-5);
-    out.push({ p, values, strip: [...strip].reverse() });
+    let options: Opt[] = [];
+    if (p.kind === "int" || p.kind === "float") {
+      const d = Number(p.default);
+      let lo: number;
+      let hi: number;
+      if (p.name === "diagonal") [lo, hi] = [-(Math.min(rows, cols) - 1), Math.max(rows, cols) - 1];
+      else if (DIM_LIKE.has(p.name)) [lo, hi] = [-rank, rank - 1];
+      else if (p.name === "shifts") [lo, hi] = [-cols, cols];
+      else if (MIN_ONE.has(p.name)) [lo, hi] = [1, Math.max(d + 3, 4)];
+      else if (p.kind === "int") [lo, hi] = [Math.min(0, d - 3), d + 3];
+      else [lo, hi] = [d - 2, d + 2];
+      const step = p.kind === "float" ? 0.5 : 1;
+      for (let v = lo; v <= hi + 1e-9; v += step) options.push(numOpt(Number(v.toFixed(2))));
+    } else if (p.kind === "optional_int") {
+      for (let d = 0; d < Math.max(rank, 1); d++) options.push(numOpt(d));
+      options.push({ key: "None", label: "None", send: "None" });
+    } else if (p.kind === "bool") {
+      options = [false, true].map((b) => ({ key: String(b), label: b ? "True" : "False", send: b }));
+    } else if (p.kind === "choice" && p.choices) {
+      options = p.choices.map((c) => ({ key: c, label: `'${c}'`, send: c }));
+    } else if (p.kind === "int_list") {
+      options = listOptions(p.name, op.name, shape, p.default).map(listOpt);
+    } else if (p.kind === "str" && p.name === "equation") {
+      options = ["ij,jk->ik", "ij,jk->ki", "ij,jk->i", "ij,jk->k", "ij,jk->", "ij,jk->ijk"].map((e) => ({ key: e, label: `'${e}'`, send: e }));
+    }
+    // de-duplicate, need at least two values to compare
+    const seen = new Set<string>();
+    options = options.filter((o) => !seen.has(o.key) && seen.add(o.key));
+    if (options.length < 2) continue;
+    const dkey = p.default === null ? "None" : Array.isArray(p.default) ? (p.default as number[]).join(",") : String(p.default);
+    let strip = options;
+    if (options.length > 6) {
+      const i0 = Math.max(0, options.findIndex((o) => o.key === dkey || (o.num !== undefined && o.num >= Number(p.default))));
+      const start = Math.max(0, Math.min(i0 - 2, options.length - 5));
+      strip = options.slice(start, start + 5);
+      if (options[0].num !== undefined) strip = [...strip].reverse();
+    }
+    out.push({ p, options, strip });
   }
   return out;
 }
 
-/** Plain-English caption for one value of a parameter. */
-function describe(op: string, name: string, v: number): string {
-  if (name === "diagonal") {
-    const side = op === "triu" ? "and above" : "and below";
-    if (v === 0) return `main diagonal ${side}`;
-    return `${Math.abs(v)} ${v > 0 ? "above" : "below"} the main diagonal`;
+const PHRASES: Record<string, Record<string, string>> = {
+  keepdim: { true: "keeps the reduced dim as size 1", false: "drops the reduced dim" },
+  descending: { true: "largest first", false: "smallest first" },
+  mode: {
+    constant: "fills the border with a constant (0)",
+    reflect: "mirrors the values next to the edge",
+    replicate: "repeats the edge value",
+    circular: "wraps around from the other side",
+  },
+};
+
+/** Plain-English caption for one value of a parameter (falls back to the resulting shape). */
+function describe(op: string, name: string, o: Opt, r?: RunResult | string): string {
+  const v = o.num;
+  const phrase = PHRASES[name]?.[o.key];
+  if (phrase) return phrase;
+  if (o.key === "None" && DIM_LIKE.has(name)) return "reduce over every element (scalar)";
+  if (v !== undefined) {
+    if (name === "diagonal") {
+      const side = op === "triu" ? "and above" : "and below";
+      if (v === 0) return `main diagonal ${side}`;
+      return `${Math.abs(v)} ${v > 0 ? "above" : "below"} the main diagonal`;
+    }
+    if (DIM_LIKE.has(name)) return `along dim ${v}${v < 0 ? " (counted from the end)" : ""}`;
+    if (name === "shifts") return v === 0 ? "no shift" : `shift ${Math.abs(v)} ${v > 0 ? "right" : "left"}`;
+    if (name === "padding") return v === 0 ? "no padding" : `${v} cell border`;
+    if (name === "stride") return v === 1 ? "every position" : `every ${v}${v === 2 ? "nd" : v === 3 ? "rd" : "th"} position`;
   }
-  if (DIM_LIKE.has(name)) return `along dim ${v}${v < 0 ? " (counted from the end)" : ""}`;
-  if (name === "shifts") return v === 0 ? "no shift" : `shift ${Math.abs(v)} ${v > 0 ? "right" : "left"}`;
-  if (name === "padding") return v === 0 ? "no padding" : `${v} cell border`;
-  if (name === "stride") return v === 1 ? "every position" : `every ${v}${v === 2 ? "nd" : v === 3 ? "rd" : "th"} position`;
-  return `${name} = ${v}`;
+  if (r && typeof r === "object") {
+    const t = r.tensors.find((x) => x.role === "output");
+    if (t) return `gives shape (${t.shape.join(", ")}${t.shape.length === 1 ? "," : ""})`;
+  }
+  if (typeof r === "string") return "not valid here";
+  return `${name} = ${o.label}`;
 }
 
 /** Op-specific cell highlight: the line the parameter selects. */
-function highlight(op: string, name: string, v: number, i: number, j: number): boolean {
-  if ((op === "tril" || op === "triu") && name === "diagonal") return j - i === v;
+function highlight(op: string, name: string, v: number | undefined, i: number, j: number): boolean {
+  if ((op === "tril" || op === "triu") && name === "diagonal" && v !== undefined) return j - i === v;
   return false;
 }
 
@@ -105,7 +193,8 @@ export function ParamExplorer({
   if (!usedInputs || list.length === 0) return null;
   return (
     <section className="px-panel">
-      <h3 className="px-title">Explore the parameters</h3>
+      <LiveWidget op={op} backend={backend} inputs={usedInputs} params={params} list={list} onApply={onApply} />
+      <h3 className="px-title">Explore one parameter at a time</h3>
       {list.map((e) => (
         <ParamCard key={e.p.name} op={op} backend={backend} inputs={usedInputs} params={params} e={e} onApply={onApply} />
       ))}
@@ -129,37 +218,42 @@ function ParamCard({
   onApply: (name: string, v: ParamValue) => void;
 }) {
   const name = e.p.name;
+  const currentKey = (() => {
+    const v = params[name];
+    if (typeof v === "boolean") return String(v);
+    return String(v ?? "").replace(/[()[\]\s]/g, "").replace(/'/g, "");
+  })();
   const [runs, setRuns] = useState<Record<string, RunResult | string>>({});
-  const [slider, setSlider] = useState<number>(() => Number(params[name] ?? e.p.default));
+  const [idx, setIdx] = useState<number>(() => Math.max(0, e.options.findIndex((o) => o.key.replace(/\s/g, "") === currentKey)));
   const key = JSON.stringify([op.name, inputs, params]);
+  const opt = e.options[Math.min(idx, e.options.length - 1)];
 
-  const run = (v: number, signal?: AbortSignal) =>
+  const run = (o: Opt, signal?: AbortSignal) =>
     api
-      .run({ backend, op: op.name, inputs, params: { ...params, [name]: String(v) }, seed: 0 }, signal)
-      .then((r) => setRuns((prev) => ({ ...prev, [String(v)]: r })))
-      .catch((err) => err.name !== "AbortError" && setRuns((prev) => ({ ...prev, [String(v)]: err.message })));
+      .run({ backend, op: op.name, inputs, params: { ...params, [name]: o.send }, seed: 0 }, signal)
+      .then((r) => setRuns((prev) => ({ ...prev, [o.key]: r })))
+      .catch((err) => err.name !== "AbortError" && setRuns((prev) => ({ ...prev, [o.key]: err.message })));
 
-  // The strip.
   useEffect(() => {
     const ctrl = new AbortController();
     setRuns({});
-    for (const v of e.strip) run(v, ctrl.signal);
+    for (const o of e.strip) run(o, ctrl.signal);
     return () => ctrl.abort();
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The slider (debounced).
   useEffect(() => {
-    if (runs[String(slider)] !== undefined) return;
+    if (!opt || runs[opt.key] !== undefined) return;
     const ctrl = new AbortController();
-    const t = setTimeout(() => run(slider, ctrl.signal), 120);
+    const t = setTimeout(() => run(opt, ctrl.signal), 120);
     return () => {
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [slider, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [opt?.key, key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const live = runs[String(slider)];
+  const live = opt ? runs[opt.key] : undefined;
   const rule = RULES[op.name]?.[name];
+  const isCurrent = (o: Opt) => o.key.replace(/\s/g, "") === currentKey;
 
   return (
     <div className="px-card">
@@ -171,17 +265,27 @@ function ParamCard({
       </div>
 
       <div className="px-strip">
-        {e.strip.map((v) => {
-          const r = runs[String(v)];
-          const current = Number(params[name]) === v;
+        {e.strip.map((o) => {
+          const r = runs[o.key];
           return (
-            <button key={v} className={`px-item${current ? " current" : ""}${slider === v ? " shown" : ""}`} onClick={() => setSlider(v)} title={`Show ${name}=${v} below`}>
-              {typeof r === "object" ? <MiniResult r={r} op={op.name} name={name} v={v} /> : typeof r === "string" ? <div className="px-err">not valid</div> : <div className="px-wait">…</div>}
+            <button
+              key={o.key}
+              className={`px-item${isCurrent(o) ? " current" : ""}${opt?.key === o.key ? " shown" : ""}`}
+              onClick={() => setIdx(e.options.findIndex((x) => x.key === o.key))}
+              title={`Show ${name}=${o.label} below`}
+            >
+              {typeof r === "object" ? (
+                <MiniResult r={r} op={op.name} name={name} v={o.num} />
+              ) : typeof r === "string" ? (
+                <div className="px-err">not valid</div>
+              ) : (
+                <div className="px-wait">…</div>
+              )}
               <span className="px-item-text">
                 <code className="px-val">
-                  {name}={v}
+                  {name}={o.label}
                 </code>
-                <span className="px-cap">{capitalize(describe(op.name, name, v))}.</span>
+                <span className="px-cap">{capitalize(describe(op.name, name, o, r))}.</span>
               </span>
             </button>
           );
@@ -208,36 +312,36 @@ function ParamCard({
             <code>{name}</code>
             <input
               type="range"
-              min={e.values[0]}
-              max={e.values[e.values.length - 1]}
-              step={e.p.kind === "float" ? 0.5 : 1}
-              value={slider}
-              onChange={(ev) => setSlider(Number(ev.target.value))}
+              min={0}
+              max={e.options.length - 1}
+              step={1}
+              value={idx}
+              onChange={(ev) => setIdx(Number(ev.target.value))}
+              aria-valuetext={opt?.label}
             />
-            <b className="px-slider-val">{slider}</b>
+            <b className="px-slider-val">{opt?.label}</b>
           </label>
           <div className="px-ticks">
-            <span>{e.values[0]}</span>
-            {e.values[0] < 0 && e.values[e.values.length - 1] > 0 && <span>0</span>}
-            <span>{e.values[e.values.length - 1] > 0 ? `+${e.values[e.values.length - 1]}` : e.values[e.values.length - 1]}</span>
+            <span>{e.options[0].label}</span>
+            <span>{e.options[e.options.length - 1].label}</span>
           </div>
         </div>
         <div className="px-live-body">
-          {typeof live === "object" ? (
+          {typeof live === "object" && opt ? (
             <>
-              <MiniResult r={live} op={op.name} name={name} v={slider} big />
+              <MiniResult r={live} op={op.name} name={name} v={opt.num} big />
               <div className="px-stats">
                 <code className="px-call">{live.code}</code>
                 <Stats r={live} />
-                <span className="px-cap">{describe(op.name, name, slider)}</span>
+                <span className="px-cap">{capitalize(describe(op.name, name, opt, live))}.</span>
                 {rule && (
                   <p className="px-rule">
                     <b>Rule:</b> {rule}
                   </p>
                 )}
-                {Number(params[name]) !== slider && (
-                  <button className="link-btn" onClick={() => onApply(name, String(slider))}>
-                    Use {name}={slider} in the animation ↑
+                {!isCurrent(opt) && (
+                  <button className="link-btn" onClick={() => onApply(name, typeof opt.send === "boolean" ? opt.send : String(opt.send))}>
+                    Use {name}={opt.label} in the animation ↑
                   </button>
                 )}
               </div>
@@ -273,7 +377,7 @@ function Stats({ r }: { r: RunResult }) {
   );
 }
 
-function MiniResult({ r, op, name, v, big = false }: { r: RunResult; op: string; name: string; v: number; big?: boolean }) {
+function MiniResult({ r, op, name, v, big = false }: { r: RunResult; op: string; name: string; v?: number; big?: boolean }) {
   const c = classify(r);
   const format = useMemo(() => (c ? makeFormatter(c.out) : () => ""), [c?.out]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!c) return null;
@@ -325,3 +429,122 @@ function MiniResult({ r, op, name, v, big = false }: { r: RunResult; op: string;
 }
 
 const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+// ---- live widget: every parameter at once ---------------------------------------------------
+
+const keyOfParam = (v: ParamValue | undefined) =>
+  typeof v === "boolean" ? String(v) : String(v ?? "").replace(/[()[\]\s']/g, "");
+
+/** All of an op's parameters as live controls; the result redraws as any of them changes. */
+function LiveWidget({
+  op,
+  backend,
+  inputs,
+  params,
+  list,
+  onApply,
+}: {
+  op: OpSpec;
+  backend: string;
+  inputs: Record<string, InputRequest>;
+  params: Record<string, ParamValue>;
+  list: Explorable[];
+  onApply: (name: string, v: ParamValue) => void;
+}) {
+  const [sel, setSel] = useState<Record<string, number>>(() =>
+    Object.fromEntries(
+      list.map((e) => [e.p.name, Math.max(0, e.options.findIndex((o) => o.key.replace(/\s/g, "") === keyOfParam(params[e.p.name])))]),
+    ),
+  );
+  const [result, setResult] = useState<RunResult | string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const chosen = Object.fromEntries(list.map((e) => [e.p.name, e.options[sel[e.p.name] ?? 0]]));
+  const sendParams = { ...params, ...Object.fromEntries(Object.entries(chosen).map(([k, o]) => [k, o.send])) };
+  const reqKey = JSON.stringify([op.name, inputs, sendParams]);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setBusy(true);
+    const t = setTimeout(() => {
+      api
+        .run({ backend, op: op.name, inputs, params: sendParams, seed: 0 }, ctrl.signal)
+        .then((r) => setResult(r))
+        .catch((err) => err.name !== "AbortError" && setResult(err.message))
+        .finally(() => setBusy(false));
+    }, 90);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [reqKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const diag = list.find((e) => e.p.name === "diagonal");
+  return (
+    <div className="px-card lw">
+      <div className="px-head">
+        <h4>
+          Live widget <span className={`lw-dot${busy ? " busy" : ""}`} />
+        </h4>
+        <span className="muted">change any parameter — the result updates instantly</span>
+      </div>
+      <div className="lw-body">
+        <div className="lw-controls">
+          {list.map((e) => {
+            const i = sel[e.p.name] ?? 0;
+            const o = e.options[i];
+            const set = (k: number) => setSel((prev) => ({ ...prev, [e.p.name]: k }));
+            return (
+              <div key={e.p.name} className="lw-control">
+                <div className="lw-label">
+                  <code>{e.p.name}</code>
+                  <b>{o.label}</b>
+                </div>
+                {e.options.length <= 6 ? (
+                  <div className="seg lw-seg" role="group" aria-label={e.p.name}>
+                    {e.options.map((x, k) => (
+                      <button key={x.key} className={k === i ? "on" : ""} onClick={() => set(k)}>
+                        {x.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <input
+                    type="range"
+                    min={0}
+                    max={e.options.length - 1}
+                    value={i}
+                    onChange={(ev) => set(Number(ev.target.value))}
+                    aria-label={e.p.name}
+                    aria-valuetext={o.label}
+                  />
+                )}
+                <span className="lw-cap">{capitalize(describe(op.name, e.p.name, o, typeof result === "object" && result ? result : undefined))}</span>
+              </div>
+            );
+          })}
+          {typeof result === "object" && result && (
+            <button
+              className="link-btn"
+              onClick={() => Object.entries(chosen).forEach(([k, x]) => onApply(k, typeof x.send === "boolean" ? x.send : String(x.send)))}
+            >
+              Use these in the animation ↑
+            </button>
+          )}
+        </div>
+        <div className="lw-result">
+          {result === null ? (
+            <div className="px-wait">running…</div>
+          ) : typeof result === "string" ? (
+            <div className="error">{result}</div>
+          ) : (
+            <>
+              <code className="px-call">{result.code}</code>
+              <MiniResult r={result} op={op.name} name={diag ? "diagonal" : ""} v={diag ? chosen.diagonal?.num : undefined} big />
+              <Stats r={result} />
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
