@@ -40,17 +40,29 @@ from manim import (  # noqa: E402
     GREY_D,
     LEFT,
     MAROON,
+    ORANGE,
     PI,
+    PINK,
     PURPLE,
+    RED,
     RIGHT,
     TEAL,
+    UL,
     UP,
+    UR,
     WHITE,
     YELLOW,
     AnimationGroup,
+    Axes,
+    Create,
+    DashedLine,
+    Dot,
+    GrowFromCenter,
+    Line,
     FadeIn,
     FadeOut,
     Indicate,
+    Cross,
     LaggedStart,
     MathTex,
     Matrix,
@@ -135,7 +147,8 @@ def entry_texts(t: dict) -> list[str]:
         fmt = lambda v: f"{v:.0f}"  # noqa: E731
     else:
         m = max([abs(v) for v in finite], default=0)
-        fmt = lambda v: f"{v:.{1 if m >= 100 else 2}f}"  # noqa: E731
+        d = 1 if m >= 100 or all(abs(v * 10 - round(v * 10)) < 1e-6 for v in finite) else 2
+        fmt = lambda v: f"{v:.{d}f}"  # noqa: E731
     return [special[t["special"][str(i)]] if str(i) in t["special"] else fmt(v) for i, v in enumerate(data)]
 
 
@@ -197,6 +210,96 @@ def rule_parts(op: str, result: dict) -> list[tuple[str, str | None]]:
     return []
 
 
+# ---- archetype: elementwise functions ----------------------------------------------------
+#
+# One value in, one value out, through a curve. Each op names its formula, the curve to plot
+# (numpy), the view window, how an argument is written inside the formula, and what makes its
+# shape distinctive. FunctionScene (OpVideo.body_function) does the rest, so a new unary op
+# only needs an entry here.
+
+# Default inputs for these ops are poor for a graph (positive aranges, random noise), so each
+# gets a hand-picked spread of ≤ 12 values covering the interesting part of its curve.
+SPREAD = [[-2.0, -1.0, -0.5, 0.0], [0.5, 1.0, 1.5, 2.0]]
+FAMILY_SETUPS: dict[str, dict] = {
+    "exp": {"inputs": {"x": {"values": SPREAD, "shape": [2, 4]}}},
+    "log": {"inputs": {"x": {"values": [[0.25, 0.5, 1.0, 1.5], [2.0, 3.0, 4.0, 5.0]], "shape": [2, 4]}}},  # x > 0 only
+    "sqrt": {"inputs": {"x": {"values": [[0.0, 0.25, 0.5, 1.0], [2.0, 4.0, 6.25, 9.0]], "shape": [2, 4]}}},  # x ≥ 0 only
+    "abs": {"inputs": {"x": {"values": SPREAD, "shape": [2, 4]}}},
+    "relu": {"inputs": {"x": {"values": SPREAD, "shape": [2, 4]}}},
+    "sigmoid": {"inputs": {"x": {"values": [[-4.0, -2.0, -1.0, 0.0], [0.5, 1.0, 2.0, 4.0]], "shape": [2, 4]}}},
+    "tanh": {"inputs": {"x": {"values": [[-3.0, -1.5, -0.5, 0.0], [0.5, 1.0, 1.5, 3.0]], "shape": [2, 4]}}},
+    "pow": {"inputs": {"x": {"values": SPREAD, "shape": [2, 4]}}, "params": {"exponent": 2.0}},
+    "clamp": {"inputs": {"x": {"values": [[-2.0, -1.5, -1.0, -0.5], [0.0, 0.5, 1.5, 2.0]], "shape": [2, 4]}},
+              "params": {"min": -1.0, "max": 1.0}},  # values on both sides of both bounds
+    "gt": {"inputs": {"x": {"values": SPREAD, "shape": [2, 4]}}, "params": {"other": 0.0}},
+    "dropout": {"inputs": {"x": {"values": [[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]], "shape": [2, 4]}}, "params": {"p": 0.5}},
+}
+
+
+class Fn:
+    def __init__(self, rule, apply, f, x_range, y_range, color, caption, character=None, y_label="y", step=False):
+        self.rule = rule  # MathTex for the formula, e.g. \sigma(x)=\frac{1}{1+e^{-x}}
+        self.apply = apply  # arg tex -> (MathTex parts, index of the part holding the arg)
+        self.f = f  # numpy curve
+        self.x_range, self.y_range = x_range, y_range  # (min, max, tick step)
+        self.color = color
+        self.caption = caption  # what makes this function's shape distinctive
+        self.character = character  # optional extras on the graph: asymptotes, bands, the kink
+        self.y_label = y_label
+        self.step = step  # draw as a step function (gt)
+
+
+def _call(name: str):
+    return lambda a: ([name + "(", a, ")"], 1)
+
+
+def _paren_if_negative(a: str) -> str:
+    return f"({a})" if a.startswith("-") else a
+
+
+def function_spec(op: str, params: dict) -> Fn | None:
+    p = {**{k: v for k, v in (FAMILY_SETUPS.get(op, {}).get("params", {})).items()}, **params}
+    match op:
+        case "exp":
+            return Fn(r"\exp(x) = e^{x}", lambda a: ([r"e^{%s}" % a], 0), np.exp, (-2.5, 2.5, 1), (-0.5, 8, 2), RED,
+                      r"$e^{x}$ is always positive and grows faster and faster.", "asymptote_y0")
+        case "log":
+            return Fn(r"\ln(x)", _call(r"\ln"), np.log, (0, 5.5, 1), (-1.6, 1.8, 1), GREEN,
+                      r"$\ln$ is only defined for $x > 0$; it crosses zero at $x = 1$ and grows ever slower.", "asymptote_x0")
+        case "sqrt":
+            return Fn(r"\sqrt{x}", lambda a: ([r"\sqrt{%s}" % a], 0), np.sqrt, (0, 9.5, 1), (0, 3.3, 1), GOLD,
+                      r"$\sqrt{x}$ needs $x \ge 0$ and flattens out as $x$ grows.")
+        case "abs":
+            return Fn(r"|x|", lambda a: (["|", a, "|"], 1), np.abs, (-2.5, 2.5, 1), (-0.5, 2.5, 1), PINK,
+                      r"$|x|$ flips negatives up: a V with its point at $0$.")
+        case "relu":
+            return Fn(r"\mathrm{relu}(x) = \max(0,\, x)", lambda a: ([r"\max(0,\,", a, ")"], 1), lambda x: np.maximum(0, x),
+                      (-2.5, 2.5, 1), (-0.5, 2.5, 1), ORANGE, r"Negatives are flattened to $0$; positives pass straight through.", "kink")
+        case "sigmoid":
+            return Fn(r"\sigma(x) = \frac{1}{1 + e^{-x}}", _call(r"\sigma"), lambda x: 1 / (1 + np.exp(-x)), (-5, 5, 1), (-0.2, 1.2, 1),
+                      PURPLE, r"Every input is squashed into $(0, 1)$.", "asymptotes_01")
+        case "tanh":
+            return Fn(r"\tanh(x) = \frac{e^{x} - e^{-x}}{e^{x} + e^{-x}}", _call(r"\tanh"), np.tanh, (-3.5, 3.5, 1), (-1.3, 1.3, 1),
+                      TEAL, r"Every input is squashed into $(-1, 1)$, centred on $0$.", "asymptotes_pm1")
+        case "pow":
+            e = p.get("exponent", 2.0)
+            et = f"{e:g}"
+            return Fn(r"x^{%s}" % et, lambda a: ([r"{%s}^{%s}" % (_paren_if_negative(a), et)], 0), lambda x: np.power(x, e),
+                      (-2.5, 2.5, 1), (-0.5, 4.5, 1), MAROON,
+                      rf"Exponent $p = {et}$: negatives come out positive, and big values grow fast.")
+        case "clamp":
+            lo, hi = p.get("min", -1.0), p.get("max", 1.0)
+            return Fn(r"\mathrm{clamp}(x) = \min(\max(x,\, %g),\, %g)" % (lo, hi), _call(r"\mathrm{clamp}"),
+                      lambda x: np.clip(x, lo, hi), (-2.5, 2.5, 1), (lo - 0.8, hi + 0.8, 1), ORANGE,
+                      rf"Values below ${lo:g}$ or above ${hi:g}$ are flattened onto the band edges.", ("band", lo, hi))
+        case "gt":
+            o = p.get("other", 0.0)
+            return Fn(r"x > %g" % o, lambda a: ([a, r"> %g" % o], 0), lambda x: (x > o).astype(float), (-2.5, 2.5, 1),
+                      (-0.3, 1.4, 1), TEAL, rf"A step: \texttt{{False}} up to ${o:g}$, \texttt{{True}} after it.", ("step", o),
+                      step=True)
+    return None
+
+
 # ---- mobjects --------------------------------------------------------------------------
 
 
@@ -247,7 +350,10 @@ class TensorMatrix(VGroup):
 
     def _tile(self, rows: int, cols: int, base: int):
         grid = [[self.texts[base + r * cols + c] for c in range(cols)] for r in range(rows)]
-        m = Matrix(grid, element_to_mobject=MathTex, h_buff=1.15 if cols > 1 else 1.0, v_buff=0.8,
+        # column spacing grows with the widest entry, so "-2.0 -1.0" never touch
+        widest = max((len(re.sub(r"\\mathrm\{(.*?)\}|\\", r"\1", t)) for t in self.texts), default=1)
+        h_buff = max(1.15, 0.36 * widest + 0.3) if cols > 1 else 1.0
+        m = Matrix(grid, element_to_mobject=MathTex, h_buff=h_buff, v_buff=0.8,
                    bracket_h_buff=self.bracket_room)
         m.get_brackets().set_color(self.color)
         for k, e in enumerate(m.get_entries()):
@@ -316,7 +422,10 @@ class OpVideo(Scene):
         self.title.move_to([0, TITLE_Y, 0])
         self.play(Write(self.title), run_time=1.2)
         parts = rule_parts(self.op, self.result)
-        if parts:
+        fn = getattr(self, "fn", None)
+        if fn is not None:
+            self.rule = MathTex(fn.rule, font_size=40, color=fn.color)
+        elif parts:
             self.rule = MathTex(*[p for p, _ in parts], font_size=40)
             for mob, (_, name) in zip(self.rule, parts):
                 if name:
@@ -536,9 +645,26 @@ class OpVideo(Scene):
     # ---- op bodies ----------------------------------------------------------------------
 
     def construct(self):
+        self.fn = function_spec(self.op, self.params())
         self.intro()
-        getattr(self, f"body_{self.op}", self.body_generic)()
+        if self.fn is not None:
+            self.body_function()
+        else:
+            getattr(self, f"body_{self.op}", self.body_generic)()
         self.outro()
+
+    def params(self) -> dict:
+        """Op params parsed back from the code string (`name=value`)."""
+        out = {}
+        for k, v in re.findall(r"(\w+)=([-\d.]+)", self.result["code"]):
+            out[k] = float(v)
+        m = re.search(r"\.pow\(x, ([-\d.]+)\)|torch\.pow\(x, ([-\d.]+)\)", self.result["code"])
+        if m:
+            out["exponent"] = float(m.group(1) or m.group(2))
+        m = re.search(r"torch\.gt\(x, ([-\d.]+)\)", self.result["code"])
+        if m:
+            out["other"] = float(m.group(1))
+        return out
 
     def body_generic(self):
         row = self.layout(self.build_mats(), allow_stack=True)
@@ -685,6 +811,229 @@ class OpVideo(Scene):
         self.play(self.fill(flat, value[2], run_time=0.9 * rt))
         self.play(FadeOut(value), *off(), run_time=0.5 * rt)
 
+    # ---- archetype: elementwise function (FunctionScene) ----------------------------------
+
+    def build_graph(self, fn: Fn):
+        x0, x1, xs = fn.x_range
+        y0, y1, ys = fn.y_range
+        xticks = [v for v in np.arange(np.ceil(x0 / xs) * xs, x1 + 1e-9, xs) if abs(v) > 1e-9]
+        yticks = [v for v in np.arange(np.ceil(y0 / ys) * ys, y1 + 1e-9, ys) if abs(v) > 1e-9]
+        if fn.step:
+            yticks = []
+        axes = Axes(x_range=[x0, x1, xs], y_range=[y0, y1, ys], x_length=6.2, y_length=3.7, tips=False,
+                    axis_config={"color": GREY_B, "stroke_width": 2, "font_size": 30},
+                    x_axis_config={"numbers_to_include": xticks},
+                    y_axis_config={"numbers_to_include": yticks})
+        labels = axes.get_axis_labels(MathTex("x", color=BLUE), MathTex(fn.y_label, color=OUT_COLOR))
+        extras = VGroup()
+        if fn.step:
+            o = fn.character[1]
+            curve = VGroup(Line(axes.c2p(x0, 0), axes.c2p(o, 0), color=fn.color, stroke_width=5),
+                           Line(axes.c2p(o, 1), axes.c2p(x1, 1), color=fn.color, stroke_width=5))
+            extras.add(Dot(axes.c2p(o, 0), color=fn.color, radius=0.07),
+                       Dot(axes.c2p(o, 1), color=BG, radius=0.07).set_stroke(fn.color, 3))
+            for y, t in ((0, r"\mathrm{False}"), (1, r"\mathrm{True}")):
+                extras.add(MathTex(t, color=GREY_B).scale(0.55).next_to(axes.c2p(x0, y), LEFT, buff=0.15))
+        else:
+            lo = max(x0, 1e-3) if self.op in ("log", "sqrt") else x0
+            curve = axes.plot(lambda v: float(np.clip(fn.f(np.array(v)), y0 - 5, y1 + 5)), x_range=[lo, x1, 0.01],
+                              color=fn.color, stroke_width=5)
+            y_lo, y_hi = axes.c2p(0, y0)[1], axes.c2p(0, y1)[1]
+            curve = curve.copy()
+            # keep the curve inside the window
+            pts = curve.points
+            keep = (pts[:, 1] >= y_lo - 1e-3) & (pts[:, 1] <= y_hi + 1e-3)
+            if not keep.all():
+                curve = axes.plot(lambda v: float(fn.f(np.array(v))), x_range=self.visible_x(fn, lo), color=fn.color, stroke_width=5)
+        kind = fn.character[0] if isinstance(fn.character, tuple) else fn.character
+        dashed = dict(color=GREY_B, dash_length=0.08, stroke_width=2)
+
+        def hline(y, **style):
+            """Horizontal dashed guide at height y, with a gap around its tick label so the
+            dashes never strike through the number."""
+            label = next((m for m in axes.y_axis.numbers if abs(m.number - y) < 1e-9), None)
+            left, right = axes.c2p(x0, y), axes.c2p(x1, y)
+            if label is None:
+                return DashedLine(left, right, **style)
+            gap_l, gap_r = label.get_left()[0] - 0.08, axes.c2p(0, y)[0] + 0.12
+            parts = VGroup()
+            if gap_l > left[0] + 0.1:
+                parts.add(DashedLine(left, [gap_l, left[1], 0], **style))
+            parts.add(DashedLine([gap_r, left[1], 0], right, **style))
+            return parts
+        if kind == "asymptote_y0":
+            extras.add(hline(0, **dashed))
+        elif kind == "asymptote_x0":
+            extras.add(DashedLine(axes.c2p(0.02, y0), axes.c2p(0.02, y1), **dashed))
+        elif kind == "asymptotes_01":
+            extras.add(*[hline(y, **dashed) for y in (0, 1)])
+        elif kind == "asymptotes_pm1":
+            extras.add(*[hline(y, **dashed) for y in (-1, 1)])
+        elif kind == "band":
+            _, lo_, hi_ = fn.character
+            extras.add(*[hline(y, color=fn.color, dash_length=0.1, stroke_width=2, stroke_opacity=0.7) for y in (lo_, hi_)])
+        elif kind == "kink":
+            extras.add(Dot(axes.c2p(0, 0), color=fn.color, radius=0.08))
+        return VGroup(axes, labels, curve, extras), axes, curve, extras
+
+    @staticmethod
+    def visible_x(fn: Fn, lo: float) -> list:
+        """x-interval where the curve stays inside the y window (for steep curves like exp, x^p)."""
+        xs = np.linspace(lo, fn.x_range[1], 2001)
+        ys = fn.f(xs)
+        ok = (ys >= fn.y_range[0]) & (ys <= fn.y_range[1])
+        return [float(xs[ok].min()), float(xs[ok].max()), 0.01]
+
+    def body_function(self):
+        fn = self.fn
+        x, out = self.build_mats()
+        arrow = MathTex(r"\Big\downarrow", color=fn.color)
+        f_lbl = MathTex(r"f", color=fn.color).scale(0.8).next_to(arrow, RIGHT, buff=0.1)
+        left = VGroup(x, VGroup(arrow, f_lbl), out).arrange(DOWN, buff=0.3)
+        graph, axes, curve, extras = self.build_graph(fn)
+        # fit each side to the band height on its own, so the graph isn't shrunk by the matrices
+        band_h = 3.75
+        left.scale(min(1.0, band_h / left.height, 5.2 / left.width))
+        graph.scale(min(1.0, band_h / graph.height))
+        row = VGroup(left, graph).arrange(RIGHT, buff=0.8)
+        row.scale(min(1.0, 12.8 / row.width)).move_to([0, 0.28, 0])
+        self.play(LaggedStart(FadeIn(left, shift=0.3 * DOWN), Create(axes), FadeIn(graph[1]), lag_ratio=0.3), run_time=1.8)
+        self.play(Create(curve), run_time=1.6)
+        self.play(FadeIn(extras), run_time=0.6)
+        self.caption(fn.caption, wait=1.0)
+        if fn.character == "kink":
+            flat = Line(axes.c2p(fn.x_range[0], 0), axes.c2p(0, 0), color=YELLOW, stroke_width=8)
+            self.play(Create(flat), run_time=0.8)
+            self.play(FadeOut(flat), run_time=0.6)
+
+        xt, ot = self.inputs[0], self.out
+        xs_txt, os_txt = entry_texts(xt), entry_texts(ot)
+
+        def yval(k):
+            v = ot["data"][k]
+            return float(v) if not isinstance(v, bool) else (1.0 if v else 0.0)
+
+        def value_tex(k):
+            if ot["dtypeKind"] == "bool":
+                return r"\mathrm{True}" if ot["data"][k] else r"\mathrm{False}"
+            return os_txt[k]
+
+        self.caption(r"Follow one value through the curve.", wait=0.2)
+        dots = VGroup()
+        n = ot["size"]
+        order = self.function_order(n)
+        for step, k in enumerate(order[:3]):
+            dots.add(self.through_curve(k, x, axes, fn, xs_txt[k], value_tex(k), float(xt["data"][k]), yval(k),
+                                        "full" if step < 2 else "fast"))
+        rest = [k for k in range(n) if k not in order[:3]]
+        if rest:
+            self.caption(r"Every other value takes the same path.", wait=0)
+            new = VGroup(*[Dot(axes.c2p(float(xt["data"][k]), yval(k)), color=YELLOW, radius=0.06) for k in rest])
+            self.play(LaggedStart(*[GrowFromCenter(d) for d in new], lag_ratio=0.12), run_time=1.4)
+            dots.add(*new)
+            self.quick_fill(list(range(n)))
+        self.caption(r"Same $f$, applied to every entry independently --- the shape is unchanged.", wait=1.2)
+
+    @staticmethod
+    def function_order(n: int) -> list[int]:
+        """Walk-through order: a negative-side value, the middle, a positive-side value first."""
+        picks = [1, n // 2 - 1 if n > 2 else 0, n - 2 if n > 2 else n - 1]
+        seen = list(dict.fromkeys(p for p in picks if 0 <= p < n))
+        return seen + [k for k in range(n) if k not in seen]
+
+    def through_curve(self, k, x, axes, fn, arg_txt, val_txt, xv, yv, speed):
+        rt = 1.0 if speed == "full" else 0.6
+        on, off = self.highlight(k)
+        self.play(*on, run_time=0.7 * rt)
+        lhs = element_tex(self.out, k)
+        parts_sym, slot = fn.apply(element_tex(self.inputs[0], k))
+        parts_num, _ = fn.apply(arg_txt)
+
+        def eq(parts, tail=None):
+            m = MathTex(lhs, "=", *parts, *(["=", tail] if tail else []), font_size=EQ_FONT)
+            m[0].set_color(OUT_COLOR)
+            m[2 + slot].set_color(BLUE)
+            for i, part in enumerate(m[2:2 + len(parts)]):
+                if i != slot:
+                    part.set_color(fn.color)
+            if tail:
+                m[-1].set_color(OUT_COLOR)
+            return m.move_to([0, EQ_Y, 0])
+
+        src = x.entry(k)
+        x_pt, y_pt = axes.c2p(xv, 0), axes.c2p(xv, yv)
+        dot = Dot(x_pt, color=YELLOW, radius=0.09)
+        sym, num = eq(parts_sym), eq(parts_num)
+        if speed == "full":
+            self.play(Write(sym), run_time=1.2)
+            self.wait(0.6)
+            anims = []
+            for i, (a, b) in enumerate(zip(sym, num)):
+                if i == 2 + slot:
+                    anims += [FadeOut(a, rate_func=QUICK), TransformFromCopy(src, b, rate_func=smooth)]
+                else:
+                    anims.append(ReplacementTransform(a, b))
+            self.play(*anims, ReplacementTransform(src.copy(), dot, path_arc=-0.6), *self.lift([src]), run_time=1.8)
+        else:
+            self.play(FadeIn(VGroup(*[m for i, m in enumerate(num) if i != 2 + slot])), TransformFromCopy(src, num[2 + slot]),
+                      ReplacementTransform(src.copy(), dot, path_arc=-0.6), *self.lift([src]), run_time=1.0)
+        vline = DashedLine(x_pt, y_pt, color=YELLOW, dash_length=0.08, stroke_width=2)
+        self.play(Create(vline), dot.animate.move_to(y_pt), run_time=1.1 * rt)
+        hline = DashedLine(y_pt, axes.y_axis.n2p(yv) if fn.x_range[0] <= 0 <= fn.x_range[1] else axes.c2p(fn.x_range[0], yv),
+                           color=YELLOW, dash_length=0.08, stroke_width=2)
+        readout = MathTex(val_txt, color=OUT_COLOR).scale(0.6)
+        readout.next_to(dot, UR if xv <= 0 else UL, buff=0.08)
+        self.play(Create(hline), FadeIn(readout, scale=0.6), run_time=0.9 * rt)
+        self.wait(0.4 * rt)
+        full = eq(parts_num, val_txt)
+        self.play(*[ReplacementTransform(a, b) for a, b in zip(num, full)], FadeIn(full[-2]),
+                  ReplacementTransform(readout, full[-1]), run_time=1.2 * rt)
+        self.wait(0.4 * rt)
+        self.play(self.fill(k, full[-1], run_time=0.9 * rt))
+        self.play(FadeOut(VGroup(*full[:-1])), FadeOut(vline), FadeOut(hline), dot.animate.scale(0.65), *off(), run_time=0.6 * rt)
+        return dot
+
+    # ---- dropout: a random mask, not a function ---------------------------------------------
+
+    def body_dropout(self):
+        x, out = self.build_mats()
+        p = self.params().get("p", 0.5)
+        n = self.out["size"]
+        keep = [not (self.out["data"][k] == 0 and self.inputs[0]["data"][k] != 0) for k in range(n)]
+        rows, cols = display_shape(self.out)
+        mask = Matrix([[("1" if keep[r * cols + c] else "0") for c in range(cols)] for r in range(rows)],
+                      element_to_mobject=MathTex, h_buff=1.15, v_buff=0.8)
+        mask.get_brackets().set_color(GREY_B)
+        for e, kept in zip(mask.get_entries(), keep):
+            e.set_color(GREEN if kept else RED)
+        mask_lbl = MathTex(r"\text{mask}", color=GREY_B).scale(0.8).next_to(mask, UP, buff=0.25)
+        times, eq = MathTex(r"\odot", font_size=48), MathTex(r"\cdot\,\tfrac{1}{1-p} =", font_size=44)
+        mask_group = VGroup(mask, mask_lbl)
+        row = self.layout([x, times, mask_group, eq, out])
+        self.show_mats(VGroup(x, times, eq, out))
+        self.caption(rf"Each entry flips a coin: it survives with probability $1 - p = {1 - p:g}$.", wait=0.4)
+        self.play(FadeIn(mask.get_brackets()), FadeIn(mask_lbl), run_time=0.6)
+        # one coin flip per cell: each mask entry pops in as 1 (keep, green) or 0 (drop, red)
+        self.play(LaggedStart(*[FadeIn(e, scale=1.8) for e in mask.get_entries()], lag_ratio=0.2), run_time=2.6)
+        self.caption(r"Dropped entries become $0$ \dots", wait=0.3)
+        crosses = VGroup(*[Cross(x.entry(k), stroke_color=RED, stroke_width=4).scale(0.6) for k in range(n) if not keep[k]])
+        self.play(LaggedStart(*[Create(c) for c in crosses], lag_ratio=0.15), run_time=1.2)
+        dropped = [k for k in range(n) if not keep[k]]
+        anims = []
+        for k in dropped:
+            zero = MathTex("0", color=RED).move_to(mask.get_entries()[k])
+            anims.append(self.fill(k, zero, run_time=1.0))
+        if anims:
+            self.play(LaggedStart(*anims, lag_ratio=0.15), run_time=1.6)
+        self.caption(rf"\dots and survivors are scaled up by $\tfrac{{1}}{{1-p}} = {1 / (1 - p):g}$ to keep the average the same.",
+                     wait=0.4)
+        survivors = [k for k in range(n) if keep[k]]
+        for step, k in enumerate(survivors[:2]):
+            self.explain(k, "full" if step == 0 else "fast")
+        self.quick_fill(survivors)
+        self.play(FadeOut(crosses), run_time=0.5)
+        self.caption(r"Random every call (only in training); here the seed is fixed so you can follow along.", wait=1.2)
+
     def body_reshape(self):
         x, out = self.build_mats()
         arrow = MathTex(r"\longrightarrow", font_size=48)
@@ -817,6 +1166,8 @@ def render(op: str, quality: str) -> Path:
     if op not in backend.ops:
         raise SystemExit(f"unknown op '{op}'")
     inputs, params, note, summary = load_setup(op)
+    if not inputs and not params and op in FAMILY_SETUPS:  # no lesson: use the family's didactic setup
+        inputs, params = FAMILY_SETUPS[op].get("inputs", {}), FAMILY_SETUPS[op].get("params", {})
     result = backend.run(op, inputs, params, 0)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     dest = OUT_DIR / f"{op}.mp4"

@@ -1,11 +1,22 @@
 {
   "videos": [
+    "abs",
     "add",
     "bmm",
+    "clamp",
     "conv2d",
+    "dropout",
+    "exp",
+    "gt",
+    "log",
     "matmul",
     "permute",
+    "pow",
+    "relu",
     "reshape",
-    "sum"
+    "sigmoid",
+    "sqrt",
+    "sum",
+    "tanh"
   ]
 }
