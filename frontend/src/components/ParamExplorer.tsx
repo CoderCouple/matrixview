@@ -72,6 +72,12 @@ function highlight(op: string, name: string, v: number, i: number, j: number): b
   return false;
 }
 
+/** Ops whose parameter decides WHICH cells survive are clearest on a matrix of ones. */
+const EXPLORER_INPUTS: Record<string, Record<string, InputRequest>> = {
+  tril: { x: { shape: [5, 5], init: "ones", dtype: "float32", low: 0, high: 10 } },
+  triu: { x: { shape: [5, 5], init: "ones", dtype: "float32", low: 0, high: 10 } },
+};
+
 const RULES: Record<string, Record<string, string>> = {
   tril: { diagonal: "keep x[i, j] when j − i ≤ diagonal, else 0. Positive: keep more; negative: keep fewer." },
   triu: { diagonal: "keep x[i, j] when j − i ≥ diagonal, else 0. Positive: keep fewer; negative: keep more." },
@@ -92,13 +98,16 @@ export function ParamExplorer({
   shape: number[]; // first input's shape (or output's for creation ops)
   onApply: (name: string, v: ParamValue) => void;
 }) {
-  const list = useMemo(() => explorables(op, shape), [op, shape.join()]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!inputs || list.length === 0) return null;
+  const own = EXPLORER_INPUTS[op.name];
+  const usedInputs = own ?? inputs;
+  const usedShape = own ? Object.values(own)[0].shape : shape;
+  const list = useMemo(() => explorables(op, usedShape), [op, usedShape.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!usedInputs || list.length === 0) return null;
   return (
     <section className="px-panel">
       <h3 className="px-title">Explore the parameters</h3>
       {list.map((e) => (
-        <ParamCard key={e.p.name} op={op} backend={backend} inputs={inputs} params={params} e={e} onApply={onApply} />
+        <ParamCard key={e.p.name} op={op} backend={backend} inputs={usedInputs} params={params} e={e} onApply={onApply} />
       ))}
     </section>
   );
@@ -166,12 +175,14 @@ function ParamCard({
           const r = runs[String(v)];
           const current = Number(params[name]) === v;
           return (
-            <button key={v} className={`px-item${current ? " current" : ""}`} onClick={() => setSlider(v)} title={`Show ${name}=${v} below`}>
-              <code className="px-val">
-                {name}={v}
-              </code>
+            <button key={v} className={`px-item${current ? " current" : ""}${slider === v ? " shown" : ""}`} onClick={() => setSlider(v)} title={`Show ${name}=${v} below`}>
               {typeof r === "object" ? <MiniResult r={r} op={op.name} name={name} v={v} /> : typeof r === "string" ? <div className="px-err">not valid</div> : <div className="px-wait">…</div>}
-              <span className="px-cap">{describe(op.name, name, v)}</span>
+              <span className="px-item-text">
+                <code className="px-val">
+                  {name}={v}
+                </code>
+                <span className="px-cap">{capitalize(describe(op.name, name, v))}.</span>
+              </span>
             </button>
           );
         })}
@@ -205,9 +216,11 @@ function ParamCard({
             />
             <b className="px-slider-val">{slider}</b>
           </label>
-          <span className="muted px-range">
-            {e.values[0]} … {e.values[e.values.length - 1]}
-          </span>
+          <div className="px-ticks">
+            <span>{e.values[0]}</span>
+            {e.values[0] < 0 && e.values[e.values.length - 1] > 0 && <span>0</span>}
+            <span>{e.values[e.values.length - 1] > 0 ? `+${e.values[e.values.length - 1]}` : e.values[e.values.length - 1]}</span>
+          </div>
         </div>
         <div className="px-live-body">
           {typeof live === "object" ? (
@@ -267,27 +280,48 @@ function MiniResult({ r, op, name, v, big = false }: { r: RunResult; op: string;
   const { out, kept } = c;
   const hasInputs = r.tensors.some((t) => t.role === "input");
   const cols = out.rank >= 1 ? out.shape[out.rank - 1] : 1;
+  const tileRows = out.rank >= 2 ? out.shape[out.rank - 2] : 1;
   const rows = Math.max(1, out.size / Math.max(cols, 1));
   if (out.size > 400) return <div className="px-wait">({out.shape.join(" × ")})</div>;
+  // Selection ops are about which cells survive: colour by state. Others keep value colours.
+  const stateColours = hasInputs && kept.size < out.size;
   const cells = [];
-  for (let i = 0; i < rows; i++)
+  if (big) {
+    cells.push(<div key="corner" />);
+    for (let j = 0; j < cols; j++)
+      cells.push(
+        <div key={`c${j}`} className="px-hdr">
+          {j}
+        </div>,
+      );
+  }
+  for (let i = 0; i < rows; i++) {
+    if (big)
+      cells.push(
+        <div key={`r${i}`} className="px-hdr">
+          {i}
+        </div>,
+      );
     for (let j = 0; j < cols; j++) {
       const flat = i * cols + j;
       const isKept = !hasInputs || kept.has(flat);
-      const hl = highlight(op, name, v, i % (out.rank >= 2 ? out.shape[out.rank - 2] : 1), j);
+      const hl = highlight(op, name, v, i % tileRows, j);
       cells.push(
         <div
           key={flat}
-          className={`px-cell${isKept ? " kept" : " zero"}${hl ? " hl" : ""}`}
-          style={isKept ? { background: cellColor(out, flat) } : undefined}
+          className={`px-cell${isKept ? " kept" : " zero"}${hl ? " hl" : ""}${stateColours ? " state" : ""}`}
+          style={isKept && !stateColours && !hl ? { background: cellColor(out, flat) } : undefined}
         >
           {big || out.size <= 36 ? format(flat) : ""}
         </div>,
       );
     }
+  }
   return (
-    <div className={`px-grid${big ? " big" : ""}`} style={{ gridTemplateColumns: `repeat(${cols}, auto)` }}>
+    <div className={`px-grid${big ? " big" : ""}`} style={{ gridTemplateColumns: big ? `auto repeat(${cols}, auto)` : `repeat(${cols}, auto)` }}>
       {cells}
     </div>
   );
 }
+
+const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);

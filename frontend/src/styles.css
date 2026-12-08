@@ -4798,3 +4798,151 @@ button.primary:hover:not(:disabled) {
 .px-err {
   color: var(--error-text);
 }
+
+/* parameter explorer — reference style: state colours, rows, big live grid */
+:root {
+  --px-keep: #a6d4ad;
+  --px-sel: #3b7f47;
+  --px-zero: #ececef;
+}
+
+:root[data-theme="dark"] {
+  --px-keep: #2f5a37;
+  --px-sel: #4caf63;
+  --px-zero: #23262f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --px-keep: #2f5a37;
+    --px-sel: #4caf63;
+    --px-zero: #23262f;
+  }
+}
+
+.px-strip {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+.px-item {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 18px;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.px-item.shown {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent);
+}
+
+.px-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.px-item .px-cap {
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+
+.px-val {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.px-cell {
+  min-width: 22px;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  border: none;
+}
+
+.px-cell.state.kept {
+  background: var(--px-keep);
+  color: var(--text);
+}
+
+.px-cell.zero {
+  background: var(--px-zero);
+  color: var(--muted);
+}
+
+.px-cell.hl {
+  background: var(--px-sel) !important;
+  color: #fff;
+  box-shadow: none;
+}
+
+.px-grid {
+  gap: 4px;
+}
+
+.px-grid.big {
+  gap: 8px;
+}
+
+.px-grid.big .px-cell {
+  min-width: 56px;
+  height: 52px;
+  font-size: 22px;
+  font-weight: 700;
+  border-radius: 9px;
+}
+
+.px-hdr {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  font-family: var(--mono);
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.lg.hl {
+  background: var(--px-sel);
+  box-shadow: none;
+}
+
+.lg.kept {
+  background: var(--px-keep);
+}
+
+.lg.zero {
+  background: var(--px-zero);
+  border: none;
+}
+
+.px-slider {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.px-ticks {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 calc(2.5em + 10px) 0 calc(4.6em);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.px-slider-val {
+  color: var(--px-sel);
+}
+
+@media (max-width: 720px) {
+  .px-grid.big .px-cell {
+    min-width: 40px;
+    height: 38px;
+    font-size: 16px;
+  }
+}
