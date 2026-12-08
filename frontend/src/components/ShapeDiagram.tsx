@@ -95,18 +95,23 @@ export function ShapeDiagram({
   // Column geometry.
   const blockH = (l: Layout) => NAME_H + l.h + LABEL_H;
   const colH = (ls: Layout[]) => ls.reduce((s, l) => s + blockH(l), 0) + Math.max(0, ls.length - 1) * GAP;
-  const inW = Math.max(60, ...ins.map((l) => l.w));
+  // Creation ops (no tensor inputs): their arguments are the "input", drawn as a box.
+  const argsMode = ins.length === 0 && opName !== "";
+  const argLines = argsMode ? (paramText ? paramText.split(", ") : ["no arguments"]) : [];
+  const boxW = argsMode ? Math.max(96, ...argLines.map((t) => t.length * 8.4 + 30)) : 0;
+  const boxH = argsMode ? 34 + argLines.length * 20 : 0;
+  const inW = argsMode ? boxW : Math.max(60, ...ins.map((l) => l.w));
   const outW = Math.max(60, ...outs.map((l) => l.w));
   // Single tensors in a column are centred on the arrow by their front face, so the
   // canvas must fit what sits above and below that line.
   const singles = [...(ins.length === 1 ? ins : []), ...(outs.length === 1 ? outs : [])];
   const above = Math.max(0, ...singles.map((l) => NAME_H + frontMid(l)));
   const below = Math.max(0, ...singles.map((l) => l.h - frontMid(l) + LABEL_H));
-  const H = Math.max(colH(ins), colH(outs), 90, above + below) + 16;
+  const H = Math.max(colH(ins), colH(outs), 90, above + below, boxH + 30) + 16;
   const pad = 14;
   const fanX = pad + inW + (ins.length > 1 ? 60 : 8);
-  const arrowLen = Math.max(150, opName.length * 9 + paramText.length * 7 + 40);
-  const outX = ins.length ? fanX + arrowLen : pad; // no inputs: just draw the tensor
+  const arrowLen = argsMode ? Math.max(120, opName.length * 10 + 50) : Math.max(150, opName.length * 9 + paramText.length * 7 + 40);
+  const outX = ins.length || argsMode ? fanX + arrowLen : pad; // no inputs and no op: just draw the tensor
   const W = outX + outW + pad;
   const midY = Math.max(H / 2 - (below - above) / 2, above + 8);
 
@@ -145,8 +150,21 @@ export function ShapeDiagram({
             strokeWidth={1.4}
           />
         ))}
-        {inPos.length > 0 && <line
-          x1={inPos.length > 1 ? fanX : inPos.length ? inPos[0].x + inPos[0].l.w + 8 : pad}
+        {argsMode && (
+          <g>
+            <rect x={pad} y={midY - boxH / 2} width={boxW} height={boxH} rx={10} className="sd-args" />
+            <text x={pad + 14} y={midY - boxH / 2 + 18} className="sd-args-title">
+              arguments
+            </text>
+            {argLines.map((t, i) => (
+              <text key={i} x={pad + 14} y={midY - boxH / 2 + 40 + i * 20} className="sd-args-line">
+                {t}
+              </text>
+            ))}
+          </g>
+        )}
+        {(inPos.length > 0 || argsMode) && <line
+          x1={argsMode ? pad + boxW + 8 : inPos.length > 1 ? fanX : inPos[0].x + inPos[0].l.w + 8}
           y1={midY}
           x2={outX - 10}
           y2={midY}
@@ -154,7 +172,7 @@ export function ShapeDiagram({
           strokeWidth={1.4}
           markerEnd="url(#sd-arrow)"
         />}
-        {inPos.length > 0 && <text x={(fanX + outX) / 2} y={midY - 10} textAnchor="middle" className="sd-op">
+        {(inPos.length > 0 || argsMode) && <text x={(fanX + outX) / 2} y={midY - 10} textAnchor="middle" className="sd-op">
           {opName}
         </text>}
         {paramText && ins.length > 0 && (

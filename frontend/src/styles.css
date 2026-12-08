@@ -3963,3 +3963,26 @@ button.primary:hover:not(:disabled) {
     font-size: 14px;
   }
 }
+
+/* creation ops: the arguments box on the left of the shape diagram */
+.sd-args {
+  fill: color-mix(in oklab, var(--accent) 7%, var(--surface));
+  stroke: color-mix(in oklab, var(--accent) 55%, transparent);
+  stroke-width: 1.5;
+}
+
+.sd-args-title {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--muted);
+}
+
+.sd-args-line {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--text);
+}
