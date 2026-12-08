@@ -3298,3 +3298,88 @@ button.primary:hover:not(:disabled) {
     height: 340px;
   }
 }
+
+/* 3D view: crisp HTML labels over the canvas */
+.three-host {
+  position: relative;
+}
+
+.three-labels {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+
+.three-labels:active {
+  cursor: grabbing;
+}
+
+.t3-val {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  pointer-events: none;
+  text-shadow: 0 0 4px var(--surface), 0 0 4px var(--surface);
+}
+
+.t3-val.vp {
+  color: var(--term);
+}
+
+.t3-val.vo {
+  font-size: 14px;
+  color: var(--tout);
+}
+
+.t3-name {
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--surface) 85%, transparent);
+}
+
+.t3-name.na {
+  color: var(--t0);
+}
+
+.t3-name.nb {
+  color: var(--t1);
+}
+
+.t3-name.no {
+  color: var(--tout);
+}
+
+.t3-name.nk {
+  color: var(--term);
+  font-weight: 700;
+}
+
+.t3-name.nm,
+.t3-name.nn {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.three-hint {
+  font-size: 12px;
+}
+
+.three-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.three-step {
+  margin-left: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}

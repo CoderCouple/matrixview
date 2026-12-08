@@ -1,407 +1,327 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import type { RunResult, TensorData } from "../tensor";
 
 /**
- * Matmul as a 3-D "product cube" (three.js).
+ * Matmul in 3-D, kept deliberately simple.
  *
- *   a (n×k)  is a wall on the left        cells at (x=-1, y=-i, z=k)
- *   b (k×m)  lies on top                  cells at (x=j,  y=+1, z=k)
- *   out(n×m) stands at the front          cells at (x=j,  y=-i, z=-1)
+ *   a   (n×k) stands on the LEFT    tile (i,k) at x = −G,      y = −i, z = k
+ *   b   (k×m) lies on TOP           tile (k,j) at x = j,       y = +G, z = k
+ *   out (n×m) faces you at the FRONT tile (i,j) at x = j, y = −i, z = K−1+G
  *
- * The product a[i,k]·b[k,j] lives at (j, -i, k): a's value slides in from the
- * left wall, b's drops from the top, they meet and multiply. Summing over k
- * collapses the cube along its depth onto `out` — which is why k vanishes from
- * the output shape.
+ * a[i,k]·b[k,j] is a cube at (j, −i, k) inside an n×m×k box. Summing over k
+ * slides a column of cubes forward into out[i,j] — so k disappears.
  */
 
-type Vec = [number, number, number];
+const G = 1.25; // gap between the box and the matrices around it
+const S = 0.86; // tile size
+const T = 0.12; // tile thickness
 
-interface Key {
-  t: number;
-  pos?: Vec;
-  scale?: number;
-  opacity?: number;
+interface Target {
+  pos: THREE.Vector3;
+  scale: number;
+  opacity: number;
 }
 
-interface Track {
+interface Thing {
   obj: THREE.Object3D;
-  keys: Key[];
+  mat: THREE.MeshLambertMaterial;
+  edge: THREE.LineBasicMaterial;
+  label?: HTMLElement;
+  target: Target;
+  baseOpacity: number;
 }
 
-interface Caption {
-  t: number;
-  text: string;
+interface Step {
+  caption: string;
+  focus: [number, number] | null; // highlighted (i, j)
+  products: "none" | "focus" | "all"; // which product cubes exist
+  collapsed: Set<string>; // "i,j" columns already summed into out
 }
 
-const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-
-function cssVar(name: string, fallback: string): string {
-  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return v || fallback;
+function cssVar(name: string, fallback: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 
-/** Text that always faces the camera. */
-function label(text: string, color: string, height = 0.34): THREE.Sprite {
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d")!;
-  const font = "700 64px 'JetBrains Mono', ui-monospace, monospace";
-  ctx.font = font;
-  const w = Math.ceil(ctx.measureText(text).width) + 24;
-  canvas.width = w;
-  canvas.height = 88;
-  ctx.font = font;
-  ctx.fillStyle = color;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, w / 2, 46);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sprite.scale.set((height * w) / 88, height, 1);
-  sprite.renderOrder = 10;
-  return sprite;
-}
-
-function fmt(v: number): string {
-  return Number.isInteger(v) ? String(v) : String(Number(v.toPrecision(3)));
-}
+const fmt = (v: number) => (Number.isInteger(v) ? String(v) : String(Number(v.toPrecision(3))));
 
 export default function Matmul3D({ result }: { result: RunResult }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const [caption, setCaption] = useState("");
-  const [playing, setPlaying] = useState(true);
-  const [autoRotate, setAutoRotate] = useState(true);
-  const api = useRef<{ restart: () => void; setPlaying: (p: boolean) => void; setRotate: (r: boolean) => void } | null>(null);
+  const [steps, setSteps] = useState<Step[]>([]);
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const applyRef = useRef<(s: Step) => void>(() => {});
 
+  // ---- build the scene once per result ------------------------------------------------
   useEffect(() => {
     const host = hostRef.current;
     const [a, b] = result.tensors.filter((t) => t.role === "input");
     const out = result.tensors.find((t) => t.role === "output");
     if (!host || !a || !b || !out || a.rank !== 2 || b.rank !== 2) return;
-
     const n = a.shape[0];
     const K = a.shape[1];
     const m = b.shape[1];
     const val = (t: TensorData, r: number, c: number) => Number(t.data[r * t.shape[1] + c]);
 
-    // ---- scene ---------------------------------------------------------------------
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     host.appendChild(renderer.domElement);
+    const labels = new CSS2DRenderer();
+    labels.domElement.className = "three-labels";
+    host.appendChild(labels.domElement);
+
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
     const center = new THREE.Vector3((m - 1) / 2, -(n - 1) / 2, (K - 1) / 2);
-    const span = Math.max(n, m, K) + 2;
-    // Front-left-top: a's wall (left), b (top) and out (front) are all in view.
-    camera.position.set(center.x - span * 0.95, center.y + span * 0.85, center.z - span * 1.25);
-    const controls = new OrbitControls(camera, renderer.domElement);
+    const span = Math.max(n, m, K) + 2 * G;
+    // Front-left-top: a on the left, b on top, out facing the viewer.
+    camera.position.set(center.x - span * 0.72, center.y + span * 0.6, center.z + span * 1.42);
+    const controls = new OrbitControls(camera, labels.domElement);
     controls.target.copy(center);
     controls.enableDamping = true;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.5;
-    controls.minDistance = span * 0.8;
+    controls.enablePan = false;
+    controls.minDistance = span * 0.9;
     controls.maxDistance = span * 4;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-    sun.position.set(6, 10, -8);
+    scene.add(new THREE.AmbientLight(0xffffff, 2.2));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+    sun.position.set(-4, 9, 7);
     scene.add(sun);
 
-    const text = cssVar("--text", "#161a23");
+    const ink = new THREE.Color(cssVar("--text", "#161a23"));
     const colA = new THREE.Color(cssVar("--t0", "#2563eb"));
     const colB = new THREE.Color(cssVar("--t1", "#059669"));
     const colOut = new THREE.Color(cssVar("--tout", "#b45309"));
-    const colProd = new THREE.Color(cssVar("--term", "#e11d74"));
+    const colP = new THREE.Color(cssVar("--term", "#e11d74"));
     const white = new THREE.Color(0xffffff);
+    const soft = (c: THREE.Color, k = 0.55) => white.clone().lerp(c, k);
 
     const disposables: { dispose: () => void }[] = [];
-    const box = (sx: number, sy: number, sz: number, color: THREE.Color, opacity = 1) => {
-      const geo = new THREE.BoxGeometry(sx, sy, sz);
-      const mat = new THREE.MeshStandardMaterial({ color, transparent: true, opacity, roughness: 0.55, metalness: 0.05 });
+    const things: Thing[] = [];
+    const make = (size: [number, number, number], color: THREE.Color, text: string | null, cls: string, opacity = 1) => {
+      const geo = new THREE.BoxGeometry(...size);
+      const mat = new THREE.MeshLambertMaterial({ color, transparent: true, opacity });
       const mesh = new THREE.Mesh(geo, mat);
-      const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(geo),
-        new THREE.LineBasicMaterial({ color: new THREE.Color(text), transparent: true, opacity: 0.55 }),
-      );
-      mesh.add(edges);
-      disposables.push(geo, mat, edges.geometry, edges.material as THREE.Material);
-      return mesh;
+      const edge = new THREE.LineBasicMaterial({ color: ink, transparent: true, opacity: 0.45 * opacity });
+      const lines = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edge);
+      mesh.add(lines);
+      disposables.push(geo, mat, edge, lines.geometry);
+      const thing: Thing = { obj: mesh, mat, edge, target: { pos: new THREE.Vector3(), scale: 1, opacity }, baseOpacity: opacity };
+      if (text !== null) {
+        const el = document.createElement("div");
+        el.className = `t3-val ${cls}`;
+        el.textContent = text;
+        mesh.add(new CSS2DObject(el));
+        thing.label = el;
+      }
+      scene.add(mesh);
+      things.push(thing);
+      return thing;
     };
-    const tint = (base: THREE.Color, v: number, lo: number, hi: number) =>
-      white.clone().lerp(base, 0.25 + 0.6 * (hi === lo ? 0.5 : (v - lo) / (hi - lo)));
-    const range = (t: TensorData) => [Number(t.stats.min ?? 0), Number(t.stats.max ?? 1)] as const;
-
-    const S = 0.9; // cell size
-    const T = 0.14; // tile thickness
-    const posA = (i: number, k: number): Vec => [-1.15, -i, k];
-    const posB = (k: number, j: number): Vec => [j, 1.15, k];
-    const posC = (i: number, j: number): Vec => [j, -i, -1.15];
-    const posP = (i: number, j: number, k: number): Vec => [j, -i, k];
-
-    const group = new THREE.Group();
-    scene.add(group);
-    const place = (obj: THREE.Object3D, p: Vec) => obj.position.set(...p);
-
-    // a: wall on the left
-    const [aLo, aHi] = range(a);
-    const aTiles: THREE.Mesh[][] = [];
-    for (let i = 0; i < n; i++) {
-      aTiles.push([]);
-      for (let k = 0; k < K; k++) {
-        const tile = box(T, S, S, tint(colA, val(a, i, k), aLo, aHi));
-        place(tile, posA(i, k));
-        const l = label(fmt(val(a, i, k)), text);
-        l.position.set(-0.12, 0, 0);
-        tile.add(l);
-        group.add(tile);
-        aTiles[i].push(tile);
-      }
-    }
-    // b: lying on top
-    const [bLo, bHi] = range(b);
-    const bTiles: THREE.Mesh[][] = [];
-    for (let k = 0; k < K; k++) {
-      bTiles.push([]);
-      for (let j = 0; j < m; j++) {
-        const tile = box(S, T, S, tint(colB, val(b, k, j), bLo, bHi));
-        place(tile, posB(k, j));
-        const l = label(fmt(val(b, k, j)), text);
-        l.position.set(0, 0.12, 0);
-        tile.add(l);
-        group.add(tile);
-        bTiles[k].push(tile);
-      }
-    }
-    // out: standing at the front; filled in as sums arrive
-    const [oLo, oHi] = range(out);
-    const cTiles: THREE.Mesh[][] = [];
-    const cLabels: THREE.Sprite[][] = [];
-    for (let i = 0; i < n; i++) {
-      cTiles.push([]);
-      cLabels.push([]);
-      for (let j = 0; j < m; j++) {
-        const v = Number(out.data[i * m + j]);
-        const tile = box(S, S, T, tint(colOut, v, oLo, oHi), 0.12);
-        place(tile, posC(i, j));
-        const l = label(fmt(v), text, 0.4);
-        l.position.set(0, 0, -0.12);
-        (l.material as THREE.SpriteMaterial).opacity = 0;
-        tile.add(l);
-        group.add(tile);
-        cTiles[i].push(tile);
-        cLabels[i].push(l);
-      }
-    }
-
-    // Axis captions.
-    const nameA = label(`a  (${n}×${K})`, `#${colA.getHexString()}`, 0.42);
-    nameA.position.set(-1.15, 0.9, (K - 1) / 2);
-    const nameB = label(`b  (${K}×${m})`, `#${colB.getHexString()}`, 0.42);
-    nameB.position.set((m - 1) / 2, 2.0, K - 0.2);
-    const nameC = label(`out  (${n}×${m})`, `#${colOut.getHexString()}`, 0.42);
-    nameC.position.set((m - 1) / 2, -n + 0.15, -1.15);
-    const nameK = label(`k: shared, summed away`, `#${colProd.getHexString()}`, 0.3);
-    nameK.position.set(m + 0.2, -n + 0.2, (K - 1) / 2);
-    group.add(nameA, nameB, nameC, nameK);
-
-    // ---- timeline ------------------------------------------------------------------
-    const tracks: Track[] = [];
-    const captions: Caption[] = [];
-    const addTrack = (obj: THREE.Object3D, keys: Key[]) => {
-      tracks.push({ obj, keys });
-      group.add(obj);
+    const at = (t: Thing, x: number, y: number, z: number, scale = 1) => {
+      t.target.pos.set(x, y, z);
+      t.obj.position.set(x, y, z);
+      t.target.scale = scale;
+      t.obj.scale.setScalar(Math.max(scale, 1e-4));
     };
-    const productCube = (v: number) => {
-      const cube = box(0.5, 0.5, 0.5, colProd.clone().lerp(white, 0.25));
-      const l = label(fmt(v), text, 0.3);
-      l.position.set(0, 0.42, 0);
-      cube.add(l);
-      return cube;
+    const caption = (text: string, cls: string, x: number, y: number, z: number) => {
+      const el = document.createElement("div");
+      el.className = `t3-name ${cls}`;
+      el.innerHTML = text;
+      const o = new CSS2DObject(el);
+      o.position.set(x, y, z);
+      scene.add(o);
     };
-    const fillOut = (i: number, j: number, at: number) => {
-      tracks.push({ obj: cTiles[i][j], keys: [{ t: 0, opacity: 0.12 }, { t: at, opacity: 0.12 }, { t: at + 0.4, opacity: 1 }] });
-      tracks.push({ obj: cLabels[i][j], keys: [{ t: 0, opacity: 0 }, { t: at, opacity: 0 }, { t: at + 0.4, opacity: 1 }] });
-    };
-    const glow = (tile: THREE.Mesh, from: number, to: number) =>
-      tracks.push({ obj: tile, keys: [{ t: 0, scale: 1 }, { t: from, scale: 1 }, { t: from + 0.3, scale: 1.12 }, { t: to, scale: 1.12 }, { t: to + 0.3, scale: 1 }] });
 
-    let t = 0.8;
-    captions.push({ t: 0, text: `a is a wall on the left, b lies on top, out stands at the front.` });
+    const zOut = K - 1 + G;
+    const aT = [...Array(n)].map((_, i) => [...Array(K)].map((_, k) => {
+      const t = make([T, S, S], soft(colA, 0.45), fmt(val(a, i, k)), "va");
+      at(t, -G, -i, k);
+      return t;
+    }));
+    const bT = [...Array(K)].map((_, k) => [...Array(m)].map((_, j) => {
+      const t = make([S, T, S], soft(colB, 0.45), fmt(val(b, k, j)), "vb");
+      at(t, j, G, k);
+      return t;
+    }));
+    const cT = [...Array(n)].map((_, i) => [...Array(m)].map((_, j) => {
+      const t = make([S, S, T], soft(colOut, 0.5), fmt(Number(out.data[i * m + j])), "vo", 0.15);
+      at(t, j, -i, zOut);
+      return t;
+    }));
+    const pT = [...Array(n)].map((_, i) => [...Array(m)].map((_, j) => [...Array(K)].map((_, k) => {
+      const t = make([0.5, 0.5, 0.5], soft(colP, 0.7), fmt(val(a, i, k) * val(b, k, j)), "vp");
+      at(t, j, -i, k, 0);
+      return t;
+    })));
 
-    const cells: [number, number][] = [];
-    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) cells.push([i, j]);
-    const detailed = Math.min(2, cells.length);
+    // The n×m×k box the products live in, with its edges measured like the shape diagrams.
+    const boxGeo = new THREE.BoxGeometry(m, n, K);
+    const boxLines = new THREE.LineSegments(
+      new THREE.EdgesGeometry(boxGeo),
+      new THREE.LineDashedMaterial({ color: ink, dashSize: 0.18, gapSize: 0.12, transparent: true, opacity: 0.35 }),
+    );
+    boxLines.computeLineDistances();
+    boxLines.position.copy(center);
+    scene.add(boxLines);
+    disposables.push(boxGeo, boxLines.geometry, boxLines.material as THREE.Material);
 
-    cells.slice(0, detailed).forEach(([i, j], idx) => {
-      const speed = idx === 0 ? 1 : 0.6;
-      const start = t;
-      captions.push({ t: start, text: `out[${i}, ${j}]: row ${i} of a meets column ${j} of b.` });
-      for (let k = 0; k < K; k++) glow(aTiles[i][k], start, start + (0.6 + K * 0.65 + 2.4) * speed);
-      for (let k = 0; k < K; k++) glow(bTiles[k][j], start, start + (0.6 + K * 0.65 + 2.4) * speed);
-      const products: THREE.Mesh[] = [];
-      for (let k = 0; k < K; k++) {
-        const t0 = start + (0.6 + k * 0.65) * speed;
-        const p = posP(i, j, k);
-        // a[i,k] slides right along x, b[k,j] drops down along y — they meet at (i, j, k).
-        const ghostA = box(0.46, 0.46, 0.46, colA);
-        const ghostB = box(0.46, 0.46, 0.46, colB);
-        addTrack(ghostA, [
-          { t: 0, pos: posA(i, k), scale: 0, opacity: 0 },
-          { t: t0, pos: posA(i, k), scale: 1, opacity: 1 },
-          { t: t0 + 0.8 * speed, pos: p, scale: 1, opacity: 1 },
-          { t: t0 + 0.9 * speed, pos: p, scale: 0, opacity: 0 },
-        ]);
-        addTrack(ghostB, [
-          { t: 0, pos: posB(k, j), scale: 0, opacity: 0 },
-          { t: t0, pos: posB(k, j), scale: 1, opacity: 1 },
-          { t: t0 + 0.8 * speed, pos: p, scale: 1, opacity: 1 },
-          { t: t0 + 0.9 * speed, pos: p, scale: 0, opacity: 0 },
-        ]);
-        const prod = productCube(val(a, i, k) * val(b, k, j));
-        addTrack(prod, [
-          { t: 0, pos: p, scale: 0 },
-          { t: t0 + 0.8 * speed, pos: p, scale: 0 },
-          { t: t0 + 1.05 * speed, pos: p, scale: 1.15 },
-          { t: t0 + 1.2 * speed, pos: p, scale: 1 },
-        ]);
-        products.push(prod);
-      }
-      const tSum = start + (0.6 + K * 0.65 + 1.0) * speed;
-      if (idx === 0) {
-        captions.push({ t: start + 0.6 * speed, text: `Each pair meets at depth k and multiplies: a[${i},k] · b[k,${j}].` });
-        captions.push({ t: tSum, text: `Sum along k: the products slide forward and merge into out[${i}, ${j}].` });
-      }
-      products.forEach((prod, k) => {
-        const tr = tracks.find((x) => x.obj === prod)!;
-        tr.keys.push(
-          { t: tSum + k * 0.08, pos: posP(i, j, k), scale: 1 },
-          { t: tSum + 1.0 * speed + k * 0.08, pos: posC(i, j), scale: 0.5 },
-          { t: tSum + 1.1 * speed + k * 0.08, pos: posC(i, j), scale: 0 },
-        );
-      });
-      fillOut(i, j, tSum + 1.0 * speed);
-      t = tSum + 1.8 * speed;
+    caption(`<b>a</b> (${n}×${K})`, "na", -G, 0.95, (K - 1) / 2);
+    caption(`<b>b</b> (${K}×${m})`, "nb", (m - 1) / 2, G + 0.6, (K - 1) / 2);
+    caption(`<b>out</b> (${n}×${m})`, "no", (m - 1) / 2, -n + 0.25, zOut);
+    caption(`k = ${K}`, "nk", -0.5, -n + 0.35, (K - 1) / 2);
+    caption(`m = ${m}`, "nm", (m - 1) / 2, -n + 0.45, -0.6);
+    caption(`n = ${n}`, "nn", m - 0.4, -(n - 1) / 2, -0.6);
+
+    // ---- steps ------------------------------------------------------------------------
+    const all: Step[] = [];
+    const done = new Set<string>();
+    all.push({
+      caption: `a (${n}×${K}) stands on the left, b (${K}×${m}) lies on top. Their products live in the ${n}×${m}×${K} box.`,
+      focus: null,
+      products: "none",
+      collapsed: new Set(),
     });
-
-    if (cells.length > detailed) {
-      const rest = cells.slice(detailed);
-      captions.push({ t, text: `Every other (i, j) does the same — all at once: the whole cube fills…` });
-      rest.forEach(([i, j], r) => {
-        for (let k = 0; k < K; k++) {
-          const p = posP(i, j, k);
-          const prod = productCube(val(a, i, k) * val(b, k, j));
-          const t0 = t + 0.15 * r + 0.1 * k;
-          addTrack(prod, [
-            { t: 0, pos: p, scale: 0 },
-            { t: t0, pos: p, scale: 0 },
-            { t: t0 + 0.4, pos: p, scale: 1 },
-            { t: t + 2.2, pos: p, scale: 1 },
-            { t: t + 3.2, pos: posC(i, j), scale: 0.5 },
-            { t: t + 3.3, pos: posC(i, j), scale: 0 },
-          ]);
-        }
-        fillOut(i, j, t + 3.2);
+    const detailed: [number, number][] = [[0, 0]];
+    if (n * m > 1) detailed.push(m > 1 ? [0, 1] : [1, 0]);
+    for (const [i, j] of detailed) {
+      all.push({ caption: `out[${i}, ${j}]: row ${i} of a meets column ${j} of b.`, focus: [i, j], products: "none", collapsed: new Set(done) });
+      all.push({
+        caption: `Multiply each pair: a[${i}, k] · b[k, ${j}] gives one cube for every k (${K} cubes).`,
+        focus: [i, j],
+        products: "focus",
+        collapsed: new Set(done),
       });
-      captions.push({ t: t + 2.2, text: `…and collapses along k onto out. The shared dimension k disappears.` });
-      t += 4;
+      done.add(`${i},${j}`);
+      all.push({
+        caption: `Add along k: the column slides forward into out[${i}, ${j}] = ${fmt(Number(out.data[i * m + j]))}.`,
+        focus: [i, j],
+        products: "none",
+        collapsed: new Set(done),
+      });
     }
-    captions.push({ t, text: `(${n}×${K}) @ (${K}×${m}) → (${n}×${m}): k is summed away. Drag to orbit, scroll to zoom.` });
-    const total = t + 2.5;
+    if (n * m > detailed.length) {
+      all.push({ caption: `Every other (i, j) at once: the whole box fills with products…`, focus: null, products: "all", collapsed: new Set(done) });
+      const everything = new Set<string>();
+      for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) everything.add(`${i},${j}`);
+      all.push({
+        caption: `…and collapses along k. k disappears: (${n}×${K}) @ (${K}×${m}) → (${n}×${m}).`,
+        focus: null,
+        products: "none",
+        collapsed: everything,
+      });
+    }
+    setSteps(all);
+    setStep(0);
 
-    // ---- render loop ---------------------------------------------------------------
-    const apply = (time: number) => {
-      for (const tr of tracks) {
-        const ks = tr.keys;
-        let i = 0;
-        while (i < ks.length - 1 && ks[i + 1].t <= time) i++;
-        const k0 = ks[i];
-        const k1 = ks[Math.min(i + 1, ks.length - 1)];
-        const f = k1.t > k0.t ? ease(Math.min(1, Math.max(0, (time - k0.t) / (k1.t - k0.t)))) : 1;
-        const lerp = (x?: number, y?: number) => (x === undefined ? y : y === undefined ? x : x + (y - x) * f);
-        const from = k0.pos ?? k1.pos;
-        const to = k1.pos ?? k0.pos;
-        if (from && to) tr.obj.position.set(lerp(from[0], to[0])!, lerp(from[1], to[1])!, lerp(from[2], to[2])!);
-        const sc = lerp(k0.scale, k1.scale);
-        if (sc !== undefined) {
-          tr.obj.scale.setScalar(Math.max(sc, 0.0001));
-          tr.obj.visible = sc > 0.001;
+    // Set each object's target for a step; the render loop eases toward it.
+    applyRef.current = (s: Step) => {
+      const [fi, fj] = s.focus ?? [-1, -1];
+      for (let i = 0; i < n; i++)
+        for (let k = 0; k < K; k++) {
+          const lit = !s.focus || i === fi;
+          aT[i][k].target.opacity = lit ? 1 : 0.22;
+          aT[i][k].target.scale = s.focus && lit ? 1.08 : 1;
         }
-        const op = lerp(k0.opacity, k1.opacity);
-        if (op !== undefined) {
-          const mat = (tr.obj as THREE.Mesh | THREE.Sprite).material as THREE.Material | undefined;
-          if (mat) mat.opacity = op;
+      for (let k = 0; k < K; k++)
+        for (let j = 0; j < m; j++) {
+          const lit = !s.focus || j === fj;
+          bT[k][j].target.opacity = lit ? 1 : 0.22;
+          bT[k][j].target.scale = s.focus && lit ? 1.08 : 1;
         }
-      }
-      let cap = captions[0]?.text ?? "";
-      for (const c of captions) if (c.t <= time) cap = c.text;
-      return cap;
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < m; j++) {
+          const isDone = s.collapsed.has(`${i},${j}`);
+          cT[i][j].target.opacity = isDone ? 1 : i === fi && j === fj ? 0.45 : 0.15;
+          cT[i][j].target.scale = i === fi && j === fj ? 1.06 : 1;
+          for (let k = 0; k < K; k++) {
+            const p = pT[i][j][k];
+            const show = s.products === "all" ? !isDone : s.products === "focus" && i === fi && j === fj;
+            if (show) {
+              p.target.pos.set(j, -i, k);
+              p.target.scale = 1;
+            } else if (isDone) {
+              p.target.pos.set(j, -i, zOut); // slid forward into out
+              p.target.scale = 0;
+            } else {
+              p.target.pos.set(j, -i, k);
+              p.target.scale = 0;
+            }
+            p.target.opacity = 1;
+          }
+        }
     };
+    applyRef.current(all[0]);
 
-    let time = 0;
-    let last = performance.now();
-    let running = true;
+    // ---- render loop ------------------------------------------------------------------
     let raf = 0;
-    let shownCaption = "";
-    const frame = (now: number) => {
+    let last = performance.now();
+    const loop = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (running) time = Math.min(total, time + dt);
-      const cap = apply(time);
-      if (cap !== shownCaption) {
-        shownCaption = cap;
-        setCaption(cap);
+      const f = 1 - Math.exp(-dt * 6);
+      for (const t of things) {
+        t.obj.position.lerp(t.target.pos, f);
+        const sc = t.obj.scale.x + (t.target.scale - t.obj.scale.x) * f;
+        t.obj.scale.setScalar(Math.max(sc, 1e-4));
+        t.obj.visible = sc > 0.02;
+        t.mat.opacity += (t.target.opacity - t.mat.opacity) * f;
+        t.edge.opacity = 0.45 * t.mat.opacity;
+        if (t.label) {
+          t.label.style.opacity = String(t.obj.visible ? Math.min(1, t.mat.opacity * 1.2) : 0);
+          t.label.style.display = t.obj.visible ? "" : "none";
+        }
       }
       controls.update();
       renderer.render(scene, camera);
-      raf = requestAnimationFrame(frame);
+      labels.render(scene, camera);
+      raf = requestAnimationFrame(loop);
     };
-
     const resize = () => {
       const w = host.clientWidth;
       const h = host.clientHeight;
       renderer.setSize(w, h);
+      labels.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     };
     const ro = new ResizeObserver(resize);
     ro.observe(host);
     resize();
-    raf = requestAnimationFrame(frame);
-
-    api.current = {
-      restart: () => {
-        time = 0;
-        running = true;
-        setPlaying(true);
-      },
-      setPlaying: (p) => {
-        if (p && time >= total) time = 0;
-        running = p;
-      },
-      setRotate: (r) => {
-        controls.autoRotate = r;
-      },
-    };
+    raf = requestAnimationFrame(loop);
 
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
       controls.dispose();
-      scene.traverse((o) => {
-        if (o instanceof THREE.Sprite) {
-          o.material.map?.dispose();
-          o.material.dispose();
-        }
-      });
       disposables.forEach((d) => d.dispose());
       renderer.dispose();
       host.removeChild(renderer.domElement);
-      api.current = null;
+      host.removeChild(labels.domElement);
     };
   }, [result]);
+
+  // ---- step playback ------------------------------------------------------------------
+  useEffect(() => {
+    if (steps[step]) applyRef.current(steps[step]);
+  }, [step, steps]);
+
+  useEffect(() => {
+    if (!playing) return;
+    if (step >= steps.length - 1) {
+      setPlaying(false);
+      return;
+    }
+    const t = setTimeout(() => setStep((s) => s + 1), 2200);
+    return () => clearTimeout(t);
+  }, [playing, step, steps.length]);
+
+  const go = (s: number) => {
+    setPlaying(false);
+    setStep(Math.max(0, Math.min(steps.length - 1, s)));
+  };
 
   return (
     <section className="three-panel">
@@ -409,36 +329,34 @@ export default function Matmul3D({ result }: { result: RunResult }) {
         <h3>
           3D view <span className="beta">experimental</span>
         </h3>
-        <div className="three-actions">
-          <label className="lines-toggle">
-            <input
-              type="checkbox"
-              checked={autoRotate}
-              onChange={(e) => {
-                setAutoRotate(e.target.checked);
-                api.current?.setRotate(e.target.checked);
-              }}
-            />
-            Auto-rotate
-          </label>
-          <button
-            className="ac-btn"
-            onClick={() => {
-              const next = !playing;
-              setPlaying(next);
-              api.current?.setPlaying(next);
-            }}
-            aria-label={playing ? "Pause" : "Play"}
-          >
-            {playing ? "❚❚" : "▶"}
-          </button>
-          <button className="ac-btn" onClick={() => api.current?.restart()} aria-label="Restart">
-            ↺
-          </button>
-        </div>
+        <span className="muted three-hint">drag to look around</span>
       </div>
       <div className="three-host" ref={hostRef} />
-      <div className="three-caption">{caption}</div>
+      <div className="three-caption">{steps[step]?.caption}</div>
+      <div className="three-controls">
+        <button className="ac-btn" onClick={() => go(0)} disabled={step === 0} aria-label="Restart">
+          ↺
+        </button>
+        <button className="ac-btn" onClick={() => go(step - 1)} disabled={step === 0} aria-label="Previous step">
+          ‹
+        </button>
+        <button
+          className="ac-play"
+          onClick={() => {
+            if (step >= steps.length - 1) setStep(0);
+            setPlaying((p) => !p);
+          }}
+          aria-label={playing ? "Pause" : "Play"}
+        >
+          {playing ? "❚❚" : "▶"}
+        </button>
+        <button className="ac-btn" onClick={() => go(step + 1)} disabled={step >= steps.length - 1} aria-label="Next step">
+          ›
+        </button>
+        <span className="three-step">
+          step {step + 1} / {steps.length}
+        </span>
+      </div>
     </section>
   );
 }
