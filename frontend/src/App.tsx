@@ -19,6 +19,7 @@ import { MathCard } from "./components/MathCard";
 import { ShapePanel } from "./components/ShapeDiagram";
 import { Home } from "./components/Home";
 import { PlaygroundView } from "./components/Playground";
+import { ParamExplorer } from "./components/ParamExplorer";
 import { namespaceOf, navigate, opPath, useRoute } from "./routes";
 import { SyntaxView } from "./components/Syntax";
 import { Connectors, Player, TracePanel } from "./components/Trace";
@@ -468,6 +469,22 @@ export default function App() {
                 seed={seed}
                 onApply={(name, v) => setParams((prev) => ({ ...prev, [name]: v }))}
               />
+            )}
+
+            {(tab === "learn" || tab === "animate") && result && result.op === op.name && backend && (
+              <div style={{ order: tab === "animate" ? 10 : 0 }}>
+                <ParamExplorer
+                  op={op}
+                  backend={backend}
+                  inputs={inputsReq}
+                  params={params}
+                  shape={(result.tensors.find((t) => t.role === "input") ?? result.tensors.find((t) => t.role === "output"))?.shape ?? []}
+                  onApply={(name, v) => {
+                    setParams((prev) => ({ ...prev, [name]: v }));
+                    changeTab("animate");
+                  }}
+                />
+              </div>
             )}
 
             {tab === "learn" && (
