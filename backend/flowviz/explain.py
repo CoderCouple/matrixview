@@ -402,7 +402,8 @@ def einsum_eq(equation: str | Callable[[Ctx], str | None], bias: int | None = No
 
 
 def matmul_equation(c: Ctx) -> str | None:
-    return {(2, 2): "ij,jk->ik", (1, 2): "j,jk->k", (2, 1): "ij,j->i", (1, 1): "i,i->", (3, 3): "bij,bjk->bik"}.get(
+    return {(2, 2): "ij,jk->ik", (1, 2): "j,jk->k", (2, 1): "ij,j->i", (1, 1): "i,i->", (3, 3): "bij,bjk->bik",
+        (3, 2): "bij,jk->bik", (2, 3): "ij,bjk->bik"}.get(
         (c.ins[0].ndim, c.ins[1].ndim)
     )
 

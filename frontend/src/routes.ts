@@ -4,12 +4,23 @@
 //   /pytorch                            home (PyTorch track)
 //   /pytorch/playground                 code runner
 //   /pytorch/<category>/<op>[?tab=...]  op page
+//   /numpy/...                          same pages for the NumPy track
 
 import { useEffect, useState } from "react";
 import type { OpSpec } from "./api";
 import type { Tab } from "./components/Lesson";
 
-export type Route = { kind: "home" } | { kind: "playground" } | { kind: "op"; op: string; tab: Tab | null };
+export type Track = "pytorch" | "numpy";
+export const TRACKS: Track[] = ["pytorch", "numpy"];
+/** URL track -> backend name the API uses. */
+export const TRACK_BACKEND: Record<Track, string> = { pytorch: "torch", numpy: "numpy" };
+export const TRACK_LABEL: Record<Track, string> = { pytorch: "PyTorch", numpy: "NumPy" };
+
+export type Route = { track: Track } & (
+  | { kind: "home" }
+  | { kind: "playground" }
+  | { kind: "op"; op: string; tab: Tab | null }
+);
 
 const TABS: Tab[] = ["learn", "syntax", "animate", "watch", "play", "quiz"];
 
@@ -17,17 +28,25 @@ export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").r
 
 export function parseRoute(path = location.pathname, search = location.search): Route {
   const parts = path.split("/").filter(Boolean);
-  if (parts[0] === "pytorch" && parts[1] === "playground") return { kind: "playground" };
-  if (parts[0] === "pytorch" && parts.length >= 3) {
+  const track: Track = parts[0] === "numpy" ? "numpy" : "pytorch";
+  if (!TRACKS.includes(parts[0] as Track)) return { track, kind: "home" };
+  if (parts[1] === "playground") return { track, kind: "playground" };
+  if (parts.length >= 3) {
     const tab = new URLSearchParams(search).get("tab") as Tab | null;
-    return { kind: "op", op: parts[2], tab: tab && TABS.includes(tab) ? tab : null };
+    return { track, kind: "op", op: parts[2], tab: tab && TABS.includes(tab) ? tab : null };
   }
-  return { kind: "home" };
+  return { track, kind: "home" };
 }
 
-export function opPath(op: OpSpec, tab?: Tab | null): string {
-  return `/pytorch/${slug(op.category)}/${op.name}${tab ? `?tab=${tab}` : ""}`;
+/** The track of the page being shown (for links built outside the router). */
+export const currentTrack = (): Track => parseRoute().track;
+
+export function opPath(op: OpSpec, tab?: Tab | null, track: Track = currentTrack()): string {
+  return `/${track}/${slug(op.category)}/${op.name}${tab ? `?tab=${tab}` : ""}`;
 }
+
+export const playgroundPath = (track: Track = currentTrack(), code?: string) =>
+  `/${track}/playground${code ? `?code=${encodeURIComponent(code)}` : ""}`;
 
 export function navigate(path: string, replace = false) {
   if (path === location.pathname + location.search) return;
@@ -47,7 +66,7 @@ export function useRoute(): Route {
   return route;
 }
 
-/** "torch." / "F." / "tensor." prefix shown before an op name, from its code template. */
+/** "torch." / "np." / "F." / "tensor." prefix shown before an op name, from its code template. */
 export function namespaceOf(code: string, name: string): string {
   const m = code.match(new RegExp(`([\\w.{}]*\\.)${name}\\(`));
   if (!m) return "";

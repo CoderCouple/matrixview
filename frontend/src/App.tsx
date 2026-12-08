@@ -14,13 +14,13 @@ import {
 import { TensorView } from "./components/TensorView";
 import { Logo, ThemeToggle, isNarrow, usePersistentState } from "./components/Chrome";
 import { ChallengesList, LearnView, PresetsBar, QuizView, TABS, WatchView, type Tab } from "./components/Lesson";
-import { AnimateView, BROADCAST_OPS, BroadcastPanel, ParamVariants, StretchedView, broadcastPlan } from "./components/AnimateView";
+import { AnimateView, isBroadcastOp, BroadcastPanel, ParamVariants, StretchedView, broadcastPlan } from "./components/AnimateView";
 import { MathCard } from "./components/MathCard";
 import { ShapePanel } from "./components/ShapeDiagram";
 import { Home } from "./components/Home";
 import { PlaygroundView } from "./components/Playground";
 import { ParamExplorer } from "./components/ParamExplorer";
-import { namespaceOf, navigate, opPath, useRoute } from "./routes";
+import { TRACK_BACKEND, TRACK_LABEL, namespaceOf, navigate, opPath, playgroundPath, useRoute, type Track } from "./routes";
 import { SyntaxView } from "./components/Syntax";
 import { Connectors, Player, TracePanel } from "./components/Trace";
 import { refsIn, termsOf } from "./expr";
@@ -34,8 +34,12 @@ const STEP_MS = 700; // per animation step at 1×
 
 export default function App() {
   const [backends, setBackends] = useState<BackendInfo[]>([]);
-  const [backend, setBackend] = useState<string | null>(null);
-  const [ops, setOps] = useState<OpSpec[]>([]);
+  const route = useRoute();
+  const backend = backends.length ? TRACK_BACKEND[route.track] : null; // the URL's track picks the library
+  const [loaded, setLoaded] = useState<{ backend: string; ops: OpSpec[] } | null>(null);
+  const ops = useMemo(() => (loaded && loaded.backend === backend ? loaded.ops : []), [loaded, backend]);
+  // The other track's ops, for the "same op in NumPy/PyTorch" switch.
+  const [twinOps, setTwinOps] = useState<{ backend: string; ops: OpSpec[] } | null>(null);
   const [opName, setOpName] = useState<string | null>(null);
   const [inputs, setInputs] = useState<Record<string, InputState>>({});
   const [params, setParams] = useState<Record<string, ParamValue>>({});
@@ -71,10 +75,7 @@ export default function App() {
   useEffect(() => {
     api
       .backends()
-      .then((list) => {
-        setBackends(list);
-        setBackend(list[0]?.name ?? null);
-      })
+      .then(setBackends)
       .catch((e) => setError(`Can't reach the backend (${e.message}). Is it running on :8000?`));
   }, []);
 
@@ -82,12 +83,12 @@ export default function App() {
     if (!backend) return;
     api
       .ops(backend)
-      .then((list) => {
-        setOps(list);
-        setOps(list); // the route effect below selects the op named in the URL
-      })
+      .then((list) => setLoaded({ backend, ops: list })) // the route effect below selects the op named in the URL
       .catch((e) => setError(e.message));
-  }, [backend]);
+    const other = Object.values(TRACK_BACKEND).find((b) => b !== backend);
+    if (other && backends.some((b) => b.name === other))
+      api.ops(other).then((list) => setTwinOps({ backend: other, ops: list })).catch(() => setTwinOps(null));
+  }, [backend]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!backend) return;
@@ -97,24 +98,33 @@ export default function App() {
       .catch(() => setVideoOps(null)); // no manifest yet: fall back to "ops with lessons"
   }, [backend]);
 
-  const route = useRoute();
-
-  // The URL decides which op (and tab) is open.
+  // The URL decides which op (and tab) is open; same name in another track is a different op.
+  const selectedFor = useRef<string | null>(null);
   useEffect(() => {
     if (route.kind !== "op" || ops.length === 0) return;
-    if (route.op !== opName) {
+    if (route.op !== opName || selectedFor.current !== backend) {
       if (!ops.some((o) => o.name === route.op)) {
-        navigate("/", true); // unknown op in the URL
+        navigate(`/${route.track}`, true); // unknown op in the URL
         return;
       }
+      selectedFor.current = backend;
       selectOp(ops, route.op);
     }
     if (route.tab) setTab(route.tab);
   }, [route, ops]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** Same page in the other track: the twin op if there is one, else that track's home. */
+  function switchTrack(t: Track) {
+    if (t === route.track) return;
+    const twinName = route.kind === "op" ? op?.twin : null;
+    const twin = twinOps?.backend === TRACK_BACKEND[t] ? twinOps.ops.find((o) => o.name === twinName) : undefined;
+    if (twin) navigate(opPath(twin, route.kind === "op" ? tab : null, t));
+    else navigate(route.kind === "playground" ? playgroundPath(t) : `/${t}`);
+  }
+
   useEffect(() => {
     document.title =
-      route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : "MatrixView — Visual PyTorch";
+      route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : `MatrixView — Visual ${TRACK_LABEL[route.track]}`;
   }, [route, opName]);
 
   const goOp = (name: string, t?: Tab) => {
@@ -331,8 +341,8 @@ export default function App() {
           className="brand"
           role="link"
           tabIndex={0}
-          onClick={() => navigate("/")}
-          onKeyDown={(e) => e.key === "Enter" && navigate("/")}
+          onClick={() => navigate(`/${route.track}`)}
+          onKeyDown={(e) => e.key === "Enter" && navigate(`/${route.track}`)}
           title="Home"
         >
           <Logo />
@@ -341,33 +351,30 @@ export default function App() {
           </h1>
         </div>
         <div className="lib-switch" role="group" aria-label="Library">
-          {backends.map((b) => (
-            <button key={b.name} className={b.name === backend ? "on" : ""} onClick={() => setBackend(b.name)}>
-              {b.label}
+          {(Object.keys(TRACK_BACKEND) as Track[]).map((t) => (
+            <button key={t} className={t === route.track ? "on" : ""} onClick={() => switchTrack(t)}>
+              {TRACK_LABEL[t]}
             </button>
           ))}
-          <button disabled title="Coming soon">
-            NumPy
-          </button>
         </div>
         {info && <span className="version">v{info.version}</span>}
         <nav className="top-links" aria-label="Sections">
           <a
-            href="/"
+            href={`/${route.track}`}
             className={`top-link${route.kind === "home" ? " on" : ""}`}
             onClick={(e) => {
               e.preventDefault();
-              navigate("/");
+              navigate(`/${route.track}`);
             }}
           >
             Home
           </a>
           <a
-            href="/pytorch/playground"
+            href={playgroundPath(route.track)}
             className={`top-link${route.kind === "playground" ? " on" : ""}`}
             onClick={(e) => {
               e.preventDefault();
-              navigate("/pytorch/playground");
+              navigate(playgroundPath(route.track));
             }}
           >
             ⌨ Playground
@@ -407,7 +414,7 @@ export default function App() {
       {navOpen && <div className="backdrop" onClick={() => setNavOpen(false)} />}
 
       <main className="main">
-        {route.kind === "home" && <Home ops={ops} videoOps={videoOps} progress={Object.fromEntries(Object.entries(progress).filter(([k]) => k.startsWith(`${backend}/`)).map(([k, v]) => [k.slice(k.indexOf("/") + 1), v]))} />}
+        {route.kind === "home" && <Home track={route.track} ops={ops} videoOps={videoOps} progress={Object.fromEntries(Object.entries(progress).filter(([k]) => k.startsWith(`${backend}/`)).map(([k, v]) => [k.slice(k.indexOf("/") + 1), v]))} />}
         {route.kind === "playground" && backend && <PlaygroundView backend={backend} ops={ops} onOpenOp={goOp} />}
         {route.kind === "op" && op && (
           <>
@@ -438,6 +445,15 @@ export default function App() {
                   <a className="pill pill-link" href={op.docsUrl} target="_blank" rel="noreferrer" title={op.docsUrl}>
                     {info?.label ?? "Official"} docs ↗
                   </a>
+                )}
+                {op.twin && (
+                  <button
+                    className="pill pill-link pill-twin"
+                    onClick={() => switchTrack(route.track === "numpy" ? "pytorch" : "numpy")}
+                    title={`Open the same operation in the ${route.track === "numpy" ? "PyTorch" : "NumPy"} track`}
+                  >
+                    ⇄ {route.track === "numpy" ? `torch ${op.twin}` : `np.${op.twin}`}
+                  </button>
                 )}
               </div>
             </section>
@@ -603,7 +619,7 @@ export default function App() {
                   <div className="tensor-row">
                     {inTensors.map((t) => {
                       const out0 = outTensors.length === 1 ? outTensors[0] : null;
-                      const plan = out0 && BROADCAST_OPS.has(op.name) ? broadcastPlan(t.shape, out0.shape) : null;
+                      const plan = out0 && isBroadcastOp(op.name) ? broadcastPlan(t.shape, out0.shape) : null;
                       const open = plan && playBcast === t.id;
                       return (
                         <div key={t.id} className="anim-tensor-wrap">
@@ -633,7 +649,7 @@ export default function App() {
                   {(() => {
                     const t = inTensors.find((x) => x.id === playBcast);
                     const out0 = outTensors.length === 1 ? outTensors[0] : null;
-                    return t && out0 && BROADCAST_OPS.has(op.name) && broadcastPlan(t.shape, out0.shape) ? (
+                    return t && out0 && isBroadcastOp(op.name) && broadcastPlan(t.shape, out0.shape) ? (
                       <BroadcastPanel
                         input={t}
                         inputs={inTensors}

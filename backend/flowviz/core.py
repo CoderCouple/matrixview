@@ -102,6 +102,8 @@ class OpSpec:
     # explainer (see explain.py) that expands it for one output element.
     rule: str = ""
     explain: Callable[..., Any] | None = None
+    # The same op in the other library's catalog (numpy.multiply <-> torch mul), if any.
+    twin: str | None = None
 
     def to_json(self) -> dict:
         return {
@@ -112,6 +114,7 @@ class OpSpec:
             "code": self.code,
             "doc": self.doc,
             "rule": self.rule,
+            "twin": self.twin,
         }
 
 
@@ -148,6 +151,8 @@ class Backend(ABC):
     # --- syntax tab (see syntax.py) -------------------------------------------
 
     code_prefix = ""  # module name used in generated example code, e.g. "torch"
+    array_ctor = "tensor"  # torch.tensor([...]) / np.array([...])
+    default_float = "float32"
 
     def api_ref(self, op_name: str) -> tuple[Any, str]:
         """(the library callable behind an op, its qualified name) for docs/signature."""

@@ -75,15 +75,27 @@ function codeFromUrl(): string | null {
 
 const STEP_MS = 1800;
 
-export function PlaygroundView({
-  backend,
-  ops,
-  onOpenOp,
-}: {
+type PlaygroundProps = {
   backend: string;
   ops: OpSpec[];
   onOpenOp: (op: string, tab?: "animate") => void;
-}) {
+};
+
+export function PlaygroundView(props: PlaygroundProps) {
+  if (props.backend !== "torch")
+    return (
+      <div className="pg-soon">
+        <h2>NumPy playground — coming next</h2>
+        <p className="muted">
+          The step-by-step memory debugger runs PyTorch code today. NumPy support (views via <code>.base</code>, in-place
+          updates, broadcasting) is the next wave. Meanwhile every NumPy op page has Learn, Syntax, Animate and Play.
+        </p>
+      </div>
+    );
+  return <Playground {...props} />;
+}
+
+function Playground({ backend, ops, onOpenOp }: PlaygroundProps) {
   const [code, setCode] = useState(() => codeFromUrl() ?? EXAMPLES[0].code);
   const [result, setResult] = useState<ExecResult | null>(null);
   const [error, setError] = useState<string | null>(null); // rejected / network

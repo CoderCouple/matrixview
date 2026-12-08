@@ -9,7 +9,13 @@ from ..core import Backend
 
 @cache
 def get_backends() -> dict[str, Backend]:
+    from .numpy_backend import NumpyBackend
     from .torch_backend import TorchBackend
 
-    backends: list[Backend] = [TorchBackend()]
+    backends: list[Backend] = [TorchBackend(), NumpyBackend()]
+    # Twins are declared on the numpy side; mirror them so torch pages link back.
+    torch_ops = backends[0].ops
+    for op in backends[1].ops.values():
+        if op.twin in torch_ops:
+            torch_ops[op.twin].twin = op.name
     return {b.name: b for b in backends}

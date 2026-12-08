@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { OpSpec } from "../api";
-import { namespaceOf, navigate, opPath } from "../routes";
+import { TRACK_LABEL, namespaceOf, navigate, opPath, playgroundPath, type Track } from "../routes";
 
 const CATEGORY_INFO: Record<string, { blurb: string; icon: string }> = {
   Creation: { blurb: "Build tensors from ranges, identities and triangles.", icon: "✦" },
@@ -17,10 +17,12 @@ const ORDER = Object.keys(CATEGORY_INFO);
 
 /** Landing page: hero, the two learning tracks, and every op grouped by category. */
 export function Home({
+  track,
   ops,
   videoOps,
   progress,
 }: {
+  track: Track;
   ops: OpSpec[];
   videoOps: string[] | null;
   progress: Record<string, number>;
@@ -33,17 +35,19 @@ export function Home({
   const lessons = ops.filter((o) => o.hasLesson).length;
   const videos = videoOps?.length ?? 0;
   const start = ops.find((o) => o.name === "matmul") ?? ops[0];
+  const lib = TRACK_LABEL[track];
+  const other: Track = track === "numpy" ? "pytorch" : "numpy";
 
   return (
     <div className="home">
       <section className="hero">
-        <div className="hero-kicker">Visual PyTorch</div>
+        <div className="hero-kicker">Visual {lib}</div>
         <h1 className="hero-title">
-          See what every <span>tensor operation</span> actually does.
+          See what every <span>{track === "numpy" ? "array operation" : "tensor operation"}</span> actually does.
         </h1>
         <p className="hero-sub">
-          Interactive, step-by-step visualizations of PyTorch: shapes and sizes at a glance, values that move and morph,
-          3Blue1Brown-style videos, runnable examples and quizzes — all computed by real PyTorch.
+          Interactive, step-by-step visualizations of {lib}: shapes and sizes at a glance, values that move and morph,
+          3Blue1Brown-style videos, runnable examples and quizzes — all computed by real {lib}.
         </p>
         <div className="hero-cta">
           {start && (
@@ -51,8 +55,8 @@ export function Home({
               ▶ Start with {start.name}
             </button>
           )}
-          <button className="hero-btn ghost" onClick={() => navigate("/pytorch/playground")}>
-            ⌨ Open the code playground
+          <button className="hero-btn ghost" onClick={() => navigate(playgroundPath(track))}>
+            ⌨ Code playground
           </button>
         </div>
         <div className="hero-stats">
@@ -69,20 +73,23 @@ export function Home({
       </section>
 
       <section className="tracks">
-        <div className="track on">
-          <span className="track-icon">🔥</span>
-          <div>
-            <b>Visual PyTorch</b>
-            <span className="muted">{ops.length} operations</span>
-          </div>
-        </div>
-        <div className="track soon">
-          <span className="track-icon">▦</span>
-          <div>
-            <b>Visual NumPy</b>
-            <span className="muted">coming soon</span>
-          </div>
-        </div>
+        {(["pytorch", "numpy"] as Track[]).map((t) => (
+          <a
+            key={t}
+            href={`/${t}`}
+            className={`track${t === track ? " on" : ""}`}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate(`/${t}`);
+            }}
+          >
+            <span className="track-icon">{t === "pytorch" ? "🔥" : "▦"}</span>
+            <div>
+              <b>Visual {TRACK_LABEL[t]}</b>
+              <span className="muted">{t === track ? `${ops.length} operations` : t === other ? "switch track →" : ""}</span>
+            </div>
+          </a>
+        ))}
       </section>
 
       <section className="cat-grid">

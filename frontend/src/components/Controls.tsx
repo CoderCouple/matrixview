@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { InitKind, OpSpec, ParamSpec, Setup, TensorArgSpec } from "../api";
-import { navigate } from "../routes";
+import { navigate, playgroundPath } from "../routes";
 
 // ---- op sidebar ----------------------------------------------------------------
 
@@ -50,11 +50,11 @@ export function OpSidebar({
   return (
     <nav className={`sidebar${open ? " open" : ""}`}>
       <a
-        href="/pytorch/playground"
+        href={playgroundPath()}
         className="side-link"
         onClick={(e) => {
           e.preventDefault();
-          navigate("/pytorch/playground");
+          navigate(playgroundPath());
         }}
       >
         <span>⌨</span> Code playground

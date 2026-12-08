@@ -94,6 +94,8 @@ def parse_docstring(fn: Any, name: str) -> dict:
             elif current is not None:
                 current["desc"] += " " + line.strip()
             i += 1
+    if not params:
+        params = parse_numpydoc_params(lines)
     for p in params.values():
         p["desc"] = clean_rst(p["desc"])
 
@@ -112,6 +114,34 @@ def parse_docstring(fn: Any, name: str) -> dict:
     return {"signatures": signatures, "summary": summary, "params": list(params.values())}
 
 
+NUMPYDOC_PARAM_RE = re.compile(r"^(\*{0,2}[\w, ]+?)\s*:\s*(.*)$")
+
+
+def parse_numpydoc_params(lines: list[str]) -> dict[str, dict]:
+    """NumPy-style sections: a 'Parameters' heading underlined with dashes, then
+    'name : type' lines with the description indented underneath."""
+    params: dict[str, dict] = {}
+    i = 0
+    while i + 1 < len(lines) and not (lines[i].strip() == "Parameters" and set(lines[i + 1].strip()) == {"-"}):
+        i += 1
+    i += 2
+    group: list[dict] = []  # "x1, x2 : array_like" declares two params sharing one description
+    while i < len(lines):
+        line = lines[i]
+        if line.strip() and i + 1 < len(lines) and set(lines[i + 1].strip() or "x") == {"-"}:
+            break  # next section (Returns, See Also, ...)
+        if line.strip() and not line.startswith((" ", "\t")):
+            m = NUMPYDOC_PARAM_RE.match(line.strip())
+            names = [n.strip() for n in (m.group(1) if m else line.strip()).split(",") if n.strip()]
+            kind = clean_rst(m.group(2)) if m else ""
+            group = [params.setdefault(n, {"name": n, "type": kind, "desc": "", "keyword": False}) for n in names]
+        elif line.strip():
+            for p in group:
+                p["desc"] += " " + line.strip()
+        i += 1
+    return params
+
+
 # ---- examples -----------------------------------------------------------------------
 
 
@@ -119,16 +149,16 @@ def variants(spec: OpSpec) -> list[tuple[str, dict]]:
     """A few automatic param variations: other dims, flipped flags, other choices, +1 ints."""
     out: list[tuple[str, dict]] = []
     for p in spec.params:
-        if p.name == "dim" and p.default not in (0, None):
-            out.append((f"Along dim=0", {"dim": 0}))
-        elif p.name == "dim" and p.default == 0:
-            out.append((f"Along dim=-1", {"dim": -1}))
+        if p.name in ("dim", "axis") and p.default not in (0, None):
+            out.append((f"Along {p.name}=0", {p.name: 0}))
+        elif p.name in ("dim", "axis") and p.default == 0:
+            out.append((f"Along {p.name}=-1", {p.name: -1}))
         elif p.kind == "bool":
             out.append((f"With {p.name}={not p.default}", {p.name: not p.default}))
         elif p.kind == "choice" and p.choices:
             for c in [c for c in p.choices if c != p.default][:2]:
                 out.append((f"With {p.name}={c!r}", {p.name: c}))
-        elif p.kind == "int" and p.name in ("stride", "padding", "diagonal", "shifts", "k", "chunks", "start_dim"):
+        elif p.kind == "int" and p.name in ("stride", "padding", "diagonal", "shifts", "k", "chunks", "start_dim", "shift", "n", "repeats", "pad_width"):
             out.append((f"With {p.name}={p.default + 1}", {p.name: p.default + 1}))
     return out
 
@@ -138,15 +168,17 @@ def input_code(backend: Backend, name: str, arr: np.ndarray, init: str, explicit
     dt = str(arr.dtype)
     shape = tuple(arr.shape)
     dims = ", ".join(map(str, shape))
+    dflt = backend.default_float
     if not explicit and init == "arange" and arr.ndim >= 1:
         n = arr.size
-        base = f"{lib}.arange({n}.)" if dt == "float32" else f"{lib}.arange({n}, dtype={lib}.{dt})"
+        base = f"{lib}.arange({n}.)" if dt == dflt else f"{lib}.arange({n}, dtype={lib}.{dt})"
         return f"{name} = {base}" + (f".reshape({dims})" if arr.ndim > 1 else "")
     if not explicit and init in ("ones", "zeros") and arr.ndim >= 1:
-        extra = "" if dt == "float32" else f", dtype={lib}.{dt}"
-        return f"{name} = {lib}.{init}({dims}{extra})"
-    extra = "" if dt in ("float32", "int64", "bool") else f", dtype={lib}.{dt}"
-    return f"{name} = {lib}.tensor({arr.tolist()!r}{extra})"
+        extra = "" if dt == dflt else f", dtype={lib}.{dt}"
+        sizes = dims if lib == "torch" else f"({dims},)" if arr.ndim == 1 else f"({dims})"
+        return f"{name} = {lib}.{init}({sizes}{extra})"
+    extra = "" if dt in (dflt, "int64", "bool") else f", dtype={lib}.{dt}"
+    return f"{name} = {lib}.{backend.array_ctor}({arr.tolist()!r}{extra})"
 
 
 def make_example(backend: Backend, spec: OpSpec, title: str, note: str, setup: dict) -> dict | None:
@@ -164,7 +196,8 @@ def make_example(backend: Backend, spec: OpSpec, title: str, note: str, setup: d
         explicit = req.get("values") is not None or req.get("init", arg.init) not in ("arange", "ones", "zeros")
         lines.append(input_code(backend, arg.name, arr, req.get("init", arg.init), explicit))
     names = [o.name for o in outputs]
-    target = names[0] if len(names) == 1 else ", ".join(names)
+    # A one-element tuple (np.nonzero on 1-D) unpacks as "out0, = ...".
+    target = "out" if names == ["out"] else ", ".join(names) + ("," if len(names) == 1 else "")
     lines.append(f"{target} = {render_code(spec, kwargs)}")
     printed = []
     for o in outputs:

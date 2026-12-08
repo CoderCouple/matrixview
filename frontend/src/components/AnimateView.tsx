@@ -5,6 +5,7 @@ import { buildIndex, compactRefs, keyOf, linkedTo, type ElementRef, type Highlig
 import type { OpSpec } from "../api";
 import type { ParamValue } from "./Controls";
 import { highlightPython } from "./highlight";
+import { canonParam, visualOp } from "../archetype";
 import { TensorView } from "./TensorView";
 
 /**
@@ -296,8 +297,9 @@ export function AnimateView({ result, opName }: { result: RunResult; opName: str
   const caption = rest
     ? `The remaining ${elements.length - cur.elem} values move the same way — all at once.`
     : captionFor(cur.phase, cur.line, lines, node, outT, elem.flat, sources, tensors);
-  const glyph = GLYPH[opName] ?? ",";
-  const eqSign = GLYPH[opName] || ["sum", "mean", "prod", "softmax"].includes(opName) ? "=" : "→";
+  const vop = visualOp(opName);
+  const glyph = GLYPH[vop] ?? ",";
+  const eqSign = GLYPH[vop] || ["sum", "mean", "prod", "softmax"].includes(vop) ? "=" : "→";
 
   return (
     <div className="anim">
@@ -307,7 +309,7 @@ export function AnimateView({ result, opName }: { result: RunResult; opName: str
         </div>
         <div className="anim-row">
           {inputs.map((t, i) => {
-            const bc = BROADCAST_OPS.has(opName) && outputs[0] && broadcastPlan(t.shape, outputs[0].shape);
+            const bc = isBroadcastOp(opName) && outputs[0] && broadcastPlan(t.shape, outputs[0].shape);
             return (
               <div key={t.id} className="anim-item">
                 {i > 0 && <span className="anim-glyph">{glyph}</span>}
@@ -875,7 +877,8 @@ export interface ParamGroup {
 export function paramGroups(op: OpSpec, rank: number): ParamGroup[] {
   const groups: ParamGroup[] = [];
   for (const p of op.params) {
-    if (DIM_PARAMS.has(p.name) && (p.kind === "int" || p.kind === "optional_int")) {
+    const cn = canonParam(p.name);
+    if (DIM_PARAMS.has(cn) && (p.kind === "int" || p.kind === "optional_int")) {
       const opts: ParamValue[] = Array.from({ length: Math.max(rank, 1) }, (_, d) => String(d));
       if (p.kind === "optional_int") opts.push("None");
       groups.push({ name: p.name, options: opts });
@@ -883,9 +886,9 @@ export function paramGroups(op: OpSpec, rank: number): ParamGroup[] {
       groups.push({ name: p.name, options: [false, true] });
     } else if (p.kind === "choice" && p.choices) {
       groups.push({ name: p.name, options: p.choices });
-    } else if (p.kind === "int" && STEP_PARAMS.has(p.name) && typeof p.default === "number") {
+    } else if (p.kind === "int" && STEP_PARAMS.has(cn) && typeof p.default === "number") {
       const d = p.default;
-      const min = MIN_ONE.has(p.name) ? 1 : 0; // stride 0 / kernel 0 / 0 chunks are invalid
+      const min = MIN_ONE.has(cn) ? 1 : 0; // stride 0 / kernel 0 / 0 chunks are invalid
       groups.push({ name: p.name, options: [...new Set([Math.max(min, d - 1), d, d + 1])].map(String) });
     }
   }
@@ -940,6 +943,7 @@ export function ParamVariants({
 
 /** Ops whose inputs are combined under broadcasting rules (stack/unsqueeze only LOOK similar). */
 export const BROADCAST_OPS = new Set(["add", "sub", "mul", "div", "pow", "where", "gt", "masked_fill", "clamp", "linear", "expand"]);
+export const isBroadcastOp = (name: string) => BROADCAST_OPS.has(visualOp(name));
 
 /**
  * How `shape` lines up with `out` under broadcasting (dimensions matched from the
@@ -1079,7 +1083,7 @@ export function BroadcastToggles({ result, opName }: { result: RunResult; opName
   const [open, setOpen] = useState<string | null>(null);
   const out = result.tensors.find((t) => t.role === "output");
   const inputs = result.tensors.filter((t) => t.role === "input");
-  if (!out || !BROADCAST_OPS.has(opName)) return null;
+  if (!out || !isBroadcastOp(opName)) return null;
   const bcast = inputs.filter((t) => broadcastPlan(t.shape, out.shape));
   if (bcast.length === 0) return null;
   const t = bcast.find((x) => x.id === open);

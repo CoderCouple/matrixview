@@ -40,3 +40,29 @@ def test_parse_matmul_docstring():
 
 def test_clean_rst():
     assert clean_rst(":attr:`input` and :math:`x^2` see :class:`~torch.nn.Conv2d`") == "`input` and $x^2$ see `Conv2d`"
+
+
+np_backend = get_backends()["numpy"]
+
+
+@pytest.mark.parametrize("op", sorted(np_backend.ops))
+def test_numpy_syntax_and_examples_execute(op):
+    info = syntax(np_backend, np_backend.ops[op], load_lessons("numpy").get(op))
+    assert info["signatures"], "no signature"
+    assert info["params"], "no params"
+    assert info["docsUrl"].startswith("https://numpy.org/doc/")
+    assert len(info["examples"]) >= 2
+    for ex in info["examples"]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            exec(compile(ex["code"], f"<{op}: {ex['title']}>", "exec"), {})
+        assert out.getvalue().strip() == ex["output"].strip(), ex["code"]
+
+
+def test_parse_numpydoc_params():
+    import numpy as np
+
+    info = parse_docstring(np.add, "numpy.add")
+    names = [p["name"] for p in info["params"]]
+    assert names[:2] == ["x1", "x2"]
+    assert info["params"][0]["desc"] == info["params"][1]["desc"] != ""

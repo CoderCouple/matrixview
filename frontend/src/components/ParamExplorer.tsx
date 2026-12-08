@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, type InputRequest, type OpSpec, type ParamSpec } from "../api";
 import { cellColor, makeFormatter, type RunResult, type TensorData } from "../tensor";
 import type { ParamValue } from "./Controls";
+import { canonParam, dimWord, visualOp } from "../archetype";
 
 /**
  * "What does this parameter do?" — for each key parameter of an op:
@@ -76,15 +77,16 @@ function explorables(op: OpSpec, shape: number[]): Explorable[] {
   const cols = rank >= 1 ? shape[rank - 1] : 1;
   const out: Explorable[] = [];
   for (const p of op.params) {
+    const cn = canonParam(p.name);
     let options: Opt[] = [];
     if (p.kind === "int" || p.kind === "float") {
       const d = Number(p.default);
       let lo: number;
       let hi: number;
-      if (p.name === "diagonal") [lo, hi] = [-(Math.min(rows, cols) - 1), Math.max(rows, cols) - 1];
-      else if (DIM_LIKE.has(p.name)) [lo, hi] = [-rank, rank - 1];
-      else if (p.name === "shifts") [lo, hi] = [-cols, cols];
-      else if (MIN_ONE.has(p.name)) [lo, hi] = [1, Math.max(d + 3, 4)];
+      if (cn === "diagonal") [lo, hi] = [-(Math.min(rows, cols) - 1), Math.max(rows, cols) - 1];
+      else if (DIM_LIKE.has(cn)) [lo, hi] = [-rank, rank - 1];
+      else if (cn === "shifts") [lo, hi] = [-cols, cols];
+      else if (MIN_ONE.has(cn)) [lo, hi] = [1, Math.max(d + 3, 4)];
       else if (p.kind === "int") [lo, hi] = [Math.min(0, d - 3), d + 3];
       else [lo, hi] = [d - 2, d + 2];
       const step = p.kind === "float" ? 0.5 : 1;
@@ -97,8 +99,8 @@ function explorables(op: OpSpec, shape: number[]): Explorable[] {
     } else if (p.kind === "choice" && p.choices) {
       options = p.choices.map((c) => ({ key: c, label: `'${c}'`, send: c }));
     } else if (p.kind === "int_list") {
-      options = listOptions(p.name, op.name, shape, p.default).map(listOpt);
-    } else if (p.kind === "str" && p.name === "equation") {
+      options = listOptions(cn, visualOp(op.name), shape, p.default).map(listOpt);
+    } else if (p.kind === "str" && cn === "equation") {
       options = ["ij,jk->ik", "ij,jk->ki", "ij,jk->i", "ij,jk->k", "ij,jk->", "ij,jk->ijk"].map((e) => ({ key: e, label: `'${e}'`, send: e }));
     }
     // de-duplicate, need at least two values to compare
@@ -131,6 +133,8 @@ const PHRASES: Record<string, Record<string, string>> = {
 
 /** Plain-English caption for one value of a parameter (falls back to the resulting shape). */
 function describe(op: string, name: string, o: Opt, r?: RunResult | string): string {
+  op = visualOp(op);
+  name = canonParam(name);
   const v = o.num;
   const phrase = PHRASES[name]?.[o.key];
   if (phrase) return phrase;
@@ -141,7 +145,7 @@ function describe(op: string, name: string, o: Opt, r?: RunResult | string): str
       if (v === 0) return `main diagonal ${side}`;
       return `${Math.abs(v)} ${v > 0 ? "above" : "below"} the main diagonal`;
     }
-    if (DIM_LIKE.has(name)) return `along dim ${v}${v < 0 ? " (counted from the end)" : ""}`;
+    if (DIM_LIKE.has(name)) return `along ${dimWord()} ${v}${v < 0 ? " (counted from the end)" : ""}`;
     if (name === "shifts") return v === 0 ? "no shift" : `shift ${Math.abs(v)} ${v > 0 ? "right" : "left"}`;
     if (name === "padding") return v === 0 ? "no padding" : `${v} cell border`;
     if (name === "stride") return v === 1 ? "every position" : `every ${v}${v === 2 ? "nd" : v === 3 ? "rd" : "th"} position`;
@@ -156,6 +160,8 @@ function describe(op: string, name: string, o: Opt, r?: RunResult | string): str
 
 /** Op-specific cell highlight: the line the parameter selects. */
 function highlight(op: string, name: string, v: number | undefined, i: number, j: number): boolean {
+  op = visualOp(op);
+  name = canonParam(name);
   if ((op === "tril" || op === "triu") && name === "diagonal" && v !== undefined) return j - i === v;
   return false;
 }
@@ -204,6 +210,13 @@ const COMMON: Record<string, string[]> = {
   arange: ["end", "step"],
   linspace: ["steps"],
   eye: ["n"],
+  np_repeat: ["repeats", "dim"],
+  diff: ["n", "dim"],
+  diag: ["diagonal"],
+  meshgrid: ["indexing"],
+  take_along_axis: ["dim"],
+  argsort: ["dim"],
+  tensordot: ["axes"],
 };
 
 /** Ops whose parameter decides WHICH cells survive are clearest on a matrix of ones. */
@@ -232,13 +245,18 @@ export function ParamExplorer({
   shape: number[]; // first input's shape (or output's for creation ops)
   onApply: (name: string, v: ParamValue) => void;
 }) {
-  const own = EXPLORER_INPUTS[op.name];
+  // Same explorer input, in the library's own float dtype.
+  const own = useMemo(() => {
+    const base = EXPLORER_INPUTS[visualOp(op.name)];
+    if (!base) return undefined;
+    return Object.fromEntries(Object.entries(base).map(([k, req]) => [k, { ...req, dtype: op.inputs.find((a) => a.name === k)?.dtype ?? req.dtype }]));
+  }, [op]);
   const usedInputs = own ?? inputs;
   const usedShape = own ? Object.values(own)[0].shape : shape;
   const all = useMemo(() => explorables(op, usedShape), [op, usedShape.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const [showAll, setShowAll] = useState(false);
-  const common = COMMON[op.name];
-  const commonList = common ? all.filter((e) => common.includes(e.p.name)) : all.slice(0, 2);
+  const common = COMMON[visualOp(op.name)];
+  const commonList = common ? all.filter((e) => common.includes(canonParam(e.p.name))) : all.slice(0, 2);
   const list = showAll || commonList.length === 0 ? all : commonList;
   const hidden = all.length - commonList.length;
   if (!usedInputs || all.length === 0) return null;
@@ -311,7 +329,7 @@ function ParamCard({
   }, [opt?.key, key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const live = opt ? runs[opt.key] : undefined;
-  const rule = RULES[op.name]?.[name];
+  const rule = RULES[visualOp(op.name)]?.[canonParam(name)]?.replaceAll("diagonal", name);
   const isCurrent = (o: Opt) => o.key.replace(/\s/g, "") === currentKey;
 
   return (
@@ -352,7 +370,7 @@ function ParamCard({
       </div>
 
       <div className="px-legend">
-        {(op.name === "tril" || op.name === "triu") && name === "diagonal" && (
+        {["tril", "triu"].includes(visualOp(op.name)) && canonParam(name) === "diagonal" && (
           <span>
             <i className="lg hl" /> selected diagonal
           </span>
@@ -537,7 +555,7 @@ function LiveWidget({
     };
   }, [reqKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const diag = list.find((e) => e.p.name === "diagonal");
+  const diag = list.find((e) => canonParam(e.p.name) === "diagonal");
   return (
     <div className="px-card lw">
       <div className="px-head">
@@ -598,7 +616,7 @@ function LiveWidget({
           ) : (
             <>
               <code className="px-call">{result.code}</code>
-              <MiniResult r={result} op={op.name} name={diag ? "diagonal" : ""} v={diag ? chosen.diagonal?.num : undefined} big />
+              <MiniResult r={result} op={op.name} name={diag ? "diagonal" : ""} v={diag ? chosen[diag.p.name]?.num : undefined} big />
               <Stats r={result} />
             </>
           )}
@@ -712,7 +730,7 @@ function ComboGrid({
                       >
                         {typeof r === "object" ? (
                           <>
-                            <MiniResult r={r} op={op.name} name={A.p.name === "diagonal" ? "diagonal" : B.p.name} v={A.p.name === "diagonal" ? ra.num : cb.num} />
+                            <MiniResult r={r} op={op.name} name={canonParam(A.p.name) === "diagonal" ? "diagonal" : B.p.name} v={canonParam(A.p.name) === "diagonal" ? ra.num : cb.num} />
                             <span className="cg-shape">({out?.shape.join(", ")}{out?.shape.length === 1 ? "," : ""})</span>
                           </>
                         ) : typeof r === "string" ? (

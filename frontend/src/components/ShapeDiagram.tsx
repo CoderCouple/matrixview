@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type InputRequest, type OpSpec, type Setup } from "../api";
 import type { RunResult, TensorData } from "../tensor";
-import { BROADCAST_OPS, BroadcastPanel, broadcastPlan, paramGroups, paramLabel } from "./AnimateView";
+import { isBroadcastOp, BroadcastPanel, broadcastPlan, paramGroups, paramLabel } from "./AnimateView";
 import { usePersistentState } from "./Chrome";
 import type { ParamValue } from "./Controls";
 
@@ -93,7 +93,7 @@ export function ShapeDiagram({
   const [bopen, setBopen] = useState<string | null>(null);
   const out0 = outputs.length === 1 ? outputs[0] : null;
   const plans = Object.fromEntries(
-    inputs.map((t) => [t.id, out0 && !mystery && BROADCAST_OPS.has(opName) ? broadcastPlan(t.shape, out0.shape) : null]),
+    inputs.map((t) => [t.id, out0 && !mystery && isBroadcastOp(opName) ? broadcastPlan(t.shape, out0.shape) : null]),
   );
   const stretchedOf = (t: TensorData): TensorData =>
     out0 ? { ...t, shape: out0.shape, rank: out0.rank, size: out0.size, strides: out0.strides } : t;

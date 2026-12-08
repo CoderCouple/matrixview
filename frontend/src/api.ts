@@ -36,6 +36,7 @@ export interface OpSpec {
   rule: string;
   hasLesson: boolean;
   docsUrl: string | null; // official library docs page for this op
+  twin: string | null; // the same op in the other library's catalog (numpy multiply <-> torch mul)
 }
 
 // ---- code playground (backend/flowviz/runner.py) ---------------------------------
