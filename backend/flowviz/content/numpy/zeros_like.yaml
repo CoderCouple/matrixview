@@ -1,0 +1,112 @@
+op: zeros_like
+summary: Creates an array of zeros with the same shape and dtype as `x` — the values of `x` are ignored.
+intuition: |
+  `np.zeros_like(x)` says "give me a blank copy of **this** array": same shape, same dtype, but every cell 0.
+  It only looks at `x`'s **metadata**; whatever numbers `x` holds make no difference.
+
+  It saves you from spelling the shape out by hand, and — unlike `np.zeros(x.shape)` — it keeps the dtype:
+  zeros like an `int64` array are `int64` zeros, zeros like a `float32` array are `float32`.
+formula: |
+  $$\text{out}[i_0, i_1, \dots] = 0, \qquad \text{out.shape} = x\text{.shape}, \quad \text{out.dtype} = x\text{.dtype}$$
+shape_rule: |
+  **Same shape as `x`**, always: `(2, 3)` → `(2, 3)`, `(4,)` → `(4,)`, `(2, 3, 4)` → `(2, 3, 4)`.
+worked: |
+  With `x = np.arange(6).reshape(2, 3)` (int64, `[[0 1 2] [3 4 5]]`):
+
+  - The shape is copied: `(2, 3)`.
+  - The dtype is copied too: **int64**, so `print` shows `[[0 0 0] [0 0 0]]` — no decimal points.
+  - **out[1, 2]** = 0, even though `x[1, 2]` is 5.
+
+  Compare `np.zeros(x.shape)`, which has the same shape but is **float64**: `[[0. 0. 0.] [0. 0. 0.]]`.
+pitfalls:
+  - "It copies the **dtype**: `np.zeros_like` of an int array is an int array, so writing `0.7` into it later stores `0`. Pass `dtype=float` if you need floats."
+  - "It returns a **new** array, not a view — changing it never touches `x`."
+  - "Pass an array, not a shape: `np.zeros_like((2, 3))` treats the tuple as data and gives `[0 0]`, shape `(2,)`."
+  - "PyTorch's `torch.zeros_like` behaves the same way and also copies the device (CPU/GPU)."
+related: [ones_like, full_like, zeros]
+example:
+  note: Zeros shaped like a (2, 3) array — the values of x are ignored.
+  inputs:
+    x: {shape: [2, 3], init: arange}
+presets:
+  - label: Integer input keeps int64
+    note: The output is int64 zeros because x is int64.
+    inputs:
+      x: {shape: [2, 3], init: randint, dtype: int64}
+  - label: A vector
+    note: Shape (4,) in, shape (4,) out.
+    inputs:
+      x: {shape: [4], init: arange}
+  - label: Random floats
+    note: Whatever the values, the output is all zeros.
+    inputs:
+      x: {shape: [3, 3], init: randn}
+  - label: 3-D (2, 2, 3)
+    note: Every dimension is copied.
+    inputs:
+      x: {shape: [2, 2, 3], init: arange}
+challenges:
+  - prompt: Get a zeros output of shape **(3, 1)**.
+    hint: "The output always has `x`'s shape — change `x`."
+    goal: {shape: [3, 1]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+  - prompt: Get **eight** zeros arranged as a **(2, 2, 2)** cube.
+    hint: "Give `x` three dimensions of size 2."
+    goal: {shape: [2, 2, 2], values: [0, 0, 0, 0, 0, 0, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [2, 2, 2], init: randn}
+quiz:
+  - type: mcq
+    prompt: "`x = np.arange(6)` (int64). What is the dtype of `np.zeros_like(x)`?"
+    choices: ["`float64`", "`int64`", "`float32`", "`bool`"]
+    answer: 1
+    explain: "`zeros_like` copies `x`'s dtype. `np.zeros(x.shape)` would be float64."
+  - type: mcq
+    prompt: "How do the **values** in `x` affect `np.zeros_like(x)`?"
+    choices:
+      - "Not at all — only the shape and dtype are used"
+      - "Negative values become 0, positive values stay"
+      - "Each value is multiplied by 0, so NaN stays NaN"
+      - "The output is a view of `x` with its values zeroed"
+    answer: 0
+    explain: "`zeros_like` never reads the data; it allocates a fresh array of zeros with `x`'s shape and dtype. `x` is untouched."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.zeros_like(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+    answer: [2, 3, 4]
+    explain: "The output always has `x`'s shape."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = np.arange(6.).reshape(2, 3)
+      # [[0., 1., 2.],
+      #  [3., 4., 5.]]
+      out = np.zeros_like(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+    index: [1, 2]
+    answer: 0
+    explain: "The values of `x` are ignored — `x[1, 2]` is 5 but `out[1, 2]` is 0."
+  - type: code
+    prompt: "`x` is an **int64** array of shape `(2, 3)`. Which line gives **float64** zeros of the same shape?"
+    choices:
+      - "`np.zeros_like(x)`"
+      - "`np.zeros(x.shape)`"
+      - "`np.zeros(x)`"
+      - "`np.zeros_like(x.shape)`"
+    answer: 1
+    explain: "`np.zeros(x.shape)` uses the default float64. `np.zeros_like(x)` keeps int64 (add `dtype=float` to fix it); `np.zeros(x)` raises `TypeError`; `np.zeros_like(x.shape)` gives `[0 0]`, the shape of the tuple itself."

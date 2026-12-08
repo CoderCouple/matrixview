@@ -1,0 +1,132 @@
+op: max
+summary: Returns the largest value along an axis (or of the whole array) — the values only, not their positions.
+intuition: |
+  `np.max` asks "who is biggest?" along one axis and keeps **the winning value**. With `axis=1` on a matrix you get,
+  for every row, its largest entry; with `axis=0`, the largest entry of every column.
+
+  Unlike `torch.max(x, dim)`, which hands back a `(values, indices)` pair, NumPy's `max` returns **only the
+  values** — ask `np.argmax` for the positions. With `axis=None` (the default) the whole array is scanned and you
+  get one NumPy scalar such as `np.int64(8)`.
+formula: |
+  For `axis=1`:
+  $$\text{out}[i] = \max_{j}\, x[i, j]$$
+  For `axis=None`: $\text{out} = \max_{i,j} x[i, j]$.
+shape_rule: |
+  Remove the reduced axis: `(2, 4)` with `axis=1` → `(2,)`; `(2, 3, 4)` with `axis=1` → `(2, 4)`.
+
+  With `keepdims=True` it stays as size 1: `(2, 4)` → `(2, 1)`. With `axis=None` the result has shape `()`.
+  The dtype is the input's dtype — the max of ints is an int.
+worked: |
+  With `x = np.array([[3, 7, 2, 5], [6, 1, 8, 4]])` and `axis=1`:
+
+  Row 0: $\max(3, 7, 2, 5) = 7$
+
+  Row 1: $\max(6, 1, 8, 4) = 8$
+
+  So `np.max(x, axis=1)` is `[7 8]`. With `axis=0` each column competes instead: `[6 7 8 5]`; and `np.max(x)` is
+  `np.int64(8)`.
+pitfalls:
+  - "`np.max(x, axis=1)` returns **values only**. `torch.max(x, dim=1)` returns `(values, indices)` — in NumPy use `np.argmax` for the indices."
+  - "`np.max(x, y)` does **not** compare two arrays: the second positional argument is `axis`. The elementwise larger of two arrays is `np.maximum(x, y)`."
+  - "A single `nan` makes the max `nan`; use `np.nanmax` to ignore NaNs."
+  - "`np.max` of an empty array raises `ValueError` (no identity) unless you pass `initial=`."
+  - "With no `axis`, the result is a NumPy scalar like `np.int64(8)`, not a 0-d array."
+related: [argmax, min, maximum, sort]
+example:
+  note: Largest value in each row of a (2, 4) array — values only.
+  inputs:
+    x: {shape: [2, 4], dtype: int64, values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+  params: {axis: 1, keepdims: false}
+presets:
+  - label: Column maxima (axis=0)
+    note: Each column keeps its larger entry.
+    inputs:
+      x: {shape: [2, 4], dtype: int64, values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+    params: {axis: 0, keepdims: false}
+  - label: Overall max (axis=None)
+    note: One NumPy scalar for the whole array, np.int64(8).
+    inputs:
+      x: {shape: [2, 4], dtype: int64, values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+    params: {axis: null, keepdims: false}
+  - label: Row maxima, keepdims=True
+    note: Shape (3, 1) so x == max marks each row's winner by broadcasting.
+    inputs:
+      x: {shape: [3, 4], init: randint}
+    params: {axis: 1, keepdims: true}
+  - label: 3-D, middle axis
+    note: Max over axis=1 of (2, 3, 4) leaves (2, 4).
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {axis: 1, keepdims: false}
+challenges:
+  - prompt: "From the `(3, 4)` `arange` input, get `[8, 9, 10, 11]`."
+    hint: "The last row holds every column's largest value."
+    goal: {shape: [4], values: [8, 9, 10, 11]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {axis: 0, keepdims: false}
+  - prompt: "Get the row maxima of the `(3, 4)` `arange` input with shape **(3, 1)**."
+    hint: "Reduce axis 1 but keep it."
+    goal: {shape: [3, 1], values: [3, 7, 11]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {axis: 1, keepdims: true}
+quiz:
+  - type: mcq
+    prompt: "What does `np.max(x, axis=1)` return for a `(2, 4)` array `x`?"
+    choices:
+      - "A `(values, indices)` pair, like `torch.max(x, dim=1)`"
+      - "The largest value of each row, shape `(2,)`"
+      - "The column index of each row's largest value"
+      - "The largest value of each column, shape `(4,)`"
+    answer: 1
+    explain: "NumPy's `max` returns values only. `axis=1` collapses the columns, leaving one maximum per row. Positions come from `np.argmax`."
+  - type: mcq
+    prompt: "`x = np.array([2., np.nan, 5.])`. What is `np.max(x)`?"
+    choices:
+      - "`np.float64(5.0)`"
+      - "`np.float64(nan)`"
+      - "`np.float64(2.0)`"
+      - "It raises a `ValueError`"
+    answer: 1
+    explain: "NaN propagates through `np.max`. Use `np.nanmax(x)` to get 5.0."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24).reshape(2, 3, 4)
+      out = np.max(x, axis=2, keepdims=True)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange, dtype: int64}
+      params: {axis: 2, keepdims: true}
+    answer: [2, 3, 1]
+    explain: "Axis 2 (size 4) is reduced but kept as size 1 because of `keepdims=True`."
+  - type: value
+    prompt: |
+      What is `out[3]`?
+      ```python
+      x = np.array([[3, 7, 2, 5],
+                    [6, 1, 8, 4]])
+      out = np.max(x, axis=0)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], dtype: int64, values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+      params: {axis: 0, keepdims: false}
+    index: [3]
+    answer: 5
+    explain: "`axis=0` compares down each column. Column 3 is `[5, 4]`, so its max is 5."
+  - type: code
+    prompt: "`x` and `y` are both shape `(3, 4)`. Which line gives the **elementwise** larger of the two, shape `(3, 4)`?"
+    choices:
+      - "`np.max(x, y)`"
+      - "`np.maximum(x, y)`"
+      - "`np.max([x, y])`"
+      - "`np.max(x, axis=1)`"
+    answer: 1
+    explain: "`np.maximum` compares two arrays element by element. `np.max(x, y)` treats `y` as the `axis` argument and fails; `np.max([x, y])` reduces everything to one scalar; `np.max(x, axis=1)` ignores `y`."

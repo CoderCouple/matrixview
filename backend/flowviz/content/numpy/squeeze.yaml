@@ -1,0 +1,121 @@
+op: squeeze
+summary: Removes axes of size 1 — one named axis, or every size-1 axis when `axis=None`.
+intuition: |
+  `np.squeeze` peels off "useless" brackets. A `(1, 4)` row holds exactly the same 4 numbers as a `(4,)`
+  vector; squeezing axis 0 drops the extra layer. It's the inverse of `np.expand_dims`.
+
+  With `axis=None` it removes **every** size-1 axis at once — convenient, but risky: a batch that happens to
+  have one item would lose its batch axis too. Naming the axis is safer, and NumPy is **strict** about it:
+  asking to squeeze an axis whose size isn't 1 raises an error.
+formula: |
+  For `(1, n)` with `axis=0`: $$\text{out}[j] = x[0, j]$$
+  The values and their order never change; the result is a view.
+shape_rule: |
+  Delete the named size-1 axis: `(1, 4)` with `axis=0` → `(4,)`; `(1, 4, 1)` with `axis=2` → `(1, 4)`.
+  With `axis=None` all size-1 axes go: `(1, 4, 1)` → `(4,)`, and `(1, 1)` → `()` (a 0-d array).
+  Squeezing an axis of size ≠ 1 is a `ValueError`.
+worked: |
+  With `x = np.arange(4.).reshape(1, 4)` = `[[0, 1, 2, 3]]`:
+
+  - `np.squeeze(x, axis=0)` → `[0, 1, 2, 3]`, shape `(4,)`
+  - **out[3]** = `x[0, 3]` = 3
+
+  With `y` of shape `(1, 4, 1)`: `np.squeeze(y)` → `(4,)`, `np.squeeze(y, axis=2)` → `(1, 4)`, and
+  `np.squeeze(y, axis=1)` raises `ValueError: cannot select an axis to squeeze out which has size not equal to one`.
+pitfalls:
+  - "NumPy **raises** on a non-size-1 axis (`np.squeeze(np.zeros((3, 4)), axis=0)` → `ValueError`), whereas torch's `x.squeeze(0)` silently returns the tensor unchanged."
+  - "`axis=None` can remove a batch axis you wanted to keep when the batch size happens to be 1 — name the axis in library code."
+  - "Squeezing a `(1, 1)` array gives shape `()` — a 0-d array, not a 1-element vector."
+related: [expand_dims, reshape, ravel]
+example:
+  note: A (1, 4) row loses its size-1 axis and becomes a plain vector of 4.
+  inputs:
+    x: {shape: [1, 4], init: arange}
+  params: {axis: 0}
+presets:
+  - label: Every size-1 axis (None)
+    note: "(1, 4, 1) → (4,): both size-1 axes vanish."
+    inputs:
+      x: {shape: [1, 4, 1], init: arange}
+    params: {axis: null}
+  - label: Only the last axis
+    note: "(1, 4, 1) with axis=2 → (1, 4): the leading 1 stays."
+    inputs:
+      x: {shape: [1, 4, 1], init: arange}
+    params: {axis: 2}
+  - label: A column to a vector
+    note: "(3, 1) with axis=1 → (3,)."
+    inputs:
+      x: {shape: [3, 1], init: arange}
+    params: {axis: 1}
+challenges:
+  - prompt: Starting from a `(1, 4, 1)` input, keep the leading axis — get shape **(1, 4)**.
+    hint: "Name the trailing axis instead of using None."
+    goal: {shape: [1, 4]}
+    solution:
+      inputs:
+        x: {shape: [1, 4, 1], init: arange}
+      params: {axis: 2}
+  - prompt: Squeeze a `(1, 1)` input all the way down to a **0-d** array (shape `()`).
+    hint: "Remove every size-1 axis."
+    goal: {shape: []}
+    solution:
+      inputs:
+        x: {shape: [1, 1], init: arange}
+      params: {axis: null}
+quiz:
+  - type: mcq
+    prompt: "What does `np.squeeze(np.zeros((3, 4)), axis=0)` do?"
+    choices:
+      - "Returns the `(3, 4)` array unchanged"
+      - "Raises `ValueError`, because axis 0 has size 3"
+      - "Returns shape `(4,)`"
+      - "Returns shape `(12,)`"
+    answer: 1
+    explain: "NumPy refuses to squeeze an axis whose size isn't 1. PyTorch's `squeeze(0)` would quietly return the tensor unchanged."
+  - type: mcq
+    prompt: "A model returns predictions of shape `(batch, 1)`. With `batch == 1`, what does `np.squeeze(preds)` give?"
+    choices:
+      - "Shape `(1,)`"
+      - "Shape `(1, 1)`"
+      - "Shape `()` — a 0-d array"
+      - "An error"
+    answer: 2
+    explain: "`axis=None` removes every size-1 axis, including the batch axis. `np.squeeze(preds, axis=1)` would keep `(1,)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(6.).reshape(1, 2, 1, 3)
+      out = np.squeeze(x, axis=None)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [1, 2, 1, 3], init: arange}
+      params: {axis: null}
+    answer: [2, 3]
+    explain: "Both size-1 axes (0 and 2) are removed, leaving `(2, 3)`."
+  - type: value
+    prompt: |
+      What is `out[2]`?
+      ```python
+      x = np.array([[4.], [8.], [15.], [16.]])   # shape (4, 1)
+      out = np.squeeze(x, axis=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [4, 1], values: [[4], [8], [15], [16]]}
+      params: {axis: 1}
+    index: [2]
+    answer: 15
+    explain: "The column becomes `[4, 8, 15, 16]`; `out[2] = x[2, 0] = 15`."
+  - type: code
+    prompt: "`y` has shape `(1, 5, 1)`. You want shape `(5, 1)`. Which line works?"
+    choices:
+      - "`np.squeeze(y)`"
+      - "`np.squeeze(y, axis=0)`"
+      - "`np.squeeze(y, axis=1)`"
+      - "`np.squeeze(y, axis=2)`"
+    answer: 1
+    explain: "Drop only the leading size-1 axis. `axis=None` gives `(5,)`, `axis=2` gives `(1, 5)`, and `axis=1` raises because its size is 5."

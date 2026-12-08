@@ -1,0 +1,102 @@
+op: ones
+summary: Creates a new tensor of the given `size` with every element set to 1 (float32 by default).
+intuition: |
+  `torch.ones` is `torch.zeros` with a different paint colour: you give a `size`, PyTorch gives back that
+  many cells, each holding `1.`. Nothing is read from an input.
+
+  Ones are the **neutral element of multiplication**, which makes them handy: `torch.ones(n) * 7` is a vector
+  of sevens, multiplying by a column of ones adds rows up, a LayerNorm's scale starts as ones, and an
+  all-ones mask keeps everything.
+formula: |
+  $$\text{out}[i_0, i_1, \dots] = 1 \quad \text{for every index}$$
+shape_rule: |
+  The output shape **is** the `size` you pass; the element count is the product of the sizes.
+
+  Examples: `torch.ones(2, 3)` → `(2, 3)`, 6 ones. `torch.ones(4)` → `(4,)`. `torch.ones(3, 1)` → a column, `(3, 1)`.
+worked: |
+  `torch.ones(2, 3)`:
+
+  - The shape is `(2, 3)`, so there are $2 \cdot 3 = 6$ cells.
+  - **out[0, 1]** = 1, like every other cell; `torch.ones(2, 3).sum()` is `tensor(6.)`.
+  - The dtype is **float32**: `tensor([[1., 1., 1.], [1., 1., 1.]])`.
+
+  `torch.ones(2, 3) * 7` turns it into sevens — though `torch.full((2, 3), 7.)` says that more directly.
+pitfalls:
+  - "The default dtype is **float32** (NumPy's `np.ones` is float64). Use `dtype=torch.long` for integer ones."
+  - "`torch.ones(2, 3) + 7` gives eights, not sevens — to fill with a value use `torch.full` or multiply."
+  - "`torch.ones(3)` has shape `(3,)`; a column needs `torch.ones(3, 1)`. The two broadcast very differently."
+  - "Unlike NumPy, separate sizes are fine: `torch.ones(2, 3)` and `torch.ones((2, 3))` are the same. In NumPy `np.ones(2, 3)` is a `TypeError`."
+related: [zeros, full, ones_like, eye]
+example:
+  note: A (2, 3) tensor of ones — the size alone decides the output.
+  params: {size: [2, 3]}
+presets:
+  - label: A vector
+    note: "`torch.ones(5)` — shape (5,)."
+    params: {size: [5]}
+  - label: A column (3, 1)
+    note: Three rows, one column — broadcasts across columns.
+    params: {size: [3, 1]}
+  - label: A row (1, 4)
+    note: One row, four columns — broadcasts down rows.
+    params: {size: [1, 4]}
+  - label: 3-D (2, 2, 3)
+    note: Two stacked 2 × 3 grids of ones.
+    params: {size: [2, 2, 3]}
+challenges:
+  - prompt: Make a tensor of ones whose elements add up to **12**, arranged in **3 rows**.
+    hint: "12 ones in 3 rows means 4 columns."
+    goal: {shape: [3, 4]}
+    solution:
+      params: {size: [3, 4]}
+  - prompt: Make **4** ones arranged as a single **row** (2-D).
+    hint: "A row is 1 × something."
+    goal: {shape: [1, 4], values: [1, 1, 1, 1]}
+    solution:
+      params: {size: [1, 4]}
+quiz:
+  - type: mcq
+    prompt: "What does `torch.ones(3)` print as?"
+    choices: ["`tensor([1, 1, 1])`", "`tensor([1., 1., 1.])`", "`tensor([[1.], [1.], [1.]])`", "`array([1., 1., 1.])`"]
+    answer: 1
+    explain: "`torch.ones` is float32 by default, so the values print with dots; shape `(3,)` is 1-D. `tensor([1, 1, 1])` would be an integer tensor."
+  - type: mcq
+    prompt: "`x` has shape `(3, 4)`. What is `x @ torch.ones(4, 1)`?"
+    choices:
+      - "The column sums of `x`, shape `(1, 4)`"
+      - "The row sums of `x`, shape `(3, 1)`"
+      - "`x` itself"
+      - "An error"
+    answer: 1
+    explain: "Each output cell is a row of `x` dotted with a column of ones, which simply adds the row up → shape `(3, 1)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      out = torch.ones(2, 1, 3)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      params: {size: [2, 1, 3]}
+    answer: [2, 1, 3]
+    explain: "The output shape is exactly the sizes you pass — size-1 dimensions included."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      out = torch.ones(2, 3)
+      ```
+    setup:
+      params: {size: [2, 3]}
+    index: [1, 2]
+    answer: 1
+    explain: "Every cell of `torch.ones` is 1."
+  - type: code
+    prompt: "Which line builds a **(2, 3)** tensor filled with **7.0**?"
+    choices:
+      - "`torch.ones(2, 3) * 7`"
+      - "`torch.ones(2, 3) + 7`"
+      - "`torch.ones((2, 3), 7)`"
+      - "`torch.ones(7, 2, 3)`"
+    answer: 0
+    explain: "Multiplying ones by 7 gives sevens. `+ 7` gives eights; `torch.ones((2, 3), 7)` raises `TypeError`; `torch.ones(7, 2, 3)` is a `(7, 2, 3)` tensor of ones."

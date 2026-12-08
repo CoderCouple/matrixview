@@ -1,0 +1,124 @@
+op: flip
+summary: Reverses the order of elements along an axis (or along every axis with `axis=None`).
+intuition: |
+  `np.flip(x, axis)` reads the chosen axis **backwards**. With `axis=1` each row is mirrored left↔right; with
+  `axis=0` the rows are mirrored top↔bottom (the row order flips, each row is unchanged). With `axis=None`
+  both happen, which for a matrix is a 180° rotation.
+
+  In NumPy flipping is free: it returns a **view** with a negative stride, i.e. "walk this axis from the end".
+  PyTorch can't do negative strides, so `torch.flip` always copies.
+formula: |
+  For a matrix with `axis=1` and $C$ columns:
+  $$\text{out}[i, j] = x[i,\ C - 1 - j]$$
+  With `axis=0` and $R$ rows: $\text{out}[i, j] = x[R - 1 - i, j]$.
+shape_rule: |
+  The shape never changes: `(3, 4)` → `(3, 4)`. Only the order along the flipped axis (or axes) is reversed.
+worked: |
+  With `x = np.arange(12.).reshape(3, 4)` and `axis=1`:
+
+  - `x = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]`
+  - `out = [[3, 2, 1, 0], [7, 6, 5, 4], [11, 10, 9, 8]]`
+
+  **out[1, 0]** = `x[1, 4 − 1 − 0]` = `x[1, 3]` = 7.
+
+  With `axis=0` the first row of the result is `[8, 9, 10, 11]`; with `axis=None` it is `[11, 10, 9, 8]`.
+pitfalls:
+  - "`axis=0` reverses the **row order** (upside-down), `axis=1` reverses **within each row** (mirror). `np.flipud` / `np.fliplr` are the named shortcuts."
+  - "The default `axis=None` flips **every** axis — not just the first one."
+  - "NumPy returns a **view** (negative strides): editing `out` edits `x`. `torch.flip` copies, and torch tensors can't be created from such views without a `.copy()`."
+related: [roll, transpose, swapaxes, sort]
+example:
+  note: Mirror each row of a (3, 4) array — axis=1 is read right to left.
+  inputs:
+    x: {shape: [3, 4], init: arange}
+  params: {axis: 1}
+presets:
+  - label: Upside down (axis=0)
+    note: "The row order reverses; each row stays the same."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {axis: 0}
+  - label: Flip both axes (None)
+    note: "A 180° rotation: the last element comes first."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {axis: null}
+  - label: Reverse a vector
+    note: "Same as x[::-1]."
+    inputs:
+      x: {shape: [6], init: arange}
+    params: {axis: 0}
+challenges:
+  - prompt: "Make the `(3, 4)` input start with the row `8, 9, 10, 11`, keeping every row in its original order."
+    hint: "Flip the row order, not the rows themselves."
+    goal: {shape: [3, 4], values: [8, 9, 10, 11, 4, 5, 6, 7, 0, 1, 2, 3]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {axis: 0}
+  - prompt: "Rotate the `(3, 4)` input by 180° so it reads `11, 10, …, 0`."
+    hint: "Flip every axis."
+    goal: {shape: [3, 4], values: [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {axis: null}
+quiz:
+  - type: mcq
+    prompt: "For a matrix, which is the same as `np.flip(x, axis=0)`?"
+    choices:
+      - "`x[:, ::-1]`"
+      - "`x[::-1]`"
+      - "`x.T`"
+      - "`x[::-1, ::-1]`"
+    answer: 1
+    explain: "Axis 0 is the rows, so their order reverses: `x[::-1]` (also `np.flipud(x)`). `x[:, ::-1]` mirrors each row."
+  - type: mcq
+    prompt: "`out = np.flip(x, axis=1)`, then `out[0, 0] = -1`. What happens to `x` (shape `(3, 4)`)?"
+    choices:
+      - "Nothing — flip copies"
+      - "`x[0, 3]` becomes -1"
+      - "`x[0, 0]` becomes -1"
+      - "It raises an error"
+    answer: 1
+    explain: "NumPy's flip is a view with a negative stride; `out[0, 0]` is `x[0, 3]`. (`torch.flip` would have copied.)"
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.flip(x, axis=None)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {axis: null}
+    answer: [2, 3, 4]
+    explain: "Flipping never changes the shape, only the order."
+  - type: value
+    prompt: |
+      What is `out[2, 1]`?
+      ```python
+      x = np.arange(12.).reshape(3, 4)
+      # [[0, 1,  2,  3],
+      #  [4, 5,  6,  7],
+      #  [8, 9, 10, 11]]
+      out = np.flip(x, axis=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {axis: 1}
+    index: [2, 1]
+    answer: 10
+    explain: "`out[i, j] = x[i, 3 − j]`, so `out[2, 1] = x[2, 2] = 10`."
+  - type: code
+    prompt: "`img` has shape `(H, W)`. Which line mirrors it left↔right?"
+    choices:
+      - "`np.flip(img)`"
+      - "`np.flip(img, axis=0)`"
+      - "`np.flip(img, axis=1)`"
+      - "`img[::-1]`"
+    answer: 2
+    explain: "Left↔right is the column axis, 1. `axis=0` and `img[::-1]` flip upside down; no axis flips both."

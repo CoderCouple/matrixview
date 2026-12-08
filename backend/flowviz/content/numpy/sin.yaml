@@ -1,0 +1,114 @@
+op: sin
+summary: Computes the sine of every element, treating the values as angles in **radians**.
+intuition: |
+  `np.sin(x)` reads each element as an angle and returns the height of that point on the unit circle. The output
+  always lies in $[-1, 1]$ and repeats every $2\pi \approx 6.283$ radians: 0 → 0, $\pi/2$ → 1, $\pi$ → 0,
+  $3\pi/2$ → −1, $2\pi$ → 0 again.
+
+  The inputs are **radians**, not degrees: $\pi$ radians is 180°. Convert with `np.deg2rad` (or `np.radians`)
+  first. Because $\pi$ can't be stored exactly, `np.sin(np.pi)` is a tiny number like `1.22e-16` instead of exactly 0.
+formula: |
+  $$\text{out}[i, j] = \sin\big(x[i, j]\big), \qquad -1 \le \text{out} \le 1$$
+
+  Key values: $\sin 0 = 0$, $\sin\frac{\pi}{6} = \frac12$, $\sin\frac{\pi}{2} = 1$, $\sin(-x) = -\sin x$.
+shape_rule: |
+  Elementwise: the output has **the same shape as `x`**. `(2, 4)` → `(2, 4)`.
+
+  Integer inputs come back as `float64`.
+worked: |
+  With `x = np.array([[0, π/6, π/2, π], [−π/2, π/4, 3π/2, 2π]])` (as floats):
+
+  **out[0, 1]** = $\sin(\pi/6) = 0.5$ (NumPy prints `0.49999999999999994`)
+
+  **out[0, 2]** = $\sin(\pi/2) = 1$
+
+  **out[1, 2]** = $\sin(3\pi/2) = -1$
+
+  **out[0, 3]** = $\sin(\pi) \approx 1.22 \times 10^{-16}$ — "zero" up to floating-point error.
+pitfalls:
+  - "Inputs are radians: `np.sin(90)` is about `0.894`, not 1. Use `np.sin(np.deg2rad(90))`."
+  - "`np.sin(np.pi)` is `1.2246e-16`, not `0`. Compare with `np.isclose(..., 0)` or round for display."
+  - "The output is always in [−1, 1]; the inverse `np.arcsin` only returns angles in [−π/2, π/2]."
+  - "Integer arrays are converted to `float64`; there's no integer sine."
+related: [cos, exp, round, abs]
+example:
+  note: Sine of 8 angles in radians — 0, π/6, π/2, π on top, −π/2, π/4, 3π/2, 2π below.
+  inputs:
+    x: {shape: [2, 4], values: [[0, 0.5235987755982988, 1.5707963267948966, 3.141592653589793], [-1.5707963267948966, 0.7853981633974483, 4.71238898038469, 6.283185307179586]]}
+presets:
+  - label: arange (3, 4) radians
+    note: Whole-number angles in radians give a wobbling pattern in [−1, 1].
+    inputs:
+      x: {shape: [3, 4], init: arange}
+  - label: Degrees by mistake
+    note: 0, 30, 90 and 180 read as radians — not the textbook values.
+    inputs:
+      x: {shape: [4], values: [0, 30, 90, 180]}
+  - label: Odd symmetry
+    note: sin(−x) = −sin(x) — the two rows are mirror images.
+    inputs:
+      x: {shape: [2, 3], values: [[0.5, 1.0, 2.0], [-0.5, -1.0, -2.0]]}
+challenges:
+  - prompt: Produce outputs `[1, -1]` (to floating-point precision).
+    hint: "Sine peaks at π/2 and bottoms out at 3π/2 (or −π/2)."
+    goal: {values: [1, -1]}
+    solution:
+      inputs:
+        x: {shape: [2], values: [1.5707963267948966, -1.5707963267948966]}
+  - prompt: Produce an output of shape **(2, 3)** where every value is (approximately) `0.5`.
+    hint: "sin(π/6) = 0.5, and so is sin(5π/6)."
+    goal: {shape: [2, 3], values: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[0.5235987755982988, 0.5235987755982988, 0.5235987755982988], [2.6179938779914944, 2.6179938779914944, 2.6179938779914944]]}
+quiz:
+  - type: mcq
+    prompt: "What does `np.sin(90)` return?"
+    choices: ["`1.0`", "About `0.894`", "`0.0`", "A `ValueError` — angles must be below 2π"]
+    answer: 1
+    explain: "NumPy reads 90 as **radians** (about 14.3 turns), and $\\sin(90) \\approx 0.894$. For 90° use `np.sin(np.deg2rad(90))`, which is `1.0`."
+  - type: mcq
+    prompt: "Why is `np.sin(np.pi)` equal to `1.2246e-16` instead of `0`?"
+    choices:
+      - "NumPy's sine is inaccurate"
+      - "`np.pi` is only the closest float64 to π, so the input is very slightly off"
+      - "Sine of π isn't 0"
+      - "It's a printing bug"
+    answer: 1
+    explain: "π is irrational; `np.pi` is the nearest float64. The sine of that slightly-off number is a correct tiny value. Use `np.isclose` for comparisons."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.linspace(0, 2 * np.pi, 12).reshape(3, 1, 4)
+      out = np.sin(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 1, 4], init: arange}
+    answer: [3, 1, 4]
+    explain: "`sin` is elementwise — the shape is unchanged."
+  - type: value
+    prompt: |
+      What is `out[1, 1]` (to 3 decimals)?
+      ```python
+      x = np.array([[0.5, 1.0, 2.0],
+                    [-0.5, -1.0, -2.0]])
+      out = np.sin(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[0.5, 1.0, 2.0], [-0.5, -1.0, -2.0]]}
+    index: [1, 1]
+    answer: -0.841
+    explain: "Sine is odd: $\\sin(-1) = -\\sin(1) \\approx -0.8415$."
+  - type: code
+    prompt: "`deg = np.array([0, 30, 90])` holds angles in degrees. Which line gives `[0, 0.5, 1]` (up to rounding)?"
+    choices:
+      - "`np.sin(deg)`"
+      - "`np.sin(np.deg2rad(deg))`"
+      - "`np.deg2rad(np.sin(deg))`"
+      - "`np.sin(deg) * 180 / np.pi`"
+    answer: 1
+    explain: "Convert to radians **before** taking the sine. The others take the sine of degrees-as-radians and then rescale the wrong thing."

@@ -1,0 +1,128 @@
+op: split
+summary: Cuts an array into `sections` equal pieces along an axis and returns them as a list of arrays.
+intuition: |
+  `np.split(x, sections, axis)` is the reverse of `np.concatenate`: it slices the array into equal-size
+  chunks along one axis. `np.split(x, 2, axis=1)` on a `(4, 4)` array gives a left half and a right half,
+  each `(4, 2)`. Gluing them back with `np.concatenate(parts, axis=1)` rebuilds `x`.
+
+  The pieces are **views** into `x` (they're just slices), and NumPy is strict: if the axis can't be divided
+  evenly it raises an error rather than making a smaller last piece — that's what `np.array_split` is for.
+formula: |
+  With $n$ elements along `axis` and $k$ sections, piece $p$ holds indices $p\,\frac{n}{k}$ up to $(p+1)\,\frac{n}{k}$:
+  $$\text{out}_p[i, j] = x[i,\ p \cdot \tfrac{n}{k} + j] \quad (\text{for } \texttt{axis}=1)$$
+shape_rule: |
+  Each piece has the same shape as `x` except along `axis`, where the size is divided by `sections`:
+  `(4, 4)` with `sections=2, axis=1` → two `(4, 2)` pieces; `sections=4, axis=0` → four `(1, 4)` pieces.
+  `x.shape[axis]` must be divisible by `sections`, otherwise `ValueError: array split does not result in an equal division`.
+worked: |
+  With `x = np.arange(16.).reshape(4, 4)` and `sections=2, axis=1`:
+
+  - `x = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15]]`
+  - `o0` (left half) = `[[0, 1], [4, 5], [8, 9], [12, 13]]`
+  - `o1` (right half) = `[[2, 3], [6, 7], [10, 11], [14, 15]]`
+
+  **o1[2, 1]** = `x[2, 1·2 + 1]` = `x[2, 3]` = 11.
+pitfalls:
+  - "`np.split` needs an **even** division: `np.split(np.arange(6), 4)` raises `ValueError`. Use `np.array_split` to allow unequal pieces (`7` into 3 → sizes 3, 2, 2)."
+  - "The integer means **number of pieces**. Torch's `torch.split(x, 2)` means pieces **of size 2** — the NumPy equivalent of `np.split(x, k)` is `torch.chunk(x, k)`."
+  - "Pass a list instead of an int to cut at indices: `np.split(x, [1, 3])` → `x[:1]`, `x[1:3]`, `x[3:]`."
+  - "The pieces are views — editing `o0` edits `x`."
+related: [concatenate, stack, vstack, hstack]
+example:
+  note: A (4, 4) array cut into a left and a right half along axis 1 — two (4, 2) pieces.
+  inputs:
+    x: {shape: [4, 4], init: arange}
+  params: {sections: 2, axis: 1}
+presets:
+  - label: Split the rows (axis=0)
+    note: "Top half and bottom half, each (2, 4)."
+    inputs:
+      x: {shape: [4, 4], init: arange}
+    params: {sections: 2, axis: 0}
+  - label: Four single rows
+    note: "sections=4 on axis 0 → four (1, 4) pieces."
+    inputs:
+      x: {shape: [4, 4], init: arange}
+    params: {sections: 4, axis: 0}
+  - label: A vector in thirds
+    note: "Length 6 into 3 pieces of 2."
+    inputs:
+      x: {shape: [6], init: arange}
+    params: {sections: 3, axis: 0}
+challenges:
+  - prompt: Split the `(4, 4)` input into pieces of shape **(4, 1)** — one per column.
+    hint: "As many sections as there are columns."
+    goal: {output: o0, shape: [4, 1]}
+    solution:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+      params: {sections: 4, axis: 1}
+  - prompt: "Make the **second** piece (`o1`) equal to the bottom half of the `(4, 4)` input: `8, 9, …, 15`."
+    hint: "Two pieces, cut between rows."
+    goal: {output: o1, shape: [2, 4], values: [8, 9, 10, 11, 12, 13, 14, 15]}
+    solution:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+      params: {sections: 2, axis: 0}
+quiz:
+  - type: mcq
+    prompt: "What does `np.split(np.arange(6.), 4)` do?"
+    choices:
+      - "Returns pieces of sizes 2, 2, 1, 1"
+      - "Returns pieces of sizes 4 and 2"
+      - "Raises `ValueError`: 6 can't be divided into 4 equal parts"
+      - "Returns 4 pieces of size 1 and drops the rest"
+    answer: 2
+    explain: "`np.split` requires an even division. `np.array_split(x, 4)` would return sizes 2, 2, 1, 1."
+  - type: mcq
+    prompt: "`x` has length 8. Which call gives the same pieces as `np.split(x, 2)`?"
+    choices:
+      - "`torch.split(x, 2)`"
+      - "`torch.chunk(x, 2)`"
+      - "`torch.split(x, 8)`"
+      - "`torch.chunk(x, 4)`"
+    answer: 1
+    explain: "`np.split(x, 2)` makes 2 pieces of 4, like `torch.chunk(x, 2)`. `torch.split(x, 2)` makes pieces of size 2 — four of them."
+  - type: shape
+    prompt: |
+      What is the shape of `o0`, the first piece?
+      ```python
+      x = np.arange(16.).reshape(4, 4)
+      o0, o1, o2, o3 = np.split(x, 4, axis=0)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+      params: {sections: 4, axis: 0}
+    output: o0
+    answer: [1, 4]
+    explain: "Axis 0 (size 4) is divided into 4 pieces of 1 row each; the columns are untouched. The pieces stay 2-D."
+  - type: value
+    prompt: |
+      What is `o1[2, 1]`?
+      ```python
+      x = np.arange(16.).reshape(4, 4)
+      # [[ 0,  1,  2,  3],
+      #  [ 4,  5,  6,  7],
+      #  [ 8,  9, 10, 11],
+      #  [12, 13, 14, 15]]
+      o0, o1 = np.split(x, 2, axis=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+      params: {sections: 2, axis: 1}
+    output: o1
+    index: [2, 1]
+    answer: 11
+    explain: "`o1` is the right half (columns 2–3), so `o1[2, 1] = x[2, 3] = 11`."
+  - type: code
+    prompt: "`data` has shape `(10, 5)` (10 rows). You want 3 roughly equal groups of rows. Which line works?"
+    choices:
+      - "`np.split(data, 3)`"
+      - "`np.split(data, 3, axis=1)`"
+      - "`np.array_split(data, 3)`"
+      - "`np.split(data, 4)`"
+    answer: 2
+    explain: "10 rows don't divide by 3, so `np.split` raises; `np.array_split` gives sizes 4, 3, 3. 10 isn't divisible by 4 either."

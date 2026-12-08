@@ -1,0 +1,147 @@
+op: einsum
+summary: Describes a product-and-sum of arrays with index letters — `'ij,jk->ik'` is matmul, `'ij,ij->'` is a full dot product — and NumPy carries it out.
+intuition: |
+  `np.einsum` lets you **write the formula** instead of hunting for the right function. Give every axis of
+  every input a letter, then say which letters the output keeps:
+
+  - A letter that appears in the inputs but **not after `->`** is **summed over**.
+  - A letter shared by two inputs is **multiplied together** position by position.
+  - The order of letters after `->` is the output's axis order (so transposing is free).
+
+  So `'ij,jk->ik'` reads "multiply `a[i, j]` by `b[j, k]`, sum over `j`, keep `i` and `k`" — matrix
+  multiplication. Change the string and the same call becomes an elementwise product, an outer product, a
+  batched matmul or a trace.
+formula: |
+  For `subscripts = 'ij,jk->ik'`:
+  $$\text{out}[i, k] = \sum_{j} a[i, j]\, b[j, k]$$
+  In general: multiply the inputs at matching letters and sum over every letter missing from the output.
+shape_rule: |
+  The output has one axis per letter after `->`, each with the size that letter has in the inputs. A letter
+  used twice must have the **same size** in both places.
+
+  `'ij,jk->ik'`: `(2, 3), (3, 2) → (2, 2)`. `'i,j->ij'`: `(2,), (3,) → (2, 3)`. `'ij,ij->'`: `→ ()`.
+  `'bij,bjk->bik'`: `(2, 3, 4), (2, 4, 2) → (2, 3, 2)`.
+worked: |
+  With `a = np.arange(6.).reshape(2, 3)` = `[[0, 1, 2], [3, 4, 5]]` and
+  `b = np.arange(6.).reshape(3, 2)` = `[[0, 1], [2, 3], [4, 5]]`, `'ij,jk->ik'`:
+
+  **out[0, 0]** = $\sum_j a[0, j]\, b[j, 0] = 0\cdot0 + 1\cdot2 + 2\cdot4 = 10$
+
+  **out[1, 1]** = $\sum_j a[1, j]\, b[j, 1] = 3\cdot1 + 4\cdot3 + 5\cdot5 = 40$
+
+  The result is `[[10, 13], [28, 40]]` — exactly `a @ b`. With `'ij,jk->ki'` you'd get its transpose,
+  `[[10, 28], [13, 40]]`, at no extra cost.
+pitfalls:
+  - "The subscripts string comes **first**: `np.einsum('ij,jk->ik', a, b)`. Each input needs exactly as many letters as it has axes."
+  - "Without `->` (implicit mode) the output keeps the letters that appear once, in **alphabetical** order: `'ij,jk'` is `'ik'`, but `'ij,kj'` also gives `'ik'` — easy to misread."
+  - "A repeated letter must have the same size everywhere: `'ij,jk->ik'` with `(2, 3)` and `(4, 2)` fails (`j` is 3 vs 4)."
+  - "NumPy's default is `optimize=False`, which can be very slow for 3+ operands; pass `optimize=True`. (torch's `einsum` optimises the order automatically when `opt_einsum` is installed.)"
+related: [matmul, tensordot, inner, outer, dot, trace, multiply, transpose]
+example:
+  note: "'ij,jk->ik' — j is shared and dropped, so each cell sums a row of a times a column of b: matmul."
+  inputs:
+    a: {shape: [2, 3], init: arange}
+    b: {shape: [3, 2], init: arange}
+  params: {subscripts: "ij,jk->ik"}
+presets:
+  - label: "Elementwise product 'ij,ij->ij'"
+    note: "Every letter is kept, so nothing is summed: a * b."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [2, 3], init: arange}
+    params: {subscripts: "ij,ij->ij"}
+  - label: "a @ bᵀ  'ij,kj->ik'"
+    note: "The shared letter j is the LAST axis of both: every row of a meets every row of b (np.inner)."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [4, 3], init: arange}
+    params: {subscripts: "ij,kj->ik"}
+  - label: "Outer product 'i,j->ij'"
+    note: "No shared letter, nothing summed: every a[i] times every b[j]."
+    inputs:
+      a: {shape: [2], init: arange}
+      b: {shape: [3], init: arange}
+    params: {subscripts: "i,j->ij"}
+  - label: "Batched matmul 'bij,bjk->bik'"
+    note: "b is kept on both sides, so each of the 2 batches gets its own (3, 4) @ (4, 2)."
+    inputs:
+      a: {shape: [2, 3, 4], init: arange}
+      b: {shape: [2, 4, 2], init: arange}
+    params: {subscripts: "bij,bjk->bik"}
+challenges:
+  - prompt: "With `a = b = arange(6).reshape(2, 3)`, write subscripts that give the single number **55** (the sum of all products `a[i, j] * b[i, j]`)."
+    hint: "Keep no letters after the arrow."
+    goal: {shape: [], values: [55]}
+    solution:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [2, 3], init: arange}
+      params: {subscripts: "ij,ij->"}
+  - prompt: "With `a = arange(6).reshape(2, 3)` and `b = arange(6).reshape(3, 2)`, produce the **transpose** of `a @ b`: `[[10, 28], [13, 40]]`."
+    hint: "Same multiplication as matmul — just list the output letters in the other order."
+    goal: {shape: [2, 2], values: [10, 28, 13, 40]}
+    solution:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [3, 2], init: arange}
+      params: {subscripts: "ij,jk->ki"}
+quiz:
+  - type: mcq
+    prompt: "In `np.einsum('ij,jk->ik', a, b)`, what happens to the letter `j`?"
+    choices:
+      - "It's kept as a new output axis"
+      - "It's multiplied across `a` and `b` and summed over, because it's missing after `->`"
+      - "It must be size 1"
+      - "It's broadcast"
+    answer: 1
+    explain: "A letter that appears in the inputs but not in the output is summed. Shared between `a` and `b`, it pairs `a[i, j]` with `b[j, k]` — matrix multiplication."
+  - type: mcq
+    prompt: "Which subscripts compute the **row-wise dot products** of two `(n, d)` arrays — `out[i] = Σ_j a[i, j] b[i, j]`?"
+    choices:
+      - "`'ij,ij->ij'`"
+      - "`'ij,ij->i'`"
+      - "`'ij,kj->ik'`"
+      - "`'ij,jk->ik'`"
+    answer: 1
+    explain: "Keep `i`, drop `j`: multiply matching cells and sum each row. `'ij,ij->ij'` keeps everything (elementwise), `'ij,kj->ik'` compares every row with every row."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      a = np.arange(24.).reshape(2, 3, 4)
+      b = np.arange(16.).reshape(2, 4, 2)
+      out = np.einsum('bij,bjk->bik', a, b)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        a: {shape: [2, 3, 4], init: arange}
+        b: {shape: [2, 4, 2], init: arange}
+      params: {subscripts: "bij,bjk->bik"}
+    answer: [2, 3, 2]
+    explain: "Output letters `b, i, k` have sizes 2, 3 and 2; `j` (4) is summed away. It's a batched matmul."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      a = np.arange(6.).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
+      b = np.arange(6.).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
+      out = np.einsum('ij,ij->ij', a, b)
+      ```
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [2, 3], init: arange}
+      params: {subscripts: "ij,ij->ij"}
+    index: [1, 2]
+    answer: 25
+    explain: "Both letters are kept, so nothing is summed: `out[1, 2] = a[1, 2] * b[1, 2] = 5 * 5 = 25`."
+  - type: code
+    prompt: "`a` has shape `(2, 3)` and `b` has shape `(4, 3)`. Which call gives `a @ b.T`, shape `(2, 4)`?"
+    choices:
+      - "`np.einsum('ij,jk->ik', a, b)`"
+      - "`np.einsum('ij,kj->ik', a, b)`"
+      - "`np.einsum(a, b, 'ij,kj->ik')`"
+      - "`np.einsum('ij,kj->ki', a, b)`"
+    answer: 1
+    explain: "`b`'s axes are named `k, j`, so `j` (size 3) is shared and summed and the output is `(i, k)` = `(2, 4)`. The first fails (`j` is 3 in `a` but 4 in `b`), the third has the string in the wrong place, and the last gives the `(4, 2)` transpose."

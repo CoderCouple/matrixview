@@ -1,0 +1,147 @@
+op: take_along_axis
+summary: Picks one element per index position along an axis — each row of `x` is looked up with its own row of `indices` (NumPy's `torch.gather`).
+intuition: |
+  `np.take` uses **one** list of indices for every row. `np.take_along_axis` gives **each row its own list**:
+  with `axis=1`, row `i` of `indices` says which columns to read from row `i` of `x`. The row coordinate comes
+  from the output position, only the column comes from `indices`.
+
+  That is exactly what the "arg" functions produce. `np.argsort(x, axis=1)` gives, for every row, the column
+  order that sorts it; feeding that to `np.take_along_axis(x, idx, axis=1)` applies the order — the classic
+  **argsort + take_along_axis** pattern for sorting one array by another or picking each row's best entry.
+formula: |
+  For `axis=1`:
+  $$\text{out}[i, j] = x\big[i,\ \text{indices}[i, j]\big]$$
+  For `axis=0`: $\text{out}[i, j] = x\big[\text{indices}[i, j],\ j\big]$.
+shape_rule: |
+  The output has **`indices`' shape**: `x (3, 4)` with `indices (3, 2)`, `axis=1` → `(3, 2)`.
+
+  `indices` must have the **same number of dimensions** as `x`; on the other axes its size must match `x`
+  (or be 1, which broadcasts). Every index must be in range for `axis`.
+worked: |
+  With `x = np.arange(12.).reshape(3, 4)` = `[[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]`,
+  `indices = [[3, 0], [1, 1], [0, 2]]` and `axis=1`:
+
+  **out[0, 0]** = $x[0, \text{indices}[0, 0]] = x[0, 3] = 3$
+
+  **out[1, 1]** = $x[1, 1] = 5$ (row 1 reads column 1 twice)
+
+  **out[2, 1]** = $x[2, 2] = 10$
+
+  So the result is `[[3., 0.], [5., 5.], [8., 10.]]` — shape `(3, 2)`, like `indices`.
+pitfalls:
+  - "`indices` must have as many dims as `x`. `np.argmax(x, axis=1)` returns shape `(n,)`; pass `keepdims=True` (or `idx[:, None]`) before `take_along_axis`."
+  - "Don't confuse it with `np.take`: `np.take(x, [[3, 0], [1, 1], [0, 2]], axis=1)` uses every index list for **every** row and gives shape `(3, 3, 2)`."
+  - "Unlike `torch.gather(x, dim, index)`, the argument order is `(x, indices, axis)` and `axis` is required (pass `axis=None` to work on the flattened array)."
+  - "Indices must be integers; float index arrays raise `IndexError`."
+related: [take, argsort, sort, argmax]
+example:
+  note: Each row of `indices` lists which columns of that row to read — row 1 reads column 1 twice.
+  inputs:
+    x: {shape: [3, 4], init: arange}
+    indices: {shape: [3, 2], dtype: int64, values: [[3, 0], [1, 1], [0, 2]]}
+  params: {axis: 1}
+presets:
+  - label: Sort rows with argsort's output
+    note: "indices = np.argsort(x, axis=1) = [[1, 2, 0], [1, 2, 0]] puts every row in ascending order."
+    inputs:
+      x: {shape: [2, 3], values: [[3, 1, 2], [9, 7, 8]]}
+      indices: {shape: [2, 3], dtype: int64, values: [[1, 2, 0], [1, 2, 0]]}
+    params: {axis: 1}
+  - label: One pick per row
+    note: "indices of shape (3, 1) — one column per row, e.g. each row's argmax with keepdims=True."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      indices: {shape: [3, 1], dtype: int64, values: [[2], [0], [3]]}
+    params: {axis: 1}
+  - label: Along axis 0
+    note: "indices picks the ROW for every column: out[i, j] = x[indices[i, j], j]."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      indices: {shape: [1, 4], dtype: int64, values: [[2, 0, 1, 2]]}
+    params: {axis: 0}
+  - label: Reverse each row
+    note: "indices [3, 2, 1, 0] in every row flips the columns."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      indices: {shape: [3, 4], dtype: int64, values: [[3, 2, 1, 0], [3, 2, 1, 0], [3, 2, 1, 0]]}
+    params: {axis: 1}
+challenges:
+  - prompt: "From `x = arange(12).reshape(3, 4)`, take the **last column** of every row as a `(3, 1)` column: `[[3], [7], [11]]`."
+    hint: "indices of shape (3, 1), all 3, along axis 1."
+    goal: {shape: [3, 1], values: [3, 7, 11]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        indices: {shape: [3, 1], dtype: int64, values: [[3], [3], [3]]}
+      params: {axis: 1}
+  - prompt: "Take the **diagonal** of `x = arange(9).reshape(3, 3)` as a `(3, 1)` column: `[[0], [4], [8]]`."
+    hint: "Row i should read column i."
+    goal: {shape: [3, 1], values: [0, 4, 8]}
+    solution:
+      inputs:
+        x: {shape: [3, 3], init: arange}
+        indices: {shape: [3, 1], dtype: int64, values: [[0], [1], [2]]}
+      params: {axis: 1}
+quiz:
+  - type: mcq
+    prompt: "`x` has shape `(4, 10)` and `idx` has shape `(4, 3)`. What shape is `np.take_along_axis(x, idx, axis=1)`?"
+    choices:
+      - "`(4, 10)`"
+      - "`(4, 3)`"
+      - "`(4, 4, 3)`"
+      - "`(12,)`"
+    answer: 1
+    explain: "The output always has the shape of the index array: 3 picks for each of the 4 rows."
+  - type: mcq
+    prompt: "`scores` has shape `(5, 3)`. Why does `np.take_along_axis(scores, np.argmax(scores, axis=1), axis=1)` fail?"
+    choices:
+      - "`argmax` returns floats"
+      - "The index array has shape `(5,)` — 1 dim, but `scores` has 2"
+      - "`axis` must be 0"
+      - "`take_along_axis` only accepts the output of `argsort`"
+    answer: 1
+    explain: "`take_along_axis` needs indices with the same number of dims as `x`. Use `np.argmax(scores, axis=1, keepdims=True)` (shape `(5, 1)`)."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(12.).reshape(3, 4)
+      idx = np.array([[2, 0, 1, 2]])
+      out = np.take_along_axis(x, idx, axis=0)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        indices: {shape: [1, 4], dtype: int64, values: [[2, 0, 1, 2]]}
+      params: {axis: 0}
+    answer: [1, 4]
+    explain: "The output takes the index array's shape, `(1, 4)`: one row number for each of the 4 columns."
+  - type: value
+    prompt: |
+      What is `out[2, 1]`?
+      ```python
+      x = np.arange(12.).reshape(3, 4)
+      # [[0, 1,  2,  3],
+      #  [4, 5,  6,  7],
+      #  [8, 9, 10, 11]]
+      idx = np.array([[3, 0], [1, 1], [0, 2]])
+      out = np.take_along_axis(x, idx, axis=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        indices: {shape: [3, 2], dtype: int64, values: [[3, 0], [1, 1], [0, 2]]}
+      params: {axis: 1}
+    index: [2, 1]
+    answer: 10
+    explain: "`out[2, 1] = x[2, idx[2, 1]] = x[2, 2] = 10`."
+  - type: code
+    prompt: "You want every row of `x` sorted ascending using `idx = np.argsort(x, axis=1)`. Which line applies it?"
+    choices:
+      - "`x[idx]`"
+      - "`np.take(x, idx, axis=1)`"
+      - "`np.take_along_axis(x, idx, axis=1)`"
+      - "`x[:, idx]`"
+    answer: 2
+    explain: "`take_along_axis` lets each row use its **own** row of `idx`. `x[idx]` reads the indices as **row** numbers; `x[:, idx]` and `np.take(..., axis=1)` apply every index row to every row and add a dimension."

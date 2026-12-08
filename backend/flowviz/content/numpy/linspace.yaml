@@ -1,0 +1,103 @@
+op: linspace
+summary: Creates a 1-D array of exactly `num` evenly spaced values from `start` to `stop`, with **both** ends included.
+intuition: |
+  `np.arange` asks "how big is each step?"; `np.linspace` asks "how many points do you want?". You give the two
+  end points and a count, and NumPy places `num` points so that the first is exactly `start`, the last is
+  exactly `stop`, and the gaps between neighbours are all equal.
+
+  `num` points make `num − 1` gaps — the classic fence-post rule — so the spacing is
+  $(\text{stop} - \text{start}) / (\text{num} - 1)$. That is why `np.linspace(0, 1, 5)` steps by 0.25, not 0.2.
+formula: |
+  $$\text{out}[i] = \text{start} + i \cdot \frac{\text{stop} - \text{start}}{\text{num} - 1}, \qquad 0 \le i < \text{num}$$
+shape_rule: |
+  Always **1-D** with exactly `num` elements: shape `(num,)`. The end points don't affect the shape at all.
+
+  Example: `np.linspace(-1, 1, 9)` → shape `(9,)`; `np.linspace(0, 100, 3)` → shape `(3,)`.
+worked: |
+  With `start = 0, stop = 1, num = 5`:
+
+  - 5 points make 4 gaps, so the step is $(1 - 0) / 4 = 0.25$.
+  - **out[1]** = $0 + 1 \cdot 0.25 = 0.25$
+  - **out[4]** = $0 + 4 \cdot 0.25 = 1.0$ — the stop **is** included.
+
+  `print(np.linspace(0, 1, 5))` shows `[0.   0.25 0.5  0.75 1.  ]`, a `float64` array.
+pitfalls:
+  - "Fence posts: `num` points have `num − 1` gaps. `np.linspace(0, 1, 10)` steps by 1/9 ≈ 0.111; you want `num=11` for steps of 0.1."
+  - "Unlike `np.arange`, the stop is **included**. Pass `endpoint=False` to leave it out (`np.linspace(0, 1, 5, endpoint=False)` → `[0. 0.2 0.4 0.6 0.8]`)."
+  - "`num` defaults to **50** in NumPy, so `np.linspace(0, 1)` silently gives 50 points; PyTorch's `torch.linspace` makes you pass `steps` explicitly."
+  - "The result is `float64` even when `start` and `stop` are integers."
+  - "NumPy's names are `stop` and `num`; PyTorch's are `end` and `steps`."
+related: [arange, meshgrid, reshape]
+example:
+  note: 5 evenly spaced points from 0 to 1 — both ends included, so the step is 0.25.
+  params: {start: 0.0, stop: 1.0, num: 5}
+presets:
+  - label: Symmetric −1 … 1
+    note: 9 points, 8 gaps of 0.25, with 0 exactly in the middle.
+    params: {start: -1.0, stop: 1.0, num: 9}
+  - label: Steps of 2 from 0 to 10
+    note: 6 points make 5 gaps of 2.
+    params: {start: 0.0, stop: 10.0, num: 6}
+  - label: Counting down
+    note: A stop below the start just walks downwards.
+    params: {start: 1.0, stop: 0.0, num: 5}
+  - label: Tenths 0 … 1
+    note: 11 points (not 10) give a step of exactly 0.1.
+    params: {start: 0.0, stop: 1.0, num: 11}
+challenges:
+  - prompt: Produce exactly `[0, 2, 4, 6, 8, 10]`.
+    hint: "Both ends are included; count the points, not the gaps."
+    goal: {values: [0, 2, 4, 6, 8, 10]}
+    solution:
+      params: {start: 0.0, stop: 10.0, num: 6}
+  - prompt: Produce the integers from −3 to 3 (inclusive) as floats.
+    hint: "From −3 to 3 there are 6 gaps of 1, so 7 points."
+    goal: {shape: [7], values: [-3, -2, -1, 0, 1, 2, 3]}
+    solution:
+      params: {start: -3.0, stop: 3.0, num: 7}
+quiz:
+  - type: mcq
+    prompt: "What does `np.linspace(0, 1, 5)` return?"
+    choices:
+      - "`[0.  0.2 0.4 0.6 0.8]`"
+      - "`[0.   0.25 0.5  0.75 1.  ]`"
+      - "`[0.2 0.4 0.6 0.8 1. ]`"
+      - "`[0. 1. 2. 3. 4.]`"
+    answer: 1
+    explain: "5 points with both ends included make 4 gaps of $1/4 = 0.25$. The first choice is what `endpoint=False` would give."
+  - type: mcq
+    prompt: "How many values does `np.linspace(0, 1)` (no `num`) return?"
+    choices: ["5", "10", "50", "It raises an error — `num` is required"]
+    answer: 2
+    explain: "NumPy's `num` defaults to 50. (PyTorch's `torch.linspace` has no default and requires `steps`.)"
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      out = np.linspace(-1, 1, 9)
+      ```
+      Answer as a comma-separated shape, e.g. `4`.
+    setup:
+      params: {start: -1.0, stop: 1.0, num: 9}
+    answer: [9]
+    explain: "The shape is always `(num,)` — here 9 points from −1 to 1, spaced 0.25 apart."
+  - type: value
+    prompt: |
+      What is `out[3]`?
+      ```python
+      out = np.linspace(2, 3, 5)
+      ```
+    setup:
+      params: {start: 2.0, stop: 3.0, num: 5}
+    index: [3]
+    answer: 2.75
+    explain: "Step $= (3 - 2) / (5 - 1) = 0.25$, so $\\text{out}[3] = 2 + 3 \\cdot 0.25 = 2.75$. The full result is `[2.   2.25 2.5  2.75 3.  ]`."
+  - type: code
+    prompt: "You want the 11 values `0.0, 0.1, …, 1.0` (1.0 included). Which line gives exactly that?"
+    choices:
+      - "`np.linspace(0, 1, 10)`"
+      - "`np.linspace(0, 1, 11)`"
+      - "`np.arange(0, 1, 0.1)`"
+      - "`np.linspace(0, 1, 11, endpoint=False)`"
+    answer: 1
+    explain: "11 points make 10 gaps of 0.1, and the stop is included. `num=10` steps by 1/9; `np.arange(0, 1, 0.1)` stops before 1.0; `endpoint=False` drops 1.0 and steps by 1/11."

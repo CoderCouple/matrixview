@@ -1,0 +1,111 @@
+op: sign
+summary: Replaces every element with −1, 0 or +1 according to whether it is negative, zero or positive.
+intuition: |
+  `np.sign(x)` throws away the **size** of each number and keeps only its **direction**. −3 and −0.001 both become
+  −1; 2 and 1000 both become +1; 0 stays 0.
+
+  Together with `np.abs` it splits a number into its two parts: `x == np.sign(x) * np.abs(x)`. It's handy for
+  counting how many values went up vs down, for "sign-only" updates, and for undoing an `abs` later.
+formula: |
+  $$\text{out}[i, j] = \operatorname{sign}(x[i, j]) = \begin{cases} -1 & x[i, j] < 0 \\ 0 & x[i, j] = 0 \\ +1 & x[i, j] > 0 \end{cases}$$
+shape_rule: |
+  Elementwise: the output has **the same shape as `x`**. `(2, 4)` → `(2, 4)`.
+
+  The dtype is kept: floats give `-1.`, `0.`, `1.`; integers give `-1`, `0`, `1`.
+worked: |
+  With `x = np.array([[-3., -0.5, 0., 2.], [5., -1., 0.1, 0.]])`:
+
+  **out[0, 0]** = $\operatorname{sign}(-3) = -1$
+
+  **out[0, 2]** = $\operatorname{sign}(0) = 0$
+
+  **out[1, 2]** = $\operatorname{sign}(0.1) = 1$ — tiny positives still count as +1.
+
+  The full result is `[[-1, -1, 0, 1], [1, -1, 1, 0]]`.
+pitfalls:
+  - "`np.sign(0)` is 0, not +1 — don't divide by it."
+  - "`np.sign(np.nan)` is `nan`, so `nan`s survive."
+  - "For complex numbers NumPy 2 returns $z / |z|$ (a unit-length complex number): `np.sign(-3+4j)` is `(-0.6+0.8j)`."
+  - "Floats stay floats: `np.sign(np.array([-2.5]))` is `array([-1.])`, not the integer −1."
+related: [abs, where, greater, clip]
+example:
+  note: Each value becomes −1, 0 or +1 depending on its sign.
+  inputs:
+    x: {shape: [2, 4], values: [[-3, -0.5, 0, 2], [5, -1, 0.1, 0]]}
+presets:
+  - label: Symmetric range
+    note: A step function — every negative is −1, every positive +1.
+    inputs:
+      x: {shape: [7], values: [-3, -2, -1, 0, 1, 2, 3]}
+  - label: Integers keep their dtype
+    note: An int64 input gives int64 −1/0/1.
+    inputs:
+      x: {shape: [2, 3], values: [[-7, 0, 4], [12, -1, 0]], dtype: int64}
+  - label: Daily price changes
+    note: Up days +1, down days −1, flat days 0.
+    inputs:
+      x: {shape: [6], values: [0.5, -1.25, 0, 2.0, -0.1, 0.75]}
+challenges:
+  - prompt: Produce `[-1, 0, 1]` where the non-zero inputs are **not** ±1.
+    hint: "Only the direction matters, not the size."
+    goal: {values: [-1, 0, 1]}
+    solution:
+      inputs:
+        x: {shape: [3], values: [-42, 0, 7]}
+  - prompt: Produce an output of shape **(2, 3)** that is all `-1`.
+    hint: "Every input must be negative."
+    goal: {shape: [2, 3], values: [-1, -1, -1, -1, -1, -1]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[-1, -2, -3], [-0.5, -10, -0.01]]}
+quiz:
+  - type: mcq
+    prompt: "For a real array `x`, which identity always holds?"
+    choices:
+      - "`x == np.sign(x) + np.abs(x)`"
+      - "`x == np.sign(x) * np.abs(x)`"
+      - "`np.sign(x) == x / np.abs(x)` everywhere"
+      - "`np.abs(np.sign(x)) == 1` everywhere"
+    answer: 1
+    explain: "Direction times size rebuilds the number, including 0 = 0 · 0. `x / np.abs(x)` is `nan` at 0, and `np.abs(np.sign(0))` is 0, not 1."
+  - type: mcq
+    prompt: "What is `np.sign(np.array([-2.5, 0., np.nan]))`?"
+    choices: ["`[-1., 0., 0.]`", "`[-1., 1., nan]`", "`[-1., 0., nan]`", "`[-2.5, 0., nan]`"]
+    answer: 2
+    explain: "Negatives → −1, zero → 0, and `nan` has no sign so it stays `nan`. Floats stay floats."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.sign(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+    answer: [2, 3, 4]
+    explain: "`sign` is elementwise — the shape is unchanged."
+  - type: value
+    prompt: |
+      What is `out[1, 1]`?
+      ```python
+      x = np.array([[-3., -0.5, 0., 2.],
+                    [5., -1., 0.1, 0.]])
+      out = np.sign(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], values: [[-3, -0.5, 0, 2], [5, -1, 0.1, 0]]}
+    index: [1, 1]
+    answer: -1
+    explain: "$x[1, 1] = -1$ is negative, so its sign is −1."
+  - type: code
+    prompt: "`changes` holds daily price changes. Which line counts the **up** days?"
+    choices:
+      - "`np.sign(changes).sum()`"
+      - "`(np.sign(changes) == 1).sum()`"
+      - "`np.abs(changes).sum()`"
+      - "`np.sign(changes.sum())`"
+    answer: 1
+    explain: "`np.sign(changes) == 1` marks the up days as True, and summing booleans counts them. Summing the signs gives ups **minus** downs."

@@ -1,0 +1,122 @@
+op: expand_dims
+summary: Inserts a new axis of size 1 at a chosen position — the same as indexing with `np.newaxis` (or `None`).
+intuition: |
+  `np.expand_dims(x, axis)` wraps the data in one more pair of brackets without changing any value. A vector of
+  4 numbers can become a **row** `(1, 4)` or a **column** `(4, 1)` depending on where the new axis goes.
+
+  Why bother? **Broadcasting** lines shapes up from the right, so a `(4,)` vector acts like a row. To make it
+  act like a column — e.g. to subtract a per-row value from a matrix — you need `(4, 1)`. Most NumPy code
+  writes this with indexing: `x[np.newaxis, :]` is `axis=0`, `x[:, np.newaxis]` (or `x[:, None]`) is `axis=1`.
+formula: |
+  For a vector and `axis=0`: $$\text{out}[0, j] = x[j]$$
+  For `axis=1`: $\text{out}[i, 0] = x[i]$. The data is identical; only the shape (and the result is a view) changes.
+shape_rule: |
+  A `1` is inserted at position `axis` of the new shape: `(4,)` → `(1, 4)` with `axis=0`, `(4, 1)` with `axis=1`
+  or `axis=-1`. For `(2, 3)`: `axis=1` → `(2, 1, 3)`. The output has one more dimension, so `axis` may range
+  from `-(ndim+1)` to `ndim`.
+worked: |
+  With `x = np.arange(4.)` = `[0, 1, 2, 3]`:
+
+  - `np.expand_dims(x, 0)` → `[[0, 1, 2, 3]]`, shape `(1, 4)` — one row
+  - `np.expand_dims(x, 1)` → `[[0], [1], [2], [3]]`, shape `(4, 1)` — one column
+
+  In the column, **out[2, 0]** = `x[2]` = 2. Now `col - x` broadcasts `(4, 1)` against `(4,)` into a `(4, 4)`
+  table of differences; `x - x` would just give `(4,)`.
+pitfalls:
+  - "`axis` refers to the **output** shape: on a `(2, 3)` input, `axis=2` is valid (→ `(2, 3, 1)`), `axis=3` is not."
+  - "`x[np.newaxis]` and `x[None]` are the idiomatic spellings; `np.newaxis` is literally `None`. Torch spells it `x.unsqueeze(dim)` or `x[None]`."
+  - "NumPy accepts a **tuple** of axes, `np.expand_dims(x, (0, 2))`; torch's `unsqueeze` takes one dim only."
+  - "The result is a view — writing into it writes into `x`."
+related: [squeeze, reshape, broadcast_to, transpose]
+example:
+  note: A length-4 vector gets a new leading axis — shape (4,) becomes (1, 4).
+  inputs:
+    x: {shape: [4], init: arange}
+  params: {axis: 0}
+presets:
+  - label: Make a column (axis=1)
+    note: "(4,) → (4, 1), like x[:, np.newaxis]."
+    inputs:
+      x: {shape: [4], init: arange}
+    params: {axis: 1}
+  - label: Middle of a matrix
+    note: "(2, 3) with axis=1 → (2, 1, 3)."
+    inputs:
+      x: {shape: [2, 3], init: arange}
+    params: {axis: 1}
+  - label: Negative axis
+    note: "axis=-1 always appends a trailing size-1 axis: (2, 3) → (2, 3, 1)."
+    inputs:
+      x: {shape: [2, 3], init: arange}
+    params: {axis: -1}
+challenges:
+  - prompt: Turn a length-4 vector into a **column** of shape **(4, 1)**.
+    hint: "The new axis goes after the existing one."
+    goal: {shape: [4, 1]}
+    solution:
+      inputs:
+        x: {shape: [4], init: arange}
+      params: {axis: 1}
+  - prompt: Give a `(2, 3)` matrix a leading batch axis — shape **(1, 2, 3)**.
+    hint: "Insert at the very front."
+    goal: {shape: [1, 2, 3]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+      params: {axis: 0}
+quiz:
+  - type: mcq
+    prompt: "Which expression has the same result as `np.expand_dims(x, 1)` for a 1-D `x`?"
+    choices:
+      - "`x[np.newaxis, :]`"
+      - "`x[:, np.newaxis]`"
+      - "`x.T`"
+      - "`np.squeeze(x, 1)`"
+    answer: 1
+    explain: "The `np.newaxis` sits in position 1, so the result is a column `(n, 1)`. `x[np.newaxis, :]` is `axis=0`, a row."
+  - type: mcq
+    prompt: "`x = np.arange(4.)` (shape `(4,)`). What is the shape of `x[:, None] - x`?"
+    choices:
+      - "`(4,)`"
+      - "`(4, 1)`"
+      - "`(4, 4)`"
+      - "An error"
+    answer: 2
+    explain: "`(4, 1)` broadcasts against `(4,)` (treated as `(1, 4)`), giving a `(4, 4)` table of pairwise differences."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(6.).reshape(2, 3)
+      out = np.expand_dims(x, 1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+      params: {axis: 1}
+    answer: [2, 1, 3]
+    explain: "A 1 is inserted at position 1 of the output shape."
+  - type: value
+    prompt: |
+      What is `out[2, 0]`?
+      ```python
+      x = np.array([5., 7., 9., 11.])
+      out = np.expand_dims(x, 1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [4], values: [5, 7, 9, 11]}
+      params: {axis: 1}
+    index: [2, 0]
+    answer: 9
+    explain: "The column is `[[5], [7], [9], [11]]`, so `out[2, 0] = x[2] = 9`."
+  - type: code
+    prompt: "`X` has shape `(3, 4)` and `m = X.mean(axis=1)` has shape `(3,)`. Which line subtracts each row's mean from that row?"
+    choices:
+      - "`X - m`"
+      - "`X - m[np.newaxis, :]`"
+      - "`X - np.expand_dims(m, 1)`"
+      - "`X - m.T`"
+    answer: 2
+    explain: "`m` must be a column `(3, 1)` to line up with rows. `X - m` tries to match `(3,)` with the 4 columns and fails; `m.T` on 1-D changes nothing."

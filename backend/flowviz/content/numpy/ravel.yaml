@@ -1,0 +1,123 @@
+op: ravel
+summary: Flattens an array of any shape into one long 1-D array in row-major order, as a view whenever it can.
+intuition: |
+  `np.ravel(x)` reads the array the way you read a page — across the first row, then the next — and lays
+  every element out in a single line. A `(2, 3, 2)` array becomes 12 numbers in a row.
+
+  The point of `ravel` (versus `x.flatten()`) is that it **avoids copying**: if the data already sits in
+  memory in that order, you get a view back for free. Only when it can't (e.g. for a transposed array) does
+  it quietly make a copy.
+formula: |
+  For a 3-D input of shape $(A, B, C)$:
+  $$\text{out}[a \cdot BC + b \cdot C + c] = x[a, b, c]$$
+shape_rule: |
+  Always 1-D, with `x.size` elements: `(2, 3, 2)` → `(12,)`, `(3, 4)` → `(12,)`, `(5,)` → `(5,)`. It's the same as
+  `np.reshape(x, -1)`.
+worked: |
+  With `x = np.arange(12.).reshape(2, 3, 2)`:
+
+  - `x[0] = [[0, 1], [2, 3], [4, 5]]`, `x[1] = [[6, 7], [8, 9], [10, 11]]`
+
+  `np.ravel(x)` = `[0, 1, 2, …, 11]`, shape `(12,)`.
+
+  **out[9]** comes from $9 = 1 \cdot 6 + 1 \cdot 2 + 1$, i.e. `x[1, 1, 1]` = 9.
+  `np.shares_memory(out, x)` is `True` — no copy was made.
+pitfalls:
+  - "`ravel` returns a **view** when it can, so `np.ravel(x)[0] = 99` may change `x`. `x.flatten()` always copies."
+  - "On a non-contiguous array such as `x.T`, `ravel` has to **copy**, and edits no longer reach `x` — the view-or-copy answer depends on the input."
+  - "`np.ravel(x, order='F')` reads column by column (`[[0, 1, 2], [3, 4, 5]]` → `0 3 1 4 2 5`). Torch's `flatten` has no such option."
+  - "Torch's `flatten(start_dim, end_dim)` can flatten just some dims; `np.ravel` always goes all the way to 1-D (use `reshape` for partial)."
+related: [reshape, transpose, squeeze, expand_dims]
+example:
+  note: A (2, 3, 2) array read row by row into one line of 12.
+  inputs:
+    x: {shape: [2, 3, 2], init: arange}
+  params: {}
+presets:
+  - label: Already 2-D
+    note: "(3, 4) → (12,): row 0, then row 1, then row 2."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {}
+  - label: A column
+    note: "(4, 1) → (4,): the trailing size-1 axis disappears too."
+    inputs:
+      x: {shape: [4, 1], init: arange}
+    params: {}
+  - label: Random values
+    note: "Order, not value, is what ravel preserves."
+    inputs:
+      x: {shape: [2, 3], init: randint}
+    params: {}
+challenges:
+  - prompt: Flatten an input so that the result has **6** elements reading `0, 1, 2, 3, 4, 5`.
+    hint: "Any array of 6 elements filled with arange will do."
+    goal: {shape: [6], values: [0, 1, 2, 3, 4, 5]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+      params: {}
+  - prompt: Flatten a **3-D** input into a vector of length **24**.
+    hint: "Pick three sizes that multiply to 24."
+    goal: {shape: [24]}
+    solution:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "What's the difference between `np.ravel(x)` and `x.flatten()`?"
+    choices:
+      - "None at all"
+      - "`ravel` returns a view when possible; `flatten` always returns a copy"
+      - "`flatten` returns a view; `ravel` always copies"
+      - "`ravel` keeps the shape; `flatten` makes it 1-D"
+    answer: 1
+    explain: "Both give the same 1-D values. `ravel` avoids a copy when the memory is already in row-major order."
+  - type: mcq
+    prompt: "`x = np.arange(6.).reshape(2, 3)`. What is `np.ravel(x.T)`?"
+    choices:
+      - "`[0, 1, 2, 3, 4, 5]`"
+      - "`[0, 3, 1, 4, 2, 5]`"
+      - "`[5, 4, 3, 2, 1, 0]`"
+      - "`[[0, 3], [1, 4], [2, 5]]`"
+    answer: 1
+    explain: "`x.T = [[0, 3], [1, 4], [2, 5]]`, read row by row. Since that order isn't how `x` sits in memory, this ravel makes a copy."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.ravel(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {}
+    answer: [24]
+    explain: "Always 1-D with every element: $2 \\cdot 3 \\cdot 4 = 24$."
+  - type: value
+    prompt: |
+      What is `out[9]`?
+      ```python
+      x = np.array([[[ 0,  1], [ 2,  3], [ 4,  5]],
+                    [[10, 11], [12, 13], [14, 15]]], dtype=float)
+      out = np.ravel(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3, 2], values: [[[0, 1], [2, 3], [4, 5]], [[10, 11], [12, 13], [14, 15]]]}
+      params: {}
+    index: [9]
+    answer: 13
+    explain: "Position $9 = 1 \\cdot 6 + 1 \\cdot 2 + 1$, i.e. `x[1, 1, 1]` = 13."
+  - type: code
+    prompt: "You want a flat, **independent** copy of `x` that you can edit without touching `x`. Which line is safe for any `x`?"
+    choices:
+      - "`flat = np.ravel(x)`"
+      - "`flat = x.reshape(-1)`"
+      - "`flat = x.flatten()`"
+      - "`flat = x.ravel()`"
+    answer: 2
+    explain: "`flatten` always copies. `ravel` and `reshape(-1)` return views of contiguous arrays, so edits would leak into `x`."

@@ -1,0 +1,103 @@
+op: zeros
+summary: Creates a new array of the given `shape` with every element set to 0 (float64 by default).
+intuition: |
+  `np.zeros` is a blank canvas. You only say **how big** the array should be — the `shape` — and NumPy hands
+  back that many cells, all holding `0.`. There are no inputs to read; the shape alone decides everything.
+
+  It is the usual starting point for anything you fill in later: an accumulator for a running total, a mask
+  you switch on cell by cell, or padding around real data.
+formula: |
+  $$\text{out}[i_0, i_1, \dots] = 0 \quad \text{for every index}$$
+shape_rule: |
+  The output shape **is** the `shape` you pass — a tuple (or list) of sizes, one per dimension. The number of
+  elements is the product of the sizes.
+
+  Examples: `np.zeros((2, 3))` → `(2, 3)`, 6 zeros. `np.zeros(5)` → `(5,)`. `np.zeros((2, 3, 4))` → `(2, 3, 4)`,
+  24 zeros.
+worked: |
+  `np.zeros((2, 3))`:
+
+  - The shape is `(2, 3)`, so there are $2 \cdot 3 = 6$ cells.
+  - **out[1, 2]** = 0, like every other cell.
+  - The dtype is **float64**, so `print` shows dots: `[[0. 0. 0.] [0. 0. 0.]]`.
+
+  Pass `dtype=int` for integer zeros: `np.zeros((2, 3), dtype=int)` prints `[[0 0 0] [0 0 0]]`.
+pitfalls:
+  - "The shape must be **one** argument: `np.zeros((2, 3))`. `np.zeros(2, 3)` raises `TypeError: Cannot interpret '3' as a data type`, because the second positional argument is `dtype`. (PyTorch's `torch.zeros(2, 3)` does accept separate sizes.)"
+  - "NumPy's default is **float64**; PyTorch's `torch.zeros` gives float32. Mixing them can silently upcast your model inputs to float64."
+  - "`np.zeros(5)` is 1-D with shape `(5,)`, not a 5 × 5 matrix."
+  - "To copy the shape **and dtype** of an existing array, use `np.zeros_like(x)` rather than `np.zeros(x.shape)` (which is always float64)."
+related: [ones, full, zeros_like, eye]
+example:
+  note: A (2, 3) array of zeros — the shape alone decides the output.
+  params: {shape: [2, 3]}
+presets:
+  - label: A vector
+    note: "`np.zeros(5)` — one dimension, shape (5,)."
+    params: {shape: [5]}
+  - label: A column (3, 1)
+    note: Three rows, one column.
+    params: {shape: [3, 1]}
+  - label: 3-D (2, 3, 4)
+    note: Two stacked 3 × 4 grids — 24 zeros.
+    params: {shape: [2, 3, 4]}
+  - label: Default (3, 4)
+    note: Twelve zeros in a 3 × 4 grid.
+    params: {shape: [3, 4]}
+challenges:
+  - prompt: Make an array of zeros with shape **(2, 5)**.
+    hint: "Rows first, then columns."
+    goal: {shape: [2, 5]}
+    solution:
+      params: {shape: [2, 5]}
+  - prompt: Make **6** zeros arranged as a single **column**.
+    hint: "A column has 6 rows and 1 column."
+    goal: {shape: [6, 1], values: [0, 0, 0, 0, 0, 0]}
+    solution:
+      params: {shape: [6, 1]}
+quiz:
+  - type: mcq
+    prompt: "What is the dtype of `np.zeros((2, 3))`?"
+    choices: ["`int64`", "`float32`", "`float64`", "`bool`"]
+    answer: 2
+    explain: "NumPy's default float is `float64`. PyTorch's `torch.zeros` defaults to `float32` — a common source of dtype mismatches."
+  - type: mcq
+    prompt: "What does `np.zeros(5)` create?"
+    choices:
+      - "A 5 × 5 matrix of zeros"
+      - "A 1-D array of five zeros, shape `(5,)`"
+      - "A 0-d array holding 5"
+      - "A (1, 5) row of zeros"
+    answer: 1
+    explain: "A single integer is a 1-D shape: `np.zeros(5)` → `[0. 0. 0. 0. 0.]`, shape `(5,)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      out = np.zeros((2, 3, 4))
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      params: {shape: [2, 3, 4]}
+    answer: [2, 3, 4]
+    explain: "The output shape is exactly the tuple you pass — here 24 zeros in a `(2, 3, 4)` block."
+  - type: value
+    prompt: |
+      What is `out[2, 3]`?
+      ```python
+      out = np.zeros((3, 4))
+      ```
+    setup:
+      params: {shape: [3, 4]}
+    index: [2, 3]
+    answer: 0
+    explain: "Every cell of `np.zeros` is 0 — including the bottom-right corner `out[2, 3]`."
+  - type: code
+    prompt: "Which line creates a **(2, 3)** array of zeros in NumPy?"
+    choices:
+      - "`np.zeros(2, 3)`"
+      - "`np.zeros((2, 3))`"
+      - "`np.zeros_like((2, 3))`"
+      - "`np.zeros([2], [3])`"
+    answer: 1
+    explain: "The shape is a single tuple argument. `np.zeros(2, 3)` treats 3 as a dtype and raises `TypeError`; `np.zeros_like((2, 3))` copies the shape of the tuple itself and gives `[0 0]`."

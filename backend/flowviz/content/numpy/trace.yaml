@@ -1,0 +1,123 @@
+op: trace
+summary: Adds up the elements on the main diagonal of a matrix — `x[0, 0] + x[1, 1] + …`.
+intuition: |
+  Walk from the top-left corner diagonally down to the right, stepping one row **and** one column at a time,
+  and add up what you land on. Everything off the diagonal is ignored.
+
+  The trace is a tiny summary with big meaning in linear algebra: it equals the **sum of the eigenvalues**,
+  it doesn't change when you swap the order of a product (`trace(A @ B) == trace(B @ A)`), and the trace of
+  an identity matrix counts its size. For a non-square matrix the walk simply stops at the shorter side.
+formula: |
+  $$\text{trace}(x) = \sum_{i=0}^{\min(n, m) - 1} x[i, i]$$
+  With `offset=k` it sums $x[i, i + k]$ instead (a diagonal above the main one for $k > 0$).
+shape_rule: |
+  A 2-D input of any shape `(n, m)` → a single NumPy scalar, shape `()`.
+
+  For N-D input NumPy takes the diagonal of the **first two** axes and keeps the rest: `(2, 3, 4)` → `(4,)`.
+worked: |
+  With `x = np.arange(9.).reshape(3, 3)`:
+
+  - `x = [[0, 1, 2], [3, 4, 5], [6, 7, 8]]`
+  - Diagonal: `x[0, 0] = 0`, `x[1, 1] = 4`, `x[2, 2] = 8`
+
+  $$\text{np.trace}(x) = 0 + 4 + 8 = 12$$
+
+  NumPy prints `np.float64(12.0)` — a scalar, not an array.
+pitfalls:
+  - "`np.trace` doesn't require a square matrix: for `(2, 3)` it sums `x[0, 0] + x[1, 1]`. Linear-algebra identities like *trace = sum of eigenvalues* only apply to square matrices."
+  - "For 3-D input `np.trace` uses axes **0 and 1** (pass `axis1`, `axis2` to change that); `torch.trace` only accepts 2-D tensors. For a batch of matrices `(B, n, n)` use `np.trace(x, axis1=1, axis2=2)`."
+  - "`np.trace(x)` is `np.diag(x).sum()` — but don't write `x.sum()`; that adds every element, not just the diagonal."
+  - "The result is a NumPy scalar (`np.float64(12.0)`), unlike torch, which returns a 0-d tensor."
+related: [diag, sum, eye, det, einsum]
+example:
+  note: The three diagonal cells of a 3 × 3 matrix (0, 4, 8) add up to one number.
+  inputs:
+    x: {shape: [3, 3], init: arange}
+presets:
+  - label: A 4 × 4 matrix
+    note: "0 + 5 + 10 + 15 = 30."
+    inputs:
+      x: {shape: [4, 4], init: arange}
+  - label: Identity counts its size
+    note: "The 1s on the diagonal of a 3 × 3 identity add up to 3."
+    inputs:
+      x: {shape: [3, 3], values: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}
+  - label: Non-square (2, 3)
+    note: "Only two diagonal cells exist: x[0, 0] + x[1, 1] = 0 + 4."
+    inputs:
+      x: {shape: [2, 3], init: arange}
+  - label: 3-D input
+    note: "(2, 3, 4): the diagonal of axes 0 and 1 is summed for each of the 4 last-axis slices."
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+challenges:
+  - prompt: "Choose a `(2, 2)` input whose trace is exactly **0**, without using all zeros."
+    hint: "The off-diagonal cells don't matter; the two diagonal cells must cancel."
+    goal: {shape: [], values: [0]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], values: [[3, 7], [2, -3]]}
+  - prompt: "Make the output a vector of shape **(5,)**."
+    hint: "N-D input keeps every axis after the first two."
+    goal: {shape: [5]}
+    solution:
+      inputs:
+        x: {shape: [2, 2, 5], init: arange}
+quiz:
+  - type: mcq
+    prompt: "Which elements does `np.trace(x)` add up for a 2-D array?"
+    choices:
+      - "All of them"
+      - "`x[i, i]` — the main diagonal"
+      - "The first row"
+      - "`x[i, n - 1 - i]` — the anti-diagonal"
+    answer: 1
+    explain: "The trace is the sum of the main diagonal. The anti-diagonal would be `np.trace(np.fliplr(x))`."
+  - type: mcq
+    prompt: "`A` is `(3, 5)` and `B` is `(5, 3)`. How do `np.trace(A @ B)` and `np.trace(B @ A)` compare?"
+    choices:
+      - "They're always equal, even though `A @ B` is 3 × 3 and `B @ A` is 5 × 5"
+      - "They're equal only if `A` and `B` are square"
+      - "`B @ A` fails"
+      - "One is the transpose of the other"
+    answer: 0
+    explain: "Both equal $\\sum_{i,k} A[i,k]\\,B[k,i]$ — the cyclic property of the trace holds for any shapes where both products exist."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.trace(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+    answer: [4]
+    explain: "NumPy traces axes 0 and 1 (`x[0, 0, :] + x[1, 1, :]`) and keeps the last axis: `[16., 18., 20., 22.]`."
+  - type: value
+    prompt: |
+      What is `out`?
+      ```python
+      x = np.arange(16.).reshape(4, 4)
+      # [[ 0,  1,  2,  3],
+      #  [ 4,  5,  6,  7],
+      #  [ 8,  9, 10, 11],
+      #  [12, 13, 14, 15]]
+      out = np.trace(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+    index: []
+    answer: 30
+    explain: "Diagonal: $0 + 5 + 10 + 15 = 30$."
+  - type: code
+    prompt: "`X` holds a batch of 10 square matrices, shape `(10, 4, 4)`. Which line gives the 10 traces, shape `(10,)`?"
+    choices:
+      - "`np.trace(X)`"
+      - "`np.trace(X, axis1=1, axis2=2)`"
+      - "`X.sum(axis=(1, 2))`"
+      - "`np.diag(X).sum()`"
+    answer: 1
+    explain: "By default `np.trace` uses axes 0 and 1 (the batch and the rows) → shape `(4,)`. Pointing it at axes 1 and 2 traces each matrix. `X.sum(axis=(1, 2))` adds every element, and `np.diag` needs 1-D or 2-D input."

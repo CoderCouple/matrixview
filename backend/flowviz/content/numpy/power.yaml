@@ -1,0 +1,125 @@
+op: power
+summary: Raises every element to a power (`x ** p`) — squares, square roots, reciprocals and more.
+intuition: |
+  `np.power(x, p)` is the `**` operator: each cell is multiplied by itself `p` times. `p = 2` squares,
+  `p = 0.5` takes the square root, `p = -1` gives the reciprocal $1/x$, and `p = 0` gives 1 everywhere.
+
+  The exponent can be a single number (as here) or a whole array that broadcasts against `x`, so
+  `np.power(2, np.arange(5))` gives the powers of two `[1, 2, 4, 8, 16]`.
+formula: |
+  $$\text{out}[i, j] = x[i, j]^{\,p}$$
+
+  Special cases: $x^{0.5} = \sqrt{x}$, $x^{-1} = 1/x$, $x^{0} = 1$ (even for $x = 0$).
+shape_rule: |
+  Elementwise: with a scalar `p` the output has **the same shape as `x`**: `(2, 4)` → `(2, 4)`.
+
+  If `p` is an array, `x` and `p` broadcast like in `add`.
+worked: |
+  With `x = np.arange(8.).reshape(2, 4)` and `p = 2`:
+
+  - `x = [[0, 1, 2, 3], [4, 5, 6, 7]]`
+
+  **out[0, 3]** = $3^2 = 9$
+
+  **out[1, 2]** = $6^2 = 36$
+
+  The full result is `[[0, 1, 4, 9], [16, 25, 36, 49]]`. With `p = 0.5` instead, `out[1, 0]` = $\sqrt{4} = 2$.
+pitfalls:
+  - "Operator precedence: `-2 ** 2` is `-4` (the power binds tighter than the minus). Write `(-2) ** 2` for 4."
+  - "An integer array to a negative **integer** power raises `ValueError: Integers to negative integer powers are not allowed`. Use a float array or `p = -1.0`."
+  - "Integer powers stay integer and can overflow silently: `np.array([10]) ** 20` is `[7766279631452241920]`, not $10^{20}$."
+  - "Fractional powers of negatives are `nan`: `np.power(-8., 1/3)` is `nan`, not −2. Use `np.cbrt` for cube roots."
+related: [square, sqrt, exp, multiply]
+example:
+  note: Square every element of a (2, 4) array — x ** 2.
+  inputs:
+    x: {shape: [2, 4], init: arange}
+  params: {p: 2.0}
+presets:
+  - label: Square root (p = 0.5)
+    note: x ** 0.5 is the same as np.sqrt(x).
+    inputs:
+      x: {shape: [2, 4], values: [[0, 1, 4, 9], [16, 25, 36, 49]]}
+    params: {p: 0.5}
+  - label: Reciprocal (p = −1)
+    note: "x ** -1 = 1 / x on a float array."
+    inputs:
+      x: {shape: [2, 4], values: [[1, 2, 4, 5], [8, 10, 0.5, 0.25]]}
+    params: {p: -1.0}
+  - label: Cube (p = 3)
+    note: Negative numbers stay negative under odd powers.
+    inputs:
+      x: {shape: [2, 3], values: [[-2, -1, 0], [1, 2, 3]]}
+    params: {p: 3.0}
+  - label: Anything to the 0 is 1
+    note: Even 0 ** 0 is 1.
+    inputs:
+      x: {shape: [2, 3], init: arange}
+    params: {p: 0.0}
+challenges:
+  - prompt: Turn `x = [1, 2, 4, 8]` into `[1, 0.5, 0.25, 0.125]`.
+    hint: "Each output is 1 divided by the input."
+    goal: {values: [1, 0.5, 0.25, 0.125]}
+    solution:
+      inputs:
+        x: {shape: [4], values: [1, 2, 4, 8]}
+      params: {p: -1.0}
+  - prompt: Turn `x = [0, 1, 4, 9, 16]` into `[0, 1, 2, 3, 4]` using `power`.
+    hint: "Which power undoes squaring?"
+    goal: {values: [0, 1, 2, 3, 4]}
+    solution:
+      inputs:
+        x: {shape: [5], values: [0, 1, 4, 9, 16]}
+      params: {p: 0.5}
+quiz:
+  - type: mcq
+    prompt: "What does `-2 ** 2` evaluate to in Python/NumPy?"
+    choices: ["`4`", "`-4`", "`0.25`", "A `SyntaxError`"]
+    answer: 1
+    explain: "`**` binds tighter than unary minus, so it's `-(2 ** 2) = -4`. Use `(-2) ** 2` to square −2."
+  - type: mcq
+    prompt: "What happens with `np.arange(1, 4) ** -1`?"
+    choices:
+      - "`array([1., 0.5, 0.33333333])`"
+      - "`array([1, 0, 0])`"
+      - "`ValueError`: integers to negative integer powers are not allowed"
+      - "`array([-1, -2, -3])`"
+    answer: 2
+    explain: "`np.arange(1, 4)` is `int64`, and NumPy refuses negative integer powers of integers. Use `np.arange(1., 4.) ** -1` or `1 / np.arange(1, 4)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.power(x, 3)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {p: 3.0}
+    answer: [2, 3, 4]
+    explain: "With a scalar exponent `power` is purely elementwise — the shape doesn't change."
+  - type: value
+    prompt: |
+      What is `out[1, 1]`?
+      ```python
+      x = np.array([[1., 2., 4.], [8., 16., 32.]])
+      out = np.power(x, 0.5)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[1, 2, 4], [8, 16, 32]]}
+      params: {p: 0.5}
+    index: [1, 1]
+    answer: 4
+    explain: "$16^{0.5} = \\sqrt{16} = 4$."
+  - type: code
+    prompt: "You need the cube root of `x = np.array([-8., 27.])`, i.e. `[-2., 3.]`. Which line works?"
+    choices:
+      - "`x ** (1/3)`"
+      - "`np.power(x, 1/3)`"
+      - "`np.cbrt(x)`"
+      - "`x ** -3`"
+    answer: 2
+    explain: "A fractional power of a negative float is `nan` (`x ** (1/3)` gives `[nan, 3.]`). `np.cbrt` handles the sign. `x ** -3` is $1/x^3$."

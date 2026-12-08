@@ -1,0 +1,130 @@
+op: concatenate
+summary: Joins arrays end to end along an **existing** axis — that axis grows, every other axis must match.
+intuition: |
+  `np.concatenate([a, b], axis)` glues `b` onto the end of `a`. With `axis=0` the rows of `b` go **below** the
+  rows of `a`; with `axis=1` the columns of `b` go to the **right**. No new axis is created, so the result has
+  the same number of dimensions as the inputs.
+
+  Picture laying two sheets of paper next to each other: they must have the same height to sit side by side
+  (`axis=1`), or the same width to sit one above the other (`axis=0`).
+formula: |
+  For two matrices with `axis=0` and $R_a$ rows in `a`:
+  $$\text{out}[i, j] = \begin{cases} a[i, j] & i < R_a \\ b[i - R_a, j] & i \ge R_a \end{cases}$$
+shape_rule: |
+  Sizes along `axis` **add up**; all other sizes must be equal. `(2, 3)` + `(2, 3)` on `axis=0` → `(4, 3)`;
+  on `axis=1` → `(2, 6)`. `(2, 3)` + `(1, 3)` on `axis=0` → `(3, 3)`, but `(2, 3)` + `(2, 2)` on `axis=0` fails.
+worked: |
+  With `a = np.arange(6.).reshape(2, 3)` = `[[0, 1, 2], [3, 4, 5]]` and `b = np.ones((2, 3))`:
+
+  - `axis=0` → `[[0, 1, 2], [3, 4, 5], [1, 1, 1], [1, 1, 1]]`, shape `(4, 3)`
+  - `axis=1` → `[[0, 1, 2, 1, 1, 1], [3, 4, 5, 1, 1, 1]]`, shape `(2, 6)`
+
+  With `axis=0`, **out[2, 0]** comes from `b[2 − 2, 0]` = `b[0, 0]` = 1, while **out[1, 2]** is still `a[1, 2]` = 5.
+pitfalls:
+  - "The arrays go in a **list or tuple**: `np.concatenate([a, b])`, not `np.concatenate(a, b)` (the second argument would be taken as `axis`)."
+  - "It joins along an **existing** axis. To add a new axis (two `(2, 3)` → `(2, 2, 3)`) use `np.stack`."
+  - "1-D arrays only have axis 0: `np.concatenate([v, w], axis=1)` raises `AxisError`. Use `np.stack` or `np.vstack` to make rows."
+  - "Torch calls this `torch.cat(..., dim=...)`; NumPy's name is `concatenate` and the keyword is `axis`."
+related: [stack, vstack, hstack, split, tile]
+example:
+  note: Two (2, 3) arrays joined along axis 0 — b's rows go under a's → (4, 3).
+  inputs:
+    a: {shape: [2, 3], init: arange}
+    b: {shape: [2, 3], init: ones}
+  params: {axis: 0}
+presets:
+  - label: Along columns (axis=1)
+    note: "b's columns go to the right: (2, 3) + (2, 3) → (2, 6)."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [2, 3], init: ones}
+    params: {axis: 1}
+  - label: Different row counts
+    note: "(2, 3) + (1, 3) on axis 0 → (3, 3): only the joined axis may differ."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [1, 3], init: ones}
+    params: {axis: 0}
+  - label: Two vectors
+    note: "1-D arrays end to end: (3,) + (2,) → (5,)."
+    inputs:
+      a: {shape: [3], init: arange}
+      b: {shape: [2], init: ones}
+    params: {axis: 0}
+challenges:
+  - prompt: Join a `(2, 3)` and a `(2, 2)` array into shape **(2, 5)**.
+    hint: "The axis that differs is the one you join along."
+    goal: {shape: [2, 5]}
+    solution:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [2, 2], init: ones}
+      params: {axis: 1}
+  - prompt: "Build the vector `0, 1, 2, 1, 1` from two 1-D inputs."
+    hint: "arange(3) followed by two ones."
+    goal: {shape: [5], values: [0, 1, 2, 1, 1]}
+    solution:
+      inputs:
+        a: {shape: [3], init: arange}
+        b: {shape: [2], init: ones}
+      params: {axis: 0}
+quiz:
+  - type: mcq
+    prompt: "`a` and `b` both have shape `(2, 3)`. What is the shape of `np.concatenate([a, b], axis=1)`?"
+    choices:
+      - "`(4, 3)`"
+      - "`(2, 6)`"
+      - "`(2, 2, 3)`"
+      - "`(2, 3, 2)`"
+    answer: 1
+    explain: "The joined axis adds up (3 + 3 = 6); the other axis stays 2. A new axis would need `np.stack`."
+  - type: mcq
+    prompt: "Which pair can be joined with `np.concatenate([a, b], axis=0)`?"
+    choices:
+      - "`a: (2, 3)`, `b: (2, 4)`"
+      - "`a: (2, 3)`, `b: (5, 3)`"
+      - "`a: (2, 3)`, `b: (3,)`"
+      - "`a: (2, 3)`, `b: (3, 2)`"
+    answer: 1
+    explain: "Only axis 0 may differ; the column counts must match (3 and 3). A `(3,)` vector has the wrong number of dims."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      a = np.arange(6.).reshape(2, 3)
+      b = np.ones((1, 3))
+      out = np.concatenate([a, b], axis=0)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [1, 3], init: ones}
+      params: {axis: 0}
+    answer: [3, 3]
+    explain: "Rows add up: 2 + 1 = 3; columns stay 3."
+  - type: value
+    prompt: |
+      What is `out[1, 4]`?
+      ```python
+      a = np.arange(6.).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
+      b = np.array([[10., 20.], [30., 40.]])
+      out = np.concatenate([a, b], axis=1)
+      ```
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [2, 2], values: [[10, 20], [30, 40]]}
+      params: {axis: 1}
+    index: [1, 4]
+    answer: 40
+    explain: "Row 1 is `[3, 4, 5, 30, 40]`; column 4 is `b[1, 4 − 3] = b[1, 1] = 40`."
+  - type: code
+    prompt: "You have a list `batches` of arrays, each `(32, 10)`, and want one `(32 * len(batches), 10)` array. Which line?"
+    choices:
+      - "`np.stack(batches, axis=0)`"
+      - "`np.concatenate(batches, axis=0)`"
+      - "`np.concatenate(batches, axis=1)`"
+      - "`np.concatenate(*batches)`"
+    answer: 1
+    explain: "Rows add up along the existing axis 0. `stack` would give `(len, 32, 10)`; `axis=1` gives `(32, 10 * len)`."

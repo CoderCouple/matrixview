@@ -1,0 +1,133 @@
+op: inner
+summary: Sums products over the **last** axis of both arrays — for vectors the dot product, for 2-D arrays every row of `a` dotted with every row of `b` (`a @ b.T`).
+intuition: |
+  `np.inner` always pairs up the **last axis of `a`** with the **last axis of `b`**. For two matrices that
+  means it compares **rows with rows**: `out[i, j]` is row `i` of `a` dotted with row `j` of `b`. It's a
+  similarity table — handy when each row is a feature vector (a word embedding, a data point) and you want
+  every pairwise dot product.
+
+  Compare `@`, which pairs `a`'s rows with `b`'s **columns**. So for 2-D arrays `np.inner(a, b)` is exactly
+  `a @ b.T` — no transpose needed, but both arrays must have the same number of columns.
+formula: |
+  2-D:
+  $$\text{out}[i, j] = \sum_{k} a[i, k]\, b[j, k]$$
+  1-D: $\text{out} = \sum_k a[k]\, b[k]$ (the ordinary dot product).
+shape_rule: |
+  The last axes must match and are summed away; all other axes of `a`, then all other axes of `b`, remain:
+  `a.shape[:-1] + b.shape[:-1]`.
+
+  `(2, 3)` inner `(4, 3)` → `(2, 4)`. `(4,)` inner `(4,)` → `()`. `(2, 3, 4)` inner `(5, 4)` → `(2, 3, 5)`.
+worked: |
+  With `a = np.arange(6.).reshape(2, 3)` = `[[0, 1, 2], [3, 4, 5]]` and
+  `b = np.arange(12.).reshape(4, 3)` = `[[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]]`:
+
+  **out[0, 1]** = row 0 of `a` · row 1 of `b` = $0\cdot3 + 1\cdot4 + 2\cdot5 = 14$
+
+  **out[1, 3]** = row 1 of `a` · row 3 of `b` = $3\cdot9 + 4\cdot10 + 5\cdot11 = 27 + 40 + 55 = 122$
+
+  The full result is `[[5, 14, 23, 32], [14, 50, 86, 122]]`, shape `(2, 4)` — the same as `a @ b.T`.
+pitfalls:
+  - "For 2-D arrays `np.inner(a, b)` is `a @ b.T`, **not** `a @ b`. It needs the column counts to match: `(2, 3)` inner `(3, 2)` fails."
+  - "`torch.inner` matches NumPy here (last axes meet); `torch.dot` does not — it only takes 1-D tensors."
+  - "For N-D inputs, `np.inner` keeps **all** leading axes of both arrays (no batching): `(2, 3, 4)` inner `(2, 5, 4)` → `(2, 3, 2, 5)`."
+related: [dot, matmul, outer, tensordot, einsum, transpose]
+example:
+  note: Every row of a (2, 3) array dotted with every row of a (4, 3) array — a (2, 4) table, like a @ b.T.
+  inputs:
+    a: {shape: [2, 3], init: arange}
+    b: {shape: [4, 3], init: arange}
+presets:
+  - label: Two vectors
+    note: "1-D inner is the ordinary dot product: 0 + 1 + 2 + 3 = 6."
+    inputs:
+      a: {shape: [4], init: arange}
+      b: {shape: [4], init: ones}
+  - label: Gram matrix (a with itself)
+    note: "inner(a, a) holds every pairwise row dot product — symmetric, squared lengths on the diagonal."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [2, 3], init: arange}
+  - label: Row sums via a ones vector
+    note: "Each row of a dotted with [1, 1, 1] is that row's sum."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [3], init: ones}
+  - label: 3-D a
+    note: "(2, 3, 4) inner (5, 4): the last axes meet, leaving (2, 3, 5)."
+    inputs:
+      a: {shape: [2, 3, 4], init: arange}
+      b: {shape: [5, 4], init: ones}
+challenges:
+  - prompt: "Make the output shape **(3, 2)** with both inputs 2-D."
+    hint: "Rows of the result come from a's rows, columns from b's rows; the last axes must match."
+    goal: {shape: [3, 2]}
+    solution:
+      inputs:
+        a: {shape: [3, 4], init: arange}
+        b: {shape: [2, 4], init: arange}
+  - prompt: "With `a = arange(6).reshape(2, 3)`, choose `b` so the output is the row sums `[3, 12]`."
+    hint: "Dotting with all ones adds a row up."
+    goal: {values: [3, 12]}
+    solution:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [3], init: ones}
+quiz:
+  - type: mcq
+    prompt: "For 2-D arrays `a` and `b`, which expression equals `np.inner(a, b)`?"
+    choices:
+      - "`a @ b`"
+      - "`a @ b.T`"
+      - "`a.T @ b`"
+      - "`a * b`"
+    answer: 1
+    explain: "`np.inner` pairs the last axes (rows with rows), which is `a @ b.T`: `out[i, j] = Σ_k a[i, k] b[j, k]`."
+  - type: mcq
+    prompt: "`a` has shape `(2, 3)` and `b` has shape `(3, 2)`. What happens with `np.inner(a, b)`?"
+    choices:
+      - "Shape `(2, 2)` — the same as `a @ b`"
+      - "`ValueError`: the last axes are 3 and 2"
+      - "Shape `(2, 3, 3, 2)`"
+      - "Shape `(3, 3)`"
+    answer: 1
+    explain: "`inner` sums over the **last** axis of each array, so they must have equal length — here 3 vs 2. `a @ b` works because it pairs `a`'s last axis with `b`'s first."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      a = np.arange(24.).reshape(2, 3, 4)
+      b = np.ones((5, 4))
+      out = np.inner(a, b)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        a: {shape: [2, 3, 4], init: arange}
+        b: {shape: [5, 4], init: ones}
+    answer: [2, 3, 5]
+    explain: "The last axes (4 and 4) are summed; `a`'s other axes `(2, 3)` then `b`'s `(5,)` remain → `(2, 3, 5)`."
+  - type: value
+    prompt: |
+      What is `out[1, 3]`?
+      ```python
+      a = np.arange(6.).reshape(2, 3)    # [[0, 1, 2], [3, 4, 5]]
+      b = np.arange(12.).reshape(4, 3)   # [[0, 1, 2], [3, 4, 5],
+                                         #  [6, 7, 8], [9, 10, 11]]
+      out = np.inner(a, b)
+      ```
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [4, 3], init: arange}
+    index: [1, 3]
+    answer: 122
+    explain: "Row 1 of `a` · row 3 of `b` = $3\\cdot9 + 4\\cdot10 + 5\\cdot11 = 27 + 40 + 55 = 122$."
+  - type: code
+    prompt: "`queries` is `(8, 64)` and `keys` is `(20, 64)`. Which line gives the `(8, 20)` table of every query · key dot product?"
+    choices:
+      - "`queries @ keys`"
+      - "`np.inner(queries, keys)`"
+      - "`np.outer(queries, keys)`"
+      - "`np.dot(queries, keys)`"
+    answer: 1
+    explain: "`np.inner` contracts the shared last axis (64), giving `(8, 20)` — the same as `queries @ keys.T`. `@` and `np.dot` need `keys` transposed; `np.outer` flattens both into a `(512, 1280)` table."

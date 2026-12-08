@@ -1,0 +1,139 @@
+op: multiply
+summary: Multiplies two arrays element by element (`x * y`), broadcasting their shapes — this is not matrix multiplication.
+intuition: |
+  `np.multiply(x, y)` is the `*` operator: each output cell is the product of the two cells at the same position.
+  Nothing is summed — that is what separates it from `@` / `np.matmul`.
+
+  Broadcasting makes it far more useful than it looks. A column `(3, 1)` times a row `(1, 4)` stretches both into
+  a `(3, 4)` grid where `out[i, j] = x[i] · y[j]` — a whole multiplication table (an **outer product**) from
+  two small vectors. A `(4,)` vector times a `(3, 4)` matrix scales each **column** by its own factor.
+formula: |
+  Same shapes: $$\text{out}[i, j] = x[i, j] \cdot y[i, j]$$
+
+  Column times row, $x \in \mathbb{R}^{3\times1}$, $y \in \mathbb{R}^{1\times4}$:
+  $$\text{out}[i, j] = x[i, 0] \cdot y[0, j]$$
+  Compare matrix multiplication, $\sum_k a[i,k]\,b[k,j]$ — `multiply` has no sum.
+shape_rule: |
+  Broadcasting rules: align shapes **from the right**; each pair of sizes must be equal or contain a 1 (or be
+  missing). The output takes the larger size in each position.
+
+  `(3, 1) * (1, 4)` → `(3, 4)`. `(3, 4) * (4,)` → `(3, 4)`. `(2, 3) * (3, 2)` fails — `3 vs 2` don't match
+  (that pair is a job for `@`, which gives `(2, 2)`).
+worked: |
+  With `x = np.array([[1], [2], [3]])` (shape `(3, 1)`) and `y = np.array([[1, 2, 3, 4]])` (shape `(1, 4)`):
+
+  - `x` is stretched across 4 columns, `y` down 3 rows.
+
+  **out[1, 2]** = $x[1, 0] \cdot y[0, 2] = 2 \cdot 3 = 6$
+
+  **out[2, 3]** = $x[2, 0] \cdot y[0, 3] = 3 \cdot 4 = 12$
+
+  The full result is the times table `[[1, 2, 3, 4], [2, 4, 6, 8], [3, 6, 9, 12]]`, shape `(3, 4)`.
+pitfalls:
+  - "`x * y` is **elementwise**. For the matrix product use `x @ y` or `np.matmul(x, y)` (the legacy `np.matrix` class, where `*` meant matmul, is deprecated)."
+  - "`(2, 3) * (3, 2)` is a broadcasting error, not a matrix product — read the message `operands could not be broadcast together`."
+  - "`(3, 1) * (1, 4)` silently gives a `(3, 4)` result. If you expected `(3,)`, one input has the wrong shape."
+  - "Integer products can overflow silently: `np.array([100000], dtype=np.int32) * 100000` gives `[1410065408]` instead of raising."
+  - "Multiplying a Python list by an int repeats it: `[1, 2] * 3` is `[1, 2, 1, 2, 1, 2]`. Use an array for elementwise scaling."
+related: [add, outer, matmul, power, square]
+example:
+  note: A (3, 1) column times a (1, 4) row — both broadcast into a (3, 4) times table.
+  inputs:
+    x: {shape: [3, 1], values: [[1], [2], [3]]}
+    y: {shape: [1, 4], values: [[1, 2, 3, 4]]}
+presets:
+  - label: Scale each column (3, 4) * (4,)
+    note: "Column j is multiplied by y[j]: here 1, 10, 100 and 0."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [4], values: [1, 10, 100, 0]}
+  - label: Scale each row (3, 4) * (3, 1)
+    note: A column vector multiplies every cell of its row.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [3, 1], values: [[1], [2], [-1]]}
+  - label: Same shapes
+    note: Each cell meets exactly one partner — no broadcasting.
+    inputs:
+      x: {shape: [2, 3], init: arange}
+      y: {shape: [2, 3], init: arange}
+  - label: Masking with 0/1
+    note: Multiplying by a 0/1 array keeps some cells and zeros the rest.
+    inputs:
+      x: {shape: [2, 4], init: arange}
+      y: {shape: [2, 4], values: [[1, 0, 1, 0], [0, 1, 0, 1]]}
+challenges:
+  - prompt: Build the times table `[[0, 0, 0], [0, 1, 2], [0, 2, 4]]` from two `arange` inputs.
+    hint: "A column `(3, 1)` times a row `(3,)` gives out[i, j] = i · j."
+    goal: {values: [0, 0, 0, 0, 1, 2, 0, 2, 4]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+        y: {shape: [3], init: arange}
+  - prompt: Make the output shape **(2, 5)** using broadcasting (neither input may already be `(2, 5)`).
+    hint: "One input brings the 2 rows, the other the 5 columns."
+    goal: {shape: [2, 5]}
+    solution:
+      inputs:
+        x: {shape: [2, 1], init: arange}
+        y: {shape: [1, 5], init: arange}
+quiz:
+  - type: mcq
+    prompt: "`a` and `b` both have shape `(3, 3)`. How do `a * b` and `a @ b` differ?"
+    choices:
+      - "They are the same thing"
+      - "`a * b` multiplies matching cells; `a @ b` takes row·column dot products"
+      - "`a * b` is the matrix product; `a @ b` is elementwise"
+      - "`a * b` only works on 1-D arrays"
+    answer: 1
+    explain: "`*` (`np.multiply`) is elementwise: `out[i, j] = a[i, j] · b[i, j]`. `@` (`np.matmul`) sums over the inner axis: `out[i, j] = Σ_k a[i, k] · b[k, j]`."
+  - type: mcq
+    prompt: "`x` has shape `(2, 3)` and `y` has shape `(3, 2)`. What does `x * y` do?"
+    choices:
+      - "Returns the matrix product, shape `(2, 2)`"
+      - "Returns shape `(3, 3)`"
+      - "Raises `ValueError`: the shapes don't broadcast"
+      - "Transposes `y` automatically"
+    answer: 2
+    explain: "Aligned from the right: `3 vs 2` don't match and neither is 1, so broadcasting fails. Use `x @ y` for the `(2, 2)` matrix product."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.ones((4, 1))
+      y = np.ones(5)        # shape (5,)
+      out = x * y
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [4, 1], init: ones}
+        y: {shape: [5], init: ones}
+    answer: [4, 5]
+    explain: "Right-align `(4, 1)` with `( _, 5)`: `1 vs 5 → 5`, `4 vs missing → 4`. A column times a row is an outer product, `(4, 5)`."
+  - type: value
+    prompt: |
+      What is `out[2, 1]`?
+      ```python
+      x = np.arange(12.).reshape(3, 4)   # [[0, 1,  2,  3],
+                                         #  [4, 5,  6,  7],
+                                         #  [8, 9, 10, 11]]
+      y = np.array([1., 10., 100., 0.])
+      out = np.multiply(x, y)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        y: {shape: [4], values: [1, 10, 100, 0]}
+    index: [2, 1]
+    answer: 90
+    explain: "`y` is reused for every row, so column 1 is scaled by `y[1] = 10`: $x[2, 1] \\cdot 10 = 9 \\cdot 10 = 90$."
+  - type: code
+    prompt: "`a = np.array([1, 2, 3])` and `b = np.array([10, 20, 30, 40])`. Which line builds the `(3, 4)` table `out[i, j] = a[i] * b[j]`?"
+    choices:
+      - "`a * b`"
+      - "`a @ b`"
+      - "`a[:, np.newaxis] * b`"
+      - "`a * b[:, np.newaxis]`"
+    answer: 2
+    explain: "`a[:, np.newaxis]` has shape `(3, 1)`; times `(4,)` it broadcasts to `(3, 4)`. `a * b` fails (`3 vs 4`), `a @ b` fails (inner sizes differ), and the last one gives shape `(4, 3)`."

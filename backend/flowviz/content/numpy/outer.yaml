@@ -1,0 +1,128 @@
+op: outer
+summary: Multiplies every element of `a` by every element of `b`, laying the products out as a table of shape `(len(a), len(b))`.
+intuition: |
+  `np.outer` builds a **multiplication table**. Write `a` down the left edge and `b` across the top; each
+  cell is its row label times its column label. Nothing is summed — every pair of elements gets its own cell.
+
+  So the dot product and the outer product are opposites: `np.dot` collapses two vectors into **one number**,
+  `np.outer` expands them into a **matrix**. It's the same as broadcasting a column against a row:
+  `np.outer(a, b)` equals `a[:, np.newaxis] * b[np.newaxis, :]`.
+formula: |
+  $$\text{out}[i, j] = a[i] \cdot b[j]$$
+  for $i$ over the elements of `a` and $j$ over the elements of `b`.
+shape_rule: |
+  `(m,)` outer `(n,)` → `(m, n)`. The result always has `a.size` rows and `b.size` columns.
+
+  N-D inputs are **flattened first**: a `(2, 2)` `a` and a `(3,)` `b` give `(4, 3)`.
+worked: |
+  With `a = np.arange(3.)` = `[0, 1, 2]` and `b = np.arange(4.)` = `[0, 1, 2, 3]`:
+
+  **out[1, 3]** = $a[1] \cdot b[3] = 1 \cdot 3 = 3$
+
+  **out[2, 2]** = $a[2] \cdot b[2] = 2 \cdot 2 = 4$
+
+  The full table is `[[0, 0, 0, 0], [0, 1, 2, 3], [0, 2, 4, 6]]` — row 0 is all zeros because `a[0] = 0`.
+pitfalls:
+  - "`np.outer` **flattens** N-D inputs instead of raising; `torch.outer` requires 1-D tensors. For a true N-D outer product use `np.multiply.outer(a, b)` (shape `a.shape + b.shape`)."
+  - "Order matters: `np.outer(a, b)` is `(len(a), len(b))`, and `np.outer(b, a)` is its transpose."
+  - "Don't confuse it with `a * b`, which pairs elements **position by position** (and needs equal or broadcastable shapes)."
+related: [multiply, dot, inner, matmul, tensordot, einsum]
+example:
+  note: A length-3 vector times a length-4 vector — a 3 × 4 multiplication table.
+  inputs:
+    a: {shape: [3], init: arange}
+    b: {shape: [4], init: arange}
+presets:
+  - label: Different lengths (2 and 3)
+    note: "Two rows, three columns: out[i, j] = a[i] * b[j]."
+    inputs:
+      a: {shape: [2], init: arange}
+      b: {shape: [3], init: arange}
+  - label: Times table 1–3
+    note: "a = b = [1, 2, 3] gives the classic 3 × 3 times table."
+    inputs:
+      a: {shape: [3], values: [1, 2, 3]}
+      b: {shape: [3], values: [1, 2, 3]}
+  - label: Scale a row by weights
+    note: "a = [1, 2, 3] as weights, b = [10, 20] — each row is b scaled by one weight."
+    inputs:
+      a: {shape: [3], values: [1, 2, 3]}
+      b: {shape: [2], values: [10, 20]}
+  - label: 2-D input is flattened
+    note: "a of shape (2, 2) is treated as 4 numbers, so the result is (4, 3)."
+    inputs:
+      a: {shape: [2, 2], init: arange}
+      b: {shape: [3], init: arange}
+challenges:
+  - prompt: "Make the output shape **(5, 2)**."
+    hint: "Rows come from a's length, columns from b's."
+    goal: {shape: [5, 2]}
+    solution:
+      inputs:
+        a: {shape: [5], init: arange}
+        b: {shape: [2], init: arange}
+  - prompt: "Choose `a` and `b` (length 2 each) so the output is `[[2, 4], [3, 6]]`."
+    hint: "Each row is b scaled by one element of a: row 0 is 2·b and row 1 is 3·b."
+    goal: {shape: [2, 2], values: [2, 4, 3, 6]}
+    solution:
+      inputs:
+        a: {shape: [2], values: [2, 3]}
+        b: {shape: [2], values: [1, 2]}
+quiz:
+  - type: mcq
+    prompt: "Which expression equals `np.outer(a, b)` for 1-D arrays `a` and `b`?"
+    choices:
+      - "`a * b`"
+      - "`a[:, np.newaxis] * b[np.newaxis, :]`"
+      - "`np.dot(a, b)`"
+      - "`a @ b`"
+    answer: 1
+    explain: "A column `(m, 1)` times a row `(1, n)` broadcasts to `(m, n)` with cell `a[i] * b[j]`. `a * b` is elementwise, `dot`/`@` sum to one number."
+  - type: mcq
+    prompt: "`a` has shape `(2, 3)` and `b` has shape `(4,)`. What does `np.outer(a, b)` do?"
+    choices:
+      - "Raises an error: inputs must be 1-D"
+      - "Flattens `a` and returns shape `(6, 4)`"
+      - "Returns shape `(2, 3, 4)`"
+      - "Returns shape `(2, 4)`"
+    answer: 1
+    explain: "`np.outer` flattens its inputs, so `a` counts as 6 numbers → `(6, 4)`. `(2, 3, 4)` is `np.multiply.outer`; `torch.outer` would raise."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      a = np.arange(2.)
+      b = np.arange(3.)
+      out = np.outer(a, b)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        a: {shape: [2], init: arange}
+        b: {shape: [3], init: arange}
+    answer: [2, 3]
+    explain: "One row per element of `a` (2) and one column per element of `b` (3)."
+  - type: value
+    prompt: |
+      What is `out[2, 3]`?
+      ```python
+      a = np.arange(3.)    # [0, 1, 2]
+      b = np.arange(4.)    # [0, 1, 2, 3]
+      out = np.outer(a, b)
+      ```
+    setup:
+      inputs:
+        a: {shape: [3], init: arange}
+        b: {shape: [4], init: arange}
+    index: [2, 3]
+    answer: 6
+    explain: "`out[2, 3] = a[2] * b[3] = 2 * 3 = 6`."
+  - type: code
+    prompt: "You have prices `p` (shape `(3,)`) and quantities `q` (shape `(5,)`). Which line gives the `(3, 5)` table of every price times every quantity?"
+    choices:
+      - "`p * q`"
+      - "`np.outer(p, q)`"
+      - "`np.dot(p, q)`"
+      - "`np.outer(q, p)`"
+    answer: 1
+    explain: "`np.outer(p, q)` has `len(p)` rows and `len(q)` columns. `p * q` fails to broadcast `(3,)` with `(5,)`, `np.dot` needs equal lengths, and `np.outer(q, p)` is the `(5, 3)` transpose."

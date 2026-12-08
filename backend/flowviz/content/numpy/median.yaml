@@ -1,0 +1,130 @@
+op: median
+summary: The middle value of each sorted slice along an axis (the mean of the two middle values for even lengths), removing that axis.
+intuition: |
+  Sort the values in a slice and pick the one in the middle: that's the median. Half the values are below it,
+  half above. Unlike the mean, one huge outlier barely moves it.
+
+  When a slice has an **even** number of values there is no single middle one, so NumPy averages the two middle
+  values — the median may then be a number that isn't in the data at all. (PyTorch's `torch.median` instead
+  returns the **lower** of the two.) The result is float64.
+formula: |
+  Let $s$ be the slice sorted ascending, with $n$ values (0-based):
+  $$\text{median} = \begin{cases} s_{(n-1)/2} & n \text{ odd} \\ \tfrac{1}{2}\left(s_{n/2-1} + s_{n/2}\right) & n \text{ even} \end{cases}$$
+shape_rule: |
+  Remove the reduced axis: `(2, 5)` with `axis=1` → `(2,)`; with `axis=0` → `(5,)`.
+
+  With `axis=None` every element joins one slice and the result is a NumPy scalar of shape `()`.
+worked: |
+  With `x = np.array([[7, 1, 5, 3, 9], [4, 8, 2, 6, 0]])` and `axis=1` (5 values per row, odd):
+
+  Row 0 sorted: $1, 3, \mathbf{5}, 7, 9$ → **5**
+
+  Row 1 sorted: $0, 2, \mathbf{4}, 6, 8$ → **4**
+
+  So `np.median(x, axis=1)` is `[5. 4.]`. With `axis=0` each column has 2 values (even), so each median is an average:
+  column 0 is $(7 + 4) / 2 = 5.5$, and the full result is `[5.5 4.5 3.5 4.5 4.5]`.
+pitfalls:
+  - "**NumPy vs PyTorch:** for an even count NumPy averages the two middle values (`np.median([1, 2, 3, 4])` is 2.5); `torch.median` returns the lower one (2)."
+  - "`torch.median(x, dim)` returns `(values, indices)`; `np.median` returns values only — with even counts there's no single index to give."
+  - "The median of ints is float64 (`np.float64(4.5)`), since averaging can produce halves."
+  - "A `nan` in a slice makes its median `nan`; use `np.nanmedian` to ignore NaNs."
+  - "With no `axis`, `np.median(x)` takes the median of **all** elements, not per row."
+related: [mean, sort, max, min]
+example:
+  note: Each row of 5 values sorted, then the middle one picked.
+  inputs:
+    x: {shape: [2, 5], dtype: int64, values: [[7, 1, 5, 3, 9], [4, 8, 2, 6, 0]]}
+  params: {axis: 1}
+presets:
+  - label: Even length → average of the middle two
+    note: "Rows of 4: [1,2,3,4] → 2.5 and [10,40,20,30] → 25."
+    inputs:
+      x: {shape: [2, 4], dtype: int64, values: [[1, 2, 3, 4], [10, 40, 20, 30]]}
+    params: {axis: 1}
+  - label: Columns (axis=0)
+    note: Two values per column, so each median is their average.
+    inputs:
+      x: {shape: [2, 5], dtype: int64, values: [[7, 1, 5, 3, 9], [4, 8, 2, 6, 0]]}
+    params: {axis: 0}
+  - label: Whole array (axis=None)
+    note: All 10 values → average of the 5th and 6th smallest, np.float64(4.5).
+    inputs:
+      x: {shape: [2, 5], dtype: int64, values: [[7, 1, 5, 3, 9], [4, 8, 2, 6, 0]]}
+    params: {axis: null}
+  - label: Random integers
+    note: The default (3, 5) random matrix, one median per row.
+    inputs:
+      x: {shape: [3, 5], init: randint}
+    params: {axis: 1}
+challenges:
+  - prompt: "From the `(3, 5)` `arange` input, get the row medians `[2, 7, 12]`."
+    hint: "Sorted rows already — the middle column."
+    goal: {shape: [3], values: [2, 7, 12]}
+    solution:
+      inputs:
+        x: {shape: [3, 5], init: arange}
+      params: {axis: 1}
+  - prompt: "Get a median of `2.5` (a value not in the data) from a `(1, 4)` input."
+    hint: "An even-length row: the middle two values must average to 2.5."
+    goal: {shape: [1], values: [2.5]}
+    solution:
+      inputs:
+        x: {shape: [1, 4], values: [[4, 1, 3, 2]]}
+      params: {axis: 1}
+quiz:
+  - type: mcq
+    prompt: "What is `np.median(np.array([1, 2, 3, 4]))`?"
+    choices:
+      - "`np.int64(2)` — the lower middle, like `torch.median`"
+      - "`np.float64(2.5)`"
+      - "`np.int64(3)`"
+      - "`np.float64(2.0)`"
+    answer: 1
+    explain: "Four values → no single middle, so NumPy averages the two middle values: $(2 + 3) / 2 = 2.5$. PyTorch's `torch.median` would return 2."
+  - type: mcq
+    prompt: "`x = np.array([1., 2., 3., 4., 1000.])`. Which is true?"
+    choices:
+      - "Mean and median are both 3"
+      - "The median is 3; the mean (202) is dragged up by the outlier"
+      - "The median is 202"
+      - "`np.median` raises because the data isn't sorted"
+    answer: 1
+    explain: "Sorted, the middle value is 3 — the outlier barely matters. The mean is $1010 / 5 = 202$."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.median(x, axis=1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {axis: 1}
+    answer: [2, 4]
+    explain: "Axis 1 (size 3) is reduced away, leaving `(2, 4)`."
+  - type: value
+    prompt: |
+      What is `out[1]`?
+      ```python
+      x = np.array([[ 1,  2,  3,  4],
+                    [10, 40, 20, 30]])
+      out = np.median(x, axis=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], dtype: int64, values: [[1, 2, 3, 4], [10, 40, 20, 30]]}
+      params: {axis: 1}
+    index: [1]
+    answer: 25
+    explain: "Row 1 sorted is `[10, 20, 30, 40]`; the two middle values average to $(20 + 30) / 2 = 25$."
+  - type: code
+    prompt: "`x` has shape `(3, 5)` and contains some `nan`s. Which line gives a per-row median that ignores them?"
+    choices:
+      - "`np.median(x, axis=1)`"
+      - "`np.nanmedian(x, axis=1)`"
+      - "`np.nanmedian(x)`"
+      - "`np.median(x[~np.isnan(x)])`"
+    answer: 1
+    explain: "`np.nanmedian` skips NaNs, and `axis=1` keeps one result per row. Plain `np.median` returns `nan` for affected rows; the last two options reduce everything to a single number."

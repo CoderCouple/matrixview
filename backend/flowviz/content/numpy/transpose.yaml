@@ -1,0 +1,126 @@
+op: transpose
+summary: Reorders an array's axes in any order you list — with no list it reverses them, which is the familiar `x.T`.
+intuition: |
+  `np.transpose(x, axes)` doesn't move any numbers in memory — it relabels which axis is which. The list
+  `axes` says, for each **output** axis, which **input** axis it comes from: `axes=(2, 0, 1)` means "output
+  axis 0 is input axis 2, output axis 1 is input axis 0, output axis 2 is input axis 1".
+
+  For a matrix, the only interesting order is `(1, 0)`: rows become columns, i.e. `x.T`. With no `axes` at
+  all, NumPy **reverses** every axis, so a `(2, 3, 4)` array becomes `(4, 3, 2)`. The result is a **view**,
+  so it costs nothing and shares memory with `x`.
+formula: |
+  With `axes = (a_0, a_1, …)`, output axis $k$ is input axis $a_k$:
+  $$\text{out}[i_0, i_1, \dots] = x[\text{index with } i_k \text{ placed at position } a_k]$$
+  For a matrix with `axes=(1, 0)`: $\text{out}[i, j] = x[j, i]$. For `axes=(2, 0, 1)`: $\text{out}[i, j, k] = x[j, k, i]$.
+shape_rule: |
+  The output shape is the input shape read in the order of `axes`: `out.shape[k] = x.shape[axes[k]]`.
+
+  `(2, 3, 4)` with `axes=(2, 0, 1)` → `(4, 2, 3)`. With no `axes`: `(2, 3, 4)` → `(4, 3, 2)`.
+  `axes` must list every axis exactly once.
+worked: |
+  With `x = np.arange(24.).reshape(2, 3, 4)` and `axes=(2, 0, 1)`:
+
+  - the output shape is `(x.shape[2], x.shape[0], x.shape[1])` = `(4, 2, 3)`
+  - output axis 0 is input axis 2, so $\text{out}[i, j, k] = x[j, k, i]$
+
+  **out[3, 1, 2]** = `x[1, 2, 3]` = $1 \cdot 12 + 2 \cdot 4 + 3 = 23$.
+
+  For a simple matrix, `x = [[0, 1, 2], [3, 4, 5]]` with `axes=(1, 0)` gives `[[0, 3], [1, 4], [2, 5]]`.
+pitfalls:
+  - "`axes` lists **where each output axis comes from**, not where each input axis goes. `(2, 0, 1)` and `(1, 2, 0)` are different."
+  - "NumPy's `np.transpose(x, axes)` is torch's `x.permute(...)`. Torch's `torch.transpose(x, 0, 1)` swaps just two dims — that's `np.swapaxes`."
+  - "`x.T` on a 1-D array does nothing: shape `(3,)` stays `(3,)`. Use `x[:, np.newaxis]` to get a column."
+  - "The result is a non-contiguous **view**: editing it edits `x`, and a later `.reshape` on it may have to copy."
+related: [swapaxes, reshape, ravel, expand_dims, squeeze]
+example:
+  note: A (2, 3) matrix transposed with axes=(1, 0) — rows become columns.
+  inputs:
+    x: {shape: [2, 3], init: arange}
+  params: {axes: [1, 0]}
+presets:
+  - label: Rotate axes (2, 0, 1)
+    note: "(2, 3, 4) → (4, 2, 3): the last axis moves to the front."
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {axes: [2, 0, 1]}
+  - label: Swap the first two axes
+    note: "(2, 3, 4) → (3, 2, 4): the last axis stays put."
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {axes: [1, 0, 2]}
+  - label: Reverse all axes (like x.T)
+    note: "(2, 3, 4) → (4, 3, 2) — what np.transpose(x) does with no axes."
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {axes: [2, 1, 0]}
+challenges:
+  - prompt: Turn the `(2, 3, 4)` input into shape **(3, 4, 2)**.
+    hint: "Output axis 0 has size 3 — which input axis is that?"
+    goal: {shape: [3, 4, 2]}
+    solution:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {axes: [1, 2, 0]}
+  - prompt: Transpose a `(2, 3)` matrix so that it reads `0, 3, 1, 4, 2, 5` in row-major order.
+    hint: "Rows become columns."
+    goal: {shape: [3, 2], values: [0, 3, 1, 4, 2, 5]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+      params: {axes: [1, 0]}
+quiz:
+  - type: mcq
+    prompt: "`x` has shape `(2, 3, 4)`. What is the shape of `x.T` (or `np.transpose(x)` with no `axes`)?"
+    choices:
+      - "`(3, 2, 4)`"
+      - "`(2, 4, 3)`"
+      - "`(4, 3, 2)`"
+      - "`(4, 2, 3)`"
+    answer: 2
+    explain: "With no `axes`, NumPy reverses all of them. (In torch, `.T` on a 3-D tensor is deprecated; use `permute`.)"
+  - type: mcq
+    prompt: "Which PyTorch call matches `np.transpose(x, (0, 2, 1))`?"
+    choices:
+      - "`torch.transpose(x, 0, 2, 1)`"
+      - "`x.permute(0, 2, 1)`"
+      - "`x.T`"
+      - "`x.reshape(0, 2, 1)`"
+    answer: 1
+    explain: "`np.transpose` takes a full axis order like torch's `permute`. `torch.transpose` only swaps two dims (that's `np.swapaxes`)."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.transpose(x, (2, 0, 1))
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {axes: [2, 0, 1]}
+    answer: [4, 2, 3]
+    explain: "`out.shape[k] = x.shape[axes[k]]`: sizes 4, 2, 3."
+  - type: value
+    prompt: |
+      What is `out[3, 1, 2]`?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)   # x[a, b, c] = 12a + 4b + c
+      out = np.transpose(x, (2, 0, 1))
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {axes: [2, 0, 1]}
+    index: [3, 1, 2]
+    answer: 23
+    explain: "Output axis 0 is input axis 2, so `out[3, 1, 2] = x[1, 2, 3]` = $12 + 8 + 3 = 23$."
+  - type: code
+    prompt: "`v = np.arange(3.)` has shape `(3,)`. Which line gives a **column** of shape `(3, 1)`?"
+    choices:
+      - "`v.T`"
+      - "`np.transpose(v)`"
+      - "`v[:, np.newaxis]`"
+      - "`np.transpose(v, (1, 0))`"
+    answer: 2
+    explain: "A 1-D array has only one axis, so transposing it changes nothing and `(1, 0)` is invalid. Add an axis with `np.newaxis` instead."

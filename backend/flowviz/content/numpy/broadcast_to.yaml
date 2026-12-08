@@ -1,0 +1,123 @@
+op: broadcast_to
+summary: Shows an array stretched to a bigger shape by reusing its size-1 axes — a read-only view that copies nothing.
+intuition: |
+  `np.broadcast_to(x, shape)` makes broadcasting **visible**. A `(3, 1)` column asked to look like `(3, 4)`
+  doesn't get 4 copies; instead NumPy sets the **stride** of that axis to 0, so stepping along it keeps
+  reading the same number. Every column of the result is the original column.
+
+  Because many output cells point at one memory cell, the result is **read-only** — writing to one cell
+  would secretly change a whole row. It's exactly what `+`, `*` etc. do behind the scenes when shapes differ.
+formula: |
+  For a `(3, 1)` column broadcast to `(3, 4)`:
+  $$\text{out}[i, j] = x[i, 0]$$
+  In general any axis of size 1 in `x` is read at index 0, and missing leading axes are added.
+shape_rule: |
+  Line the shapes up from the **right**. Each input size must equal the target size or be 1; missing leading
+  axes count as 1. `(3, 1)` → `(3, 4)` ✓, `(3,)` → `(2, 3)` ✓, `(3,)` → `(3, 1)` ✗ (3 vs 1 on the right).
+  No memory is allocated: `out.strides` has 0 on every stretched axis.
+worked: |
+  With `x = np.arange(3.).reshape(3, 1)` = `[[0], [1], [2]]` and `shape=(3, 4)`:
+
+  - `out = [[0, 0, 0, 0], [1, 1, 1, 1], [2, 2, 2, 2]]`
+  - **out[2, 3]** = `x[2, 0]` = 2
+  - `out.strides` is `(8, 0)` — moving along a row doesn't move in memory
+
+  `out[0, 0] = 5` raises `ValueError: assignment destination is read-only`. Call `.copy()` for a writable `(3, 4)` array.
+pitfalls:
+  - "The result is a **read-only view**; assign into it and you get `ValueError: assignment destination is read-only`. Use `np.broadcast_to(x, s).copy()` (or `np.tile`) if you need to edit."
+  - "Sizes are matched from the **right**: a `(3,)` vector stretches to rows `(k, 3)`, never to columns. Make it `(3, 1)` first for columns."
+  - "Torch's `expand` accepts `-1` for \"keep this size\"; `np.broadcast_to` doesn't — give the full target shape."
+  - "Only size-1 axes can stretch: `(2, 3)` → `(4, 3)` fails. To repeat real data use `np.tile`."
+related: [tile, repeat, expand_dims, add, reshape]
+example:
+  note: A (3, 1) column stretched to (3, 4) — every column reads the same memory.
+  inputs:
+    x: {shape: [3, 1], init: arange}
+  params: {shape: [3, 4]}
+presets:
+  - label: Stretch a row
+    note: "(1, 3) → (4, 3): the single row is reused 4 times."
+    inputs:
+      x: {shape: [1, 3], init: arange}
+    params: {shape: [4, 3]}
+  - label: Add a leading axis
+    note: "(3,) → (2, 3): a missing leading axis counts as size 1."
+    inputs:
+      x: {shape: [3], init: arange}
+    params: {shape: [2, 3]}
+  - label: Both axes from a scalar-like (1, 1)
+    note: "(1, 1) → (2, 4): one number fills the whole grid."
+    inputs:
+      x: {shape: [1, 1], values: [[7]]}
+    params: {shape: [2, 4]}
+challenges:
+  - prompt: Broadcast a length-3 vector into **two identical rows** — shape **(2, 3)**.
+    hint: "Leading axes can be added."
+    goal: {shape: [2, 3], values: [0, 1, 2, 0, 1, 2]}
+    solution:
+      inputs:
+        x: {shape: [3], init: arange}
+      params: {shape: [2, 3]}
+  - prompt: Broadcast the `(3, 1)` column to a **3-D** shape **(2, 3, 4)**.
+    hint: "Line up from the right: (3, 1) fits under (3, 4)."
+    goal: {shape: [2, 3, 4]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+      params: {shape: [2, 3, 4]}
+quiz:
+  - type: mcq
+    prompt: "`b = np.broadcast_to(np.zeros((3, 1)), (3, 4))`. What happens on `b[0, 0] = 1`?"
+    choices:
+      - "`b[0, 0]` becomes 1"
+      - "The whole row 0 becomes 1"
+      - "`ValueError`: the view is read-only"
+      - "It silently does nothing"
+    answer: 2
+    explain: "All four cells of row 0 share one memory cell, so NumPy marks the view read-only. Copy it first to edit."
+  - type: mcq
+    prompt: "Which of these targets is valid for `np.broadcast_to(v, shape)` with `v.shape == (3,)`?"
+    choices:
+      - "`(3, 1)`"
+      - "`(3, 4)`"
+      - "`(4, 3)`"
+      - "`(1,)`"
+    answer: 2
+    explain: "Shapes align from the right: the last target size must be 3 (or `v`'s size must be 1). Only `(4, 3)` fits."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(3.).reshape(3, 1)
+      out = np.broadcast_to(x, (2, 3, 5))
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+      params: {shape: [2, 3, 5]}
+    answer: [2, 3, 5]
+    explain: "The output always has the requested shape — `(3, 1)` lines up under `(3, 5)` and the leading 2 is added."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = np.array([10., 20., 30.])   # shape (3,)
+      out = np.broadcast_to(x, (4, 3))
+      ```
+    setup:
+      inputs:
+        x: {shape: [3], values: [10, 20, 30]}
+      params: {shape: [4, 3]}
+    index: [1, 2]
+    answer: 30
+    explain: "Every row is `x`, so `out[1, 2] = x[2] = 30`."
+  - type: code
+    prompt: "`col` has shape `(3, 1)`. You need a **writable** `(3, 4)` array with each row filled by `col`'s value. Which line?"
+    choices:
+      - "`np.broadcast_to(col, (3, 4))`"
+      - "`np.broadcast_to(col, (3, 4)).copy()`"
+      - "`np.broadcast_to(col, (-1, 4))`"
+      - "`np.broadcast_to(col, (4, 3))`"
+    answer: 1
+    explain: "`.copy()` turns the read-only view into real memory. `-1` isn't allowed, and `(4, 3)` doesn't line up with `(3, 1)`."

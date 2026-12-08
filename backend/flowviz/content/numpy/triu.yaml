@@ -1,0 +1,126 @@
+op: triu
+summary: Keeps the upper triangle of a matrix — the diagonal and everything above it (shifted by `k`) — and sets the rest to 0.
+intuition: |
+  `np.triu` ("triangle, upper") is the mirror of `np.tril`: draw the main diagonal and keep every cell **on or
+  above** it, zeroing everything below. The offset `k` slides the line: `k = 1` drops the diagonal itself and
+  keeps only the cells strictly above it; `k = -1` lets one diagonal below survive.
+
+  `np.triu(ones, k=1)` marks exactly the "future" positions — the cells a causal model must **not** look at.
+formula: |
+  $$\text{out}[i, j] = \begin{cases} x[i, j] & \text{if } j \ge i + k \\ 0 & \text{otherwise} \end{cases}$$
+shape_rule: |
+  **Same shape** as a 2-D (or batched) input — cells are only kept or zeroed, on the last two axes.
+
+  NumPy twist: a **1-D** input of length `n` becomes an `(n, n)` matrix first, so `np.triu(np.arange(4.))`
+  has shape `(4, 4)`.
+worked: |
+  With `x = np.arange(16.).reshape(4, 4)` and `k = 1`:
+
+  - The shape stays `(4, 4)`.
+  - **out[1, 2]**: is $2 \ge 1 + 1$? Yes → keep $x[1, 2] = 6$.
+  - **out[1, 1]**: is $1 \ge 2$? No → 0. With `k = 1` the diagonal is removed.
+
+  The full result is `[[0. 1. 2. 3.] [0. 0. 6. 7.] [0. 0. 0. 11.] [0. 0. 0. 0.]]` — $3 + 2 + 1 = 6$ cells kept.
+pitfalls:
+  - "`k > 0` keeps **less** for `triu` (the line moves up-right, away from the kept side) — the opposite feel from `tril`."
+  - "`np.triu(x) + np.tril(x)` counts the diagonal **twice**; use `np.triu(x) + np.tril(x, k=-1)` to rebuild `x`."
+  - "NumPy's offset is `k`; PyTorch's `torch.triu` calls it `diagonal`."
+  - "A 1-D input is turned into an `(n, n)` matrix in NumPy instead of raising an error as in PyTorch."
+related: [tril, eye, diag, where]
+example:
+  note: A 4 × 4 matrix with k = 1 — only cells strictly above the diagonal survive.
+  inputs:
+    x: {shape: [4, 4], init: arange}
+  params: {k: 1}
+presets:
+  - label: Main diagonal (k = 0)
+    note: The diagonal and everything above survive.
+    inputs:
+      x: {shape: [4, 4], init: arange}
+    params: {k: 0}
+  - label: One below (k = −1)
+    note: The line moves down-left — one more diagonal survives.
+    inputs:
+      x: {shape: [4, 4], init: arange}
+    params: {k: -1}
+  - label: Future mask of ones
+    note: Ones strictly above the diagonal — the positions to hide.
+    inputs:
+      x: {shape: [4, 4], init: ones}
+    params: {k: 1}
+  - label: Non-square (3, 5)
+    note: Works on rectangles too.
+    inputs:
+      x: {shape: [3, 5], init: arange}
+    params: {k: 0}
+challenges:
+  - prompt: On a 4 × 4 matrix of ones, keep only the **6** cells strictly above the main diagonal.
+    hint: "Ones input; push the line up one so the diagonal is dropped."
+    goal: {values: [0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [4, 4], init: ones}
+      params: {k: 1}
+  - prompt: On a 4 × 4 `arange` input, zero **only** the bottom-left corner cell.
+    hint: "Move the line down by two so only out[3, 0] falls below it."
+    goal: {values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 13, 14, 15]}
+    solution:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+      params: {k: -2}
+quiz:
+  - type: mcq
+    prompt: "In `np.triu(x, k=1)` on a (5, 5) matrix, how many cells keep their value?"
+    choices: ["5", "10", "15", "20"]
+    answer: 1
+    explain: "Strictly above the diagonal: $4 + 3 + 2 + 1 + 0 = 10$ cells."
+  - type: mcq
+    prompt: "Which expression rebuilds `x` exactly from its triangles?"
+    choices:
+      - "`np.triu(x) + np.tril(x)`"
+      - "`np.triu(x) + np.tril(x, k=-1)`"
+      - "`np.triu(x, k=1) + np.tril(x, k=1)`"
+      - "`np.triu(x) * np.tril(x)`"
+    answer: 1
+    explain: "`triu(x)` holds the diagonal and above; `tril(x, k=-1)` holds strictly below. Together they cover every cell exactly once. The first choice doubles the diagonal."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.ones((2, 3, 3))
+      out = np.triu(x)
+      ```
+      Answer as a comma-separated shape, e.g. `3, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 3], init: ones}
+      params: {k: 0}
+    answer: [2, 3, 3]
+    explain: "`triu` keeps the shape; it applies the triangle to each of the 2 matrices in the stack."
+  - type: value
+    prompt: |
+      What is `out[1, 0]`?
+      ```python
+      x = np.arange(16.).reshape(4, 4)
+      # [[ 0,  1,  2,  3],
+      #  [ 4,  5,  6,  7],
+      #  [ 8,  9, 10, 11],
+      #  [12, 13, 14, 15]]
+      out = np.triu(x, k=-1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+      params: {k: -1}
+    index: [1, 0]
+    answer: 4
+    explain: "Keep when $j \\ge i - 1$: $0 \\ge 1 - 1 = 0$ ✓, so $x[1, 0] = 4$ survives."
+  - type: code
+    prompt: "Which line marks the **future** positions (j > i) of an n × n attention matrix as `True`?"
+    choices:
+      - "`np.triu(np.ones((n, n), dtype=bool))`"
+      - "`np.triu(np.ones((n, n), dtype=bool), k=1)`"
+      - "`np.tril(np.ones((n, n), dtype=bool), k=1)`"
+      - "`np.triu(np.ones((n, n), dtype=bool), k=-1)`"
+    answer: 1
+    explain: "`k=1` keeps only cells with $j \\ge i + 1$, i.e. strictly in the future. `k=0` would also mark the diagonal (a token seeing itself), and `tril` is the past."

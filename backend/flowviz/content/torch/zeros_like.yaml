@@ -1,0 +1,112 @@
+op: zeros_like
+summary: Creates a tensor of zeros with the same shape, dtype and device as `x` — the values of `x` are ignored.
+intuition: |
+  `torch.zeros_like(x)` says "give me a blank copy of **this** tensor": same shape, same dtype, same device,
+  but every cell 0. It only looks at `x`'s **metadata**; whatever numbers `x` holds make no difference.
+
+  That makes it the safe way to create buffers next to existing data: if `x` lives on the GPU in float16,
+  the zeros do too, with no `.to(...)` calls — whereas `torch.zeros(x.shape)` would be float32 on the CPU.
+formula: |
+  $$\text{out}[i_0, i_1, \dots] = 0, \qquad \text{out.shape} = x\text{.shape}, \quad \text{out.dtype} = x\text{.dtype}$$
+shape_rule: |
+  **Same shape as `x`**, always: `(2, 3)` → `(2, 3)`, `(4,)` → `(4,)`, `(2, 3, 4)` → `(2, 3, 4)`.
+worked: |
+  With `x = torch.arange(6).reshape(2, 3)` (int64, `[[0, 1, 2], [3, 4, 5]]`):
+
+  - The shape is copied: `(2, 3)`.
+  - The dtype is copied too: **int64**, so it prints `tensor([[0, 0, 0], [0, 0, 0]])` — no decimal points.
+  - **out[1, 2]** = 0, even though `x[1, 2]` is 5.
+
+  Compare `torch.zeros(x.shape)`, which has the same shape but is **float32**: `tensor([[0., 0., 0.], [0., 0., 0.]])`.
+pitfalls:
+  - "It copies the **dtype**: zeros like an int64 tensor are int64, so writing `0.7` into one later stores `0`. Pass `dtype=torch.float32` if you need floats."
+  - "It also copies the **device** — the main reason to prefer it over `torch.zeros(x.shape)` in GPU code."
+  - "It returns a new tensor with `requires_grad=False`, not a view; changing it never touches `x`."
+  - "Pass a tensor: `torch.zeros_like((2, 3))` raises `TypeError` (NumPy's `np.zeros_like` would silently treat the tuple as data)."
+related: [ones_like, zeros, full]
+example:
+  note: Zeros shaped like a (2, 3) tensor — the values of x are ignored.
+  inputs:
+    x: {shape: [2, 3], init: arange}
+presets:
+  - label: Integer input keeps int64
+    note: The output is int64 zeros because x is int64.
+    inputs:
+      x: {shape: [2, 3], init: randint, dtype: int64}
+  - label: A vector
+    note: Shape (4,) in, shape (4,) out.
+    inputs:
+      x: {shape: [4], init: arange}
+  - label: Random floats
+    note: Whatever the values, the output is all zeros.
+    inputs:
+      x: {shape: [3, 3], init: randn}
+  - label: 3-D (2, 2, 3)
+    note: Every dimension is copied.
+    inputs:
+      x: {shape: [2, 2, 3], init: arange}
+challenges:
+  - prompt: Get a zeros output of shape **(3, 1)**.
+    hint: "The output always has `x`'s shape — change `x`."
+    goal: {shape: [3, 1]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+  - prompt: Get **eight** zeros arranged as a **(2, 2, 2)** cube.
+    hint: "Give `x` three dimensions of size 2."
+    goal: {shape: [2, 2, 2], values: [0, 0, 0, 0, 0, 0, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [2, 2, 2], init: randn}
+quiz:
+  - type: mcq
+    prompt: "`x = torch.arange(6)` (int64). What is the dtype of `torch.zeros_like(x)`?"
+    choices: ["`torch.float32`", "`torch.int64`", "`torch.float64`", "`torch.bool`"]
+    answer: 1
+    explain: "`zeros_like` copies `x`'s dtype. `torch.zeros(x.shape)` would be float32."
+  - type: mcq
+    prompt: "`x` is a float16 tensor on the GPU. Which line gives zeros of the same shape **on the same device and dtype**?"
+    choices:
+      - "`torch.zeros(x.shape)`"
+      - "`torch.zeros_like(x)`"
+      - "`x * 0`"
+      - "Both the second and the third"
+    answer: 3
+    explain: "`zeros_like` copies shape, dtype and device. `x * 0` does too (it's computed from `x`) — but it turns `inf`/`NaN` cells into NaN, so `zeros_like` is the reliable choice. `torch.zeros(x.shape)` is float32 on the CPU."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = torch.arange(24.).reshape(2, 3, 4)
+      out = torch.zeros_like(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+    answer: [2, 3, 4]
+    explain: "The output always has `x`'s shape."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = torch.arange(6.).reshape(2, 3)
+      # [[0., 1., 2.],
+      #  [3., 4., 5.]]
+      out = torch.zeros_like(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+    index: [1, 2]
+    answer: 0
+    explain: "The values of `x` are ignored — `x[1, 2]` is 5 but `out[1, 2]` is 0."
+  - type: code
+    prompt: "`x` is an **int64** tensor of shape `(2, 3)`. Which line gives **float32** zeros of the same shape?"
+    choices:
+      - "`torch.zeros_like(x)`"
+      - "`torch.zeros_like(x, dtype=torch.float32)`"
+      - "`torch.zeros(x)`"
+      - "`torch.zeros_like(x.shape)`"
+    answer: 1
+    explain: "`dtype=` overrides the copied dtype. Plain `zeros_like(x)` stays int64; `torch.zeros(x)` and `torch.zeros_like(x.shape)` both raise `TypeError`."

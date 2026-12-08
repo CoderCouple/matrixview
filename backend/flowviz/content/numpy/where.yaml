@@ -1,0 +1,132 @@
+op: where
+summary: Picks each element from `x` where the condition is True and from `y` where it is False — an elementwise if/else.
+intuition: |
+  `np.where(cond, x, y)` walks over the cells together: if `cond` is True at a position it takes `x`'s value there,
+  otherwise `y`'s. It is a vectorised `if/else` — no Python loop — and all three arguments broadcast, so `y`
+  (or `x`) can be a single fallback value like `0`.
+
+  Typical uses: replacing bad values (`np.where(x > 0, x, 0)`), choosing between two arrays with a mask, or
+  writing piecewise functions in one line.
+formula: |
+  $$\text{out}[i, j] = \begin{cases} x[i, j] & \text{if } \text{cond}[i, j] \\ y[i, j] & \text{otherwise} \end{cases}$$
+shape_rule: |
+  `cond`, `x` and `y` **broadcast together** (aligned from the right, sizes equal or 1); the output has the
+  combined shape.
+
+  Example: `cond (2, 4)`, `x (2, 4)`, `y (4,)` → `(2, 4)` — `y`'s row is reused as the fallback in every row.
+  `cond (3, 1)`, `x (4,)`, `y (1,)` → `(3, 4)`.
+worked: |
+  With `cond = [[T, F, T, F], [F, T, F, T]]`, `x = [[1, 2, 3, 4], [5, 6, 7, 8]]` and `y = [-1, -2, -3, -4]`:
+
+  - The three shapes broadcast to `(2, 4)`.
+  - **out[0, 0]**: cond is True → take $x[0, 0] = 1$.
+  - **out[0, 1]**: cond is False → take $y[1] = -2$.
+  - **out[1, 1]**: cond is True → take $x[1, 1] = 6$.
+
+  The full result is `[[1, -2, 3, -4], [-1, 6, -3, 8]]`.
+pitfalls:
+  - "With **one** argument, `np.where(cond)` returns a tuple of **index arrays** (like `np.nonzero`), not values."
+  - "Both branches are computed in full before choosing: `np.where(x > 0, np.log(x), 0)` still evaluates `log` of the negatives and emits a `RuntimeWarning`."
+  - "The result dtype is the promotion of `x` and `y`: `np.where(cond, 1, 2.5)` is `float64` even where it picked the `1`."
+  - "`cond` is used as booleans; combine conditions with `&` / `|` and parentheses: `np.where((x > 0) & (x < 5), x, 0)`."
+related: [greater, clip, maximum, nonzero, extract]
+example:
+  note: True cells take x, False cells take the y fallback (broadcast as a row).
+  inputs:
+    cond: {shape: [2, 4], values: [[true, false, true, false], [false, true, false, true]]}
+    x: {shape: [2, 4], values: [[1, 2, 3, 4], [5, 6, 7, 8]]}
+    y: {shape: [4], values: [-1, -2, -3, -4]}
+presets:
+  - label: Scalar-like fallback (1,)
+    note: y of shape (1,) is used wherever cond is False.
+    inputs:
+      cond: {shape: [2, 3], values: [[true, false, true], [false, false, true]]}
+      x: {shape: [2, 3], init: arange}
+      y: {shape: [1], init: zeros}
+  - label: Per-row condition (3, 1)
+    note: One decision per row, broadcast across the columns.
+    inputs:
+      cond: {shape: [3, 1], values: [[true], [false], [true]]}
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [3, 4], init: ones}
+  - label: Per-column condition (4,)
+    note: One decision per column, reused for every row.
+    inputs:
+      cond: {shape: [4], values: [true, true, false, false]}
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [3, 4], init: zeros}
+challenges:
+  - prompt: Produce `[0, 1, 0, 3]` from `x = arange(4)` by replacing the even **positions** with 0.
+    hint: "cond is True at positions 1 and 3; y is all zeros."
+    goal: {values: [0, 1, 0, 3]}
+    solution:
+      inputs:
+        cond: {shape: [4], values: [false, true, false, true]}
+        x: {shape: [4], init: arange}
+        y: {shape: [4], init: zeros}
+  - prompt: Make the output shape **(3, 4)** with `cond` of shape (3, 1).
+    hint: "x or y must supply the 4 columns."
+    goal: {shape: [3, 4]}
+    solution:
+      inputs:
+        cond: {shape: [3, 1], values: [[true], [false], [true]]}
+        x: {shape: [3, 4], init: arange}
+        y: {shape: [4], init: zeros}
+quiz:
+  - type: mcq
+    prompt: "`x = np.array([3, 0, 5])`. What does `np.where(x > 0)` (one argument) return?"
+    choices:
+      - "`array([3, 5])`"
+      - "`array([True, False, True])`"
+      - "`(array([0, 2]),)` — a tuple of index arrays"
+      - "`array([3, 0, 5])`"
+    answer: 2
+    explain: "The one-argument form returns the **positions** where the condition holds, one index array per axis (like `np.nonzero`). For the values use `x[x > 0]`."
+  - type: mcq
+    prompt: "Which line replaces every negative value of `x` with 0?"
+    choices: ["`np.where(x > 0, 0, x)`", "`np.where(x < 0, 0, x)`", "`np.where(x < 0, x, 0)`", "`np.where(x)`"]
+    answer: 1
+    explain: "Where the condition (negative) holds take 0, otherwise keep `x`. The first and third swap the branches; the last is the index-returning one-argument form."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      cond = np.ones((3, 1), dtype=bool)
+      x = np.ones(4)        # shape (4,)
+      y = np.zeros(1)       # shape (1,)
+      out = np.where(cond, x, y)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        cond: {shape: [3, 1], values: [[true], [true], [true]]}
+        x: {shape: [4], init: ones}
+        y: {shape: [1], init: zeros}
+    answer: [3, 4]
+    explain: "All three broadcast together: `(3, 1)`, `(4,)`, `(1,)` → `(3, 4)`."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      cond = np.array([[True, False, True], [False, True, False]])
+      x = np.arange(6.).reshape(2, 3)    # [[0, 1, 2], [3, 4, 5]]
+      y = np.array([10., 20., 30.])
+      out = np.where(cond, x, y)
+      ```
+    setup:
+      inputs:
+        cond: {shape: [2, 3], values: [[true, false, true], [false, true, false]]}
+        x: {shape: [2, 3], init: arange}
+        y: {shape: [3], values: [10, 20, 30]}
+    index: [1, 2]
+    answer: 30
+    explain: "`cond[1, 2]` is False, so the value comes from `y`, broadcast per column: $y[2] = 30$."
+  - type: code
+    prompt: "Which line keeps the values of `x` between 0 and 5 (exclusive) and sets every other element to −1?"
+    choices:
+      - "`np.where(0 < x < 5, x, -1)`"
+      - "`np.where(x > 0 & x < 5, x, -1)`"
+      - "`np.where((x > 0) & (x < 5), x, -1)`"
+      - "`np.where((x > 0) and (x < 5), x, -1)`"
+    answer: 2
+    explain: "Combine boolean arrays with `&` and parentheses. A chained `0 < x < 5` and `and` both ask for one truth value of a whole array (`ValueError`); without parentheses `&` binds first, so NumPy tries `0 & x` (a `TypeError` for float arrays)."

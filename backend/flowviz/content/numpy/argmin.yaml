@@ -1,0 +1,127 @@
+op: argmin
+summary: Returns the position (index) of the smallest value along an axis — or a flat index into the whole array.
+intuition: |
+  `np.argmin` asks "where is the smallest value?". With `axis=1` on a matrix you get, for every row, the column
+  number of its smallest entry; with `axis=0`, the row number of each column's smallest entry.
+
+  With `axis=None` (the default) the array is treated as **flattened** and you get one flat index;
+  `np.unravel_index(i, x.shape)` turns it back into coordinates. The output is always `int64`, whatever the input dtype.
+formula: |
+  For `axis=1`:
+  $$\text{out}[i] = \arg\min_{j}\, x[i, j]$$
+  i.e. the $j$ for which $x[i, j]$ is smallest.
+shape_rule: |
+  Remove the reduced axis: `(2, 4)` with `axis=1` → `(2,)`; with `axis=0` → `(4,)`. dtype `int64`.
+
+  With `axis=None` the result has shape `()` — a single flat index between 0 and `x.size − 1`.
+worked: |
+  With `x = np.array([[5, 2, 9, 4], [7, 3, 6, 1]])` and `axis=1`:
+
+  Row 0: the smallest is 2, at column **1**
+
+  Row 1: the smallest is 1, at column **3**
+
+  So `np.argmin(x, axis=1)` is `[1 3]`.
+
+  With no axis, `x.ravel()` is `[5, 2, 9, 4, 7, 3, 6, 1]` and the 1 sits at index **7**, so `np.argmin(x)` is
+  `np.int64(7)`; `np.unravel_index(7, (2, 4))` is `(1, 3)`.
+pitfalls:
+  - "argmin returns **positions**, not values — `np.min` gives the values."
+  - "With no `axis`, the index is into the **flattened** array (row-major). Use `np.unravel_index` for `(row, col)`."
+  - "Ties: NumPy returns the **first** occurrence — `np.argmin([2, 0, 5, 0])` is 1."
+  - "PyTorch's `torch.min(x, dim)` returns values and indices together; NumPy splits them into `np.min` and `np.argmin`."
+  - "A `nan` in a slice wins argmin (it points at the first `nan`); use `np.nanargmin` to ignore NaNs."
+related: [min, argmax, argsort, take_along_axis]
+example:
+  note: The column of each row's minimum — distinct values, no ties.
+  inputs:
+    x: {shape: [2, 4], dtype: int64, values: [[5, 2, 9, 4], [7, 3, 6, 1]]}
+  params: {axis: 1}
+presets:
+  - label: Which row is smaller per column (axis=0)
+    note: Row numbers of each column's minimum.
+    inputs:
+      x: {shape: [2, 4], dtype: int64, values: [[5, 2, 9, 4], [7, 3, 6, 1]]}
+    params: {axis: 0}
+  - label: Flat index (axis=None)
+    note: "The 1 is at flat position 7 = row 1, column 3."
+    inputs:
+      x: {shape: [2, 4], dtype: int64, values: [[5, 2, 9, 4], [7, 3, 6, 1]]}
+    params: {axis: null}
+  - label: Ties pick the first
+    note: Two zeros — argmin returns the earlier one, index 1.
+    inputs:
+      x: {shape: [1, 4], dtype: int64, values: [[2, 0, 5, 0]]}
+    params: {axis: 1}
+challenges:
+  - prompt: "Get `[0, 0, 0]` from a `(3, 4)` input."
+    hint: "Make each row's first element its smallest — `arange` does that."
+    goal: {shape: [3], values: [0, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {axis: 1}
+  - prompt: "Get `[2, 0]` from a `(2, 3)` input of your choice."
+    hint: "Row 0's smallest at column 2, row 1's at column 0."
+    goal: {shape: [2], values: [2, 0]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[5, 4, 1], [0, 3, 8]]}
+      params: {axis: 1}
+quiz:
+  - type: mcq
+    prompt: "What does `np.argmin(np.array([4., 1., 7., 1.]))` return?"
+    choices:
+      - "`np.float64(1.0)`"
+      - "`np.int64(1)`"
+      - "`np.int64(3)`"
+      - "`array([1, 3])`"
+    answer: 1
+    explain: "The minimum 1 occurs at positions 1 and 3; NumPy returns the **first** occurrence, 1 — an index, not the value."
+  - type: mcq
+    prompt: "`x` has shape `(2, 4)`. How do you turn `i = np.argmin(x)` into `(row, col)`?"
+    choices:
+      - "`(i // 2, i % 2)`"
+      - "`np.unravel_index(i, x.shape)`"
+      - "`x[i]`"
+      - "`np.argmin(x, axis=(0, 1))`"
+    answer: 1
+    explain: "`np.unravel_index` converts a flat (row-major) index to coordinates. By hand it is `(i // 4, i % 4)` — divide by the number of **columns**, not rows."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.argmin(x, axis=1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {axis: 1}
+    answer: [2, 4]
+    explain: "Axis 1 (size 3) is reduced away, leaving `(2, 4)` — each entry is a row number 0, 1 or 2."
+  - type: value
+    prompt: |
+      What is `out[1]`?
+      ```python
+      x = np.array([[5, 2, 9, 4],
+                    [7, 3, 6, 1]])
+      out = np.argmin(x, axis=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], dtype: int64, values: [[5, 2, 9, 4], [7, 3, 6, 1]]}
+      params: {axis: 1}
+    index: [1]
+    answer: 3
+    explain: "Row 1 is `[7, 3, 6, 1]`; its smallest value 1 is at column **3**."
+  - type: code
+    prompt: "`dists` has shape `(5, 3)`: distance from each of 5 points to each of 3 centres. Which line gives each point's nearest centre?"
+    choices:
+      - "`np.argmin(dists, axis=0)`"
+      - "`np.min(dists, axis=1)`"
+      - "`np.argmin(dists, axis=1)`"
+      - "`np.argmin(dists)`"
+    answer: 2
+    explain: "Centres run along axis 1, so `argmin` over `axis=1` gives one centre index per point, shape `(5,)`. `np.min` returns the distances, `axis=0` the nearest point per centre, and no axis a single flat index."

@@ -1,0 +1,132 @@
+op: extract
+summary: Returns the elements of `x` where a boolean mask is True, as a flat 1-D array — the function form of boolean indexing `x[mask]`.
+intuition: |
+  Lay the mask `cond` over `x` like a stencil. Every cell where the mask is `True` lets its value through;
+  everything else is dropped. The survivors are read in **row-major order** (row 0 left to right, then
+  row 1, …) and packed into one 1-D array.
+
+  Because you can't know in advance how many cells pass, the result can't keep `x`'s 2-D shape — it is
+  always 1-D, and its length is the number of `True`s. `np.extract(cond, x)` is the same as `x[cond]`,
+  which is how you'll usually see it written: `x[x > 6]` keeps the values above 6.
+formula: |
+  $$\text{out} = \big[\,x[i, j] \ \text{for}\ (i, j)\ \text{in row-major order if}\ \text{cond}[i, j]\,\big]$$
+
+  So $\text{len}(\text{out}) = \sum_{i,j} \text{cond}[i, j]$, the number of `True` cells.
+shape_rule: |
+  Always 1-D: `(number of True in cond,)`.
+
+  `cond (2, 3)` with 3 `True`s → `(3,)`. An all-`False` mask gives an empty array of shape `(0,)`.
+worked: |
+  With `x = np.arange(6.).reshape(2, 3)` = `[[0, 1, 2], [3, 4, 5]]` and
+  `cond = [[False, True, True], [False, False, True]]`:
+
+  - Row 0: columns 1 and 2 pass → `1, 2`
+  - Row 1: only column 2 passes → `5`
+
+  So `np.extract(cond, x)` is `array([1., 2., 5.])` — shape `(3,)`, the same as `x[cond]`.
+pitfalls:
+  - "The result is always **1-D** — the 2-D layout is lost. To keep the shape and blank out the rest, use `np.where(cond, x, 0)`."
+  - "The argument order is `(condition, arr)` — mask first, the opposite of `x[mask]` reading order."
+  - "`x[cond]` returns a **copy**, but `x[cond] = 0` assigns in place. `np.extract` has no assignment form (`np.place` does)."
+  - "Combine conditions with `&` and `|` plus parentheses: `x[(x > 2) & (x < 8)]`. Python's `and`/`or` raise `ValueError` on arrays."
+related: [where, nonzero, argwhere, take, greater]
+example:
+  note: A (2, 3) mask with 3 True cells pulls 3 values out of x, in row-major order, into a 1-D array.
+  inputs:
+    cond: {shape: [2, 3], dtype: bool, values: [[false, true, true], [false, false, true]]}
+    x: {shape: [2, 3], init: arange}
+presets:
+  - label: x > 6 on a (3, 4) array
+    note: "The mask x > 6 keeps the last 5 values: 7, 8, 9, 10, 11."
+    inputs:
+      cond: {shape: [3, 4], dtype: bool, values: [[false, false, false, false], [false, false, false, true], [true, true, true, true]]}
+      x: {shape: [3, 4], init: arange}
+  - label: The diagonal
+    note: "An identity-shaped mask reads x[0, 0], x[1, 1], x[2, 2]."
+    inputs:
+      cond: {shape: [3, 3], dtype: bool, values: [[true, false, false], [false, true, false], [false, false, true]]}
+      x: {shape: [3, 3], init: arange}
+  - label: A random mask
+    note: "About half the cells pass; the output length is whatever the count of True is."
+    inputs:
+      cond: {shape: [3, 4], init: bool, dtype: bool}
+      x: {shape: [3, 4], init: arange}
+  - label: Nothing passes
+    note: "An all-False mask gives an empty array of shape (0,)."
+    inputs:
+      cond: {shape: [2, 3], init: zeros, dtype: bool}
+      x: {shape: [2, 3], init: arange}
+challenges:
+  - prompt: "From `x = arange(6).reshape(2, 3)`, extract exactly `[0, 4]`."
+    hint: "0 is at (0, 0) and 4 is at (1, 1)."
+    goal: {shape: [2], values: [0, 4]}
+    solution:
+      inputs:
+        cond: {shape: [2, 3], dtype: bool, values: [[true, false, false], [false, true, false]]}
+        x: {shape: [2, 3], init: arange}
+  - prompt: "From `x = arange(12).reshape(3, 4)`, extract the **first column**: `[0, 4, 8]`."
+    hint: "A mask that is True only in column 0."
+    goal: {shape: [3], values: [0, 4, 8]}
+    solution:
+      inputs:
+        cond: {shape: [3, 4], dtype: bool, values: [[true, false, false, false], [true, false, false, false], [true, false, false, false]]}
+        x: {shape: [3, 4], init: arange}
+quiz:
+  - type: mcq
+    prompt: "`x` has shape `(3, 4)` and `mask = x > 6` has 5 `True` values. What shape is `x[mask]`?"
+    choices:
+      - "`(3, 4)` with zeros where the mask is False"
+      - "`(5,)`"
+      - "`(3, 5)`"
+      - "`(5, 2)`"
+    answer: 1
+    explain: "Boolean indexing (and `np.extract`) keeps only the passing values, flattened in row-major order — one per `True`."
+  - type: mcq
+    prompt: "Which call keeps `x`'s `(3, 4)` shape and puts `0` where `x <= 6`?"
+    choices:
+      - "`np.extract(x > 6, x)`"
+      - "`x[x > 6]`"
+      - "`np.where(x > 6, x, 0)`"
+      - "`np.nonzero(x > 6)`"
+    answer: 2
+    explain: "`np.where(cond, x, 0)` is elementwise and keeps the shape. `extract` and `x[mask]` flatten to 1-D; `nonzero` returns coordinates."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(9.).reshape(3, 3)
+      cond = np.eye(3, dtype=bool)
+      out = np.extract(cond, x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        cond: {shape: [3, 3], dtype: bool, values: [[true, false, false], [false, true, false], [false, false, true]]}
+        x: {shape: [3, 3], init: arange}
+    answer: [3]
+    explain: "The identity mask has 3 `True` cells, so 3 values come out in a 1-D array: `[0., 4., 8.]`."
+  - type: value
+    prompt: |
+      What is `out[2]`?
+      ```python
+      x = np.arange(6.).reshape(2, 3)     # [[0, 1, 2], [3, 4, 5]]
+      cond = np.array([[False, True, True],
+                       [False, False, True]])
+      out = np.extract(cond, x)
+      ```
+    setup:
+      inputs:
+        cond: {shape: [2, 3], dtype: bool, values: [[false, true, true], [false, false, true]]}
+        x: {shape: [2, 3], init: arange}
+    index: [2]
+    answer: 5
+    explain: "Reading the `True` cells in row-major order gives `[1., 2., 5.]`; element 2 is `5`."
+  - type: code
+    prompt: "You want the values of `x` that lie strictly between 2 and 8. Which line works?"
+    choices:
+      - "`x[x > 2 and x < 8]`"
+      - "`x[(x > 2) & (x < 8)]`"
+      - "`x[x > 2 & x < 8]`"
+      - "`np.extract(x, (x > 2) & (x < 8))`"
+    answer: 1
+    explain: "Combine masks with `&` and parentheses. `and` raises `ValueError` (truth value of an array is ambiguous), `x > 2 & x < 8` parses as `x > (2 & x) < 8`, and `np.extract` takes the condition **first**."

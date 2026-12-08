@@ -1,0 +1,132 @@
+op: vstack
+summary: Stacks arrays **vertically** — the rows of `b` go under the rows of `a` — and turns 1-D arrays into rows first.
+intuition: |
+  `np.vstack([a, b])` is "put `b` underneath `a`". For 2-D inputs it is exactly
+  `np.concatenate([a, b], axis=0)`: the row counts add up, the column counts must match.
+
+  Its special trick is with **1-D** arrays: a vector of length 3 is first treated as a single row `(1, 3)`, so
+  `vstack` of two vectors gives a `(2, 3)` matrix — one row per vector. That's why it's the go-to way to build
+  a matrix out of a list of rows.
+formula: |
+  After turning each 1-D input into a `(1, n)` row (`np.atleast_2d`):
+  $$\text{out} = \text{concatenate}([a, b],\ \text{axis}=0)$$
+  so $\text{out}[i, j] = a[i, j]$ for $i < R_a$ and $b[i - R_a, j]$ after that.
+shape_rule: |
+  2-D: `(2, 3)` + `(2, 3)` → `(4, 3)`; `(2, 3)` + `(1, 3)` → `(3, 3)`. Column counts must match.
+
+  1-D: each `(n,)` counts as `(1, n)`, so `(3,)` + `(3,)` → `(2, 3)`, and `(2, 3)` + `(3,)` → `(3, 3)`.
+worked: |
+  With `a = np.arange(6.).reshape(2, 3)` = `[[0, 1, 2], [3, 4, 5]]` and `b = np.ones((2, 3))`:
+
+  - `np.vstack([a, b])` = `[[0, 1, 2], [3, 4, 5], [1, 1, 1], [1, 1, 1]]`, shape `(4, 3)`
+  - **out[2, 1]** = `b[0, 1]` = 1, **out[1, 2]** = `a[1, 2]` = 5
+
+  With vectors `a = [0, 1, 2]` and `b = [1, 1, 1]`: `np.vstack([a, b])` = `[[0, 1, 2], [1, 1, 1]]`, shape `(2, 3)` —
+  whereas `np.concatenate([a, b])` would give the flat `(6,)`.
+pitfalls:
+  - "For 1-D inputs `vstack` gives a `(2, n)` matrix but `concatenate` gives a flat `(2n,)` vector — they only agree for 2-D inputs."
+  - "Column counts must match: `(2, 3)` and `(2, 4)` can't be vstacked (use `hstack` to join side by side)."
+  - "Pass one list: `np.vstack([a, b])`, not `np.vstack(a, b)`. Torch has the same function as `torch.vstack`."
+related: [hstack, concatenate, stack, split]
+example:
+  note: The rows of b go underneath the rows of a — two (2, 3) arrays become (4, 3).
+  inputs:
+    a: {shape: [2, 3], init: arange}
+    b: {shape: [2, 3], init: ones}
+  params: {}
+presets:
+  - label: Two 1-D arrays become rows
+    note: "(3,) and (3,) → (2, 3): each vector is one row."
+    inputs:
+      a: {shape: [3], init: arange}
+      b: {shape: [3], init: ones}
+    params: {}
+  - label: Append one row
+    note: "(2, 3) + (1, 3) → (3, 3)."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [1, 3], init: ones}
+    params: {}
+  - label: Matrix plus a vector
+    note: "The (3,) vector is treated as a row (1, 3) → (3, 3)."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [3], init: ones}
+    params: {}
+challenges:
+  - prompt: "Build the matrix `[[0, 1, 2, 3], [1, 1, 1, 1]]` from two 1-D inputs."
+    hint: "Each vector becomes one row."
+    goal: {shape: [2, 4], values: [0, 1, 2, 3, 1, 1, 1, 1]}
+    solution:
+      inputs:
+        a: {shape: [4], init: arange}
+        b: {shape: [4], init: ones}
+      params: {}
+  - prompt: Stack a `(2, 3)` matrix and a `(3, 3)` matrix into shape **(5, 3)**.
+    hint: "Rows add up; columns must match."
+    goal: {shape: [5, 3]}
+    solution:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [3, 3], init: ones}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "`a = np.array([1, 2, 3])` and `b = np.array([4, 5, 6])`. What is `np.vstack([a, b]).shape`?"
+    choices:
+      - "`(6,)`"
+      - "`(2, 3)`"
+      - "`(3, 2)`"
+      - "`(1, 6)`"
+    answer: 1
+    explain: "Each 1-D array becomes a row `(1, 3)`; two rows stacked → `(2, 3)`."
+  - type: mcq
+    prompt: "For two `(2, 3)` matrices, which call gives the same result as `np.vstack([a, b])`?"
+    choices:
+      - "`np.stack([a, b])`"
+      - "`np.concatenate([a, b], axis=0)`"
+      - "`np.concatenate([a, b], axis=1)`"
+      - "`np.hstack([a, b])`"
+    answer: 1
+    explain: "For 2-D inputs `vstack` is concatenation along axis 0 → `(4, 3)`. `np.stack` would add a new axis → `(2, 2, 3)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      a = np.arange(6.).reshape(2, 3)
+      b = np.ones(3)
+      out = np.vstack([a, b])
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [3], init: ones}
+      params: {}
+    answer: [3, 3]
+    explain: "`b` is treated as one row `(1, 3)`; 2 + 1 = 3 rows."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      a = np.array([1., 2., 3.])
+      b = np.array([7., 8., 9.])
+      out = np.vstack([a, b])
+      ```
+    setup:
+      inputs:
+        a: {shape: [3], values: [1, 2, 3]}
+        b: {shape: [3], values: [7, 8, 9]}
+      params: {}
+    index: [1, 2]
+    answer: 9
+    explain: "Row 1 is `b`, so `out[1, 2] = b[2] = 9`."
+  - type: code
+    prompt: "`rows` is a list of five 1-D arrays, each of length 4. Which line builds a `(5, 4)` matrix?"
+    choices:
+      - "`np.concatenate(rows)`"
+      - "`np.hstack(rows)`"
+      - "`np.vstack(rows)`"
+      - "`np.concatenate(rows, axis=1)`"
+    answer: 2
+    explain: "`vstack` turns each vector into a row. `concatenate` and `hstack` join 1-D arrays into a flat `(20,)`; `axis=1` doesn't exist for 1-D."

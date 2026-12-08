@@ -8,14 +8,15 @@ import pytest
 from flowviz.backends import get_backends
 from flowviz.lessons import load_lessons
 
-BACKEND = "torch"
-backend = get_backends()[BACKEND]
-lessons = load_lessons(BACKEND)
+BACKENDS = ["torch", "numpy"]
+backend = get_backends()["torch"]
+lessons = load_lessons("torch")
 PILOT = ["matmul", "add", "sum", "reshape", "conv2d"]
+CASES = [(b, op) for b in BACKENDS for op in sorted(load_lessons(b))]
 
 
-def run(op, setup):
-    return backend.run(op, setup.inputs, setup.params, 0)
+def run(op, setup, b="torch"):
+    return get_backends()[b].run(op, setup.inputs, setup.params, 0)
 
 
 def tensor(result, tid):
@@ -32,19 +33,20 @@ def test_pilot_lessons_exist():
     assert set(PILOT) <= set(lessons), f"missing: {set(PILOT) - set(lessons)}"
 
 
-@pytest.mark.parametrize("op", sorted(lessons))
-def test_lesson_is_consistent(op):
-    lesson = lessons[op]
-    assert op in backend.ops
+@pytest.mark.parametrize("b,op", CASES)
+def test_lesson_is_consistent(b, op):
+    lesson = load_lessons(b)[op]
+    ops = get_backends()[b].ops
+    assert lesson.op == op and op in ops
     for rel in lesson.related:
-        assert rel in backend.ops, f"related op '{rel}' doesn't exist"
+        assert rel in ops, f"related op '{rel}' doesn't exist"
 
-    run(op, lesson.example)
+    run(op, lesson.example, b)
     for preset in lesson.presets:
-        run(op, preset)
+        run(op, preset, b)
 
     for ch in lesson.challenges:
-        out = tensor(run(op, ch.solution), ch.goal.output)
+        out = tensor(run(op, ch.solution, b), ch.goal.output)
         if ch.goal.shape is not None:
             assert out["shape"] == ch.goal.shape, ch.prompt
         if ch.goal.values is not None:
@@ -52,9 +54,9 @@ def test_lesson_is_consistent(op):
 
     for q in lesson.quiz:
         if q.type == "shape":
-            assert tensor(run(op, q.setup), q.output)["shape"] == q.answer, q.prompt
+            assert tensor(run(op, q.setup, b), q.output)["shape"] == q.answer, q.prompt
         elif q.type == "value":
-            got = value_at(tensor(run(op, q.setup), q.output), q.index)
+            got = value_at(tensor(run(op, q.setup, b), q.output), q.index)
             if math.isnan(q.answer):
                 assert math.isnan(got)
             else:

@@ -1,0 +1,123 @@
+op: minimum
+summary: Takes the smaller of two arrays element by element, with broadcasting — not to be confused with `np.min`, which reduces.
+intuition: |
+  `np.minimum(x, y)` compares the two arrays cell by cell and keeps the smaller value at each position. The output
+  has as many elements as the broadcast inputs — **nothing is collapsed**.
+
+  It's a **ceiling**: `np.minimum(x, 5)` caps every value at 5 and leaves smaller ones alone. With a `(4,)` row of
+  caps, each column gets its own ceiling. Contrast `np.min(x)`, which **reduces** the array to its single smallest value.
+formula: |
+  $$\text{out}[i, j] = \min\big(x[i, j],\ y[i, j]\big)$$
+
+  With $y \in \mathbb{R}^{4}$ broadcast against $x \in \mathbb{R}^{3\times4}$: $\text{out}[i, j] = \min(x[i, j], y[j])$.
+  Compare `np.min(x, axis=0)`: $\text{out}[j] = \min_i x[i, j]$ — a reduction.
+shape_rule: |
+  Broadcasting rules: align from the **right**, sizes equal or 1 (or missing), the output takes the larger size.
+
+  `np.minimum((3, 4), (4,))` → `(3, 4)`, while `np.min((3, 4), axis=0)` → `(4,)`.
+worked: |
+  With `x = np.arange(12.).reshape(3, 4)` and per-column caps `y = np.array([2., 4., 6., 8.])`:
+
+  - `x = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]`
+
+  **out[0, 3]** = $\min(3, 8) = 3$ — under the cap, unchanged.
+
+  **out[1, 0]** = $\min(4, 2) = 2$ — capped.
+
+  **out[2, 2]** = $\min(10, 6) = 6$
+
+  The full result is `[[0, 1, 2, 3], [2, 4, 6, 7], [2, 4, 6, 8]]`.
+pitfalls:
+  - "`np.minimum(x, y)` is elementwise; `np.min(x)` reduces. `np.min(x, y)` does **not** compare — its second argument is `axis`."
+  - "PyTorch's `torch.min(a, b)` compares elementwise; in NumPy that's `np.minimum`."
+  - "`nan` wins: `np.minimum([1, np.nan], 5)` is `[1, nan]`. `np.fmin` ignores `nan`s."
+  - "`np.minimum(np.maximum(x, lo), hi)` is exactly `np.clip(x, lo, hi)` — use `clip` for both sides at once."
+related: [maximum, min, clip, where]
+example:
+  note: Cap each column of a (3, 4) array with its own ceiling from a (4,) row.
+  inputs:
+    x: {shape: [3, 4], init: arange}
+    y: {shape: [4], values: [2, 4, 6, 8]}
+presets:
+  - label: One ceiling for all (1,)
+    note: Every value above 5 becomes 5.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [1], values: [5]}
+  - label: Outer minimum (3, 1) vs (1, 4)
+    note: "Both broadcast: out[i, j] = min(x[i], y[j])."
+    inputs:
+      x: {shape: [3, 1], init: arange}
+      y: {shape: [1, 4], init: arange}
+  - label: Same shapes
+    note: Two arrays compete cell by cell; the smaller wins.
+    inputs:
+      x: {shape: [2, 3], values: [[1, 7, 3], [9, 2, 6]]}
+      y: {shape: [2, 3], values: [[4, 5, 6], [1, 8, 3]]}
+challenges:
+  - prompt: With `x = arange(6)`, produce `[0, 1, 2, 3, 3, 3]`.
+    hint: "Everything above 3 should be lowered to 3."
+    goal: {values: [0, 1, 2, 3, 3, 3]}
+    solution:
+      inputs:
+        x: {shape: [6], init: arange}
+        y: {shape: [1], values: [3]}
+  - prompt: Build `[[0, 0, 0], [0, 1, 1], [0, 1, 2]]` from two `arange` inputs.
+    hint: "out[i, j] = min(i, j): `x` is a column `(3, 1)`, `y` a row `(3,)`."
+    goal: {values: [0, 0, 0, 0, 1, 1, 0, 1, 2]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+        y: {shape: [3], init: arange}
+quiz:
+  - type: mcq
+    prompt: "`x` has shape `(3, 4)`. What does `np.min(x, axis=0)` return, compared with `np.minimum(x, 0)`?"
+    choices:
+      - "Both return shape `(3, 4)`"
+      - "`np.min(x, axis=0)` has shape `(4,)`; `np.minimum(x, 0)` has shape `(3, 4)`"
+      - "`np.min(x, axis=0)` has shape `(3,)`; `np.minimum(x, 0)` is a scalar"
+      - "They are identical"
+    answer: 1
+    explain: "`np.min(..., axis=0)` reduces down the rows to one value per column, `(4,)`. `np.minimum(x, 0)` compares each element with 0 and keeps the shape."
+  - type: mcq
+    prompt: "What is `np.minimum(np.array([1., np.nan, 7.]), 5)`?"
+    choices: ["`[1., 5., 5.]`", "`[1., nan, 5.]`", "`[1., 5.]`", "`[nan, nan, nan]`"]
+    answer: 1
+    explain: "`np.minimum` propagates `nan`: any comparison with `nan` yields `nan`. Use `np.fmin` to get `[1., 5., 5.]`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.zeros((4, 1))
+      y = np.zeros((1, 6))
+      out = np.minimum(x, y)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [4, 1], init: zeros}
+        y: {shape: [1, 6], init: zeros}
+    answer: [4, 6]
+    explain: "Both broadcast: `1 vs 6 → 6`, `4 vs 1 → 4`, so `(4, 6)`."
+  - type: value
+    prompt: |
+      What is `out[2, 1]`?
+      ```python
+      x = np.arange(12.).reshape(3, 4)   # [[0, 1,  2,  3],
+                                         #  [4, 5,  6,  7],
+                                         #  [8, 9, 10, 11]]
+      y = np.array([2., 4., 6., 8.])
+      out = np.minimum(x, y)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        y: {shape: [4], values: [2, 4, 6, 8]}
+    index: [2, 1]
+    answer: 4
+    explain: "Column 1 is capped at $y[1] = 4$: $\\min(9, 4) = 4$."
+  - type: code
+    prompt: "Which line caps every element of `x` at 10 but leaves smaller values unchanged?"
+    choices: ["`np.min(x, 10)`", "`np.minimum(x, 10)`", "`np.maximum(x, 10)`", "`min(x, 10)`"]
+    answer: 1
+    explain: "`np.minimum(x, 10)` keeps the smaller of each element and 10. `np.min(x, 10)` treats 10 as an `axis`; `np.maximum` raises everything **up** to 10; Python's `min` fails on arrays."

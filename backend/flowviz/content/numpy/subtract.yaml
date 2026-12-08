@@ -1,0 +1,126 @@
+op: subtract
+summary: Subtracts one array from another element by element (`x - y`), with broadcasting.
+intuition: |
+  `np.subtract(x, y)` is the `-` operator: each output cell is `x`'s cell minus `y`'s cell at the same position.
+  Unlike addition, the **order matters** — `x - y` is the negative of `y - x`.
+
+  Its most common job is **centering**: subtract each column's mean from that column. Because the means have
+  shape `(4,)` and the data `(3, 4)`, broadcasting reuses the row of means for every row of data — no loop needed.
+formula: |
+  $$\text{out}[i, j] = x[i, j] - y[i, j]$$
+
+  With $y \in \mathbb{R}^{4}$ broadcast against $x \in \mathbb{R}^{3\times4}$: $\text{out}[i, j] = x[i, j] - y[j]$.
+shape_rule: |
+  Same broadcasting rules as `add`: align from the **right**, sizes must be equal or 1 (or missing), the output
+  takes the larger size.
+
+  `(3, 4) - (4,)` → `(3, 4)`. `(3, 4) - (3, 1)` → `(3, 4)`. `(3, 4) - (3,)` fails.
+worked: |
+  Centering the columns of `x = np.arange(12.).reshape(3, 4)` with its column means `y = x.mean(axis=0)`:
+
+  - `x = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]`
+  - `y = [4, 5, 6, 7]` — shape `(4,)`, reused for each row
+
+  **out[0, 1]** = $x[0, 1] - y[1] = 1 - 5 = -4$
+
+  **out[2, 3]** = $x[2, 3] - y[3] = 11 - 7 = 4$
+
+  The full result is `[[-4, -4, -4, -4], [0, 0, 0, 0], [4, 4, 4, 4]]` — every column now has mean 0.
+pitfalls:
+  - "Order matters: `np.subtract(x, y)` is `x - y`, not `y - x`."
+  - "Centering **rows** needs `keepdims`: `x - x.mean(axis=1)` fails for a `(3, 4)` array (`(3,)` aligns with the 4 columns); use `x - x.mean(axis=1, keepdims=True)`."
+  - "Unsigned integers wrap around: `np.array([1], dtype=np.uint8) - np.array([2], dtype=np.uint8)` is `[255]`, not `-1`."
+  - "Boolean arrays can't be subtracted: `-` on two `bool` arrays raises `TypeError` (use `^` / `np.logical_xor`)."
+related: [add, mean, divide, diff]
+example:
+  note: Center each column — the (4,) column means are subtracted from every row.
+  inputs:
+    x: {shape: [3, 4], init: arange}
+    y: {shape: [4], values: [4, 5, 6, 7]}
+presets:
+  - label: Same shapes
+    note: Each cell has exactly one partner; x − 1 everywhere.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [3, 4], init: ones}
+  - label: Per-row offset (3, 4) − (3, 1)
+    note: A column vector subtracts one value from each whole row.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [3, 1], values: [[1.5], [5.5], [9.5]]}
+  - label: Pairwise differences (3, 1) − (1, 3)
+    note: "Both broadcast: out[i, j] = x[i] − y[j], a difference table."
+    inputs:
+      x: {shape: [3, 1], init: arange}
+      y: {shape: [1, 3], init: arange}
+challenges:
+  - prompt: Make every element of the output exactly 0 while `x` stays `arange` of shape (2, 3).
+    hint: "Subtract an identical array."
+    goal: {values: [0, 0, 0, 0, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+        y: {shape: [2, 3], init: arange}
+  - prompt: Build the difference table `[[0, -1, -2], [1, 0, -1], [2, 1, 0]]` from two `arange` inputs.
+    hint: "out[i, j] = i − j: `x` is a column, `y` a row."
+    goal: {values: [0, -1, -2, 1, 0, -1, 2, 1, 0]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+        y: {shape: [3], init: arange}
+quiz:
+  - type: mcq
+    prompt: "`x` has shape `(3, 4)`. Which line subtracts each **row's** mean from that row?"
+    choices:
+      - "`x - x.mean(axis=1)`"
+      - "`x - x.mean(axis=1, keepdims=True)`"
+      - "`x - x.mean(axis=0)`"
+      - "`x - x.mean()`"
+    answer: 1
+    explain: "Row means come from `axis=1`. `keepdims=True` keeps shape `(3, 1)`, which broadcasts across the columns. Without it the shape `(3,)` lines up with the 4 columns and fails; `axis=0` centers columns instead."
+  - type: mcq
+    prompt: "`a = np.array([1], dtype=np.uint8)` and `b = np.array([2], dtype=np.uint8)`. What is `a - b`?"
+    choices: ["`array([-1])`", "`array([255], dtype=uint8)`", "`array([0], dtype=uint8)`", "An `OverflowError`"]
+    answer: 1
+    explain: "Unsigned 8-bit integers can't hold −1, so the result wraps around modulo 256 to 255 — silently. Cast to a signed or float dtype first."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.ones((5, 1))
+      y = np.ones((1, 3))
+      out = x - y
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [5, 1], init: ones}
+        y: {shape: [1, 3], init: ones}
+    answer: [5, 3]
+    explain: "Both arrays broadcast: `1 vs 3 → 3`, `5 vs 1 → 5`, so `(5, 3)` — every pairwise difference."
+  - type: value
+    prompt: |
+      What is `out[1, 3]`?
+      ```python
+      x = np.arange(12.).reshape(3, 4)   # [[0, 1,  2,  3],
+                                         #  [4, 5,  6,  7],
+                                         #  [8, 9, 10, 11]]
+      y = np.array([[1.5], [5.5], [9.5]])
+      out = np.subtract(x, y)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        y: {shape: [3, 1], values: [[1.5], [5.5], [9.5]]}
+    index: [1, 3]
+    answer: 1.5
+    explain: "`y` holds one value per row: $x[1, 3] - y[1, 0] = 7 - 5.5 = 1.5$."
+  - type: code
+    prompt: "`x` has shape `(3, 4)`. Which line computes `out[i, j] = x[i, j] - x[i, 0]` (subtract each row's first element)?"
+    choices:
+      - "`x - x[0]`"
+      - "`x - x[:, 0]`"
+      - "`x - x[:, :1]`"
+      - "`x - x[0, :]`"
+    answer: 2
+    explain: "`x[:, :1]` keeps the column as shape `(3, 1)`, which broadcasts across each row. `x[:, 0]` has shape `(3,)` and fails against 4 columns; `x[0]` and `x[0, :]` subtract the first **row** instead."

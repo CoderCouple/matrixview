@@ -1,0 +1,133 @@
+op: argmax
+summary: Returns the position (index) of the largest value along an axis — or a flat index into the whole array.
+intuition: |
+  `np.argmax` asks the same question as `np.max` — "who is biggest?" — but answers with **where** the winner is,
+  not what its value was. With `axis=1` on a matrix you get, for every row, the column number of its largest entry.
+
+  With `axis=None` (the default) NumPy pretends the array is **flattened** and returns one flat index. Turn it back
+  into `(row, col)` with `np.unravel_index(i, x.shape)`. The result is always an integer (`int64`).
+formula: |
+  For `axis=1`:
+  $$\text{out}[i] = \arg\max_{j}\, x[i, j]$$
+  i.e. the $j$ for which $x[i, j]$ is largest. With `axis=None`, the flat position $k$ in `x.ravel()`.
+shape_rule: |
+  Remove the reduced axis: `(2, 4)` with `axis=1` → `(2,)`, dtype `int64`.
+
+  The values are positions along `axis`, so they run from 0 to (axis size) − 1. With `axis=None` the result has
+  shape `()` and ranges over `0 … x.size − 1`.
+worked: |
+  With `x = np.array([[3, 7, 2, 5], [6, 1, 8, 4]])` and `axis=1`:
+
+  Row 0: the largest is 7, at column **1**
+
+  Row 1: the largest is 8, at column **2**
+
+  So `np.argmax(x, axis=1)` is `[1 2]` — positions, not the values 7 and 8.
+
+  With no axis, `np.argmax(x)` is `np.int64(6)`: in `x.ravel() = [3, 7, 2, 5, 6, 1, 8, 4]` the 8 sits at index 6,
+  and `np.unravel_index(6, (2, 4))` gives back `(1, 2)`.
+pitfalls:
+  - "argmax returns **indices**, not values — use `np.max` (or `np.take_along_axis`) for the values."
+  - "With no `axis`, the index is into the **flattened** array; use `np.unravel_index(i, x.shape)` to get coordinates."
+  - "Ties: NumPy always returns the **first** occurrence (`np.argmax([4, 9, 9, 1])` is 1)."
+  - "`np.argmax` returns indices only, while `torch.max(x, dim)` returns `(values, indices)` together."
+  - "NaN counts as the maximum: if a slice contains `nan`, argmax points at the first `nan` (`np.nanargmax` skips them)."
+related: [max, argmin, argsort, take_along_axis]
+example:
+  note: The column of each row's maximum — distinct values, no ties.
+  inputs:
+    x: {shape: [2, 4], dtype: int64, values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+  params: {axis: 1}
+presets:
+  - label: Which row wins each column (axis=0)
+    note: Positions along axis 0 — row numbers.
+    inputs:
+      x: {shape: [2, 4], dtype: int64, values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+    params: {axis: 0}
+  - label: Flat index (axis=None)
+    note: "One index into x.ravel(): the 8 is at flat position 6 = row 1, col 2."
+    inputs:
+      x: {shape: [2, 4], dtype: int64, values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+    params: {axis: null}
+  - label: Ties pick the first
+    note: Two 9s in the row — argmax returns the earlier one, index 1.
+    inputs:
+      x: {shape: [1, 4], dtype: int64, values: [[4, 9, 9, 1]]}
+    params: {axis: 1}
+  - label: Random integers
+    note: A (3, 4) matrix of small random integers.
+    inputs:
+      x: {shape: [3, 4], init: randint}
+    params: {axis: 1}
+challenges:
+  - prompt: Get the output `[3, 3, 3]` from a `(3, 4)` input.
+    hint: "Make the last column the biggest in every row."
+    goal: {shape: [3], values: [3, 3, 3]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {axis: 1}
+  - prompt: "Make `np.argmax` of a `(3, 4)` array return the single flat index `11`."
+    hint: "No axis — and the largest value must be the very last element."
+    goal: {shape: [], values: [11]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {axis: null}
+quiz:
+  - type: mcq
+    prompt: "What does `np.argmax(np.array([10., 50., 30.]))` return?"
+    choices:
+      - "`np.float64(50.0)`"
+      - "`np.int64(1)`"
+      - "`np.int64(2)`"
+      - "`array([0., 1., 0.])`"
+    answer: 1
+    explain: "The largest value, 50, is at position **1**. argmax returns the index, not the value."
+  - type: mcq
+    prompt: "`x` has shape `(3, 4)` and `i = np.argmax(x)` is 7. Where is the maximum?"
+    choices:
+      - "Row 7"
+      - "Row 1, column 3"
+      - "Row 2, column 1"
+      - "Column 7"
+    answer: 1
+    explain: "With no axis the index is into the flattened array. `np.unravel_index(7, (3, 4))` = `(1, 3)` because $7 = 1 \\times 4 + 3$."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.argmax(x, axis=2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {axis: 2}
+    answer: [2, 3]
+    explain: "Axis 2 (size 4) is reduced away, leaving one index per `(i, j)` position: `(2, 3)`."
+  - type: value
+    prompt: |
+      What is `out`?
+      ```python
+      x = np.array([[3, 7, 2, 5],
+                    [6, 1, 8, 4]])
+      out = np.argmax(x)        # no axis
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], dtype: int64, values: [[3, 7, 2, 5], [6, 1, 8, 4]]}
+      params: {axis: null}
+    index: []
+    answer: 6
+    explain: "Flattened, `x` is `[3, 7, 2, 5, 6, 1, 8, 4]`; the maximum 8 sits at flat index **6** (row 1, column 2: $1 \\times 4 + 2 = 6$)."
+  - type: code
+    prompt: "`probs` has shape `(32, 10)` (one row of class probabilities per sample). Which line gives each sample's predicted class?"
+    choices:
+      - "`np.argmax(probs, axis=0)`"
+      - "`np.argmax(probs, axis=1)`"
+      - "`np.max(probs, axis=1)`"
+      - "`np.argmax(probs)`"
+    answer: 1
+    explain: "Classes run along axis 1, so `argmax` over `axis=1` gives one class index per sample. `np.max` would give probabilities, and `np.argmax(probs)` one flat index for the whole batch."

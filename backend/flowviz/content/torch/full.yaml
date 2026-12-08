@@ -1,0 +1,102 @@
+op: full
+summary: Creates a new tensor of the given `size` with every element set to the same `fill_value`.
+intuition: |
+  `torch.full` generalises `torch.zeros` and `torch.ones`: you choose the size **and** the value.
+  `torch.full((2, 3), 7.)` is six cells, all holding 7.
+
+  It is the clearest way to write "start everything at this value" — a matrix of $-\infty$ for an attention
+  mask before `softmax`, a constant bias, a default score — instead of the roundabout `torch.ones(size) * value`.
+formula: |
+  $$\text{out}[i_0, i_1, \dots] = \text{fill\_value} \quad \text{for every index}$$
+shape_rule: |
+  The output shape **is** the `size` you pass (as a tuple or list); the `fill_value` never changes it.
+
+  Examples: `torch.full((2, 3), 7.)` → `(2, 3)`. `torch.full((4,), -1.)` → `(4,)`.
+worked: |
+  `torch.full((2, 3), 7.)`:
+
+  - The shape is `(2, 3)`, so there are $2 \cdot 3 = 6$ cells.
+  - **out[1, 2]** = 7.0, like every other cell; the sum is $6 \cdot 7 = 42$.
+  - It prints `tensor([[7., 7., 7.], [7., 7., 7.]])` — float32.
+
+  The **dtype comes from the value**: `torch.full((2, 2), 7)` (an int) is **int64**, and
+  `torch.full((2, 2), True)` is `bool`.
+pitfalls:
+  - "The dtype follows `fill_value`: `torch.full((2, 2), 7)` is **int64**, `torch.full((2, 2), 7.)` is float32. Write `7.` (or pass `dtype=`) if you need floats."
+  - "Unlike `zeros`/`ones`, `size` must be **one** tuple or list: `torch.full((2, 3), 7.)`, not `torch.full(2, 3, 7.)`."
+  - "Size first, value second: `torch.full(7, (2, 3))` raises `TypeError`."
+  - "The value must be a number: use `float('-inf')` (or `-torch.inf`), not the string `\"-inf\"`."
+related: [zeros, ones, masked_fill, where]
+example:
+  note: A (2, 3) tensor where every cell holds 7.
+  params: {size: [2, 3], fill_value: 7.0}
+presets:
+  - label: Fill with −1
+    note: A 2 × 2 block of −1.
+    params: {size: [2, 2], fill_value: -1.0}
+  - label: A column of 0.5
+    note: Shape (3, 1), every row 0.5.
+    params: {size: [3, 1], fill_value: 0.5}
+  - label: A vector of 3.14
+    note: Five copies of the same number.
+    params: {size: [5], fill_value: 3.14}
+  - label: 3-D of nines
+    note: Two stacked 2 × 3 grids, all 9.
+    params: {size: [2, 2, 3], fill_value: 9.0}
+challenges:
+  - prompt: Make a **(2, 3)** tensor where every cell is **2.5**.
+    hint: "Set the size and the fill value."
+    goal: {shape: [2, 3], values: [2.5, 2.5, 2.5, 2.5, 2.5, 2.5]}
+    solution:
+      params: {size: [2, 3], fill_value: 2.5}
+  - prompt: Make a 1-D tensor of **four** −1s.
+    hint: "A 1-D size has one number."
+    goal: {shape: [4], values: [-1, -1, -1, -1]}
+    solution:
+      params: {size: [4], fill_value: -1.0}
+quiz:
+  - type: mcq
+    prompt: "What is the dtype of `torch.full((2, 2), 7)`?"
+    choices: ["`torch.float32`", "`torch.int64`", "`torch.float64`", "`torch.int32`"]
+    answer: 1
+    explain: "The dtype is inferred from `fill_value`; `7` is a Python int, so the tensor is `int64`. Use `7.` for float32."
+  - type: mcq
+    prompt: "Which pair produces the **same values and dtype**?"
+    choices:
+      - "`torch.full((2, 3), 1.)` and `torch.ones(2, 3)`"
+      - "`torch.full((2, 3), 1)` and `torch.ones(2, 3)`"
+      - "`torch.full((2, 3), 0)` and `torch.zeros(2, 3)`"
+      - "`torch.full((3, 2), 1.)` and `torch.ones(2, 3)`"
+    answer: 0
+    explain: "Both are float32 ones of shape `(2, 3)`. An integer fill gives int64 (unlike `ones`/`zeros`, which are float32), and `(3, 2)` is a different shape."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      out = torch.full((3, 1), 0.5)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      params: {size: [3, 1], fill_value: 0.5}
+    answer: [3, 1]
+    explain: "The shape is exactly the size you pass; the fill value only decides what is inside."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      out = torch.full((2, 3), 2.5)
+      ```
+    setup:
+      params: {size: [2, 3], fill_value: 2.5}
+    index: [1, 2]
+    answer: 2.5
+    explain: "Every cell holds the fill value, 2.5."
+  - type: code
+    prompt: "You need a **(2, 2)** float tensor filled with $-\\infty$ (for an attention mask). Which line works?"
+    choices:
+      - "`torch.full((2, 2), float('-inf'))`"
+      - "`torch.full(float('-inf'), (2, 2))`"
+      - "`torch.full((2, 2), '-inf')`"
+      - "`torch.full(2, 2, float('-inf'))`"
+    answer: 0
+    explain: "Size first (as one tuple), then a numeric value. Swapping them, passing a string, or giving separate sizes all raise `TypeError`."

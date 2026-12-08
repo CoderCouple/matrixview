@@ -1,0 +1,130 @@
+op: add
+summary: Adds two arrays element by element (`x + y`), stretching size-1 or missing axes so their shapes line up (broadcasting).
+intuition: |
+  `np.add(x, y)` is exactly what the `+` operator does on arrays. When both arrays have the same shape it pairs up
+  matching cells: `out[i, j] = x[i, j] + y[i, j]`.
+
+  The interesting part is **broadcasting**. If one array is "smaller" — fewer axes, or some axes of size 1 — NumPy
+  reuses its values along those axes instead of failing. A vector of shape `(4,)` added to a `(3, 4)` matrix is
+  added to **every row**, and no copy of the vector is ever made.
+formula: |
+  Same shapes: $$\text{out}[i, j] = x[i, j] + y[i, j]$$
+
+  With broadcasting, e.g. $x \in \mathbb{R}^{3\times4}$, $y \in \mathbb{R}^{4}$:
+  $$\text{out}[i, j] = x[i, j] + y[j]$$
+  The row index $i$ is simply ignored for $y$ — the same $y[j]$ is reused for every row.
+shape_rule: |
+  Line the shapes up **from the right**. Each pair of sizes must be equal, or one of them must be 1 (or missing).
+  The output takes the larger size in each position.
+
+  `(3, 4) + (4,)` → compare `4 vs 4` ✓, `3 vs (missing)` ✓ → `(3, 4)`.
+  `(3, 1) + (1, 4)` → `(3, 4)`. `(3, 4) + (3,)` fails: `4 vs 3` don't match and neither is 1.
+worked: |
+  With `x = np.arange(12.).reshape(3, 4)` and `y = np.arange(4.)`:
+
+  - `x = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]`
+  - `y = [0, 1, 2, 3]` (reused for each row)
+
+  **out[1, 2]** = $x[1, 2] + y[2] = 6 + 2 = 8$
+
+  **out[2, 3]** = $x[2, 3] + y[3] = 11 + 3 = 14$
+
+  The full result is `[[0, 2, 4, 6], [4, 6, 8, 10], [8, 10, 12, 14]]`, shape `(3, 4)`, dtype `float64`.
+pitfalls:
+  - "Shapes are aligned from the **right**: `(3, 4) + (3,)` raises `ValueError: operands could not be broadcast together`, while `(3, 4) + (4,)` works."
+  - "To add one value per **row**, give it shape `(3, 1)`: `b[:, np.newaxis]` or `b.reshape(-1, 1)`, not plain `b` of shape `(3,)`."
+  - "Python **lists** don't broadcast: `[1, 2] + [3, 4]` is `[1, 2, 3, 4]` (concatenation). Convert with `np.array` first, or call `np.add`."
+  - "NumPy's default float is `float64` (PyTorch's is `float32`), and integer arrays stay integer: `np.arange(3) + 1` is `int64`, `np.arange(3) + 1.0` is `float64`."
+  - "Small integer dtypes wrap around silently: two `uint8` arrays holding 200 and 100 add to 44, not 300."
+related: [subtract, multiply, broadcast_to, sum]
+example:
+  note: A (3, 4) array plus a (4,) vector — the vector is reused for every row.
+  inputs:
+    x: {shape: [3, 4], init: arange}
+    y: {shape: [4], init: arange}
+presets:
+  - label: Outer sum (3, 1) + (1, 4)
+    note: Both inputs broadcast; every pair (i, j) gets x[i] + y[j].
+    inputs:
+      x: {shape: [3, 1], init: arange}
+      y: {shape: [1, 4], init: arange}
+  - label: Per-row offset (3, 4) + (3, 1)
+    note: A column vector adds one value to each whole row.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [3, 1], values: [[0], [10], [20]]}
+  - label: Same shapes
+    note: No broadcasting — each cell pairs with exactly one cell.
+    inputs:
+      x: {shape: [2, 3], init: arange}
+      y: {shape: [2, 3], init: ones}
+  - label: Integer arrays stay integer
+    note: Two int64 inputs give an int64 result — no float conversion.
+    inputs:
+      x: {shape: [3, 4], init: arange, dtype: int64}
+      y: {shape: [4], values: [100, 200, 300, 400], dtype: int64}
+challenges:
+  - prompt: Build the addition table `[[0, 1, 2], [1, 2, 3], [2, 3, 4]]` from two `arange` inputs.
+    hint: "Make `x` a column `(3, 1)` and `y` a row `(3,)` so out[i, j] = i + j."
+    goal: {values: [0, 1, 2, 1, 2, 3, 2, 3, 4]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+        y: {shape: [3], init: arange}
+  - prompt: Make the output shape **(2, 3, 4)** while `x` has shape **(2, 1, 4)**.
+    hint: "Right-align the shapes: `y` must supply the 3 in the middle; its other sizes can be 1 or missing."
+    goal: {shape: [2, 3, 4]}
+    solution:
+      inputs:
+        x: {shape: [2, 1, 4], init: arange}
+        y: {shape: [3, 1], init: arange}
+quiz:
+  - type: mcq
+    prompt: "Which of these additions raises a broadcasting error?"
+    choices: ["`(3, 4) + (4,)`", "`(3, 4) + (3, 1)`", "`(3, 4) + (3,)`", "`(3, 4) + (1, 1)`"]
+    answer: 2
+    explain: "Shapes align from the right: `(3,)` lines up with the last axis (size 4), and `3 ≠ 4` with neither being 1. All the others broadcast to `(3, 4)`."
+  - type: mcq
+    prompt: "What is `[1, 2] + [3, 4]` in plain Python (no NumPy)?"
+    choices: ["`[4, 6]`", "`[1, 2, 3, 4]`", "`array([4, 6])`", "A `TypeError`"]
+    answer: 1
+    explain: "`+` on lists concatenates. Elementwise addition needs arrays: `np.array([1, 2]) + np.array([3, 4])` or `np.add([1, 2], [3, 4])` give `array([4, 6])`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.ones((2, 1, 3))
+      y = np.ones((4, 1))
+      out = x + y
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 1, 3], init: ones}
+        y: {shape: [4, 1], init: ones}
+    answer: [2, 4, 3]
+    explain: "Right-align: `(2, 1, 3)` vs `( _, 4, 1)`. Per position: `3 vs 1 → 3`, `1 vs 4 → 4`, `2 vs missing → 2`. Result `(2, 4, 3)`."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = np.arange(6.).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
+      y = np.array([[10.], [20.]])      # shape (2, 1)
+      out = np.add(x, y)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+        y: {shape: [2, 1], values: [[10], [20]]}
+    index: [1, 2]
+    answer: 25
+    explain: "`y` has one value per row, broadcast across the columns: $x[1, 2] + y[1, 0] = 5 + 20 = 25$."
+  - type: code
+    prompt: "`x` has shape `(3, 4)` and `b` has shape `(3,)` — one offset **per row**. Which line adds it correctly?"
+    choices:
+      - "`x + b`"
+      - "`x + b[:, np.newaxis]`"
+      - "`x + b[np.newaxis, :]`"
+      - "`x + b.T`"
+    answer: 1
+    explain: "`b[:, np.newaxis]` has shape `(3, 1)`, which broadcasts across the 4 columns. `x + b` and `b[np.newaxis, :]` (shape `(1, 3)`) line `b` up with the 4 columns and fail; `.T` does nothing to a 1-D array."

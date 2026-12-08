@@ -1,0 +1,127 @@
+op: swapaxes
+summary: Swaps exactly two axes of an array and leaves every other axis where it was.
+intuition: |
+  `np.swapaxes(x, axis1, axis2)` is the "just these two" version of `np.transpose`. For a matrix, swapping
+  axes 0 and 1 turns rows into columns — the same as `x.T`. For a 3-D array it trades two axes and leaves the
+  third alone, which is handy when you only care about two of them (for example moving the channel axis).
+
+  Like `transpose`, it returns a **view**: no numbers are copied, only the strides that say how to step
+  through memory are exchanged.
+formula: |
+  For a matrix: $$\text{out}[i, j] = x[j, i]$$
+  In general the two indices at positions `axis1` and `axis2` trade places; e.g. swapping 0 and 2 in 3-D:
+  $\text{out}[i, j, k] = x[k, j, i]$.
+shape_rule: |
+  The two sizes trade places, the rest stay: `(3, 4)` → `(4, 3)`; `(2, 3, 4)` with `axis1=0, axis2=2` →
+  `(4, 3, 2)`. Swapping an axis with itself changes nothing, and the order of `axis1`/`axis2` doesn't matter.
+worked: |
+  With `x = np.arange(12.).reshape(3, 4)` and `axis1=0, axis2=1`:
+
+  - `x = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]`
+  - the result has shape `(4, 3)` and $\text{out}[i, j] = x[j, i]$
+
+  **out[0]** = column 0 of `x` = `[0, 4, 8]`
+
+  **out[3, 1]** = `x[1, 3]` = 7
+
+  For a 3-D `y = np.arange(24.).reshape(2, 3, 4)` swapping axes 0 and 2: **out[3, 2, 1]** = `y[1, 2, 3]` = 23.
+pitfalls:
+  - "NumPy's `np.swapaxes(x, 0, 1)` is torch's `torch.transpose(x, 0, 1)`. NumPy's `np.transpose` is torch's `permute` — the names cross over."
+  - "It's a **view**: `out[0, 1] = 99` also changes `x[1, 0]`. Use `.copy()` for independent data."
+  - "Swapping isn't reshaping: `np.swapaxes(x, 0, 1)` and `x.reshape(4, 3)` have the same shape but different values."
+related: [transpose, reshape, expand_dims, squeeze]
+example:
+  note: Swap axes 0 and 1 of a (3, 4) array — column j becomes row j.
+  inputs:
+    x: {shape: [3, 4], init: arange}
+  params: {axis1: 0, axis2: 1}
+presets:
+  - label: 3-D, swap axes 0 and 2
+    note: "(2, 3, 4) → (4, 3, 2): the middle axis stays."
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {axis1: 0, axis2: 2}
+  - label: 3-D, swap the last two
+    note: "(2, 3, 4) → (2, 4, 3): transpose each 3×4 matrix in the batch."
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {axis1: 1, axis2: 2}
+  - label: Negative axes
+    note: "axis1=-1, axis2=-2 swaps the last two axes, whatever the rank."
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {axis1: -1, axis2: -2}
+challenges:
+  - prompt: Transpose every matrix in a batch — turn the `(2, 3, 4)` input into **(2, 4, 3)**.
+    hint: "Leave the batch axis 0 alone."
+    goal: {shape: [2, 4, 3]}
+    solution:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {axis1: 1, axis2: 2}
+  - prompt: Swap the axes of a `(2, 3)` matrix so the result reads `0, 3, 1, 4, 2, 5`.
+    hint: "There are only two axes to swap."
+    goal: {shape: [3, 2], values: [0, 3, 1, 4, 2, 5]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+      params: {axis1: 0, axis2: 1}
+quiz:
+  - type: mcq
+    prompt: "Which NumPy call matches PyTorch's `torch.transpose(x, 1, 2)`?"
+    choices:
+      - "`np.transpose(x, 1, 2)`"
+      - "`np.swapaxes(x, 1, 2)`"
+      - "`x.T`"
+      - "`np.reshape(x, (1, 2))`"
+    answer: 1
+    explain: "torch's `transpose` swaps two dims, which is `np.swapaxes`. `np.transpose` takes a full order like torch's `permute`."
+  - type: mcq
+    prompt: "`out = np.swapaxes(x, 0, 1)` and then `out[0, 2] = -1`. What happens to `x`?"
+    choices:
+      - "Nothing, it's a copy"
+      - "`x[2, 0]` becomes -1"
+      - "`x[0, 2]` becomes -1"
+      - "It raises an error"
+    answer: 1
+    explain: "`swapaxes` returns a view, and `out[i, j]` is `x[j, i]`, so writing `out[0, 2]` writes `x[2, 0]`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.swapaxes(x, 0, 2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {axis1: 0, axis2: 2}
+    answer: [4, 3, 2]
+    explain: "Sizes 2 and 4 trade places; the middle size 3 stays."
+  - type: value
+    prompt: |
+      What is `out[3, 1]`?
+      ```python
+      x = np.arange(12.).reshape(3, 4)
+      # [[0, 1,  2,  3],
+      #  [4, 5,  6,  7],
+      #  [8, 9, 10, 11]]
+      out = np.swapaxes(x, 0, 1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {axis1: 0, axis2: 1}
+    index: [3, 1]
+    answer: 7
+    explain: "`out[i, j] = x[j, i]`, so `out[3, 1] = x[1, 3] = 7`."
+  - type: code
+    prompt: "`imgs` has shape `(N, H, W, C)` and you need `(N, W, H, C)` (height and width swapped). Which line?"
+    choices:
+      - "`np.swapaxes(imgs, 1, 2)`"
+      - "`np.swapaxes(imgs, 0, 3)`"
+      - "`imgs.reshape(N, W, H, C)`"
+      - "`imgs.T`"
+    answer: 0
+    explain: "Only H (axis 1) and W (axis 2) trade places. `reshape` would scramble pixels, and `.T` reverses all four axes."

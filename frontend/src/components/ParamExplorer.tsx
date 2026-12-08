@@ -284,8 +284,8 @@ export function ParamExplorer({
         </label>
       )}
       <LiveWidget
-        key={list.map((e) => e.p.name).join()} op={op} backend={backend} inputs={usedInputs} params={params} list={list} onApply={onApply} />
-      {list.length >= 2 && <ComboGrid key={list.map((e) => e.p.name).join()} op={op} backend={backend} inputs={usedInputs} params={params} list={list} onApply={onApply} />}
+        key={`lw-${list.map((e) => e.p.name).join()}`} op={op} backend={backend} inputs={usedInputs} params={params} list={list} onApply={onApply} />
+      {list.length >= 2 && <ComboGrid key={`cg-${list.map((e) => e.p.name).join()}`} op={op} backend={backend} inputs={usedInputs} params={params} list={list} onApply={onApply} />}
       <h3 className="px-title">Explore one parameter at a time</h3>
       {list.map((e) => (
         <ParamCard key={e.p.name} op={op} backend={backend} inputs={usedInputs} params={params} e={e} onApply={onApply} />
@@ -479,6 +479,7 @@ function MiniResult({ r, op, name, v, big = false }: { r: RunResult; op: string;
   const tileRows = out.rank >= 2 ? out.shape[out.rank - 2] : 1;
   const rows = Math.max(1, out.size / Math.max(cols, 1));
   if (out.size > 400) return <div className="px-wait">({out.shape.join(" × ")})</div>;
+  if (out.size === 0) return <div className="px-wait">empty ({out.shape.join(" × ")})</div>;
   // Selection ops are about which cells survive: colour by state. Others keep value colours.
   const stateColours = hasInputs && kept.size < out.size;
   const cells = [];

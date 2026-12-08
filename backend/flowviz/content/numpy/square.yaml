@@ -1,0 +1,112 @@
+op: square
+summary: Squares every element (`x * x`) — the result is never negative and the sign is lost.
+intuition: |
+  `np.square(x)` multiplies each element by itself. Negative and positive numbers of the same size give the same
+  square (−3 and 3 both become 9), so the output is always $\ge 0$, and numbers between −1 and 1 get **smaller**
+  (0.5 → 0.25).
+
+  It is the building block of squared errors (`np.square(pred - target).mean()` is MSE), variances and Euclidean
+  distances. It does the same as `x ** 2` or `x * x`; the name just says what you mean.
+formula: |
+  $$\text{out}[i, j] = x[i, j]^2 = x[i, j] \cdot x[i, j]$$
+shape_rule: |
+  Elementwise: the output has **the same shape as `x`**. `(2, 4)` → `(2, 4)`.
+
+  The dtype is kept: an `int64` array squares to `int64`, a `float64` array to `float64`.
+worked: |
+  With `x = np.array([[-3., -2., -1., 0.], [1., 2., 3., 4.]])`:
+
+  **out[0, 0]** = $(-3)^2 = 9$
+
+  **out[1, 2]** = $3^2 = 9$ — the same as for −3.
+
+  **out[1, 3]** = $4^2 = 16$
+
+  The full result is `[[9, 4, 1, 0], [1, 4, 9, 16]]`.
+pitfalls:
+  - "Squaring loses the sign: `np.sqrt(np.square(x))` is `np.abs(x)`, not `x`."
+  - "Integer squares overflow silently: `np.square(np.array([100000], dtype=np.int32))` is `[1410065408]`, not 10,000,000,000."
+  - "Don't confuse `np.square` (x²) with `np.sqrt` (√x)."
+  - "Values between −1 and 1 shrink when squared: `np.square(0.1)` is about `0.01`."
+related: [power, sqrt, abs, multiply, mean]
+example:
+  note: Square each element — −3 and 3 both become 9.
+  inputs:
+    x: {shape: [2, 4], values: [[-3, -2, -1, 0], [1, 2, 3, 4]]}
+presets:
+  - label: arange (3, 4)
+    note: Squares grow quickly — 11² is already 121.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+  - label: Small values shrink
+    note: Numbers in (−1, 1) get closer to 0 when squared.
+    inputs:
+      x: {shape: [4], values: [-0.5, 0.1, 0.5, 0.9]}
+  - label: Squared errors
+    note: Differences between predictions and targets, squared — big misses dominate.
+    inputs:
+      x: {shape: [5], values: [0.1, -0.2, 0.05, 2, -0.5]}
+challenges:
+  - prompt: Produce `[1, 4, 9]` using only **negative** inputs.
+    hint: "The square of −k is k²."
+    goal: {values: [1, 4, 9]}
+    solution:
+      inputs:
+        x: {shape: [3], values: [-1, -2, -3]}
+  - prompt: Produce an output of shape **(2, 3)** where every value is `0.25`.
+    hint: "Which number times itself is 0.25?"
+    goal: {shape: [2, 3], values: [0.25, 0.25, 0.25, 0.25, 0.25, 0.25]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[0.5, -0.5, 0.5], [-0.5, 0.5, -0.5]]}
+quiz:
+  - type: mcq
+    prompt: "Which of these is **not** the same as `np.square(x)` for a float array `x`?"
+    choices: ["`x ** 2`", "`x * x`", "`np.power(x, 2)`", "`np.sqrt(x)`"]
+    answer: 3
+    explain: "`np.sqrt` is the square **root**. The other three all compute $x^2$ elementwise."
+  - type: mcq
+    prompt: "`x = np.array([100000], dtype=np.int32)`. What does `np.square(x)` give?"
+    choices:
+      - "`array([10000000000])`"
+      - "`array([1410065408], dtype=int32)` — it overflowed"
+      - "An `OverflowError`"
+      - "`array([1.e+10])`"
+    answer: 1
+    explain: "$10^{10}$ doesn't fit in `int32` (max about $2.1 \\times 10^9$), and the dtype is kept, so it wraps around silently. Cast to `int64` or `float64` first."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(12.).reshape(3, 1, 4)
+      out = np.square(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 1, 4], init: arange}
+    answer: [3, 1, 4]
+    explain: "`square` is elementwise — the shape, including the size-1 axis, is unchanged."
+  - type: value
+    prompt: |
+      What is `out[0, 1]`?
+      ```python
+      x = np.array([[-3., -2., -1., 0.],
+                    [1., 2., 3., 4.]])
+      out = np.square(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], values: [[-3, -2, -1, 0], [1, 2, 3, 4]]}
+    index: [0, 1]
+    answer: 4
+    explain: "$x[0, 1] = -2$ and $(-2)^2 = 4$."
+  - type: code
+    prompt: "`pred` and `target` have the same shape. Which line computes the mean squared error?"
+    choices:
+      - "`np.square(pred - target).mean()`"
+      - "`np.square(pred.mean() - target.mean())`"
+      - "`(pred - target).mean() ** 2`"
+      - "`np.sqrt(pred - target).mean()`"
+    answer: 0
+    explain: "Square each error first, **then** average. Averaging first lets positive and negative errors cancel out."

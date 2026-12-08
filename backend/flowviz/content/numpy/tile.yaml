@@ -1,0 +1,127 @@
+op: tile
+summary: Lays copies of the **whole array** side by side like floor tiles — `reps` copies along each axis.
+intuition: |
+  `np.tile(x, reps)` treats `x` as one **block** and repeats the block: `reps=(2, 3)` puts 2 blocks down and
+  3 across. Inside each tile the order is untouched, so the pattern repeats: `[1, 2]` tiled twice is
+  `[1, 2, 1, 2]`.
+
+  Compare its sibling `np.repeat`, which repeats **each element** in place: `[1, 2]` → `[1, 1, 2, 2]`. The
+  names are a trap for PyTorch users: torch's `x.repeat(...)` is **`np.tile`**, and `np.repeat` is torch's
+  `repeat_interleave`. Unlike `broadcast_to`, every tile is a real copy in new memory.
+formula: |
+  For a 2-D input of shape $(R, C)$ tiled `(a, b)` times:
+  $$\text{out}[i, j] = x[i \bmod R,\ j \bmod C]$$
+shape_rule: |
+  Each size is multiplied by its count: `(2, 2)` with `reps=(2, 3)` → `(4, 6)`.
+
+  If `reps` is **shorter** than `x.ndim`, NumPy pads it with 1s on the left: `np.tile(x, 3)` on `(2, 2)` →
+  `(2, 6)`. If it is **longer**, `x` gets new leading axes: `reps=(2, 1, 1)` → `(2, 2, 2)`.
+worked: |
+  With `x = np.arange(4.).reshape(2, 2)` = `[[0, 1], [2, 3]]` and `reps=(2, 3)`, `out` is `(4, 6)`:
+
+  - every row of `out` is a row of `x` tiled 3 times, e.g. `out[0] = [0, 1, 0, 1, 0, 1]`
+  - that pair of rows appears twice down
+
+  **out[3, 5]** = `x[3 mod 2, 5 mod 2]` = `x[1, 1]` = 3. **out[2, 4]** = `x[0, 0]` = 0.
+pitfalls:
+  - "`np.tile` = torch's `x.repeat(...)`. `np.repeat` is a different thing (torch's `repeat_interleave`): `np.tile([1, 2], 2)` is `[1, 2, 1, 2]`, `np.repeat([1, 2], 2)` is `[1, 1, 2, 2]`."
+  - "A short `reps` is padded with 1s **on the left**, so `np.tile(x, 3)` on a matrix tiles the columns, not the rows (torch's `x.repeat(3)` on a 2-D tensor is an error)."
+  - "`tile` always copies. If you only need to *read* the stretched values, broadcasting (or `np.broadcast_to`) uses no extra memory."
+related: [repeat, broadcast_to, concatenate, stack]
+example:
+  note: A 2×2 block tiled twice down and twice across, (2, 2) → (4, 4).
+  inputs:
+    x: {shape: [2, 2], init: arange}
+  params: {reps: [2, 2]}
+presets:
+  - label: Across only (1, 3)
+    note: "(2, 2) → (2, 6): each row becomes 0 1 0 1 0 1 and 2 3 2 3 2 3."
+    inputs:
+      x: {shape: [2, 2], init: arange}
+    params: {reps: [1, 3]}
+  - label: A single int pads on the left
+    note: "reps=(3,) on a matrix means (1, 3): the columns are tiled."
+    inputs:
+      x: {shape: [2, 2], init: arange}
+    params: {reps: [3]}
+  - label: New leading axis (2, 1, 1)
+    note: "(2, 2) → (2, 2, 2): two stacked copies."
+    inputs:
+      x: {shape: [2, 2], init: arange}
+    params: {reps: [2, 1, 1]}
+  - label: Tile a vector
+    note: "[0, 1, 2] twice → 0 1 2 0 1 2 (np.repeat would give 0 0 1 1 2 2)."
+    inputs:
+      x: {shape: [3], init: arange}
+    params: {reps: [2]}
+challenges:
+  - prompt: "Tile the vector `[0, 1, 2]` so it reads `0, 1, 2, 0, 1, 2, 0, 1, 2`."
+    hint: "One count, for its only axis."
+    goal: {shape: [9], values: [0, 1, 2, 0, 1, 2, 0, 1, 2]}
+    solution:
+      inputs:
+        x: {shape: [3], init: arange}
+      params: {reps: [3]}
+  - prompt: Tile the `(2, 2)` block into **two stacked copies** of shape **(2, 2, 2)**.
+    hint: "An extra leading count adds a new axis."
+    goal: {shape: [2, 2, 2]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], init: arange}
+      params: {reps: [2, 1, 1]}
+quiz:
+  - type: mcq
+    prompt: "`x = np.array([1, 2])`. What is `np.tile(x, 2)`?"
+    choices:
+      - "`[1, 1, 2, 2]`"
+      - "`[1, 2, 1, 2]`"
+      - "`[[1, 2], [1, 2]]`"
+      - "`[2, 4]`"
+    answer: 1
+    explain: "`tile` repeats the whole block. `np.repeat(x, 2)` would give `[1, 1, 2, 2]`."
+  - type: mcq
+    prompt: "You're porting `x.repeat(2, 3)` from PyTorch. What is the NumPy equivalent?"
+    choices:
+      - "`np.repeat(x, (2, 3))`"
+      - "`np.tile(x, (2, 3))`"
+      - "`np.broadcast_to(x, (2, 3))`"
+      - "`x.repeat(2, 3)` — the same method exists"
+    answer: 1
+    explain: "Torch's `repeat` tiles the whole tensor — that's `np.tile`. NumPy's `x.repeat` repeats elements, like torch's `repeat_interleave`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(6.).reshape(2, 3)
+      out = np.tile(x, 3)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+      params: {reps: [3]}
+    answer: [2, 9]
+    explain: "`reps=3` is padded on the left to `(1, 3)`: rows stay 2, columns become $3 \\cdot 3 = 9$."
+  - type: value
+    prompt: |
+      What is `out[3, 5]`?
+      ```python
+      x = np.arange(4.).reshape(2, 2)   # [[0, 1], [2, 3]]
+      out = np.tile(x, (2, 3))
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 2], init: arange}
+      params: {reps: [2, 3]}
+    index: [3, 5]
+    answer: 3
+    explain: "`out[i, j] = x[i mod 2, j mod 2]`, so `out[3, 5] = x[1, 1] = 3`."
+  - type: code
+    prompt: "`x = np.array([[1, 2], [3, 4]])`. Which line produces `[[1, 2, 1, 2], [3, 4, 3, 4]]`?"
+    choices:
+      - "`np.repeat(x, 2, axis=1)`"
+      - "`np.tile(x, (2, 1))`"
+      - "`np.tile(x, (1, 2))`"
+      - "`np.repeat(x, 2)`"
+    answer: 2
+    explain: "The block repeats once down and twice across. `np.repeat(x, 2, axis=1)` gives `[[1, 1, 2, 2], [3, 3, 4, 4]]`; `np.tile(x, (2, 1))` stacks it down."

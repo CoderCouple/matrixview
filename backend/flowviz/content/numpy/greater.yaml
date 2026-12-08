@@ -1,0 +1,123 @@
+op: greater
+summary: Compares every element with a value (`x > other`) and returns a boolean array of True/False.
+intuition: |
+  `np.greater(x, other)` is the `>` operator: it asks "is this element bigger than `other`?" for every cell and
+  answers with `True` or `False`. The result is a **mask** with the same shape as `x` and dtype `bool`.
+
+  Masks are where comparisons become powerful: `x[x > 5]` pulls out the matching values, `np.sum(x > 5)` counts
+  them (True counts as 1), `np.where(x > 5, x, 0)` replaces the rest, and `(x > 2) & (x < 8)` combines conditions.
+  `other` can also be an array that broadcasts against `x`.
+formula: |
+  $$\text{out}[i, j] = \begin{cases} \text{True} & x[i, j] > \text{other} \\ \text{False} & \text{otherwise} \end{cases}$$
+
+  Strictly greater: equal values give False (use `>=` / `np.greater_equal` to include them).
+shape_rule: |
+  With a scalar `other` the output has **the same shape as `x`**: `(3, 4)` → `(3, 4)`, dtype `bool`.
+
+  With an array `other`, the two broadcast like in `add`.
+worked: |
+  With `x = np.arange(12.).reshape(3, 4)` and `other = 5`:
+
+  - `x = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]`
+
+  **out[1, 1]**: is $5 > 5$? **False** — equal is not greater.
+
+  **out[1, 2]**: is $6 > 5$? **True**.
+
+  The full result is `[[F, F, F, F], [F, F, T, T], [T, T, T, T]]`, and `np.sum(x > 5)` is `6`.
+pitfalls:
+  - "Chained comparisons don't work on arrays: `2 < x < 8` raises `ValueError: The truth value of an array ... is ambiguous`. Write `(x > 2) & (x < 8)`."
+  - "Use `&`, `|`, `~` (with parentheses) to combine masks, not `and` / `or` / `not`."
+  - "`>` is strict: `np.greater(5, 5)` is False. Use `>=` (`np.greater_equal`) to include equality."
+  - "`nan` compares False with everything: `np.greater(np.nan, 0)` is False — and so is `np.nan <= 0`."
+related: [where, extract, sum, any, all, nonzero]
+example:
+  note: Which elements of a (3, 4) array are greater than 5? A True/False mask.
+  inputs:
+    x: {shape: [3, 4], init: arange}
+  params: {other: 5.0}
+presets:
+  - label: Positive values (> 0)
+    note: A mask of the positive entries; 0 itself is not > 0.
+    inputs:
+      x: {shape: [2, 4], values: [[-2, 0, 3, -0.5], [1.5, -1, 0, 4]]}
+    params: {other: 0.0}
+  - label: Above a pass mark
+    note: Scores strictly above 50 — exactly 50 is False.
+    inputs:
+      x: {shape: [6], values: [72, 50, 49, 88, 51, 30]}
+    params: {other: 50.0}
+  - label: Nothing qualifies
+    note: A threshold above every value gives an all-False mask.
+    inputs:
+      x: {shape: [2, 3], init: arange}
+    params: {other: 100.0}
+challenges:
+  - prompt: With `x = arange(8)`, produce a mask where exactly the **last three** elements are True.
+    hint: "5, 6 and 7 must pass; 4 must not."
+    goal: {values: [false, false, false, false, false, true, true, true]}
+    solution:
+      inputs:
+        x: {shape: [8], init: arange}
+      params: {other: 4.0}
+  - prompt: With `x = arange(6)` reshaped to (2, 3), make every element True.
+    hint: "Pick a threshold below the smallest value."
+    goal: {shape: [2, 3], values: [true, true, true, true, true, true]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+      params: {other: -1.0}
+quiz:
+  - type: mcq
+    prompt: "`x` is a numeric array. What does `2 < x < 8` do?"
+    choices:
+      - "Returns a mask of elements between 2 and 8"
+      - "Raises `ValueError`: the truth value of an array is ambiguous"
+      - "Returns a single True or False"
+      - "Returns the values between 2 and 8"
+    answer: 1
+    explain: "Python expands it to `(2 < x) and (x < 8)`, and `and` needs one truth value for a whole array. Write `(x > 2) & (x < 8)`."
+  - type: mcq
+    prompt: "`x = np.arange(12).reshape(3, 4)`. What is `np.sum(x > 5)`?"
+    choices: ["`5`", "`6`", "`7`", "`51`"]
+    answer: 1
+    explain: "6, 7, 8, 9, 10, 11 are greater than 5 — six Trues, and each True counts as 1. (`x[x > 5].sum()` would add the values: 51.)"
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.greater(x, 10)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {other: 10.0}
+    answer: [2, 3, 4]
+    explain: "Comparing with a scalar gives one True/False per element — same shape as `x`, dtype `bool`."
+  - type: value
+    prompt: |
+      What is `out[1, 1]`? (Answer 1 for True, 0 for False.)
+      ```python
+      x = np.arange(12.).reshape(3, 4)   # [[0, 1,  2,  3],
+                                         #  [4, 5,  6,  7],
+                                         #  [8, 9, 10, 11]]
+      out = x > 5
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {other: 5.0}
+    index: [1, 1]
+    answer: 0
+    explain: "$x[1, 1] = 5$, and $5 > 5$ is False — `>` is strict."
+  - type: code
+    prompt: "Which line returns the **values** of `x` that are greater than 5, as a 1-D array?"
+    choices:
+      - "`x > 5`"
+      - "`x[x > 5]`"
+      - "`np.where(x > 5)`"
+      - "`np.greater(x, 5).sum()`"
+    answer: 1
+    explain: "Boolean indexing with a mask selects the matching values. `x > 5` is the mask itself, `np.where(x > 5)` gives their **positions**, and `.sum()` counts them."

@@ -1,0 +1,137 @@
+op: diag
+summary: Goes both ways — a 1-D input builds a square matrix with it on diagonal `k`; a 2-D input reads diagonal `k` out as a 1-D array.
+intuition: |
+  `np.diag` is two tools behind one name, chosen by the **number of dimensions** of the input:
+
+  - **1-D in → matrix out.** The values are laid along a diagonal of a fresh zero matrix. `np.diag([1, 2, 3])`
+    puts 1, 2, 3 down the main diagonal of a 3 × 3 matrix.
+  - **2-D in → vector out.** It walks the diagonal of the matrix and collects what it finds.
+
+  The offset `k` picks which diagonal: `k = 0` is the main one, `k > 0` is above it, `k < 0` below. No
+  arithmetic happens — values only move.
+formula: |
+  1-D `x` of length $n$ (build): $\text{out}[i, i + k] = x[i]$, every other cell is $0$.
+
+  2-D `x` (read): $\text{out}[i] = x[i, i + k]$ for every $i$ where both indices are in range.
+shape_rule: |
+  **Build** (1-D, length $n$): the matrix must fit the shifted diagonal, so it is
+  $(n + |k|) \times (n + |k|)$. Example: length 3, `k = 1` → `(4, 4)`.
+
+  **Read** (2-D, `(r, c)`): the length is how many cells the diagonal crosses. Examples: `(3, 3)`, `k = 0` → `(3,)`;
+  `(3, 3)`, `k = 1` → `(2,)`; `(3, 4)`, `k = -1` → `(2,)`.
+worked: |
+  **Build** with `x = np.arange(3.)` (`[0. 1. 2.]`) and `k = 1`:
+
+  - The output is $(3 + 1) \times (3 + 1) = (4, 4)$.
+  - **out[0, 1]** = x[0] = 0, **out[1, 2]** = x[1] = 1, **out[2, 3]** = x[2] = 2; everything else is 0.
+
+  **Read** with `A = np.arange(9.).reshape(3, 3)` (`[[0 1 2] [3 4 5] [6 7 8]]`):
+
+  - `np.diag(A)` → `[0. 4. 8.]` (cells (0,0), (1,1), (2,2)).
+  - `np.diag(A, k=1)` → `[1. 5.]` (cells (0,1), (1,2)).
+pitfalls:
+  - "The same call means opposite things for 1-D and 2-D input — `np.diag(np.diag(A))` does **not** give back `A`; it gives a diagonal matrix keeping only `A`'s diagonal."
+  - "Reading from a 2-D array returns a **read-only view**: `np.diag(A)[0] = 5` raises `ValueError: assignment destination is read-only`. Call `.copy()` first."
+  - "With `k ≠ 0` the built matrix **grows**: `np.diag(v, 1)` for length-3 `v` is 4 × 4, not 3 × 3."
+  - "For stacks of matrices use `np.diagonal(A, axis1=..., axis2=...)`; `np.diag` only handles 1-D and 2-D."
+related: [eye, trace, tril, triu]
+example:
+  note: A length-3 vector laid down the main diagonal of a 3 × 3 zero matrix.
+  inputs:
+    x: {shape: [3], init: arange, values: [1, 2, 3]}
+  params: {k: 0}
+presets:
+  - label: Above the main diagonal (k = 1)
+    note: A length-4 vector needs a 5 × 5 matrix when shifted up by one.
+    inputs:
+      x: {shape: [4], init: arange}
+    params: {k: 1}
+  - label: Read the diagonal out
+    note: 2-D in, 1-D out — collects (0,0), (1,1), (2,2).
+    inputs:
+      x: {shape: [3, 3], init: arange}
+    params: {k: 0}
+  - label: Read a super-diagonal
+    note: k = 1 on a 4 × 4 matrix collects 3 cells.
+    inputs:
+      x: {shape: [4, 4], init: arange}
+    params: {k: 1}
+  - label: Below the diagonal (k = −1)
+    note: A length-3 vector placed one below the main diagonal of a 4 × 4.
+    inputs:
+      x: {shape: [3], init: arange}
+    params: {k: -1}
+challenges:
+  - prompt: Build exactly `[[2, 0], [0, 5]]`.
+    hint: "1-D input with values [2, 5] on the main diagonal."
+    goal: {shape: [2, 2], values: [2, 0, 0, 5]}
+    solution:
+      inputs:
+        x: {shape: [2], init: arange, values: [2, 5]}
+      params: {k: 0}
+  - prompt: From a `(3, 4)` `arange` matrix, read out exactly `[4, 9]`.
+    hint: "4 sits at (1, 0) and 9 at (2, 1) — one diagonal **below** the main one."
+    goal: {values: [4, 9]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {k: -1}
+quiz:
+  - type: mcq
+    prompt: "`A` has shape `(3, 3)`. What is `np.diag(np.diag(A))`?"
+    choices:
+      - "`A` itself"
+      - "A (3, 3) matrix keeping only `A`'s diagonal, zeros elsewhere"
+      - "The 1-D diagonal of `A`"
+      - "A (3, 3) identity matrix"
+    answer: 1
+    explain: "The inner call reads the diagonal out (2-D → 1-D); the outer call builds a matrix from it (1-D → 2-D). Everything off the diagonal is lost."
+  - type: mcq
+    prompt: "`d = np.diag(A)` for a 2-D array `A`. What happens on `d[0] = 5`?"
+    choices:
+      - "`A[0, 0]` becomes 5"
+      - "Only `d` changes"
+      - "`ValueError` — the diagonal is a read-only view"
+      - "`d` grows by one element"
+    answer: 2
+    explain: "Reading a diagonal gives a read-only view of `A`. Use `np.diag(A).copy()` if you want to modify it."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(3.)        # [0., 1., 2.]
+      out = np.diag(x, k=1)
+      ```
+      Answer as a comma-separated shape, e.g. `3, 3`.
+    setup:
+      inputs:
+        x: {shape: [3], init: arange}
+      params: {k: 1}
+    answer: [4, 4]
+    explain: "A length-3 vector shifted one above the main diagonal needs $(3 + 1) \\times (3 + 1)$ cells."
+  - type: value
+    prompt: |
+      What is `out[2]`?
+      ```python
+      A = np.arange(9.).reshape(3, 3)
+      # [[0, 1, 2],
+      #  [3, 4, 5],
+      #  [6, 7, 8]]
+      out = np.diag(A)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 3], init: arange}
+      params: {k: 0}
+    index: [2]
+    answer: 8
+    explain: "A 2-D input is read: `out = [A[0,0], A[1,1], A[2,2]] = [0, 4, 8]`, so `out[2] = 8`."
+  - type: code
+    prompt: "`A` has shape `(3, 3)`. Which line returns its main diagonal as a **1-D** array of 3 values?"
+    choices:
+      - "`np.diag(A)`"
+      - "`A * np.eye(3)`"
+      - "`np.diag(np.diag(A))`"
+      - "`np.tril(np.triu(A))`"
+    answer: 0
+    explain: "`np.diag` on a 2-D array reads the diagonal out → shape `(3,)`. The other three keep the diagonal but return a (3, 3) matrix with zeros elsewhere."

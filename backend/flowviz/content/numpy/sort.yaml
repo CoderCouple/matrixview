@@ -1,0 +1,130 @@
+op: sort
+summary: Returns a sorted copy of an array, sorting each 1-D slice along `axis` independently in ascending order.
+intuition: |
+  `np.sort` sorts **one line at a time**. With the default `axis=-1` every row is sorted on its own, left to
+  right; with `axis=0` every column is sorted on its own, top to bottom. Values never jump between rows
+  (or columns) — each slice is a separate little sorting problem.
+
+  That means after sorting the columns, a row of the result is usually **not** a row of the input any more.
+  If you need rows to stay together (sort a table by one column), sort the *order* with `np.argsort` and
+  apply it with fancy indexing.
+formula: |
+  For `axis=-1` on a 2-D array, row $i$ of the result is row $i$ of $x$ in ascending order:
+  $$\text{out}[i, 0] \le \text{out}[i, 1] \le \dots \le \text{out}[i, n-1]$$
+  and $\{\text{out}[i, :]\} = \{x[i, :]\}$ as multisets.
+shape_rule: |
+  **Same shape as the input**: `(2, 3)` → `(2, 3)`. Only the order of values inside each slice changes.
+
+  The one exception is `axis=None`, which flattens first: `(2, 3)` → `(6,)`.
+worked: |
+  With `x = [[4, 1, 3], [2, 8, 5]]`:
+
+  **axis=-1** (each row): row 0 `4, 1, 3` → `1, 3, 4`; row 1 `2, 8, 5` → `2, 5, 8`.
+  Result `[[1., 3., 4.], [2., 5., 8.]]`.
+
+  **axis=0** (each column): column 0 `4, 2` → `2, 4`; column 1 `1, 8` stays; column 2 `3, 5` stays.
+  Result `[[2., 1., 3.], [4., 8., 5.]]` — the new row `[2, 1, 3]` never existed in `x`.
+pitfalls:
+  - "`np.sort` returns **values only**; `torch.sort(x, dim)` returns a `(values, indices)` pair. In NumPy call `np.argsort` separately for the indices."
+  - "There's no `descending=True` flag as in `torch.sort`: reverse it yourself, `np.sort(x)[..., ::-1]`, or sort `-x` and negate."
+  - "`np.sort(x)` returns a sorted **copy**; the method `x.sort()` sorts **in place** and returns `None` — `y = x.sort()` leaves `y = None`."
+  - "Sorting each column with `axis=0` breaks rows apart. To sort a table's rows by a column, use `x[np.argsort(x[:, k])]`."
+related: [argsort, unique, searchsorted, take_along_axis, max]
+example:
+  note: Sort each row of a (2, 3) array — values only move within their own row.
+  inputs:
+    x: {shape: [2, 3], values: [[4, 1, 3], [2, 8, 5]]}
+  params: {axis: -1}
+presets:
+  - label: Down the columns (axis=0)
+    note: "Each column is sorted on its own — the rows of the result are new mixtures."
+    inputs:
+      x: {shape: [2, 3], values: [[4, 1, 3], [2, 8, 5]]}
+    params: {axis: 0}
+  - label: Random (3, 4), each row
+    note: "Every row ends up ascending, independently of the others."
+    inputs:
+      x: {shape: [3, 4], init: randint}
+    params: {axis: 1}
+  - label: Already sorted
+    note: "arange is ascending along every axis, so nothing moves."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {axis: -1}
+  - label: A 1-D array with ties
+    note: "Equal values sit next to each other in the result."
+    inputs:
+      x: {shape: [6], values: [3, 1, 3, 0, 1, 2]}
+    params: {axis: 0}
+challenges:
+  - prompt: "Sort `x = [[4, 1, 3], [2, 8, 5]]` so the output is `[[2, 1, 3], [4, 8, 5]]`."
+    hint: "Which axis keeps row 0's 1 and 3 in place but swaps the 4 and 2?"
+    goal: {values: [2, 1, 3, 4, 8, 5]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[4, 1, 3], [2, 8, 5]]}
+      params: {axis: 0}
+  - prompt: "Choose a `(2, 3)` input so that sorting each row gives `[[1, 2, 3], [4, 5, 6]]` — but the input itself must not already be sorted."
+    hint: "Shuffle 1, 2, 3 within row 0 and 4, 5, 6 within row 1."
+    goal: {shape: [2, 3], values: [1, 2, 3, 4, 5, 6]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[3, 1, 2], [6, 4, 5]]}
+      params: {axis: -1}
+quiz:
+  - type: mcq
+    prompt: "What does `np.sort(x, axis=0)` do to a 2-D array `x`?"
+    choices:
+      - "Sorts the rows by their first element"
+      - "Sorts each column independently, top to bottom"
+      - "Sorts each row independently, left to right"
+      - "Flattens and sorts everything"
+    answer: 1
+    explain: "`axis=0` runs down the rows, so each **column** is sorted on its own. Each row (`axis=-1`) is the default; flattening is `axis=None`."
+  - type: mcq
+    prompt: "Coming from PyTorch, you write `vals, idx = np.sort(x)`. What goes wrong?"
+    choices:
+      - "Nothing — `np.sort` returns values and indices"
+      - "`np.sort` returns only the sorted values, so the unpacking splits the array's rows (or fails)"
+      - "`np.sort` sorts in place and returns `None`"
+      - "`np.sort` needs `dim=`"
+    answer: 1
+    explain: "Unlike `torch.sort`, `np.sort` returns a single array. Use `np.argsort` for the indices (and `np.take_along_axis` to get the values from them)."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.random.randint(0, 10, size=(3, 4))
+      out = np.sort(x, axis=0)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: randint}
+      params: {axis: 0}
+    answer: [3, 4]
+    explain: "Sorting never changes the shape (along a real axis) — the values are only reordered within each column."
+  - type: value
+    prompt: |
+      What is `out[1, 0]`?
+      ```python
+      x = np.array([[4., 1., 3.],
+                    [2., 8., 5.]])
+      out = np.sort(x, axis=-1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[4, 1, 3], [2, 8, 5]]}
+      params: {axis: -1}
+    index: [1, 0]
+    answer: 2
+    explain: "Row 1 `[2, 8, 5]` sorted is `[2, 5, 8]`; its first element is `2`."
+  - type: code
+    prompt: "You want each row of `x` sorted in **descending** order. Which line does it?"
+    choices:
+      - "`np.sort(x, descending=True)`"
+      - "`np.sort(x)[:, ::-1]`"
+      - "`np.sort(x)[::-1]`"
+      - "`x.sort(reverse=True)`"
+    answer: 1
+    explain: "Sort ascending, then reverse the last axis with `[:, ::-1]`. NumPy has no `descending` flag; `[::-1]` reverses the **rows** instead; `x.sort` has no `reverse` argument."

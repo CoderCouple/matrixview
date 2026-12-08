@@ -1,0 +1,132 @@
+op: norm
+summary: The Euclidean (L2) length along an axis — square, sum, square root — or the Frobenius norm of the whole matrix.
+intuition: |
+  `np.linalg.norm` measures **how big** a vector is: square every entry, add them up, take the square root —
+  Pythagoras in any number of dimensions. With `axis=1` on a matrix each **row** is treated as a vector and you get
+  its length; with `axis=0`, each column's length.
+
+  With `axis=None` (the default) on a 2-D array you get the **Frobenius norm**: the same square-sum-root over
+  every element, as if the matrix were one long vector. It lives in `np.linalg`, not at the top level — there is no
+  `np.norm`.
+formula: |
+  For `axis=1`:
+  $$\text{out}[i] = \sqrt{\sum_{j} x[i, j]^2}$$
+  For `axis=None` on a matrix (Frobenius): $\|x\|_F = \sqrt{\sum_{i,j} x[i, j]^2}$.
+shape_rule: |
+  Remove the reduced axis: `(2, 4)` with `axis=1` → `(2,)`; with `axis=0` → `(4,)`.
+
+  With `axis=None` the result is one NumPy float scalar of shape `()`. The output is float64 even for int inputs.
+worked: |
+  With `x = np.array([[1., 2., 2., 0.], [2., 2., 2., 2.]])` and `axis=1`:
+
+  Row 0: $\sqrt{1 + 4 + 4 + 0} = \sqrt{9} = 3$
+
+  Row 1: $\sqrt{4 + 4 + 4 + 4} = \sqrt{16} = 4$
+
+  So `np.linalg.norm(x, axis=1)` is `[3. 4.]`. The Frobenius norm of the whole matrix is
+  $\sqrt{9 + 16} = 5$ — `np.linalg.norm(x)` returns `np.float64(5.0)`.
+pitfalls:
+  - "It's `np.linalg.norm`, not `np.norm` (which doesn't exist)."
+  - "On a 2-D array with no `axis`, the default is the **Frobenius** norm. But `np.linalg.norm(x, 2)` on a matrix is the **spectral** norm (largest singular value) — for the example above that's about 4.806, not 5. `torch.norm(x, p=2)` flattens and returns 5."
+  - "`axis=1` gives one length **per row** (the row vectors' lengths); `axis=0` one per column."
+  - "To normalise rows to unit length use `keepdims=True`: `x / np.linalg.norm(x, axis=1, keepdims=True)`; otherwise the `(n,)` lengths don't broadcast across columns."
+  - "A zero vector has norm 0, so normalising it divides by zero → `nan`."
+related: [sum, sqrt, std, dot]
+example:
+  note: Each row of a (2, 4) matrix treated as a vector — lengths 3 and 4.
+  inputs:
+    x: {shape: [2, 4], values: [[1, 2, 2, 0], [2, 2, 2, 2]]}
+  params: {axis: 1}
+presets:
+  - label: Frobenius (axis=None)
+    note: Square-sum-root over all 8 entries — exactly 5.
+    inputs:
+      x: {shape: [2, 4], values: [[1, 2, 2, 0], [2, 2, 2, 2]]}
+    params: {axis: null}
+  - label: Column lengths (axis=0)
+    note: Each column is a 2-vector, e.g. column 3 = (0, 2) has length 2.
+    inputs:
+      x: {shape: [2, 4], values: [[1, 2, 2, 0], [2, 2, 2, 2]]}
+    params: {axis: 0}
+  - label: Pythagorean rows
+    note: "(3, 4) → 5 and (6, 8) → 10."
+    inputs:
+      x: {shape: [2, 2], values: [[3, 4], [6, 8]]}
+    params: {axis: 1}
+  - label: arange rows
+    note: The default (3, 4) arange input; rows further from 0 are longer.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {axis: 1}
+challenges:
+  - prompt: "Produce the row lengths `[5, 13]` from a `(2, 2)` input."
+    hint: "Two Pythagorean triples: 3-4-5 and 5-12-13."
+    goal: {shape: [2], values: [5, 13]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], values: [[3, 4], [5, 12]]}
+      params: {axis: 1}
+  - prompt: "Get a single norm of exactly `2` from a `(2, 2)` input of ones."
+    hint: "Four ones: $\\sqrt{1 + 1 + 1 + 1}$."
+    goal: {shape: [], values: [2]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], init: ones}
+      params: {axis: null}
+quiz:
+  - type: mcq
+    prompt: "What is `np.linalg.norm(np.array([3., 4.]))`?"
+    choices:
+      - "`np.float64(7.0)`"
+      - "`np.float64(5.0)`"
+      - "`np.float64(25.0)`"
+      - "`array([3., 4.])`"
+    answer: 1
+    explain: "$\\sqrt{3^2 + 4^2} = \\sqrt{25} = 5$. 7 is the L1 norm, 25 the squared norm."
+  - type: mcq
+    prompt: "`x` is a `(3, 3)` matrix. What does `np.linalg.norm(x)` (no `ord`, no `axis`) compute?"
+    choices:
+      - "The norm of each row, shape `(3,)`"
+      - "The Frobenius norm: $\\sqrt{\\sum_{i,j} x_{ij}^2}$"
+      - "The largest singular value (spectral norm)"
+      - "The largest absolute entry"
+    answer: 1
+    explain: "With no `ord` and no `axis`, NumPy flattens conceptually and returns the Frobenius norm. The spectral norm needs `ord=2` on a matrix."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.linalg.norm(x, axis=2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {axis: 2}
+    answer: [2, 3]
+    explain: "Each length-4 vector along axis 2 becomes one length, leaving `(2, 3)`."
+  - type: value
+    prompt: |
+      What is `out[1]`?
+      ```python
+      x = np.array([[3., 4.],
+                    [6., 8.]])
+      out = np.linalg.norm(x, axis=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 2], values: [[3, 4], [6, 8]]}
+      params: {axis: 1}
+    index: [1]
+    answer: 10
+    explain: "Row 1 is `[6, 8]`: $\\sqrt{36 + 64} = \\sqrt{100} = 10$."
+  - type: code
+    prompt: "`x` has shape `(5, 3)`. Which line scales every **row** to unit length?"
+    choices:
+      - "`x / np.linalg.norm(x)`"
+      - "`x / np.linalg.norm(x, axis=1)`"
+      - "`x / np.linalg.norm(x, axis=1, keepdims=True)`"
+      - "`x / np.linalg.norm(x, axis=0, keepdims=True)`"
+    answer: 2
+    explain: "Row lengths with `keepdims=True` have shape `(5, 1)` and broadcast across the 3 columns. Without `keepdims`, `(5,)` doesn't line up with 3 columns; no axis divides by one Frobenius norm; `axis=0` normalises columns."

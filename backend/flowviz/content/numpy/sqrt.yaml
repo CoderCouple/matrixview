@@ -1,0 +1,109 @@
+op: sqrt
+summary: Takes the square root of every element — the non-negative number that squares back to it.
+intuition: |
+  `np.sqrt(x)` undoes squaring for non-negative numbers: `np.sqrt(9)` is 3 because $3^2 = 9$. It always returns the
+  **non-negative** root, and it shrinks big numbers while growing numbers between 0 and 1 ($\sqrt{0.25} = 0.5$).
+
+  You meet it in distances ($\sqrt{a^2 + b^2}$), standard deviations ($\sqrt{\text{variance}}$) and normalisation.
+  It is the same as `x ** 0.5`, just clearer and a little faster.
+formula: |
+  $$\text{out}[i, j] = \sqrt{x[i, j]} = x[i, j]^{1/2}$$
+
+  Defined for $x \ge 0$. For $x < 0$ NumPy returns `nan` (real arrays have no imaginary results).
+shape_rule: |
+  Elementwise: the output has **the same shape as `x`**. `(2, 4)` → `(2, 4)`.
+
+  Integer inputs come back as `float64`.
+worked: |
+  With `x = np.array([[0., 1., 4., 9.], [16., 25., 36., 49.]])`:
+
+  **out[0, 3]** = $\sqrt{9} = 3$
+
+  **out[1, 2]** = $\sqrt{36} = 6$
+
+  The full result is `[[0, 1, 2, 3], [4, 5, 6, 7]]`. For a number that isn't a perfect square,
+  `np.sqrt(2.)` is about `1.4142`.
+pitfalls:
+  - "`np.sqrt(-1.)` is `nan` with a `RuntimeWarning`, not an error. For complex roots use `np.emath.sqrt(-4)`, which gives `2j`."
+  - "It returns only the non-negative root: `np.sqrt(x ** 2)` is `np.abs(x)`, not `x`."
+  - "Integer input gives `float64` output: `np.sqrt(np.array([4, 9]))` is `[2., 3.]`."
+  - "`np.sqrt(x)` and `x ** 0.5` agree; neither works for cube roots of negatives (`np.cbrt` does)."
+related: [power, square, abs, norm, std]
+example:
+  note: Square roots of perfect squares — 0, 1, 4, 9, … come back as 0, 1, 2, 3, …
+  inputs:
+    x: {shape: [2, 4], values: [[0, 1, 4, 9], [16, 25, 36, 49]]}
+presets:
+  - label: arange (3, 4)
+    note: Most roots are irrational; only 0, 1, 4, 9 come out whole.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+  - label: Between 0 and 1
+    note: Roots of numbers in (0, 1) are bigger than the numbers themselves.
+    inputs:
+      x: {shape: [4], values: [0.01, 0.04, 0.25, 0.81]}
+  - label: Negatives give nan
+    note: A real array has no square root of −4 — NumPy returns nan.
+    inputs:
+      x: {shape: [4], values: [-4, -1, 0, 4]}
+challenges:
+  - prompt: Produce exactly `[1, 2, 3, 4, 5]`.
+    hint: "Feed in the squares of those numbers."
+    goal: {values: [1, 2, 3, 4, 5]}
+    solution:
+      inputs:
+        x: {shape: [5], values: [1, 4, 9, 16, 25]}
+  - prompt: Produce `[0.1, 0.2, 0.5]` — every output bigger than its input.
+    hint: "Square each target value."
+    goal: {values: [0.1, 0.2, 0.5]}
+    solution:
+      inputs:
+        x: {shape: [3], values: [0.01, 0.04, 0.25]}
+quiz:
+  - type: mcq
+    prompt: "What does `np.sqrt(np.array([-4.]))` return?"
+    choices: ["`array([-2.])`", "`array([2j])`", "`array([nan])` with a `RuntimeWarning`", "A `ValueError`"]
+    answer: 2
+    explain: "A real float array can't hold an imaginary result, so NumPy returns `nan` and warns. `np.emath.sqrt(-4)` gives `2j`."
+  - type: mcq
+    prompt: "For `x = np.array([-3., 2.])`, what is `np.sqrt(x ** 2)`?"
+    choices: ["`[-3., 2.]`", "`[3., 2.]`", "`[9., 4.]`", "`[nan, 2.]`"]
+    answer: 1
+    explain: "Squaring loses the sign ($(-3)^2 = 9$) and `sqrt` returns the non-negative root, so you get `np.abs(x)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(12.).reshape(2, 6)
+      out = np.sqrt(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 6], init: arange}
+    answer: [2, 6]
+    explain: "`sqrt` is elementwise — the shape is unchanged."
+  - type: value
+    prompt: |
+      What is `out[1, 3]` (to 3 decimals)?
+      ```python
+      x = np.arange(12.).reshape(3, 4)   # [[0, 1,  2,  3],
+                                         #  [4, 5,  6,  7],
+                                         #  [8, 9, 10, 11]]
+      out = np.sqrt(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+    index: [1, 3]
+    answer: 2.646
+    explain: "$x[1, 3] = 7$ and $\\sqrt{7} \\approx 2.6458$."
+  - type: code
+    prompt: "`a` and `b` are arrays of the same shape holding the two legs of right triangles. Which line gives the hypotenuses?"
+    choices:
+      - "`np.sqrt(a + b)`"
+      - "`np.sqrt(a ** 2 + b ** 2)`"
+      - "`np.sqrt(a) + np.sqrt(b)`"
+      - "`(a + b) ** 2`"
+    answer: 1
+    explain: "Pythagoras: $c = \\sqrt{a^2 + b^2}$, elementwise. (`np.hypot(a, b)` does the same.)"

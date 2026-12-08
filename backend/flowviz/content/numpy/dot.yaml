@@ -1,0 +1,132 @@
+op: dot
+summary: Sum of elementwise products — for two vectors the dot product, for two matrices the matrix product, and a generalised contraction for N-D arrays.
+intuition: |
+  For two 1-D arrays, `np.dot` lines them up, **multiplies pair by pair and adds everything** into one number.
+  It measures how much two vectors point the same way: big and positive when they agree, zero when they're
+  perpendicular.
+
+  `np.dot` is NumPy's older, do-everything product. Give it two matrices and it does matrix multiplication
+  (each output cell is a row · column dot product). Give it N-D arrays and it contracts the **last axis of
+  `a`** with the **second-to-last axis of `b`**, keeping every other axis — which is *not* the batched
+  behaviour of `@`. For matrices, prefer `@`; keep `np.dot` for vectors.
+formula: |
+  1-D: $$\text{out} = \sum_{k} a[k]\, b[k]$$
+  2-D: $\text{out}[i, j] = \sum_k a[i, k]\, b[k, j]$ (same as `a @ b`).
+  N-D: $\text{out}[i, j, \dots, m, \dots] = \sum_k a[i, j, \dots, k]\, b[\dots, k, m]$.
+shape_rule: |
+  - `(n,) · (n,) → ()` — a single NumPy scalar
+  - `(n, k) · (k, m) → (n, m)` — matrix product
+  - `(n, k) · (k,) → (n,)` — matrix times vector
+  - N-D: `a.shape[:-1] + b.shape[:-2] + b.shape[-1:]`, e.g. `(3, 4) · (2, 4, 3) → (3, 2, 3)`.
+worked: |
+  With `a = np.arange(4.)` = `[0, 1, 2, 3]` and `b = np.ones(4)`:
+
+  $$\text{np.dot}(a, b) = 0\cdot1 + 1\cdot1 + 2\cdot1 + 3\cdot1 = 6$$
+
+  NumPy prints `np.float64(6.0)` — a scalar, shape `()`. With `b = a` instead you'd get
+  $0 + 1 + 4 + 9 = 14$, the squared length of `a`.
+pitfalls:
+  - "For N-D arrays `np.dot` is **not** batched matmul: `(2, 3, 4)` dot `(2, 4, 3)` gives `(2, 3, 2, 3)`, while `@` gives `(2, 3, 3)`."
+  - "`torch.dot` only accepts two 1-D tensors; `np.dot` accepts anything (2-D, N-D, even a scalar, where it just multiplies)."
+  - "Two 1-D inputs return a NumPy scalar (`np.float64(6.0)`), not a 1-element array."
+  - "`np.dot` doesn't conjugate complex inputs — that's `np.vdot`."
+related: [matmul, inner, outer, tensordot, einsum, multiply, sum]
+example:
+  note: "Dot product of two length-4 vectors: four products added into a single number."
+  inputs:
+    a: {shape: [4], init: arange}
+    b: {shape: [4], init: ones}
+presets:
+  - label: Squared length (a · a)
+    note: "0² + 1² + 2² + 3² = 14."
+    inputs:
+      a: {shape: [4], init: arange}
+      b: {shape: [4], init: arange}
+  - label: Matrices (= matmul)
+    note: "Two 2-D arrays: each output cell is a row of a · a column of b."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [3, 2], init: arange}
+  - label: Matrix · vector
+    note: "Each row of a is dotted with b = [1, 0, -1]: first minus last element."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [3], values: [1, 0, -1]}
+  - label: Perpendicular vectors
+    note: "[1, 0] · [0, 1] = 0 — no overlap at all."
+    inputs:
+      a: {shape: [2], values: [1, 0]}
+      b: {shape: [2], values: [0, 1]}
+challenges:
+  - prompt: "With `a = arange(4)` = `[0, 1, 2, 3]`, choose `b` so that `np.dot(a, b)` is exactly **3** (just `a[3]`)."
+    hint: "A one-hot b picks out a single element."
+    goal: {shape: [], values: [3]}
+    solution:
+      inputs:
+        a: {shape: [4], init: arange}
+        b: {shape: [4], values: [0, 0, 0, 1]}
+  - prompt: "Make the output a vector of shape **(3,)**."
+    hint: "A (3, k) matrix dotted with a (k,) vector."
+    goal: {shape: [3]}
+    solution:
+      inputs:
+        a: {shape: [3, 4], init: arange}
+        b: {shape: [4], init: ones}
+quiz:
+  - type: mcq
+    prompt: "What does `np.dot(np.array([1., 2., 3.]), np.array([4., 5., 6.]))` return?"
+    choices:
+      - "`array([4., 10., 18.])`"
+      - "`np.float64(32.0)`"
+      - "`array([[4., 5., 6.], [8., 10., 12.], [12., 15., 18.]])`"
+      - "`np.float64(21.0)`"
+    answer: 1
+    explain: "$1\\cdot4 + 2\\cdot5 + 3\\cdot6 = 4 + 10 + 18 = 32$, returned as a NumPy scalar. The first choice is `a * b`; the matrix is `np.outer(a, b)`."
+  - type: mcq
+    prompt: "Which is true about `np.dot` versus `torch.dot`?"
+    choices:
+      - "They behave identically"
+      - "`torch.dot` only accepts 1-D tensors; `np.dot` also does matrix and N-D products"
+      - "`np.dot` only accepts 1-D arrays; `torch.dot` also does matrices"
+      - "`np.dot` is elementwise"
+    answer: 1
+    explain: "`torch.dot` is strictly vector · vector. `np.dot` dispatches on dimensions: scalar multiply, dot product, matrix product, or N-D contraction."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      a = np.arange(6.).reshape(2, 3)
+      b = np.array([1., 0., -1.])
+      out = np.dot(a, b)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [3], values: [1, 0, -1]}
+    answer: [2]
+    explain: "Matrix `(2, 3)` · vector `(3,)` → one dot product per row → `(2,)`: `[-2., -2.]`."
+  - type: value
+    prompt: |
+      What is `out`?
+      ```python
+      a = np.arange(4.)    # [0, 1, 2, 3]
+      b = np.arange(4.)    # [0, 1, 2, 3]
+      out = np.dot(a, b)
+      ```
+    setup:
+      inputs:
+        a: {shape: [4], init: arange}
+        b: {shape: [4], init: arange}
+    index: []
+    answer: 14
+    explain: "$0\\cdot0 + 1\\cdot1 + 2\\cdot2 + 3\\cdot3 = 0 + 1 + 4 + 9 = 14$."
+  - type: code
+    prompt: "`A` has shape `(8, 3, 4)` (a batch of 8 matrices) and `B` has shape `(8, 4, 5)`. Which line gives the 8 matrix products, shape `(8, 3, 5)`?"
+    choices:
+      - "`np.dot(A, B)`"
+      - "`A @ B`"
+      - "`A * B`"
+      - "`np.inner(A, B)`"
+    answer: 1
+    explain: "`@` (`np.matmul`) batches over the leading axis. `np.dot(A, B)` keeps every non-summed axis → `(8, 3, 8, 5)`; `A * B` fails to broadcast; `np.inner` sums over the **last** axes, which don't match (4 vs 5)."

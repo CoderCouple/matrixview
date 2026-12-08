@@ -1,0 +1,112 @@
+op: ones_like
+summary: Creates an array of ones with the same shape and dtype as `x` — the values of `x` are ignored.
+intuition: |
+  `np.ones_like(x)` is a ones-filled twin of `x`: the same shape and dtype, every cell 1. Only `x`'s
+  metadata is read; its numbers don't matter.
+
+  It shows up whenever you need "a 1 for every element" that lines up with existing data — counting elements,
+  an all-keep mask, or the starting weights for a running product.
+formula: |
+  $$\text{out}[i_0, i_1, \dots] = 1, \qquad \text{out.shape} = x\text{.shape}, \quad \text{out.dtype} = x\text{.dtype}$$
+shape_rule: |
+  **Same shape as `x`**, always: `(2, 3)` → `(2, 3)`, `(4,)` → `(4,)`.
+worked: |
+  With `x = np.arange(6).reshape(2, 3)` (int64, `[[0 1 2] [3 4 5]]`):
+
+  - The shape `(2, 3)` and dtype **int64** are copied, so `print` shows `[[1 1 1] [1 1 1]]`.
+  - **out[0, 0]** = 1, even though `x[0, 0]` is 0.
+  - `np.ones_like(x).sum()` is $6$ — the number of elements, the same as `x.size`.
+
+  With a float input such as `np.arange(4.)`, the result is float64: `[1. 1. 1. 1.]`.
+pitfalls:
+  - "It copies the **dtype**: ones like an int array are ints, so `np.ones_like(x) * 0.5` is fine but `out[0] = 0.5` stores `0`."
+  - "It is not `x / x`: that gives NaN where `x` is 0, while `ones_like` is always 1."
+  - "It returns a new array — changing it never touches `x`."
+  - "PyTorch's `torch.ones_like` matches it, and also copies the device."
+related: [zeros_like, full_like, ones]
+example:
+  note: Ones shaped like a (2, 3) array — the values of x are ignored.
+  inputs:
+    x: {shape: [2, 3], init: arange}
+presets:
+  - label: A vector
+    note: Shape (4,) in, shape (4,) out.
+    inputs:
+      x: {shape: [4], init: arange}
+  - label: Integer input keeps int64
+    note: Prints [[1 1 1] [1 1 1]] — no decimal points.
+    inputs:
+      x: {shape: [2, 3], init: randint, dtype: int64}
+  - label: Random floats
+    note: Negative, positive — every output cell is still 1.
+    inputs:
+      x: {shape: [3, 3], init: randn}
+  - label: A column (3, 1)
+    note: Every dimension is copied, size-1 ones included.
+    inputs:
+      x: {shape: [3, 1], init: arange}
+challenges:
+  - prompt: Get a ones output of shape **(1, 5)**.
+    hint: "The output always has `x`'s shape — change `x`."
+    goal: {shape: [1, 5]}
+    solution:
+      inputs:
+        x: {shape: [1, 5], init: arange}
+  - prompt: Get exactly `[1, 1, 1]` (a 1-D array).
+    hint: "Make `x` 1-D with three elements."
+    goal: {shape: [3], values: [1, 1, 1]}
+    solution:
+      inputs:
+        x: {shape: [3], init: randn}
+quiz:
+  - type: mcq
+    prompt: "`x = np.arange(4)` (int64). What does `print(np.ones_like(x))` show?"
+    choices: ["`[1. 1. 1. 1.]`", "`[1 1 1 1]`", "`[0 1 2 3]`", "`[[1 1 1 1]]`"]
+    answer: 1
+    explain: "`ones_like` copies `x`'s int64 dtype and `(4,)` shape, so the ones print without decimal points."
+  - type: mcq
+    prompt: "`x` contains some zeros. Why prefer `np.ones_like(x)` over `x / x`?"
+    choices:
+      - "`x / x` gives NaN (and a warning) where `x` is 0"
+      - "`x / x` has a different shape"
+      - "`np.ones_like` is a view of `x`"
+      - "There is no difference"
+    answer: 0
+    explain: "$0 / 0$ is NaN. `ones_like` never reads the values, so every cell is exactly 1."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.zeros((3, 1))
+      out = np.ones_like(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 1], init: zeros}
+    answer: [3, 1]
+    explain: "The output copies `x`'s shape exactly — even though `x` is all zeros, the output is all ones."
+  - type: value
+    prompt: |
+      What is `out[1, 0]`?
+      ```python
+      x = np.arange(6.).reshape(2, 3)
+      # [[0., 1., 2.],
+      #  [3., 4., 5.]]
+      out = np.ones_like(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange}
+    index: [1, 0]
+    answer: 1
+    explain: "`x[1, 0]` is 3, but `ones_like` ignores values: every cell is 1."
+  - type: code
+    prompt: "`x` is an **int64** array. You need float ones of the same shape. Which line?"
+    choices:
+      - "`np.ones_like(x)`"
+      - "`np.ones_like(x, dtype=float)`"
+      - "`np.ones(x)`"
+      - "`np.ones_like(x.shape)`"
+    answer: 1
+    explain: "`dtype=float` overrides the copied dtype. Plain `ones_like(x)` stays int64; `np.ones(x)` raises `TypeError`; `np.ones_like(x.shape)` builds ones shaped like the tuple."

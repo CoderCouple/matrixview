@@ -1,0 +1,124 @@
+op: nonzero
+summary: Finds the coordinates of the non-zero (or True) elements, returned as a tuple with one index array per axis.
+intuition: |
+  `np.nonzero` answers "**where** are the non-zero values?" rather than "what are they?". For a 2-D array it
+  returns two arrays of the same length: the **row** numbers and the **column** numbers of every hit. Read
+  them in pairs, column by column: `(rows[k], cols[k])` is the k-th non-zero cell, in row-major order.
+
+  The tuple shape is chosen so it plugs straight back into indexing: `x[np.nonzero(x)]` gives the non-zero
+  values themselves. Most often you call it on a mask: `np.nonzero(x > 8)` = the positions where `x > 8`.
+formula: |
+  For a 2-D `x`, listing the cells with $x[i, j] \ne 0$ in row-major order as $(i_0, j_0), (i_1, j_1), \dots$:
+  $$\text{rows} = [i_0, i_1, \dots], \qquad \text{cols} = [j_0, j_1, \dots]$$
+  For an N-D input you get N arrays, one per axis.
+shape_rule: |
+  A **tuple of `x.ndim` arrays**, each of shape `(count,)`, where `count` is the number of non-zero elements.
+
+  `x (2, 3)` with 3 non-zeros → `(array of 3 rows, array of 3 cols)`. A 1-D input still gives a tuple — of
+  one array: `(array([...]),)`.
+worked: |
+  With `x = [[0, 3, 0], [5, 0, 7]]`:
+
+  - Row 0: column 1 is non-zero → `(0, 1)`
+  - Row 1: columns 0 and 2 are non-zero → `(1, 0)`, `(1, 2)`
+
+  So `np.nonzero(x)` is `(array([0, 1, 1]), array([1, 0, 2]))`: the rows `[0, 1, 1]` (output o0) and the
+  columns `[1, 0, 2]` (output o1). And `x[np.nonzero(x)]` is `[3., 5., 7.]`.
+pitfalls:
+  - "The result is a **tuple**, even for 1-D input: `np.nonzero(np.array([0, 3, 0, 5, 7]))` is `(array([1, 3, 4]),)` — use `[0]` to get the array."
+  - "Reading the result as a list of (row, col) pairs is wrong: the first array is **all the rows**, the second **all the columns**. For pairs use `np.argwhere` (= `np.transpose(np.nonzero(x))`)."
+  - "`torch.nonzero(x)` returns the **argwhere-style** `(count, ndim)` tensor; only `torch.nonzero(x, as_tuple=True)` matches NumPy's tuple."
+  - "Calling `np.nonzero` on a 0-d array (a scalar) raises `ValueError` in NumPy 2; wrap it with `np.atleast_1d` first."
+related: [argwhere, extract, where, argmax]
+example:
+  note: The 3 non-zero cells of a (2, 3) array come back as two index arrays — rows (o0) and columns (o1).
+  inputs:
+    x: {shape: [2, 3], values: [[0, 3, 0], [5, 0, 7]]}
+presets:
+  - label: A 1-D array
+    note: "One axis, so the tuple holds a single index array: [1, 3, 4]."
+    inputs:
+      x: {shape: [5], values: [0, 3, 0, 5, 7]}
+  - label: A diagonal mask
+    note: "True on the diagonal: rows and columns are both [0, 1, 2]."
+    inputs:
+      x: {shape: [3, 3], dtype: bool, values: [[true, false, false], [false, true, false], [false, false, true]]}
+  - label: Random 0/1 matrix
+    note: "Count the 1s — that is the length of both index arrays."
+    inputs:
+      x: {shape: [3, 4], init: randint, low: 0, high: 2}
+  - label: 3-D input
+    note: "Three axes, three index arrays (o0, o1, o2)."
+    inputs:
+      x: {shape: [2, 2, 2], values: [[[0, 1], [0, 0]], [[0, 0], [2, 0]]]}
+challenges:
+  - prompt: "Make the **row** indices (output o0) exactly `[0, 1, 2]` using a `(3, 3)` input."
+    hint: "One non-zero per row."
+    goal: {output: o0, values: [0, 1, 2]}
+    solution:
+      inputs:
+        x: {shape: [3, 3], values: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}
+  - prompt: "With a `(2, 3)` input, make the **column** indices (output o1) `[2, 2]` — the last column only."
+    hint: "Non-zero only in column 2, in both rows."
+    goal: {output: o1, values: [2, 2]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], values: [[0, 0, 4], [0, 0, 9]]}
+quiz:
+  - type: mcq
+    prompt: "`x` has shape `(3, 4)` and 5 non-zero elements. What does `np.nonzero(x)` return?"
+    choices:
+      - "An array of shape `(5, 2)`"
+      - "A tuple of 2 arrays, each of shape `(5,)`"
+      - "A tuple of 5 `(row, col)` pairs"
+      - "A boolean array of shape `(3, 4)`"
+    answer: 1
+    explain: "One index array per axis (2 axes), each listing the 5 hits. The `(5, 2)` array is what `np.argwhere` returns."
+  - type: mcq
+    prompt: "`a = np.array([0, 3, 0, 5, 7])`. What is `np.nonzero(a)`?"
+    choices:
+      - "`array([1, 3, 4])`"
+      - "`(array([1, 3, 4]),)`"
+      - "`array([3, 5, 7])`"
+      - "`[(1,), (3,), (4,)]`"
+    answer: 1
+    explain: "Even for 1-D input, `nonzero` returns a **tuple** (of one array). `np.nonzero(a)[0]` gives the bare `array([1, 3, 4])`; the values `[3, 5, 7]` come from `a[np.nonzero(a)]`."
+  - type: shape
+    prompt: |
+      What is the shape of the **row** index array (`rows`)?
+      ```python
+      x = np.array([[0, 3, 0],
+                    [5, 0, 7]])
+      rows, cols = np.nonzero(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[0, 3, 0], [5, 0, 7]]}
+    output: o0
+    answer: [3]
+    explain: "There are 3 non-zero elements, so each index array has length 3."
+  - type: value
+    prompt: |
+      What is `cols[1]`?
+      ```python
+      x = np.array([[0, 3, 0],
+                    [5, 0, 7]])
+      rows, cols = np.nonzero(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[0, 3, 0], [5, 0, 7]]}
+    output: o1
+    index: [1]
+    answer: 0
+    explain: "In row-major order the hits are `(0, 1)`, `(1, 0)`, `(1, 2)`. The second hit is `(1, 0)`, so `cols[1] = 0`."
+  - type: code
+    prompt: "You want the non-zero **values** of a 2-D array `x`. Which line gives them?"
+    choices:
+      - "`np.nonzero(x)`"
+      - "`x[np.nonzero(x)]`"
+      - "`x[np.nonzero(x)[0]]`"
+      - "`np.argwhere(x)`"
+    answer: 1
+    explain: "The tuple from `nonzero` indexes `x` directly (rows and columns together). `np.nonzero(x)[0]` is only the row numbers, so `x[...]` would return whole rows; `argwhere` gives coordinates, not values."

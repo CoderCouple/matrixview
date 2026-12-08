@@ -1,0 +1,136 @@
+op: all
+summary: True where every element along an axis is True (or non-zero) — a logical AND that removes the axis.
+intuition: |
+  `np.all` is a reduction with **AND**: along the chosen axis it asks "is everything True?". A single False is
+  enough to make the answer False. With `axis=1` each **row** gets one verdict, with `axis=0` each **column**,
+  and with `axis=None` (the default) the whole array gets one `np.True_` or `np.False_`.
+
+  It pairs with comparisons: `np.all(x >= 0, axis=1)` reads "is every entry in this row non-negative?", and
+  `np.all(a == b)` is the standard way to check two arrays are equal element by element.
+formula: |
+  For `axis=1`:
+  $$\text{out}[i] = \bigwedge_{j} x[i, j] = x[i, 0] \land x[i, 1] \land \dots$$
+  Equivalently, `out[i]` is True exactly when no element of row $i$ is zero/False.
+shape_rule: |
+  Remove the reduced axis: `(3, 4)` with `axis=1` → `(3,)`; with `axis=0` → `(4,)`. dtype `bool`.
+
+  With `axis=None` the result is a NumPy bool scalar of shape `()`.
+worked: |
+  With the boolean matrix and `axis=1`:
+
+  - `x = [[False, False, True, False], [False, False, False, False], [True, True, True, True]]`
+
+  Row 0: has a `False` → **False**
+
+  Row 1: all `False` → **False**
+
+  Row 2: all `True` → **True**
+
+  So `np.all(x, axis=1)` is `[False False  True]`. Per column (`axis=0`) every column contains a False, so it is
+  `[False False False False]`, and `np.all(x)` is `np.False_`.
+pitfalls:
+  - "`if a == b:` on arrays raises `ValueError: The truth value of an array ... is ambiguous`. Write `if np.all(a == b):` (or `np.array_equal(a, b)`)."
+  - "`np.all` of an **empty** array is `True` (vacuous truth) — nothing is False."
+  - "Non-boolean inputs: only 0 counts as False; `nan` counts as True."
+  - "For floats, `np.all(a == b)` is fragile after arithmetic — compare with `np.allclose(a, b)`."
+  - "With no `axis`, NumPy reduces the **whole** array to a single `np.True_`/`np.False_`."
+related: [any, where, greater]
+example:
+  note: Each row of a (3, 4) boolean matrix ANDed into one True/False.
+  inputs:
+    x: {shape: [3, 4], dtype: bool, values: [[false, false, true, false], [false, false, false, false], [true, true, true, true]]}
+  params: {axis: 1}
+presets:
+  - label: Per column (axis=0)
+    note: A column is True only if every row has True there — none do here.
+    inputs:
+      x: {shape: [3, 4], dtype: bool, values: [[false, false, true, false], [false, false, false, false], [true, true, true, true]]}
+    params: {axis: 0}
+  - label: Numbers, not bools
+    note: "arange: the 0 in row 0 makes that row False; rows 1 and 2 are all non-zero."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {axis: 1}
+  - label: All ones (axis=None)
+    note: Every element is non-zero → one np.True_.
+    inputs:
+      x: {shape: [3, 4], init: ones}
+    params: {axis: null}
+  - label: Random mask
+    note: A random (3, 4) boolean mask — an all-True row is rare.
+    inputs:
+      x: {shape: [3, 4], init: bool}
+    params: {axis: 1}
+challenges:
+  - prompt: "Make the output `[True, False, True]` from a `(3, 4)` boolean input."
+    hint: "Rows 0 and 2 must be all True; row 1 needs at least one False."
+    goal: {shape: [3], values: [true, false, true]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], dtype: bool, values: [[true, true, true, true], [true, false, true, true], [true, true, true, true]]}
+      params: {axis: 1}
+  - prompt: "Get `[False, True, True, True]` from the `(3, 4)` `arange` input."
+    hint: "Only column 0 contains the 0 — check down the columns."
+    goal: {shape: [4], values: [false, true, true, true]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {axis: 0}
+quiz:
+  - type: mcq
+    prompt: "What is `np.all(np.array([], dtype=bool))`?"
+    choices:
+      - "`np.False_`"
+      - "`np.True_`"
+      - "It raises `ValueError`"
+      - "`nan`"
+    answer: 1
+    explain: "An empty array has no False element, so \"all are True\" is vacuously true. (`np.any` of an empty array is False.)"
+  - type: mcq
+    prompt: "`a` and `b` are `(3, 4)` int arrays. Which condition safely checks they are identical?"
+    choices:
+      - "`if a == b:`"
+      - "`if np.all(a == b):`"
+      - "`if np.any(a == b):`"
+      - "`if all(a == b):`"
+    answer: 1
+    explain: "`a == b` is a `(3, 4)` boolean array; `np.all` reduces it to one bool. `if a == b:` and built-in `all` on 2-D raise the ambiguous-truth-value error; `np.any` only needs one match."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.random.rand(2, 3, 4) < 0.5
+      out = np.all(x, axis=0)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: bool}
+      params: {axis: 0}
+    answer: [3, 4]
+    explain: "Axis 0 (size 2) is ANDed away, leaving `(3, 4)`."
+  - type: value
+    prompt: |
+      What is `out[2]`? Answer 1 for True, 0 for False.
+      ```python
+      x = np.array([[False, False, True, False],
+                    [False, False, False, False],
+                    [True,  True,  True,  True]])
+      out = np.all(x, axis=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], dtype: bool, values: [[false, false, true, false], [false, false, false, false], [true, true, true, true]]}
+      params: {axis: 1}
+    index: [2]
+    answer: 1
+    explain: "Row 2 is all True, so its AND is True (1). Rows 0 and 1 each contain a False."
+  - type: code
+    prompt: "`x` has shape `(50, 3)`. Which line keeps only the rows whose values are **all positive**?"
+    choices:
+      - "`x[np.all(x > 0, axis=0)]`"
+      - "`x[np.any(x > 0, axis=1)]`"
+      - "`x[np.all(x > 0, axis=1)]`"
+      - "`x[np.all(x > 0)]`"
+    answer: 2
+    explain: "`np.all(x > 0, axis=1)` gives one bool per row (shape `(50,)`), which works as a row mask. `axis=0` gives one per column, `np.any` keeps rows with at least one positive, and no axis gives a single bool."

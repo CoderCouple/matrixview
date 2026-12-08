@@ -1,0 +1,113 @@
+op: exp
+summary: Computes $e^x$ for every element — the exponential, which turns sums into products and is always positive.
+intuition: |
+  `np.exp(x)` raises Euler's number $e \approx 2.71828$ to the power of each element. Negative inputs give values
+  between 0 and 1, zero gives exactly 1, and positive inputs grow **very fast**: every +1 in the input multiplies
+  the output by about 2.718.
+
+  It is the inverse of `np.log`, and it is everywhere in ML: softmax, sigmoid, probabilities from log-probabilities.
+  Because the output is always $> 0$, `exp` is a handy way to turn any number into a positive one.
+formula: |
+  $$\text{out}[i, j] = e^{x[i, j]}$$
+
+  Useful identities: $e^{a+b} = e^a \cdot e^b$, $e^0 = 1$, $\log(e^x) = x$.
+shape_rule: |
+  Elementwise: the output has **the same shape as `x`**. `(2, 3)` → `(2, 3)`.
+
+  Integer inputs come back as `float64`.
+worked: |
+  With `x = np.array([[0., 1., 2.], [-1., -2., -3.]])`:
+
+  **out[0, 1]** = $e^1 \approx 2.7183$
+
+  **out[0, 2]** = $e^2 \approx 7.3891$
+
+  **out[1, 0]** = $e^{-1} \approx 0.3679$ — a negative input gives a value between 0 and 1.
+
+  The full result is about `[[1, 2.7183, 7.3891], [0.3679, 0.1353, 0.0498]]`.
+pitfalls:
+  - "`exp` overflows to `inf` quickly: in `float64` `np.exp(709.)` is about `8.2e307` but `np.exp(710.)` is `inf` (with a `RuntimeWarning`). In `float32` (PyTorch's default) it overflows already near 88.7."
+  - "For softmax, subtract the max first: `np.exp(x - x.max())` gives the same ratios without overflow."
+  - "For tiny `x`, `np.expm1(x)` computes $e^x - 1$ accurately where `np.exp(x) - 1` loses digits."
+  - "`np.exp(np.log(5.0))` is `4.999999999999999`, not exactly 5 — compare floats with `np.isclose`."
+related: [log, power, sqrt, sum]
+example:
+  note: e^x for each element — negatives land between 0 and 1, positives grow fast.
+  inputs:
+    x: {shape: [2, 3], values: [[0, 1, 2], [-1, -2, -3]]}
+presets:
+  - label: A range from −3 to 3
+    note: Every +1 step multiplies the output by e ≈ 2.718.
+    inputs:
+      x: {shape: [7], values: [-3, -2, -1, 0, 1, 2, 3]}
+  - label: Big inputs overflow
+    note: In float64, exp(709) is finite but exp(710) is inf.
+    inputs:
+      x: {shape: [3], values: [100, 709, 710]}
+  - label: Integers in, floats out
+    note: An int64 input gives a float64 output.
+    inputs:
+      x: {shape: [2, 3], init: arange, dtype: int64}
+challenges:
+  - prompt: Make every output element exactly **1** for an input of shape (2, 2).
+    hint: "What power of e equals 1?"
+    goal: {shape: [2, 2], values: [1, 1, 1, 1]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], init: zeros}
+  - prompt: Produce an output of shape **(3, 4)** where every value is below 1.
+    hint: "Negative inputs give values between 0 and 1."
+    goal: {shape: [3, 4]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], values: [[-1, -2, -3, -4], [-5, -6, -7, -8], [-9, -10, -11, -12]]}
+quiz:
+  - type: mcq
+    prompt: "Which statement about `np.exp` is true?"
+    choices:
+      - "Its output can be negative for negative inputs"
+      - "Its output is always greater than 0"
+      - "`np.exp(0)` is 0"
+      - "It is the inverse of `np.sqrt`"
+    answer: 1
+    explain: "$e^x > 0$ for every real $x$: negative inputs give values in $(0, 1)$, and $e^0 = 1$. Its inverse is `np.log`."
+  - type: mcq
+    prompt: "What is `np.exp(np.array([710.]))` (float64)?"
+    choices: ["About `2.2e308`", "`array([inf])` with a `RuntimeWarning`", "An `OverflowError`", "`array([nan])`"]
+    answer: 1
+    explain: "The largest float64 is about $1.8 \\times 10^{308}$ and $e^{710}$ is bigger, so NumPy returns `inf` and warns. (Python's `math.exp(710)` raises `OverflowError`; NumPy doesn't.)"
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.zeros((4, 1, 3))
+      out = np.exp(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [4, 1, 3], init: zeros}
+    answer: [4, 1, 3]
+    explain: "`exp` is elementwise, so the shape — including the size-1 axis — is unchanged."
+  - type: value
+    prompt: |
+      What is `out[0, 2]` (to 3 decimals)?
+      ```python
+      x = np.array([[0., 1., 2.], [-1., -2., -3.]])
+      out = np.exp(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[0, 1, 2], [-1, -2, -3]]}
+    index: [0, 2]
+    answer: 7.389
+    explain: "$e^2 \\approx 2.71828^2 \\approx 7.389$."
+  - type: code
+    prompt: "`x` holds scores as large as 1000. Which line computes softmax probabilities without overflowing?"
+    choices:
+      - "`np.exp(x) / np.exp(x).sum()`"
+      - "`e = np.exp(x - x.max()); e / e.sum()`"
+      - "`np.exp(x / x.sum())`"
+      - "`np.log(x) / np.log(x).sum()`"
+    answer: 1
+    explain: "Subtracting the max keeps every exponent ≤ 0, so `exp` stays in $(0, 1]$; the shift cancels in the ratio. The first line hits `inf / inf = nan` for scores near 1000."

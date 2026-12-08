@@ -1,0 +1,142 @@
+op: take
+summary: Picks whole slices of an array along one axis by their positions — the function form of fancy indexing like `x[[2, 0]]`.
+intuition: |
+  `np.take(x, indices, axis=0)` reads `indices` as a **list of row numbers** and copies those rows out, in that
+  order. Repeats are fine (take row 2 twice) and so is any order (rows `[2, 0]` reverses part of the array).
+  With `axis=1` the same list picks **columns** instead.
+
+  It is exactly fancy indexing with an integer array: `np.take(x, idx, axis=0)` is `x[idx]` and
+  `np.take(x, idx, axis=1)` is `x[:, idx]`. The function form is handy when the axis is a variable.
+formula: |
+  For `axis=0`:
+  $$\text{out}[i, j] = x\big[\text{indices}[i],\ j\big]$$
+  For `axis=1`: $\text{out}[i, j] = x\big[i,\ \text{indices}[j]\big]$.
+shape_rule: |
+  The size of `axis` is **replaced by the length of `indices`**; every other axis is unchanged.
+
+  `x (3, 4)`, `indices (2,)`, `axis=0` → `(2, 4)`. With `axis=1` → `(3, 2)`. If `indices` is itself 2-D, its
+  whole shape is spliced in: `x (3, 4)`, `indices (2, 2)`, `axis=0` → `(2, 2, 4)`.
+worked: |
+  With `x = np.arange(12.).reshape(3, 4)` = `[[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]`
+  and `indices = [2, 0]`, `axis=0`:
+
+  **out[0]** = row `indices[0]` = row 2 = `[8, 9, 10, 11]`
+
+  **out[1]** = row `indices[1]` = row 0 = `[0, 1, 2, 3]`
+
+  With `axis=1` and `indices = [3, 1]` you get columns 3 and 1 instead: `[[3, 1], [7, 5], [11, 9]]`.
+pitfalls:
+  - "`np.take` **without** `axis` flattens `x` first: `np.take(x, [5, 0, 11])` gives `[5., 0., 11.]` from the flat order, not rows."
+  - "The output is a **copy**, never a view — and so is `x[idx]`. Writing to it doesn't change `x` (unlike a basic slice `x[0:2]`)."
+  - "The torch twin is `torch.index_select(x, dim, index)`, which needs a 1-D int64 index tensor; `np.take` happily accepts lists and N-D index arrays."
+  - "Out-of-range indices raise `IndexError` by default; `mode='wrap'` or `mode='clip'` change that."
+related: [take_along_axis, extract, argsort, sort]
+example:
+  note: Take rows 2 and 0 of a (3, 4) array along axis 0 — whole rows are copied in the order listed.
+  inputs:
+    x: {shape: [3, 4], init: arange}
+    indices: {shape: [2], dtype: int64, values: [2, 0]}
+  params: {axis: 0}
+presets:
+  - label: Pick columns (axis=1)
+    note: "indices [3, 1] keeps columns 3 and 1, like x[:, [3, 1]]."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      indices: {shape: [2], dtype: int64, values: [3, 1]}
+    params: {axis: 1}
+  - label: Repeat a row
+    note: "indices [2, 0, 2] — row 2 appears twice; the output can be bigger than x."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      indices: {shape: [3], dtype: int64, values: [2, 0, 2]}
+    params: {axis: 0}
+  - label: Reverse the rows
+    note: "indices [2, 1, 0] flips the array upside down (same as np.flip(x, axis=0))."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      indices: {shape: [3], dtype: int64, values: [2, 1, 0]}
+    params: {axis: 0}
+  - label: 2-D indices
+    note: "indices of shape (2, 2) along axis 0 gives a (2, 2, 4) block of rows."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      indices: {shape: [2, 2], dtype: int64, values: [[0, 1], [2, 0]]}
+    params: {axis: 0}
+challenges:
+  - prompt: "From `x = arange(12).reshape(3, 4)`, take the **first and last columns**: output `[[0, 3], [4, 7], [8, 11]]`."
+    hint: "Two indices along axis 1."
+    goal: {shape: [3, 2], values: [0, 3, 4, 7, 8, 11]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        indices: {shape: [2], dtype: int64, values: [0, 3]}
+      params: {axis: 1}
+  - prompt: "Make a **(4, 4)** output from the default `(3, 4)` x."
+    hint: "Indices can repeat, so you can take more rows than x has."
+    goal: {shape: [4, 4]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        indices: {shape: [4], dtype: int64, values: [0, 1, 2, 0]}
+      params: {axis: 0}
+quiz:
+  - type: mcq
+    prompt: "Which expression is the same as `np.take(x, idx, axis=1)` for a 2-D `x` and a 1-D int array `idx`?"
+    choices:
+      - "`x[idx]`"
+      - "`x[:, idx]`"
+      - "`x[idx, idx]`"
+      - "`x.ravel()[idx]`"
+    answer: 1
+    explain: "`axis=1` selects columns, i.e. `x[:, idx]`. `x[idx]` is `axis=0`, and `x.ravel()[idx]` is what `np.take` does with **no** axis."
+  - type: mcq
+    prompt: "`x = np.arange(12.).reshape(3, 4)`. What does `np.take(x, [5, 0])` (no `axis`) return?"
+    choices:
+      - "An error: index 5 is out of range for 3 rows"
+      - "`array([5., 0.])` — positions in the flattened array"
+      - "Rows 5 and 0"
+      - "`array([[5.], [0.]])`"
+    answer: 1
+    explain: "Without `axis`, `np.take` works on `x.ravel()`, so 5 and 0 are flat positions: the values `5.` and `0.`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(12.).reshape(3, 4)
+      out = np.take(x, [3, 1], axis=1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        indices: {shape: [2], dtype: int64, values: [3, 1]}
+      params: {axis: 1}
+    answer: [3, 2]
+    explain: "Axis 1 (size 4) is replaced by the 2 indices; the 3 rows stay → `(3, 2)`."
+  - type: value
+    prompt: |
+      What is `out[0, 2]`?
+      ```python
+      x = np.arange(12.).reshape(3, 4)
+      # [[0, 1,  2,  3],
+      #  [4, 5,  6,  7],
+      #  [8, 9, 10, 11]]
+      out = np.take(x, [2, 0], axis=0)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        indices: {shape: [2], dtype: int64, values: [2, 0]}
+      params: {axis: 0}
+    index: [0, 2]
+    answer: 10
+    explain: "`out[0]` is row `indices[0] = 2` of x, `[8, 9, 10, 11]`; its element 2 is `10`."
+  - type: code
+    prompt: "You want rows 2 and 0 of `x` as a new array, and later write to it **without changing `x`**. Which line is correct?"
+    choices:
+      - "`rows = x[2:0]`"
+      - "`rows = np.take(x, [2, 0], axis=0)`"
+      - "`rows = np.take(x, [2, 0])`"
+      - "`rows = x[[2, 0], :0]`"
+    answer: 1
+    explain: "`np.take` with `axis=0` (like `x[[2, 0]]`) copies those rows, so writes don't touch `x`. `x[2:0]` is an empty slice, `np.take(x, [2, 0])` without axis picks flat elements, and `:0` keeps no columns."

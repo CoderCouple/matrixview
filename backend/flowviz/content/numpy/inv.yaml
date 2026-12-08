@@ -1,0 +1,126 @@
+op: inv
+summary: Computes the inverse of a square matrix — the matrix `inv(x)` that undoes `x`, so `x @ inv(x)` is the identity.
+intuition: |
+  A matrix is a transformation: it stretches, rotates and shears vectors. Its inverse is the transformation
+  that **puts everything back**. Apply `x`, then `inv(x)`, and every vector returns to where it started —
+  which is why `x @ inv(x)` (and `inv(x) @ x`) is the identity matrix `I`.
+
+  Not every matrix can be undone. If `x` squashes space flat (two rows that are multiples of each other, a
+  determinant of 0), information is lost and there's no inverse: the matrix is **singular** and
+  `np.linalg.inv` raises `LinAlgError`.
+formula: |
+  $$x \, x^{-1} = x^{-1} x = I$$
+
+  For a 2 × 2 matrix there's a closed form:
+  $$\begin{bmatrix} a & b \\ c & d \end{bmatrix}^{-1} = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}$$
+  where $ad - bc$ is the determinant (it must not be 0).
+shape_rule: |
+  **Same shape as the input**, which must be square: `(n, n)` → `(n, n)`.
+
+  Stacks of matrices are inverted one by one: `(B, n, n)` → `(B, n, n)`. The result is always floating
+  point (an int input gives `float64`).
+worked: |
+  With `x = [[4, 7], [2, 6]]`:
+
+  - Determinant: $ad - bc = 4\cdot6 - 7\cdot2 = 24 - 14 = 10$
+  - Swap $a$ and $d$, negate $b$ and $c$: `[[6, -7], [-2, 4]]`
+  - Divide by 10: `inv(x) = [[0.6, -0.7], [-0.2, 0.4]]`
+
+  Check one cell of `x @ inv(x)`: row 0 · column 0 = $4\cdot0.6 + 7\cdot(-0.2) = 2.4 - 1.4 = 1$. ✓
+pitfalls:
+  - "`x @ np.linalg.inv(x)` is only **approximately** `I` in floating point (for `[[4, 7], [2, 6]]` the off-diagonals come out as ±1.1e-16 and `[0, 0]` as 1 + 2.2e-16). Compare with `np.allclose`, not `==`."
+  - "To solve `x @ v = b`, use `np.linalg.solve(x, b)` instead of `np.linalg.inv(x) @ b` — it's faster and more accurate."
+  - "`inv` lives in `np.linalg`, not the top-level namespace: `np.inv` doesn't exist. Also `1 / x` is the **elementwise** reciprocal, not the inverse."
+  - "Singular matrices (determinant 0, e.g. `[[1, 2], [2, 4]]`) raise `LinAlgError: Singular matrix`; nearly singular ones give huge, unreliable values."
+related: [det, matmul, eye, transpose, trace]
+example:
+  note: "Invert [[4, 7], [2, 6]] (det = 10): swap the diagonal, negate the rest, divide by 10."
+  inputs:
+    x: {shape: [2, 2], values: [[4, 7], [2, 6]]}
+presets:
+  - label: Diagonal matrix
+    note: "A diagonal matrix inverts entry by entry: 2 → 0.5, 4 → 0.25."
+    inputs:
+      x: {shape: [2, 2], values: [[2, 0], [0, 4]]}
+  - label: "[[1, 2], [3, 4]]"
+    note: "det = 1·4 − 2·3 = −2, so the inverse is [[-2, 1], [1.5, -0.5]]."
+    inputs:
+      x: {shape: [2, 2], values: [[1, 2], [3, 4]]}
+  - label: A swap is its own inverse
+    note: "[[0, 1], [1, 0]] swaps two coordinates; swapping again undoes it."
+    inputs:
+      x: {shape: [2, 2], values: [[0, 1], [1, 0]]}
+  - label: 3 × 3 shear
+    note: "Adding 2 × row 1 to row 0 is undone by subtracting it: the 2 becomes -2."
+    inputs:
+      x: {shape: [3, 3], values: [[1, 2, 0], [0, 1, 0], [0, 0, 1]]}
+challenges:
+  - prompt: "Choose a `(2, 2)` matrix whose inverse is exactly `[[0.5, 0], [0, 0.25]]`."
+    hint: "For a diagonal matrix, each diagonal entry is inverted on its own."
+    goal: {shape: [2, 2], values: [0.5, 0, 0, 0.25]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], values: [[2, 0], [0, 4]]}
+  - prompt: "Find a `(2, 2)` matrix with integer entries whose inverse is `[[1, -1], [-1, 2]]`."
+    hint: "The inverse of the inverse is the original matrix — or try a matrix with determinant 1."
+    goal: {shape: [2, 2], values: [1, -1, -1, 2]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], values: [[2, 1], [1, 1]]}
+quiz:
+  - type: mcq
+    prompt: "For `x = np.array([[4., 7.], [2., 6.]])`, what does `np.allclose(x @ np.linalg.inv(x), np.eye(2))` return, and why not use `==`?"
+    choices:
+      - "`True`; `==` may fail because tiny rounding errors (~1e-16) remain"
+      - "`False`; the inverse is only approximate"
+      - "`True`; and `==` would also give all `True`"
+      - "An error: `inv` needs integer input"
+    answer: 0
+    explain: "The product is `I` up to floating-point error (here three of the four cells are off by about 1e-16), so `==` reports `False` for them. `np.allclose` tolerates that."
+  - type: mcq
+    prompt: "Which matrix makes `np.linalg.inv` raise `LinAlgError`?"
+    choices:
+      - "`[[4, 7], [2, 6]]`"
+      - "`[[1, 2], [2, 4]]`"
+      - "`[[0, 1], [1, 0]]`"
+      - "`[[1, 0], [0, -1]]`"
+    answer: 1
+    explain: "Row 1 of `[[1, 2], [2, 4]]` is twice row 0, so its determinant is $1\\cdot4 - 2\\cdot2 = 0$: singular, no inverse."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.array([[1., 2., 0.],
+                    [0., 1., 0.],
+                    [0., 0., 1.]])
+      out = np.linalg.inv(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 3], values: [[1, 2, 0], [0, 1, 0], [0, 0, 1]]}
+    answer: [3, 3]
+    explain: "The inverse of an `(n, n)` matrix is `(n, n)`."
+  - type: value
+    prompt: |
+      What is `out[0, 1]`?
+      ```python
+      x = np.array([[4., 7.],
+                    [2., 6.]])
+      out = np.linalg.inv(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 2], values: [[4, 7], [2, 6]]}
+    index: [0, 1]
+    answer: -0.7
+    explain: "det = $4\\cdot6 - 7\\cdot2 = 10$. The inverse is $\\frac{1}{10}$`[[6, -7], [-2, 4]]`, so `out[0, 1] = -7 / 10 = -0.7`."
+  - type: code
+    prompt: "You need `v` with `A @ v == b` for a square, invertible `A`. Which line is the recommended way?"
+    choices:
+      - "`v = b / A`"
+      - "`v = np.linalg.solve(A, b)`"
+      - "`v = np.inv(A) @ b`"
+      - "`v = A ** -1 @ b`"
+    answer: 1
+    explain: "`np.linalg.solve` solves the system directly — faster and more accurate than forming the inverse. `b / A` and `A ** -1` are elementwise, and `np.inv` doesn't exist (it's `np.linalg.inv`)."

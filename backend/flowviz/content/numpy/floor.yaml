@@ -1,0 +1,110 @@
+op: floor
+summary: Rounds every element **down** to the nearest integer (towards −∞) — so −1.5 becomes −2, not −1.
+intuition: |
+  `np.floor(x)` gives the largest whole number that is $\le x$. For positive numbers that just chops off the
+  fraction (2.7 → 2), but for negative numbers it moves **away** from zero (−2.7 → −3), because −3 is the integer
+  below −2.7 on the number line.
+
+  Its siblings: `np.ceil` rounds up, `np.trunc` (and `astype(int)`) chops towards zero, `np.round` goes to the
+  nearest. The result of `floor` on a float array is still a **float** array (`2.0`, not `2`).
+formula: |
+  $$\text{out}[i, j] = \lfloor x[i, j] \rfloor = \max\{\, n \in \mathbb{Z} : n \le x[i, j] \,\}$$
+shape_rule: |
+  Elementwise: the output has **the same shape as `x`**. `(2, 4)` → `(2, 4)`.
+
+  A `float64` input gives a `float64` output.
+worked: |
+  With `x = np.array([[-1.5, -0.5, 0.5, 1.5], [-2.7, 2.7, -0.2, 3.0]])`:
+
+  **out[0, 0]** = $\lfloor -1.5 \rfloor = -2$ — down means more negative.
+
+  **out[0, 3]** = $\lfloor 1.5 \rfloor = 1$
+
+  **out[1, 2]** = $\lfloor -0.2 \rfloor = -1$
+
+  **out[1, 3]** = $\lfloor 3.0 \rfloor = 3$ — whole numbers are unchanged.
+
+  The full result is `[[-2, -1, 0, 1], [-3, 2, -1, 3]]` (as floats).
+pitfalls:
+  - "Floor is not truncation: `np.floor(-2.7)` is `-3.0`, but `np.trunc(-2.7)` and `np.array([-2.7]).astype(int)` give −2."
+  - "The result keeps the float dtype — `np.floor(2.7)` is `2.0`. Use `.astype(int)` afterwards to index with it."
+  - "`//` is floor division: `x // y` equals `np.floor(x / y)`, so `-7 // 2` is `-4`."
+  - "Floating error can bite: `0.29 * 100` is `28.999999999999996`, so `np.floor(0.29 * 100)` is `28.0`, not 29."
+related: [round, mod, divide, clip]
+example:
+  note: Round each value down — negatives move away from zero (−1.5 → −2).
+  inputs:
+    x: {shape: [2, 4], values: [[-1.5, -0.5, 0.5, 1.5], [-2.7, 2.7, -0.2, 3.0]]}
+presets:
+  - label: Positive fractions
+    note: For positives floor just drops the fraction.
+    inputs:
+      x: {shape: [5], values: [0.1, 0.9, 1.5, 2.999, 7.0]}
+  - label: Negative fractions
+    note: For negatives floor goes down to the next more-negative integer.
+    inputs:
+      x: {shape: [5], values: [-0.1, -0.9, -1.5, -2.999, -7.0]}
+  - label: Bucket numbers
+    note: Each value maps to the whole-number bucket it falls in.
+    inputs:
+      x: {shape: [2, 3], values: [[0.0, 0.3, 0.74], [1.1, 1.9, 2.25]]}
+challenges:
+  - prompt: Produce `[-1, -1, 0, 0]` from four values that are **not** whole numbers.
+    hint: "Anything in (−1, 0) floors to −1; anything in (0, 1) floors to 0."
+    goal: {values: [-1, -1, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [4], values: [-0.9, -0.1, 0.1, 0.9]}
+  - prompt: Produce an output of shape **(2, 2)** where every value is `-3`.
+    hint: "Pick values between −3 and −2."
+    goal: {shape: [2, 2], values: [-3, -3, -3, -3]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], values: [[-2.5, -2.1], [-2.9, -3.0]]}
+quiz:
+  - type: mcq
+    prompt: "What are `np.floor(-2.7)` and `np.trunc(-2.7)`?"
+    choices: ["`-3.0` and `-3.0`", "`-2.0` and `-3.0`", "`-3.0` and `-2.0`", "`-2.0` and `-2.0`"]
+    answer: 2
+    explain: "`floor` goes down the number line (to −3); `trunc` chops the fraction towards zero (to −2)."
+  - type: mcq
+    prompt: "What does `np.floor(np.array([2.7]))` return?"
+    choices: ["`array([2])` (int64)", "`array([2.])` (float64)", "`array([3.])`", "`2`"]
+    answer: 1
+    explain: "Floor keeps the float dtype. Convert with `.astype(int)` if you need integers (e.g. for indexing)."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(10.).reshape(2, 5)
+      out = np.floor(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 5], init: arange}
+    answer: [2, 5]
+    explain: "`floor` is elementwise — the shape is unchanged."
+  - type: value
+    prompt: |
+      What is `out[1, 0]`?
+      ```python
+      x = np.array([[-1.5, -0.5, 0.5, 1.5],
+                    [-2.7, 2.7, -0.2, 3.0]])
+      out = np.floor(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], values: [[-1.5, -0.5, 0.5, 1.5], [-2.7, 2.7, -0.2, 3.0]]}
+    index: [1, 0]
+    answer: -3
+    explain: "$\\lfloor -2.7 \\rfloor = -3$: the largest integer that is not greater than −2.7."
+  - type: code
+    prompt: "`x` holds positions in metres (floats ≥ 0). Which line gives the integer index of the 0.5 m bucket each one falls in?"
+    choices:
+      - "`np.floor(x / 0.5)`"
+      - "`np.floor(x / 0.5).astype(int)`"
+      - "`np.round(x / 0.5).astype(int)`"
+      - "`np.floor(x) / 0.5`"
+    answer: 1
+    explain: "Scale by the bucket width, floor, then convert to `int` so it can be used as an index. Without `.astype(int)` you get floats; `np.round` would put 0.3 into bucket 1."

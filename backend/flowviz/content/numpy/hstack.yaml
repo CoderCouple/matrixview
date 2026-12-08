@@ -1,0 +1,131 @@
+op: hstack
+summary: Stacks arrays **horizontally** — the columns of `b` go to the right of `a` — and joins 1-D arrays end to end.
+intuition: |
+  `np.hstack([a, b])` is "put `b` next to `a`". For 2-D inputs it is `np.concatenate([a, b], axis=1)`: the
+  column counts add up, the row counts must match.
+
+  For **1-D** arrays there are no columns, so `hstack` just joins them end to end along axis 0:
+  `[0, 1, 2]` and `[1, 1]` → `[0, 1, 2, 1, 1]`. It does **not** turn vectors into columns — that's
+  `np.column_stack` (or `np.stack(..., axis=1)`).
+formula: |
+  For 2-D inputs with $C_a$ columns in `a`:
+  $$\text{out}[i, j] = \begin{cases} a[i, j] & j < C_a \\ b[i, j - C_a] & j \ge C_a \end{cases}$$
+  For 1-D inputs: $\text{out} = \text{concatenate}([a, b],\ \text{axis}=0)$.
+shape_rule: |
+  2-D: `(2, 3)` + `(2, 2)` → `(2, 5)`; row counts must match.
+
+  1-D: lengths add: `(3,)` + `(2,)` → `(5,)`. Mixing a 1-D and a 2-D input fails (different number of dims).
+worked: |
+  With `a = np.arange(6.).reshape(2, 3)` = `[[0, 1, 2], [3, 4, 5]]` and `b = np.ones((2, 2))`:
+
+  - `np.hstack([a, b])` = `[[0, 1, 2, 1, 1], [3, 4, 5, 1, 1]]`, shape `(2, 5)`
+  - **out[1, 3]** = `b[1, 3 − 3]` = `b[1, 0]` = 1, **out[1, 2]** = `a[1, 2]` = 5
+
+  With vectors `a = [0, 1, 2]` and `b = [1, 1]`: `np.hstack([a, b])` = `[0, 1, 2, 1, 1]`, shape `(5,)`.
+pitfalls:
+  - "On 1-D arrays `hstack` joins end to end (`(3,) + (3,)` → `(6,)`), it does **not** make a `(3, 2)` matrix of columns — use `np.column_stack` or `np.stack([a, b], axis=1)`."
+  - "`hstack` = `concatenate(axis=1)` only for arrays with ≥ 2 dims; for 1-D it's `axis=0`."
+  - "Row counts must match: `(2, 3)` and `(3, 3)` can't be hstacked (use `vstack`)."
+related: [vstack, concatenate, stack, split]
+example:
+  note: The columns of b go to the right of a — (2, 3) and (2, 2) become (2, 5).
+  inputs:
+    a: {shape: [2, 3], init: arange}
+    b: {shape: [2, 2], init: ones}
+  params: {}
+presets:
+  - label: Two 1-D arrays join end to end
+    note: "(3,) + (2,) → (5,): no columns are created."
+    inputs:
+      a: {shape: [3], init: arange}
+      b: {shape: [2], init: ones}
+    params: {}
+  - label: Append one column
+    note: "(2, 3) + (2, 1) → (2, 4)."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [2, 1], init: ones}
+    params: {}
+  - label: Same shapes side by side
+    note: "(2, 3) + (2, 3) → (2, 6)."
+    inputs:
+      a: {shape: [2, 3], init: arange}
+      b: {shape: [2, 3], init: ones}
+    params: {}
+challenges:
+  - prompt: Add a column of ones to the right of a `(3, 2)` matrix — shape **(3, 3)**.
+    hint: "The second input is a (3, 1) column."
+    goal: {shape: [3, 3], values: [0, 1, 1, 2, 3, 1, 4, 5, 1]}
+    solution:
+      inputs:
+        a: {shape: [3, 2], init: arange}
+        b: {shape: [3, 1], init: ones}
+      params: {}
+  - prompt: "Join two 1-D inputs into the vector `0, 1, 2, 3, 1, 1`."
+    hint: "hstack on vectors just appends."
+    goal: {shape: [6], values: [0, 1, 2, 3, 1, 1]}
+    solution:
+      inputs:
+        a: {shape: [4], init: arange}
+        b: {shape: [2], init: ones}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "`a = np.array([1, 2, 3])` and `b = np.array([4, 5, 6])`. What is `np.hstack([a, b]).shape`?"
+    choices:
+      - "`(3, 2)`"
+      - "`(2, 3)`"
+      - "`(6,)`"
+      - "`(1, 6)`"
+    answer: 2
+    explain: "1-D arrays are joined end to end. For a `(3, 2)` matrix of columns use `np.column_stack([a, b])`."
+  - type: mcq
+    prompt: "For two 2-D arrays, `np.hstack([a, b])` is the same as…"
+    choices:
+      - "`np.concatenate([a, b], axis=0)`"
+      - "`np.concatenate([a, b], axis=1)`"
+      - "`np.stack([a, b], axis=1)`"
+      - "`np.vstack([a, b]).T`"
+    answer: 1
+    explain: "Horizontal = along the columns, axis 1. `np.stack` would add a new axis."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      a = np.arange(6.).reshape(2, 3)
+      b = np.ones((2, 1))
+      out = np.hstack([a, b])
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [2, 1], init: ones}
+      params: {}
+    answer: [2, 4]
+    explain: "Columns add: 3 + 1 = 4; rows stay 2."
+  - type: value
+    prompt: |
+      What is `out[1, 4]`?
+      ```python
+      a = np.arange(6.).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
+      b = np.array([[10., 20.], [30., 40.]])
+      out = np.hstack([a, b])
+      ```
+    setup:
+      inputs:
+        a: {shape: [2, 3], init: arange}
+        b: {shape: [2, 2], values: [[10, 20], [30, 40]]}
+      params: {}
+    index: [1, 4]
+    answer: 40
+    explain: "Row 1 is `[3, 4, 5, 30, 40]`; column 4 is `b[1, 4 − 3] = b[1, 1] = 40`."
+  - type: code
+    prompt: "`x` and `y` are 1-D arrays of length 100. You want a `(100, 2)` array of `(x, y)` pairs. Which line?"
+    choices:
+      - "`np.hstack([x, y])`"
+      - "`np.vstack([x, y])`"
+      - "`np.stack([x, y], axis=1)`"
+      - "`np.concatenate([x, y])`"
+    answer: 2
+    explain: "A new last axis pairs element i of x with element i of y. `hstack`/`concatenate` give `(200,)`, `vstack` gives `(2, 100)`."

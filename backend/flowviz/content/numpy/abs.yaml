@@ -1,0 +1,109 @@
+op: abs
+summary: Replaces every element with its absolute value — its distance from zero, with the sign dropped.
+intuition: |
+  `np.abs(x)` (also spelled `np.absolute`) keeps positive numbers and zero as they are and flips negative numbers
+  to positive. Think of it as **distance from 0**: both −3 and 3 are 3 steps away.
+
+  It shows up whenever only the size of something matters: errors (`np.abs(pred - target)`), tolerances
+  (`np.abs(a - b) < 1e-6`) and the L1 norm (`np.abs(x).sum()`).
+formula: |
+  $$\text{out}[i, j] = |x[i, j]| = \begin{cases} x[i, j] & x[i, j] \ge 0 \\ -x[i, j] & x[i, j] < 0 \end{cases}$$
+
+  For complex numbers it is the magnitude: $|a + bi| = \sqrt{a^2 + b^2}$.
+shape_rule: |
+  Elementwise: the output has **the same shape as `x`**. `(2, 4)` → `(2, 4)`.
+
+  The dtype is kept for integer and float inputs (`int64` stays `int64`).
+worked: |
+  With `x = np.array([[-3., -1.5, 0., 2.], [4., -0.5, -2., 1.]])`:
+
+  **out[0, 0]** = $|-3| = 3$
+
+  **out[1, 1]** = $|-0.5| = 0.5$
+
+  **out[0, 3]** = $|2| = 2$ — positives are unchanged.
+
+  The full result is `[[3, 1.5, 0, 2], [4, 0.5, 2, 1]]`.
+pitfalls:
+  - "The most negative integer can't be flipped: `np.abs(np.array([-128], dtype=np.int8))` is still `[-128]` (it overflows silently)."
+  - "For complex arrays `np.abs` returns the **magnitude** as floats: `np.abs(3 + 4j)` is `5.0`."
+  - "Python's built-in `abs(x)` works on arrays too (it calls `np.abs`), but `math.fabs` does not."
+  - "`np.abs(x).sum()` is the L1 norm; `np.abs(x.sum())` is the size of the total — different things."
+related: [sign, square, sqrt, clip, maximum]
+example:
+  note: Every negative flips to positive; positives and zero stay put.
+  inputs:
+    x: {shape: [2, 4], values: [[-3, -1.5, 0, 2], [4, -0.5, -2, 1]]}
+presets:
+  - label: Symmetric range
+    note: −3 and 3 map to the same value — a V shape.
+    inputs:
+      x: {shape: [7], values: [-3, -2, -1, 0, 1, 2, 3]}
+  - label: Integers keep their dtype
+    note: An int64 input gives an int64 output.
+    inputs:
+      x: {shape: [2, 3], values: [[-5, 3, -2], [0, -7, 1]], dtype: int64}
+  - label: Absolute error
+    note: The sizes of some prediction errors, regardless of direction.
+    inputs:
+      x: {shape: [4], values: [0.2, -0.7, 0.05, -1.3]}
+challenges:
+  - prompt: Make the output `[1, 1, 1, 1]` while **no** input element is positive.
+    hint: "Distance from zero ignores the sign."
+    goal: {values: [1, 1, 1, 1]}
+    solution:
+      inputs:
+        x: {shape: [4], values: [-1, -1, -1, -1]}
+  - prompt: Produce `[2, 1, 0, 1, 2]` from five consecutive integers.
+    hint: "Center the range on 0."
+    goal: {values: [2, 1, 0, 1, 2]}
+    solution:
+      inputs:
+        x: {shape: [5], values: [-2, -1, 0, 1, 2]}
+quiz:
+  - type: mcq
+    prompt: "What is `np.abs(np.array([3 + 4j]))`?"
+    choices: ["`array([3.+4.j])`", "`array([7.])`", "`array([5.])`", "`array([3.-4.j])`"]
+    answer: 2
+    explain: "For complex numbers `abs` is the magnitude $\\sqrt{3^2 + 4^2} = 5$, returned as a float."
+  - type: mcq
+    prompt: "`x = np.array([-128], dtype=np.int8)`. What is `np.abs(x)`?"
+    choices: ["`array([128], dtype=int8)`", "`array([-128], dtype=int8)`", "`array([127], dtype=int8)`", "An `OverflowError`"]
+    answer: 1
+    explain: "`int8` holds −128 … 127, so +128 doesn't fit; it wraps back to −128 without any warning."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.abs(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+    answer: [2, 3, 4]
+    explain: "`abs` is elementwise — the shape is unchanged."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = np.array([[-3., -1.5, 0., 2.],
+                    [4., -0.5, -2., 1.]])
+      out = np.abs(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], values: [[-3, -1.5, 0, 2], [4, -0.5, -2, 1]]}
+    index: [1, 2]
+    answer: 2
+    explain: "$x[1, 2] = -2$ and $|-2| = 2$."
+  - type: code
+    prompt: "Which line checks, elementwise, whether `a` and `b` differ by less than `1e-6`?"
+    choices:
+      - "`a - b < 1e-6`"
+      - "`np.abs(a - b) < 1e-6`"
+      - "`np.abs(a) - np.abs(b) < 1e-6`"
+      - "`abs(a - b).sum() < 1e-6`"
+    answer: 1
+    explain: "Take the absolute difference first, then compare. `a - b < 1e-6` is True for any large negative difference; `np.abs(a) - np.abs(b)` ignores sign mismatches; the last one gives one overall answer, not an elementwise one. (`np.isclose` does this with a relative tolerance too.)"

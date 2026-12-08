@@ -1,0 +1,117 @@
+op: round
+summary: Rounds every element to a given number of decimals; exact halves go to the nearest **even** number (0.5 → 0, 1.5 → 2, 2.5 → 2).
+intuition: |
+  `np.round(x, decimals)` (also `np.around`, or `x.round()`) snaps each value to the nearest multiple of
+  $10^{-\text{decimals}}$. Most values simply go to the closer neighbour: 1.24 → 1, 1.26 → 1 with `decimals=0`.
+
+  The surprise is **ties**. A value exactly halfway, like 2.5, doesn't always go up — NumPy uses
+  **round-half-to-even** ("banker's rounding"): 0.5 → 0, 1.5 → 2, 2.5 → 2, 3.5 → 4. Rounding up on every tie
+  would bias sums upwards; alternating keeps averages honest. `decimals` can be negative to round to tens,
+  hundreds, …
+formula: |
+  $$\text{out} = \frac{\operatorname{rint}\!\left(x \cdot 10^{d}\right)}{10^{d}}$$
+  where $d$ = `decimals` and $\operatorname{rint}$ rounds to the nearest integer, ties to even.
+shape_rule: |
+  Elementwise: the output has **the same shape as `x`**. `(2, 4)` → `(2, 4)`.
+
+  The dtype is kept: a `float64` array rounds to `float64` (e.g. `2.0`, not the int `2`).
+worked: |
+  With `x = np.array([[0.5, 1.5, 2.5, 3.5], [-0.5, -1.5, 1.24, 1.26]])` and `decimals=0`:
+
+  **Ties go to even**: 0.5 → **0**, 1.5 → **2**, 2.5 → **2**, 3.5 → **4**.
+
+  **Negative ties too**: −0.5 → **−0** (prints as `-0.`), −1.5 → **−2**.
+
+  **No tie**: 1.24 → **1**, 1.26 → **1**.
+
+  The full result is `[[0, 2, 2, 4], [-0, -2, 1, 1]]`. With `decimals=-1`, `[15, 25, 35, 44]` becomes `[20, 20, 40, 40]`.
+pitfalls:
+  - "Halves go to the **even** neighbour: `np.round(2.5)` is `2.0`, not `3.0`. PyTorch's `torch.round` does the same; school rounding would give 3."
+  - "Floats aren't exact in binary, so some 'halves' aren't really halves: `np.round(2.675, 2)` is `2.68`, while Python's `round(2.675, 2)` gives `2.67`."
+  - "The result is still a float array. Use `.astype(int)` after rounding if you need integers (Python's `round(2.5)` returns the int `2`)."
+  - "`decimals` can be negative: `np.round(1234.5678, -2)` is `1200.0`."
+related: [floor, clip, sign, abs]
+example:
+  note: Round to whole numbers — exact halves go to the nearest even number.
+  inputs:
+    x: {shape: [2, 4], values: [[0.5, 1.5, 2.5, 3.5], [-0.5, -1.5, 1.24, 1.26]]}
+  params: {decimals: 0}
+presets:
+  - label: One decimal place
+    note: decimals=1 keeps tenths.
+    inputs:
+      x: {shape: [4], values: [3.14159, 2.71828, -1.06, 0.449]}
+    params: {decimals: 1}
+  - label: Round to tens (decimals = −1)
+    note: Ties again go to even — 15 → 20, 25 → 20, 35 → 40.
+    inputs:
+      x: {shape: [4], values: [15, 25, 35, 44]}
+    params: {decimals: -1}
+  - label: A grid of halves
+    note: arange(12) / 2 − 3 hits every half from −3 to 2.5.
+    inputs:
+      x: {shape: [3, 4], values: [[-3, -2.5, -2, -1.5], [-1, -0.5, 0, 0.5], [1, 1.5, 2, 2.5]]}
+    params: {decimals: 0}
+challenges:
+  - prompt: With `decimals=0`, produce `[0, 2, 2, 4]` from four values that are **all exact halves**.
+    hint: "Halves round to the even neighbour."
+    goal: {values: [0, 2, 2, 4]}
+    solution:
+      inputs:
+        x: {shape: [4], values: [0.5, 1.5, 2.5, 3.5]}
+      params: {decimals: 0}
+  - prompt: Turn `[1234.5, 5678.9]` into `[1200, 5700]`.
+    hint: "Round to hundreds — that's a negative number of decimals."
+    goal: {values: [1200, 5700]}
+    solution:
+      inputs:
+        x: {shape: [2], values: [1234.5, 5678.9]}
+      params: {decimals: -2}
+quiz:
+  - type: mcq
+    prompt: "What is `np.round(np.array([0.5, 1.5, 2.5]))`?"
+    choices: ["`[1., 2., 3.]`", "`[0., 2., 2.]`", "`[0., 1., 2.]`", "`[1., 1., 3.]`"]
+    answer: 1
+    explain: "Round-half-to-even: each exact half goes to the even neighbour — 0, 2, 2."
+  - type: mcq
+    prompt: "What does `np.round(np.array([2.7]))` return?"
+    choices: ["`array([3])` (int64)", "`array([3.])` (float64)", "`3`", "`array([2.])`"]
+    answer: 1
+    explain: "Rounding keeps the dtype, so a float array stays `float64`. Add `.astype(int)` for integers."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(12.).reshape(4, 3)
+      out = np.round(x, 2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [4, 3], init: arange}
+      params: {decimals: 2}
+    answer: [4, 3]
+    explain: "`round` is elementwise — only the values change."
+  - type: value
+    prompt: |
+      What is `out[0, 2]`?
+      ```python
+      x = np.array([[15., 25., 35., 44.]])
+      out = np.round(x, -1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [1, 4], values: [[15, 25, 35, 44]]}
+      params: {decimals: -1}
+    index: [0, 2]
+    answer: 40
+    explain: "`decimals=-1` rounds to tens. 35 is exactly between 30 and 40; half-to-even picks the even tens digit, giving 40."
+  - type: code
+    prompt: "You want ordinary 'round half up' for non-negative `x` (so 2.5 → 3). Which line does it?"
+    choices:
+      - "`np.round(x)`"
+      - "`np.floor(x + 0.5)`"
+      - "`np.floor(x)`"
+      - "`x.astype(int)`"
+    answer: 1
+    explain: "Adding 0.5 and flooring sends every exact half upward. `np.round` uses half-to-even (2.5 → 2); `np.floor` and `astype(int)` just drop the fraction."

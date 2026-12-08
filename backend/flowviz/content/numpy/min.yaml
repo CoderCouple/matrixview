@@ -1,0 +1,123 @@
+op: min
+summary: Returns the smallest value along an axis (or of the whole array) — the values only, not their positions.
+intuition: |
+  `np.min` is the mirror image of `np.max`: along the chosen axis it keeps **the smallest value**. With `axis=1` on a
+  matrix each row shrinks to its minimum; with `axis=0` each column does.
+
+  It returns **values only** — `np.argmin` gives the positions (PyTorch's `torch.min(x, dim)` returns both as a pair).
+  With `axis=None`, the default, the whole array is scanned into one NumPy scalar such as `np.int64(1)`.
+formula: |
+  For `axis=1`:
+  $$\text{out}[i] = \min_{j}\, x[i, j]$$
+  For `axis=None`: $\text{out} = \min_{i,j} x[i, j]$.
+shape_rule: |
+  Remove the reduced axis: `(2, 4)` with `axis=1` → `(2,)`; with `axis=0` → `(4,)`.
+
+  With `keepdims=True` the axis stays as size 1: `(2, 4)` → `(2, 1)`. With `axis=None` the result has shape `()`.
+worked: |
+  With `x = np.array([[5, 2, 9, 4], [7, 3, 6, 1]])` and `axis=1`:
+
+  Row 0: $\min(5, 2, 9, 4) = 2$
+
+  Row 1: $\min(7, 3, 6, 1) = 1$
+
+  So `np.min(x, axis=1)` is `[2 1]`. Per column (`axis=0`) it is `[5 2 6 1]`, and `np.min(x)` is `np.int64(1)`.
+pitfalls:
+  - "`np.min` returns **values only**; `torch.min(x, dim=1)` returns `(values, indices)`. Use `np.argmin` for positions."
+  - "`np.min(x, y)` does not compare two arrays — the second positional argument is `axis`. Use `np.minimum(x, y)` for the elementwise smaller."
+  - "A `nan` anywhere in a slice makes that slice's min `nan`; `np.nanmin` skips NaNs."
+  - "An empty array has no minimum: `np.min(np.array([]))` raises `ValueError` unless you pass `initial=`."
+related: [argmin, max, minimum, sort]
+example:
+  note: Smallest value in each row of a (2, 4) array — values only.
+  inputs:
+    x: {shape: [2, 4], dtype: int64, values: [[5, 2, 9, 4], [7, 3, 6, 1]]}
+  params: {axis: 1, keepdims: false}
+presets:
+  - label: Column minima (axis=0)
+    note: Each column keeps its smaller entry.
+    inputs:
+      x: {shape: [2, 4], dtype: int64, values: [[5, 2, 9, 4], [7, 3, 6, 1]]}
+    params: {axis: 0, keepdims: false}
+  - label: Overall min (axis=None)
+    note: One NumPy scalar, np.int64(1).
+    inputs:
+      x: {shape: [2, 4], dtype: int64, values: [[5, 2, 9, 4], [7, 3, 6, 1]]}
+    params: {axis: null, keepdims: false}
+  - label: Row minima, keepdims=True
+    note: Shape (3, 1) — broadcasts back so x - min shifts each row to start at 0.
+    inputs:
+      x: {shape: [3, 4], init: randint}
+    params: {axis: 1, keepdims: true}
+challenges:
+  - prompt: "From the `(3, 4)` `arange` input, get `[0, 4, 8]`."
+    hint: "Each row's first element is its smallest."
+    goal: {shape: [3], values: [0, 4, 8]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {axis: 1, keepdims: false}
+  - prompt: "Reduce the `(3, 4)` `arange` input to a single value `0` of shape `()`."
+    hint: "Scan the whole array."
+    goal: {shape: [], values: [0]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {axis: null, keepdims: false}
+quiz:
+  - type: mcq
+    prompt: "In PyTorch, `vals, idx = torch.min(x, dim=1)`. What is the NumPy equivalent?"
+    choices:
+      - "`vals, idx = np.min(x, axis=1)`"
+      - "`vals, idx = np.min(x, axis=1), np.argmin(x, axis=1)`"
+      - "`vals, idx = np.minimum(x, axis=1)`"
+      - "`vals, idx = np.min(x, dim=1)`"
+    answer: 1
+    explain: "`np.min` returns values only, so the indices need a separate `np.argmin` call. Unpacking `np.min(x, axis=1)` would split the values array itself, not give indices."
+  - type: mcq
+    prompt: "`x` has shape `(3, 4)`. What is `np.min(x).shape`?"
+    choices:
+      - "`(3,)`"
+      - "`(4,)`"
+      - "`()` — it's a NumPy scalar"
+      - "`(1, 1)`"
+    answer: 2
+    explain: "With the default `axis=None` the whole array is reduced to a single NumPy scalar (shape `()`). `(1, 1)` would need `keepdims=True`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.min(x, axis=0)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {axis: 0, keepdims: false}
+    answer: [3, 4]
+    explain: "Axis 0 (size 2) is reduced away, leaving `(3, 4)`."
+  - type: value
+    prompt: |
+      What is `out[2]`?
+      ```python
+      x = np.array([[5, 2, 9, 4],
+                    [7, 3, 6, 1]])
+      out = np.min(x, axis=0)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], dtype: int64, values: [[5, 2, 9, 4], [7, 3, 6, 1]]}
+      params: {axis: 0, keepdims: false}
+    index: [2]
+    answer: 6
+    explain: "`axis=0` compares down each column. Column 2 is `[9, 6]`, so its min is 6."
+  - type: code
+    prompt: "You want to clip negative values of `x` to 0 (elementwise). Which line?"
+    choices:
+      - "`np.min(x, 0)`"
+      - "`np.maximum(x, 0)`"
+      - "`np.minimum(x, 0)`"
+      - "`np.max(x, 0)`"
+    answer: 1
+    explain: "Replacing negatives by 0 means taking the elementwise **larger** of `x` and 0: `np.maximum(x, 0)` (a ReLU). `np.min(x, 0)` and `np.max(x, 0)` reduce along axis 0; `np.minimum(x, 0)` keeps only the negative part."

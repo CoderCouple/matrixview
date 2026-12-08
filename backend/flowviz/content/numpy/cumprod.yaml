@@ -1,0 +1,124 @@
+op: cumprod
+summary: Running product along an axis — each output is the product of everything up to and including that position.
+intuition: |
+  `np.cumprod` is `np.cumsum` with multiplication: it walks along the axis keeping a **running product**. Position
+  `j` holds `x[0] * x[1] * … * x[j]`, so the first output equals the first input and the last output equals
+  `np.prod` of the slice.
+
+  Nothing collapses — the output has the same shape as the input. Typical uses: compound growth (multiply daily
+  growth factors) and factorial tables (`np.cumprod(np.arange(1, n + 1))`).
+formula: |
+  For `axis=1`:
+  $$\text{out}[i, j] = \prod_{k=0}^{j} x[i, k]$$
+  For `axis=0`: $\text{out}[i, j] = \prod_{k=0}^{i} x[k, j]$.
+shape_rule: |
+  Same shape as the input: `(2, 4)` → `(2, 4)` for any `axis`.
+
+  Only with `axis=None` (if you omit it) is the array flattened first: `(2, 4)` → `(8,)`.
+worked: |
+  With `x = np.array([[1, 2, 3, 4], [2, 2, 2, 2]])` and `axis=1`:
+
+  Row 0: $1,\; 1{\times}2 = 2,\; 2{\times}3 = 6,\; 6{\times}4 = 24$
+
+  Row 1: $2,\; 4,\; 8,\; 16$ — powers of two
+
+  So `np.cumprod(x, axis=1)` is `[[1 2 6 24] [2 4 8 16]]`. The last column `[24, 16]` equals `np.prod(x, axis=1)`.
+pitfalls:
+  - "With no `axis`, `np.cumprod` **flattens** the array first; `torch.cumprod` requires `dim`."
+  - "Once a 0 appears, every later entry in that slice is 0."
+  - "Running products explode quickly and int64 overflows silently (`np.cumprod(np.arange(1, 26))` goes wrong after $20!$); use floats or logs (`np.exp(np.cumsum(np.log(x)))`)."
+  - "The output keeps the input's shape; the last slice along `axis` equals `np.prod(x, axis)`."
+related: [cumsum, prod, power]
+example:
+  note: Running product along each row — factorials in row 0, powers of 2 in row 1.
+  inputs:
+    x: {shape: [2, 4], dtype: int64, values: [[1, 2, 3, 4], [2, 2, 2, 2]]}
+  params: {axis: 1}
+presets:
+  - label: Down the columns (axis=0)
+    note: Each column multiplies from top to bottom.
+    inputs:
+      x: {shape: [2, 4], dtype: int64, values: [[1, 2, 3, 4], [2, 2, 2, 2]]}
+    params: {axis: 0}
+  - label: A zero sticks
+    note: arange starts with 0, so row 0 stays 0 all the way.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {axis: 1}
+  - label: Random small integers
+    note: Values in 1..3 — watch the products grow.
+    inputs:
+      x: {shape: [3, 4], init: randint, low: 1, high: 4}
+    params: {axis: 1}
+challenges:
+  - prompt: "Produce the factorials `[[1, 2, 6, 24, 120]]` with shape `(1, 5)`."
+    hint: "Running product of 1, 2, 3, 4, 5."
+    goal: {shape: [1, 5], values: [1, 2, 6, 24, 120]}
+    solution:
+      inputs:
+        x: {shape: [1, 5], values: [[1, 2, 3, 4, 5]]}
+      params: {axis: 1}
+  - prompt: "Make a `(1, 4)` output of powers of three: `[[3, 9, 27, 81]]`."
+    hint: "Every factor is the same."
+    goal: {shape: [1, 4], values: [3, 9, 27, 81]}
+    solution:
+      inputs:
+        x: {shape: [1, 4], values: [[3, 3, 3, 3]]}
+      params: {axis: 1}
+quiz:
+  - type: mcq
+    prompt: "What is `np.cumprod(np.array([2, 0, 5]))`?"
+    choices:
+      - "`[2 0 5]`"
+      - "`[2 0 0]`"
+      - "`[2 2 10]`"
+      - "`np.int64(0)`"
+    answer: 1
+    explain: "$2$, then $2 \\times 0 = 0$, then $0 \\times 5 = 0$ — once the product hits 0 it stays 0."
+  - type: mcq
+    prompt: "`growth` holds daily growth factors like `1.02`. What does `np.cumprod(growth)` give?"
+    choices:
+      - "The average growth per day"
+      - "The total growth multiplier after each day"
+      - "The day-to-day change in growth"
+      - "Only the final multiplier"
+    answer: 1
+    explain: "Each entry multiplies all factors so far — the compound multiplier up to that day. `np.prod` would give only the final one."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.ones((3, 4))
+      out = np.cumprod(x, axis=0)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: ones}
+      params: {axis: 0}
+    answer: [3, 4]
+    explain: "cumprod keeps the input's shape — it accumulates, it doesn't reduce."
+  - type: value
+    prompt: |
+      What is `out[0, 3]`?
+      ```python
+      x = np.array([[1, 2, 3, 4],
+                    [2, 2, 2, 2]])
+      out = np.cumprod(x, axis=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], dtype: int64, values: [[1, 2, 3, 4], [2, 2, 2, 2]]}
+      params: {axis: 1}
+    index: [0, 3]
+    answer: 24
+    explain: "Row 0 multiplied up to column 3: $1 \\times 2 \\times 3 \\times 4 = 24$."
+  - type: code
+    prompt: "Which line produces `[1, 2, 6, 24, 120]` (the first five factorials)?"
+    choices:
+      - "`np.cumsum(np.arange(1, 6))`"
+      - "`np.cumprod(np.arange(1, 6))`"
+      - "`np.prod(np.arange(1, 6))`"
+      - "`np.cumprod(np.arange(5))`"
+    answer: 1
+    explain: "`np.arange(1, 6)` is `[1, 2, 3, 4, 5]` and its running product gives the factorials. `np.arange(5)` starts at 0, making everything 0; `np.prod` returns only 120; `cumsum` gives `[1, 3, 6, 10, 15]`."

@@ -1,0 +1,121 @@
+op: full_like
+summary: Creates an array with the same shape and dtype as `x`, filled with `fill_value` — the values of `x` are ignored.
+intuition: |
+  `np.full_like(x, v)` is `np.full(x.shape, v)` that also **copies the dtype** of `x`. Every cell gets `v`;
+  `x`'s numbers are never read.
+
+  The dtype copy is the interesting part: if `x` is an integer array, the fill value is **converted** to an
+  integer — `2.7` becomes `2`. That is usually a surprise, so watch the dtype of `x`.
+formula: |
+  $$\text{out}[i_0, i_1, \dots] = \text{fill\_value} \text{ (cast to } x\text{.dtype)}, \qquad \text{out.shape} = x\text{.shape}$$
+shape_rule: |
+  **Same shape as `x`**: `(2, 3)` → `(2, 3)`. The fill value never affects the shape.
+worked: |
+  With a float input `x = np.arange(6.).reshape(2, 3)` and `fill_value = 7.0`:
+
+  - Shape `(2, 3)` and dtype float64 are copied → `[[7. 7. 7.] [7. 7. 7.]]`.
+
+  With an **int64** input `x = np.arange(6).reshape(2, 3)` and `fill_value = 2.7`:
+
+  - The dtype stays int64, so 2.7 is truncated to **2** → `[[2 2 2] [2 2 2]]`.
+  - **out[1, 2]** = 2, not 2.7.
+pitfalls:
+  - "An integer `x` **truncates** a fractional fill: `np.full_like(np.arange(6), 2.7)` is all `2`. Pass `dtype=float` to keep 2.7."
+  - "`x`'s values are ignored — only its shape and dtype matter."
+  - "Argument order is array first, then value: `np.full_like(x, 7.0)`."
+  - "PyTorch has `torch.full_like` with the same truncation behaviour for integer tensors."
+related: [full, zeros_like, ones_like]
+example:
+  note: A (2, 3) array of sevens shaped like x — x's values are ignored.
+  inputs:
+    x: {shape: [2, 3], init: arange}
+  params: {fill_value: 7.0}
+presets:
+  - label: Integer input truncates the fill
+    note: x is int64, so 2.7 becomes 2.
+    inputs:
+      x: {shape: [2, 3], init: arange, dtype: int64}
+    params: {fill_value: 2.7}
+  - label: Fill with −1
+    note: Shaped like a vector of four.
+    inputs:
+      x: {shape: [4], init: arange}
+    params: {fill_value: -1.0}
+  - label: Random input, constant out
+    note: Every cell is 0.5 whatever x holds.
+    inputs:
+      x: {shape: [3, 3], init: randn}
+    params: {fill_value: 0.5}
+challenges:
+  - prompt: Make a **(2, 2)** output where every cell is **3.5**.
+    hint: "Give `x` shape (2, 2) and a float dtype, then set the fill."
+    goal: {shape: [2, 2], values: [3.5, 3.5, 3.5, 3.5]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], init: arange}
+      params: {fill_value: 3.5}
+  - prompt: With fill value **9.9**, make every output cell exactly **9** (shape `(2, 3)`).
+    hint: "An integer `x` truncates the fill."
+    goal: {shape: [2, 3], values: [9, 9, 9, 9, 9, 9]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: arange, dtype: int64}
+      params: {fill_value: 9.9}
+quiz:
+  - type: mcq
+    prompt: "`x = np.arange(6)` (int64). What is `np.full_like(x, 2.7)`?"
+    choices:
+      - "`[2.7 2.7 2.7 2.7 2.7 2.7]`"
+      - "`[2 2 2 2 2 2]`"
+      - "`[3 3 3 3 3 3]`"
+      - "An error"
+    answer: 1
+    explain: "The output copies `x`'s int64 dtype, so 2.7 is cast to an integer by truncation → 2 (not rounded to 3)."
+  - type: mcq
+    prompt: "Which line is equivalent to `np.full_like(x, 5.0)` for a **float64** `x`?"
+    choices:
+      - "`np.full(x.shape, 5.0)`"
+      - "`x * 5.0`"
+      - "`x + 5.0`"
+      - "`np.full(5.0, x.shape)`"
+    answer: 0
+    explain: "Same shape, every cell 5.0, float64. `x * 5` and `x + 5` depend on `x`'s values; the last line has the arguments swapped."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(12.).reshape(3, 4)
+      out = np.full_like(x, -1.0)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {fill_value: -1.0}
+    answer: [3, 4]
+    explain: "The output copies `x`'s shape; only the contents change."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = np.arange(6).reshape(2, 3)   # int64
+      # [[0, 1, 2],
+      #  [3, 4, 5]]
+      out = np.full_like(x, 2.7)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange, dtype: int64}
+      params: {fill_value: 2.7}
+    index: [1, 2]
+    answer: 2
+    explain: "`x` is int64, so the fill 2.7 is truncated to 2. `x[1, 2] = 5` plays no part."
+  - type: code
+    prompt: "`x` is an **int64** array. You want an array shaped like `x` filled with **0.5**. Which line?"
+    choices:
+      - "`np.full_like(x, 0.5)`"
+      - "`np.full_like(x, 0.5, dtype=float)`"
+      - "`np.full_like(0.5, x)`"
+      - "`np.ones_like(x) / 2`, then cast back with `.astype(x.dtype)`"
+    answer: 1
+    explain: "`dtype=float` stops the cast to int. Plain `full_like` gives zeros (0.5 truncates to 0); swapping the arguments raises `ValueError`; casting back to int64 also gives zeros."

@@ -1,0 +1,141 @@
+op: meshgrid
+summary: Turns two 1-D coordinate vectors into two 2-D grids, X and Y, so that `(X[i, j], Y[i, j])` walks every point of the grid.
+intuition: |
+  You have the x-coordinates of the columns and the y-coordinates of the rows, and you want a value at
+  **every** (x, y) point — say to plot $f(x, y) = x^2 + y^2$. `np.meshgrid(x, y)` spells the grid out:
+
+  - **X** copies `x` into every row, so it changes as you move **across**.
+  - **Y** copies `y` into every column, so it changes as you move **down**.
+
+  The `indexing` argument decides the layout. The default `'xy'` is **Cartesian** (like an image or a plot):
+  rows follow `y`, so the output shape is `(len(y), len(x))`. `'ij'` is **matrix** indexing: the first input
+  runs down the rows, giving `(len(x), len(y))`.
+formula: |
+  `indexing='xy'` (default): $X[i, j] = x[j], \quad Y[i, j] = y[i]$
+
+  `indexing='ij'`: $X[i, j] = x[i], \quad Y[i, j] = y[j]$
+shape_rule: |
+  Both outputs have the **same** shape:
+
+  - `'xy'`: `(len(y), len(x))` — e.g. `x` of length 4, `y` of length 3 → `(3, 4)`.
+  - `'ij'`: `(len(x), len(y))` — the same inputs → `(4, 3)`.
+worked: |
+  With `x = [0., 1., 2.]` and `y = [10., 20.]`, `indexing='xy'`:
+
+  - Shape: `(len(y), len(x)) = (2, 3)` for both X and Y.
+  - **X** = `[[0. 1. 2.] [0. 1. 2.]]` — `x` repeated in each row; **X[1, 2]** = x[2] = 2.
+  - **Y** = `[[10. 10. 10.] [20. 20. 20.]]` — `y` repeated in each column; **Y[1, 2]** = y[1] = 20.
+
+  So the point at row 1, column 2 is $(2, 20)$. With `indexing='ij'` both grids would be `(3, 2)` instead.
+pitfalls:
+  - "NumPy defaults to `indexing='xy'`, so the **first** argument varies along **columns** and the shape is `(len(y), len(x))` — transposed from what many people expect. PyTorch's `torch.meshgrid` defaults to `'ij'`."
+  - "`x**2 + y**2` on the raw 1-D vectors fails (`(4,)` and `(3,)` don't broadcast); build the grids first, or use `x[np.newaxis, :]` and `y[:, np.newaxis]`."
+  - "It returns a **tuple** of arrays (a list before NumPy 2.0), so unpack it: `X, Y = np.meshgrid(x, y)`."
+  - "For big grids, `sparse=True` returns `(1, n)` and `(m, 1)` arrays that broadcast to the same result without copying."
+related: [linspace, arange, tile, broadcast_to]
+example:
+  note: "x = [0, 1, 2], y = [10, 20] with indexing='xy' — X repeats x across, Y repeats y down; both (2, 3)."
+  inputs:
+    x: {shape: [3], init: arange}
+    y: {shape: [2], init: arange, values: [10, 20]}
+  params: {indexing: xy}
+presets:
+  - label: Default 4 × 3 grid ('xy')
+    note: x has 4 values, y has 3, so both grids are (3, 4).
+    inputs:
+      x: {shape: [4], init: arange}
+      y: {shape: [3], init: arange}
+    params: {indexing: xy}
+  - label: Matrix indexing ('ij')
+    note: Same inputs, but now x runs down the rows — both grids are (4, 3).
+    inputs:
+      x: {shape: [4], init: arange}
+      y: {shape: [3], init: arange}
+    params: {indexing: ij}
+  - label: Square 3 × 3
+    note: Switch this to 'ij' and both grids come out transposed.
+    inputs:
+      x: {shape: [3], init: arange}
+      y: {shape: [3], init: arange, values: [10, 20, 30]}
+    params: {indexing: xy}
+  - label: Symmetric coordinates
+    note: A small grid centred on 0, ready for f(x, y) = x² + y².
+    inputs:
+      x: {shape: [3], init: arange, values: [-1, 0, 1]}
+      y: {shape: [3], init: arange, values: [-1, 0, 1]}
+    params: {indexing: xy}
+challenges:
+  - prompt: With `x` of length **4** and `y` of length **3**, make the X grid (output `o0`) have shape **(4, 3)**.
+    hint: "In 'xy' the rows follow y; switch the indexing so the rows follow x."
+    goal: {output: o0, shape: [4, 3]}
+    solution:
+      inputs:
+        x: {shape: [4], init: arange}
+        y: {shape: [3], init: arange}
+      params: {indexing: ij}
+  - prompt: "Make the Y grid (output `o1`) exactly `[[10, 10, 10], [20, 20, 20]]`."
+    hint: "With 'xy', Y repeats y across each row; y = [10, 20] and x needs 3 values."
+    goal: {output: o1, shape: [2, 3], values: [10, 10, 10, 20, 20, 20]}
+    solution:
+      inputs:
+        x: {shape: [3], init: arange}
+        y: {shape: [2], init: arange, values: [10, 20]}
+      params: {indexing: xy}
+quiz:
+  - type: mcq
+    prompt: "`x` has length 4 and `y` has length 3. What is the shape of `X` in `X, Y = np.meshgrid(x, y)`?"
+    choices: ["`(4, 3)`", "`(3, 4)`", "`(12,)`", "`(4, 4)`"]
+    answer: 1
+    explain: "The default `indexing='xy'` puts y along the rows: `(len(y), len(x)) = (3, 4)`. With `indexing='ij'` it would be `(4, 3)`."
+  - type: mcq
+    prompt: "How do NumPy's and PyTorch's `meshgrid` defaults differ?"
+    choices:
+      - "They don't — both default to `'xy'`"
+      - "NumPy defaults to `'xy'` (Cartesian); PyTorch to `'ij'` (matrix)"
+      - "NumPy defaults to `'ij'`; PyTorch to `'xy'`"
+      - "NumPy has no `indexing` argument"
+    answer: 1
+    explain: "`np.meshgrid` is Cartesian by default; `torch.meshgrid` uses matrix indexing (and asks you to pass `indexing` explicitly). Port code by passing `indexing` explicitly on both sides."
+  - type: shape
+    prompt: |
+      What is the shape of `X`?
+      ```python
+      x = np.arange(4.)   # length 4
+      y = np.arange(3.)   # length 3
+      X, Y = np.meshgrid(x, y, indexing='ij')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [4], init: arange}
+        y: {shape: [3], init: arange}
+      params: {indexing: ij}
+    output: o0
+    answer: [4, 3]
+    explain: "Matrix indexing gives `(len(x), len(y)) = (4, 3)`."
+  - type: value
+    prompt: |
+      What is `Y[2, 1]`?
+      ```python
+      x = np.array([0., 1., 2., 3.])
+      y = np.array([10., 20., 30.])
+      X, Y = np.meshgrid(x, y)        # indexing='xy'
+      ```
+    setup:
+      inputs:
+        x: {shape: [4], init: arange}
+        y: {shape: [3], init: arange, values: [10, 20, 30]}
+      params: {indexing: xy}
+    output: o1
+    index: [2, 1]
+    answer: 30
+    explain: "With `'xy'`, $Y[i, j] = y[i]$ — it changes down the rows. Row 2 holds $y[2] = 30$ in every column."
+  - type: code
+    prompt: "`x` has length 4 and `y` has length 3. Which code computes $Z = x^2 + y^2$ at **every** grid point?"
+    choices:
+      - "`Z = x**2 + y**2`"
+      - "`X, Y = np.meshgrid(x, y); Z = X**2 + Y**2`"
+      - "`X = np.meshgrid(x, y); Z = X**2`"
+      - "`Z = np.meshgrid(x**2, y**2)`"
+    answer: 1
+    explain: "The grids give every (x, y) pair, so `Z` has shape `(3, 4)`. `x**2 + y**2` fails: `(4,)` and `(3,)` don't broadcast. The last two never add the two coordinates together."

@@ -1,0 +1,126 @@
+op: divide
+summary: Divides one array by another element by element (`x / y`), always as true division that returns floats.
+intuition: |
+  `np.divide(x, y)` is the `/` operator: each output cell is `x`'s cell divided by `y`'s cell at the same position,
+  with the usual broadcasting. It is **true division** — even two integer arrays give a `float64` result, so
+  `7 / 2` is `3.5`, never `3`. For whole-number division use `//` (`np.floor_divide`).
+
+  A typical use is **normalising**: divide each row by its own total or maximum. A `(3, 1)` column of divisors
+  broadcasts across the columns, so every cell in a row is divided by the same number.
+formula: |
+  $$\text{out}[i, j] = \frac{x[i, j]}{y[i, j]}$$
+
+  With $y \in \mathbb{R}^{3\times1}$: $\text{out}[i, j] = x[i, j] / y[i, 0]$ — one divisor per row.
+  Division by zero gives $\pm\infty$ (or `nan` for $0/0$) with a `RuntimeWarning`, not an exception.
+shape_rule: |
+  Broadcasting rules: align from the **right**, sizes equal or 1 (or missing), output takes the larger size.
+
+  `(3, 4) / (3, 1)` → `(3, 4)`. `(3, 4) / (4,)` → `(3, 4)`. The dtype is floating point: `int64 / int64` →
+  `float64`.
+worked: |
+  With `x = np.arange(12.).reshape(3, 4)` and `y = np.array([[1.], [2.], [4.]])` (shape `(3, 1)`):
+
+  - `x = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]`
+  - Row 0 is divided by 1, row 1 by 2, row 2 by 4.
+
+  **out[1, 1]** = $5 / 2 = 2.5$
+
+  **out[2, 3]** = $11 / 4 = 2.75$
+
+  The full result is `[[0, 1, 2, 3], [2, 2.5, 3, 3.5], [2, 2.25, 2.5, 2.75]]`.
+pitfalls:
+  - "`/` is always true division: `np.array([7, -7]) / 2` is `[3.5, -3.5]` (float64). Integer division is `//`, which **floors**: `np.array([7, -7]) // 2` is `[3, -4]`."
+  - "Dividing by zero doesn't raise like Python's `1 / 0`: you get `inf` (or `nan` for `0 / 0`) plus a `RuntimeWarning`. Check with `np.isfinite`."
+  - "Normalising rows needs `keepdims`: `x / x.sum(axis=1)` fails for `(3, 4)`; use `x / x.sum(axis=1, keepdims=True)`."
+  - "NumPy's result is `float64`; PyTorch's `torch.div` on integer tensors gives `float32`."
+related: [multiply, mod, floor, sum]
+example:
+  note: Divide each row of a (3, 4) array by its own divisor from a (3, 1) column.
+  inputs:
+    x: {shape: [3, 4], init: arange}
+    y: {shape: [3, 1], values: [[1], [2], [4]]}
+presets:
+  - label: Integers in, floats out
+    note: Two int64 arrays still give a float64 result — 5 / 2 is 2.5.
+    inputs:
+      x: {shape: [2, 3], init: arange, dtype: int64}
+      y: {shape: [2, 3], values: [[2, 2, 2], [2, 2, 2]], dtype: int64}
+  - label: Divide each column (3, 4) / (4,)
+    note: "Column j is divided by y[j]."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [4], values: [1, 2, 4, 8]}
+  - label: Division by zero
+    note: "0 / 0 is nan and k / 0 is inf — no exception, just a warning."
+    inputs:
+      x: {shape: [4], init: arange}
+      y: {shape: [4], init: zeros}
+challenges:
+  - prompt: Make the output `[0, 0.5, 1, 1.5]` from `x = arange(4)`.
+    hint: "Divide every element by the same number."
+    goal: {values: [0, 0.5, 1, 1.5]}
+    solution:
+      inputs:
+        x: {shape: [4], init: arange}
+        y: {shape: [1], values: [2]}
+  - prompt: Make the output shape **(3, 4)** while `x` has shape **(3, 1)**.
+    hint: "`y` has to supply the 4 columns."
+    goal: {shape: [3, 4]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+        y: {shape: [4], values: [1, 2, 3, 4]}
+quiz:
+  - type: mcq
+    prompt: "What is `np.array([7, -7]) // 2`?"
+    choices: ["`array([3, -3])`", "`array([3, -4])`", "`array([3.5, -3.5])`", "`array([4, -4])`"]
+    answer: 1
+    explain: "`//` is floor division: it rounds **down**, so $-3.5$ becomes $-4$, not $-3$. Plain `/` would give `[3.5, -3.5]`."
+  - type: mcq
+    prompt: "What does `np.array([1.0, 0.0]) / np.array([0.0, 0.0])` give?"
+    choices:
+      - "A `ZeroDivisionError`"
+      - "`array([inf, nan])` with a `RuntimeWarning`"
+      - "`array([0., 0.])`"
+      - "`array([nan, nan])`"
+    answer: 1
+    explain: "NumPy follows IEEE floating point: $1/0 = \\infty$ and $0/0 = $ `nan`. It warns but does not raise — unlike Python's scalar `1 / 0`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.ones((2, 3, 4))
+      y = np.ones((3, 1))
+      out = x / y
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: ones}
+        y: {shape: [3, 1], init: ones}
+    answer: [2, 3, 4]
+    explain: "Right-align `(2, 3, 4)` with `( _, 3, 1)`: `4 vs 1 → 4`, `3 vs 3 → 3`, `2 vs missing → 2`."
+  - type: value
+    prompt: |
+      What is `out[1, 0]`?
+      ```python
+      x = np.arange(6).reshape(2, 3)   # int64: [[0, 1, 2], [3, 4, 5]]
+      y = np.full((2, 3), 2)           # int64: all 2s
+      out = x / y
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], init: arange, dtype: int64}
+        y: {shape: [2, 3], values: [[2, 2, 2], [2, 2, 2]], dtype: int64}
+    index: [1, 0]
+    answer: 1.5
+    explain: "`/` is true division even for integer arrays: $3 / 2 = 1.5$, and `out` has dtype `float64`."
+  - type: code
+    prompt: "`x` has shape `(3, 4)` with positive values. Which line makes every **row** sum to 1?"
+    choices:
+      - "`x / x.sum(axis=1)`"
+      - "`x / x.sum(axis=0)`"
+      - "`x / x.sum(axis=1, keepdims=True)`"
+      - "`x // x.sum(axis=1, keepdims=True)`"
+    answer: 2
+    explain: "Row totals with `keepdims=True` have shape `(3, 1)` and broadcast across the columns. Without `keepdims` the `(3,)` totals align with the 4 columns and fail; `axis=0` normalises columns; `//` floors everything to 0."

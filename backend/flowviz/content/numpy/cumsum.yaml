@@ -1,0 +1,126 @@
+op: cumsum
+summary: Running total along an axis — each output is the sum of everything up to and including that position.
+intuition: |
+  `np.cumsum` walks along the axis keeping a **running total**. Position `j` of the output holds
+  `x[0] + x[1] + … + x[j]`, so the first output equals the first input and the last output equals the full `sum`.
+
+  Unlike `np.sum`, nothing collapses: the output has **the same shape** as the input. It's the discrete version
+  of integration, and `np.diff` undoes it.
+formula: |
+  For `axis=1`:
+  $$\text{out}[i, j] = \sum_{k=0}^{j} x[i, k]$$
+  For `axis=0`: $\text{out}[i, j] = \sum_{k=0}^{i} x[k, j]$.
+shape_rule: |
+  Same shape as the input: `(2, 4)` → `(2, 4)` for any `axis`.
+
+  Only with `axis=None` (NumPy's default if you omit it) is the array **flattened** first: `(2, 4)` → `(8,)`.
+worked: |
+  With `x = np.arange(8).reshape(2, 4)` and `axis=1`:
+
+  - `x = [[0, 1, 2, 3], [4, 5, 6, 7]]`
+
+  Row 0: $0,\; 0{+}1 = 1,\; 1{+}2 = 3,\; 3{+}3 = 6$
+
+  Row 1: $4,\; 4{+}5 = 9,\; 9{+}6 = 15,\; 15{+}7 = 22$
+
+  So `np.cumsum(x, axis=1)` is `[[0 1 3 6] [4 9 15 22]]`. The last column, `[6, 22]`, is exactly `np.sum(x, axis=1)`.
+pitfalls:
+  - "`np.cumsum(x)` with no `axis` **flattens** the array: a `(2, 4)` input gives an `(8,)` running total across rows. `torch.cumsum` instead *requires* `dim`."
+  - "The output keeps the input's shape — it's not a reduction. The last slice along `axis` equals `np.sum(x, axis)`."
+  - "Running totals of small ints can overflow; running totals of floats accumulate rounding error."
+  - "`np.diff` is the inverse: `np.diff(np.cumsum(x))` gives back `x[1:]`."
+related: [sum, cumprod, diff]
+example:
+  note: Running total along each row of a (2, 4) array — same shape out.
+  inputs:
+    x: {shape: [2, 4], init: arange, dtype: int64}
+  params: {axis: 1}
+presets:
+  - label: Down the columns (axis=0)
+    note: Each column accumulates from top to bottom.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {axis: 0}
+  - label: Ones count up
+    note: The running total of ones is 1, 2, 3, 4 — position + 1.
+    inputs:
+      x: {shape: [2, 4], init: ones}
+    params: {axis: 1}
+  - label: Last axis of a 3-D array
+    note: axis=-1 runs along the innermost axis; shape stays (2, 3, 4).
+    inputs:
+      x: {shape: [2, 3, 4], init: arange}
+    params: {axis: -1}
+challenges:
+  - prompt: "Make a `(1, 5)` output `[[1, 2, 3, 4, 5]]`."
+    hint: "The running total of all-ones counts up."
+    goal: {shape: [1, 5], values: [1, 2, 3, 4, 5]}
+    solution:
+      inputs:
+        x: {shape: [1, 5], init: ones}
+      params: {axis: 1}
+  - prompt: "From the `(3, 4)` `arange` input, produce a last row of `[12, 15, 18, 21]`."
+    hint: "Those are the column totals — accumulate down the rows."
+    goal: {shape: [3, 4], values: [0, 1, 2, 3, 4, 6, 8, 10, 12, 15, 18, 21]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {axis: 0}
+quiz:
+  - type: mcq
+    prompt: "`x` has shape `(2, 4)`. What is the shape of `np.cumsum(x)` (no `axis`)?"
+    choices:
+      - "`(2, 4)`"
+      - "`(8,)` — it flattens first"
+      - "`()`"
+      - "`(4,)`"
+    answer: 1
+    explain: "With `axis=None` NumPy flattens the array and returns one running total over all 8 elements. Pass `axis=` to keep the 2-D shape."
+  - type: mcq
+    prompt: "How does the last element along `axis` of `np.cumsum(x, axis=1)` relate to `np.sum`?"
+    choices:
+      - "It equals `np.sum(x, axis=1)`"
+      - "It equals `np.sum(x, axis=0)`"
+      - "It equals `np.sum(x)`"
+      - "It is always the largest element of `x`"
+    answer: 0
+    explain: "The running total ends at the full total of the row, so `np.cumsum(x, axis=1)[:, -1] == np.sum(x, axis=1)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.cumsum(x, axis=1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {axis: 1}
+    answer: [2, 3, 4]
+    explain: "cumsum never removes an axis — the output has the input's shape."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = np.arange(8).reshape(2, 4)
+      # [[0, 1, 2, 3],
+      #  [4, 5, 6, 7]]
+      out = np.cumsum(x, axis=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 4], init: arange, dtype: int64}
+      params: {axis: 1}
+    index: [1, 2]
+    answer: 15
+    explain: "Row 1 accumulated up to column 2: $4 + 5 + 6 = 15$."
+  - type: code
+    prompt: "`daily` has shape `(7,)` with sales per day. Which line gives the total sales **so far** on each day?"
+    choices:
+      - "`np.sum(daily)`"
+      - "`np.cumsum(daily)`"
+      - "`np.diff(daily)`"
+      - "`np.cumprod(daily)`"
+    answer: 1
+    explain: "`np.cumsum` keeps a running total, one value per day. `np.sum` gives only the weekly total, `np.diff` day-to-day changes, `np.cumprod` running products."

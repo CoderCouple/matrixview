@@ -1,0 +1,134 @@
+op: any
+summary: True where at least one element along an axis is True (or non-zero) — a logical OR that removes the axis.
+intuition: |
+  `np.any` is a reduction with **OR** instead of `+`: along the chosen axis it asks "is there at least one True?".
+  With `axis=1` on a boolean matrix each **row** becomes a single True/False; with `axis=0` each **column** does;
+  with `axis=None` (the default) the whole array collapses to one `np.True_` or `np.False_`.
+
+  It's the natural partner of a comparison: `np.any(x > 5, axis=1)` reads "does each row contain something
+  bigger than 5?". Non-boolean inputs work too — any non-zero value counts as True.
+formula: |
+  For `axis=1`:
+  $$\text{out}[i] = \bigvee_{j} x[i, j] = x[i, 0] \lor x[i, 1] \lor \dots$$
+  Equivalently, `out[i]` is True exactly when `np.sum(x[i] != 0) > 0`.
+shape_rule: |
+  Remove the reduced axis: `(3, 4)` with `axis=1` → `(3,)`; with `axis=0` → `(4,)`. dtype `bool`.
+
+  With `axis=None` the result is a NumPy bool scalar of shape `()`.
+worked: |
+  With the boolean matrix and `axis=1`:
+
+  - `x = [[False, False, True, False], [False, False, False, False], [True, True, True, True]]`
+
+  Row 0: one `True` (column 2) → **True**
+
+  Row 1: all `False` → **False**
+
+  Row 2: all `True` → **True**
+
+  So `np.any(x, axis=1)` is `[ True False  True]`. Over everything, `np.any(x)` is `np.True_`.
+pitfalls:
+  - "Python's built-in `any(x)` on a 2-D array iterates over **rows** and raises `ValueError: The truth value of an array ... is ambiguous`. Use `np.any(x)` or `x.any()`."
+  - "Non-boolean inputs: any non-zero counts as True — and so does `nan`."
+  - "`np.any` of an empty array is `False` (no element is True)."
+  - "Like other NumPy reductions the default is `axis=None`, which reduces the **whole** array to a single `np.True_`/`np.False_`."
+related: [all, where, nonzero, greater]
+example:
+  note: Each row of a (3, 4) boolean matrix ORed into one True/False.
+  inputs:
+    x: {shape: [3, 4], dtype: bool, values: [[false, false, true, false], [false, false, false, false], [true, true, true, true]]}
+  params: {axis: 1}
+presets:
+  - label: Per column (axis=0)
+    note: A column is True if any row has True there.
+    inputs:
+      x: {shape: [3, 4], dtype: bool, values: [[false, false, true, false], [false, false, false, false], [true, true, true, true]]}
+    params: {axis: 0}
+  - label: Whole array (axis=None)
+    note: One np.True_ — at least one element somewhere is True.
+    inputs:
+      x: {shape: [3, 4], dtype: bool, values: [[false, false, true, false], [false, false, false, false], [true, true, true, true]]}
+    params: {axis: null}
+  - label: Numbers, not bools
+    note: "arange: only the 0 counts as False, so every row is True."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+    params: {axis: 1}
+  - label: Random mask
+    note: A random (3, 4) boolean mask.
+    inputs:
+      x: {shape: [3, 4], init: bool}
+    params: {axis: 1}
+challenges:
+  - prompt: "Make the output `[False, True, False]` from a `(3, 4)` boolean input."
+    hint: "Only row 1 may contain a True."
+    goal: {shape: [3], values: [false, true, false]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], dtype: bool, values: [[false, false, false, false], [false, true, false, false], [false, false, false, false]]}
+      params: {axis: 1}
+  - prompt: "Reduce a `(3, 4)` input to a single `False` (shape `()`)."
+    hint: "Every element must be False (or zero), and no axis."
+    goal: {shape: [], values: [false]}
+    solution:
+      inputs:
+        x: {shape: [3, 4], init: zeros}
+      params: {axis: null}
+quiz:
+  - type: mcq
+    prompt: "`x` is a `(3, 4)` boolean array. What does Python's built-in `any(x)` do?"
+    choices:
+      - "Same as `np.any(x)`"
+      - "Same as `np.any(x, axis=1)`"
+      - "Raises `ValueError` — the truth value of a row array is ambiguous"
+      - "Returns True if the array is non-empty"
+    answer: 2
+    explain: "Built-in `any` iterates over rows and asks `bool(row)` for a 4-element array, which NumPy refuses. Use `np.any(x)` or `x.any()`."
+  - type: mcq
+    prompt: "`x = np.array([0., 0., np.nan])`. What is `np.any(x)`?"
+    choices:
+      - "`np.False_`"
+      - "`np.True_` — `nan` is non-zero"
+      - "`nan`"
+      - "It raises a `TypeError`"
+    answer: 1
+    explain: "For non-bool inputs `np.any` tests `!= 0`, and `nan != 0` is True."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.random.rand(2, 3, 4) < 0.5
+      out = np.any(x, axis=2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: bool}
+      params: {axis: 2}
+    answer: [2, 3]
+    explain: "Axis 2 (size 4) is ORed away, leaving `(2, 3)`."
+  - type: value
+    prompt: |
+      What is `out[1]`? Answer 1 for True, 0 for False.
+      ```python
+      x = np.array([[False, False, True, False],
+                    [False, False, False, False],
+                    [True,  True,  True,  True]])
+      out = np.any(x, axis=0)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], dtype: bool, values: [[false, false, true, false], [false, false, false, false], [true, true, true, true]]}
+      params: {axis: 0}
+    index: [1]
+    answer: 1
+    explain: "`axis=0` ORs down each column. Column 1 is `[False, False, True]` — the last row has a True, so the answer is True (1)."
+  - type: code
+    prompt: "`scores` has shape `(100, 5)`. Which line flags the rows that contain **at least one** negative score?"
+    choices:
+      - "`np.any(scores < 0)`"
+      - "`np.any(scores < 0, axis=1)`"
+      - "`np.all(scores < 0, axis=1)`"
+      - "`np.any(scores < 0, axis=0)`"
+    answer: 1
+    explain: "Compare first, then OR along axis 1 to get one flag per row, shape `(100,)`. No axis gives a single answer for the whole array, `axis=0` one flag per column, and `np.all` needs **every** score negative."

@@ -1,0 +1,122 @@
+op: det
+summary: Computes the determinant of a square matrix — one number saying how much the matrix scales area (or volume), and whether it can be inverted.
+intuition: |
+  Apply a 2 × 2 matrix to the unit square and it becomes a parallelogram. The determinant is that
+  parallelogram's **area** (with a sign): `det = 6` means areas grow 6×, `det = 0.5` means they halve, and a
+  **negative** determinant means the shape was also flipped over, like a mirror image.
+
+  The special value is **0**: the matrix squashes the square flat onto a line (or a point), so information is
+  lost and the matrix has **no inverse**. That's the everyday use of `np.linalg.det` — a quick "is this
+  matrix singular?" check (though for real code, compare against a tolerance, not exact 0).
+formula: |
+  For 2 × 2:
+  $$\det\begin{bmatrix} a & b \\ c & d \end{bmatrix} = ad - bc$$
+  For a triangular or diagonal matrix it's the product of the diagonal. In general,
+  $\det(AB) = \det(A)\det(B)$ and $\det(kA) = k^n \det(A)$ for an $n \times n$ matrix.
+shape_rule: |
+  A square `(n, n)` matrix → a single NumPy scalar, shape `()`.
+
+  A stack `(B, n, n)` → one determinant per matrix, shape `(B,)`. Non-square input raises `LinAlgError`.
+worked: |
+  With `x = [[4, 7], [2, 6]]`:
+
+  $$\det(x) = ad - bc = 4\cdot6 - 7\cdot2 = 24 - 14 = 10$$
+
+  NumPy computes it by LU factorisation, so it prints `np.float64(10.000000000000002)` — the exact answer
+  plus a little floating-point noise. A diagonal matrix like `[[2, 0], [0, 3]]` gives $2 \cdot 3 = 6$.
+pitfalls:
+  - "`np.linalg.det` works in floating point: `det([[4, 7], [2, 6]])` is `10.000000000000002`, not `10`. Round or use `np.isclose` before comparing."
+  - "Testing singularity with `det(x) == 0` is fragile — near-singular matrices give tiny non-zero values. Prefer `np.linalg.matrix_rank` or `np.linalg.cond`."
+  - "Scaling a matrix scales the determinant by $k^n$, not $k$: `det(2 * x)` for a 2 × 2 `x` is `4 * det(x)`."
+  - "It lives in `np.linalg` (`np.det` doesn't exist). The torch equivalent is `torch.linalg.det`; both accept stacks `(..., n, n)`."
+related: [inv, trace, matmul, eye]
+example:
+  note: "det of [[4, 7], [2, 6]] is 4·6 − 7·2 = 10 — the unit square's area grows 10×."
+  inputs:
+    x: {shape: [2, 2], values: [[4, 7], [2, 6]]}
+presets:
+  - label: Diagonal matrix
+    note: "Stretch x by 2 and y by 3: the area grows 2 · 3 = 6×."
+    inputs:
+      x: {shape: [2, 2], values: [[2, 0], [0, 3]]}
+  - label: Singular matrix
+    note: "Row 1 is twice row 0 — the square collapses to a line, det = 0."
+    inputs:
+      x: {shape: [2, 2], values: [[1, 2], [2, 4]]}
+  - label: A swap flips orientation
+    note: "[[0, 1], [1, 0]] mirrors the plane: same area, negative sign → -1."
+    inputs:
+      x: {shape: [2, 2], values: [[0, 1], [1, 0]]}
+  - label: 3 × 3 triangular
+    note: "Upper triangular: det is the product of the diagonal, 1 · 1 · 1 = 1."
+    inputs:
+      x: {shape: [3, 3], values: [[1, 2, 3], [0, 1, 4], [0, 0, 1]]}
+challenges:
+  - prompt: "Choose a `(2, 2)` matrix with **no zeros** whose determinant is exactly **0**."
+    hint: "Make one row a multiple of the other."
+    goal: {shape: [], values: [0]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], values: [[1, 2], [2, 4]]}
+  - prompt: "Choose a `(3, 3)` diagonal matrix whose determinant is **24**."
+    hint: "The determinant of a diagonal matrix is the product of its diagonal."
+    goal: {shape: [], values: [24]}
+    solution:
+      inputs:
+        x: {shape: [3, 3], values: [[2, 0, 0], [0, 3, 0], [0, 0, 4]]}
+quiz:
+  - type: mcq
+    prompt: "What does `np.linalg.det(x) == 0` tell you about a square matrix `x` (ignoring rounding)?"
+    choices:
+      - "`x` is the zero matrix"
+      - "`x` is singular — it has no inverse"
+      - "`x` is symmetric"
+      - "`x` is the identity"
+    answer: 1
+    explain: "A zero determinant means the matrix squashes space into fewer dimensions, so it can't be undone: `np.linalg.inv` would raise `LinAlgError`."
+  - type: mcq
+    prompt: "`x` is 3 × 3 with `det(x) = 5`. What is `np.linalg.det(2 * x)`?"
+    choices:
+      - "`10`"
+      - "`20`"
+      - "`40`"
+      - "`25`"
+    answer: 2
+    explain: "Each of the 3 rows is doubled, and each doubling multiplies the determinant by 2: $2^3 \\cdot 5 = 40$."
+  - type: shape
+    prompt: |
+      What is the shape of the result? (Leave the box empty for a scalar `()`.)
+      ```python
+      x = np.array([[1., 2., 3.],
+                    [0., 1., 4.],
+                    [0., 0., 1.]])
+      out = np.linalg.det(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 3], values: [[1, 2, 3], [0, 1, 4], [0, 0, 1]]}
+    answer: []
+    explain: "One matrix → one determinant, a NumPy scalar of shape `()` (here `np.float64(1.0)`)."
+  - type: value
+    prompt: |
+      What is `out` (to the nearest integer)?
+      ```python
+      x = np.array([[1., 2.],
+                    [3., 4.]])
+      out = np.linalg.det(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 2], values: [[1, 2], [3, 4]]}
+    index: []
+    answer: -2
+    explain: "$ad - bc = 1\\cdot4 - 2\\cdot3 = 4 - 6 = -2$ (NumPy prints `-2.0000000000000004`). Negative: the matrix flips orientation."
+  - type: code
+    prompt: "You want to check whether `x` is (numerically) singular. Which line is the most robust?"
+    choices:
+      - "`np.linalg.det(x) == 0`"
+      - "`np.linalg.matrix_rank(x) < x.shape[0]`"
+      - "`np.det(x) == 0`"
+      - "`np.linalg.inv(x) == 0`"
+    answer: 1
+    explain: "`matrix_rank` uses a tolerance on the singular values, so near-singular matrices are caught. An exact `det == 0` misses them, `np.det` doesn't exist, and `inv` raises on a singular matrix."

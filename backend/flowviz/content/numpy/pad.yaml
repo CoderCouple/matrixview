@@ -1,0 +1,130 @@
+op: pad
+summary: Adds a border of width `pad_width` around **every** axis, filled with a constant or with copies of nearby values.
+intuition: |
+  `np.pad(x, pad_width, mode)` frames the array. With an integer `pad_width`, NumPy adds that many cells
+  **before and after every axis** — for a matrix, on all four sides. `mode` decides what goes in the frame:
+
+  - `constant` — zeros (or `constant_values=`)
+  - `edge` — repeat the edge value outward (`1 2 3` → `1 | 1 2 3 | 3`)
+  - `reflect` — mirror around the edge, not repeating it (`1 2 3` → `2 | 1 2 3 | 2`)
+  - `wrap` — continue from the other side, as if the array were periodic (`1 2 3` → `3 | 1 2 3 | 1`)
+
+  Padding is how convolutions keep their output size and how images get borders.
+formula: |
+  For `mode='constant'` and `pad_width = p` on a matrix:
+  $$\text{out}[r, c] = \begin{cases} x[r - p,\ c - p] & \text{inside} \\ 0 & \text{in the border} \end{cases}$$
+shape_rule: |
+  Every axis grows by `2 · pad_width`: `(3, 3)` with `pad_width=1` → `(5, 5)`; with `2` → `(7, 7)`;
+  `(2, 3, 4)` with `1` → `(4, 5, 6)`. Use a per-axis list like `((0, 0), (1, 2))` to pad only some sides.
+worked: |
+  With `x = np.arange(9.).reshape(3, 3)` = `[[0, 1, 2], [3, 4, 5], [6, 7, 8]]` and `pad_width=1`:
+
+  - `constant` → a ring of zeros; **out[2, 3]** = `x[1, 2]` = 5 and **out[0, 0]** = 0
+  - `edge` → the top row is `[0, 0, 1, 2, 2]`
+  - `reflect` → the top row is `[4, 3, 4, 5, 4]` (row 1 of `x`, mirrored)
+  - `wrap` → the top row is `[8, 6, 7, 8, 6]` (the last row of `x`, wrapped)
+
+  Every mode gives shape `(5, 5)`.
+pitfalls:
+  - "An int `pad_width` pads **every axis**, unlike torch's `F.pad`, whose list starts from the **last** axis and leaves the others alone."
+  - "Mode names differ: NumPy `edge` = torch `replicate`, NumPy `wrap` = torch `circular`. NumPy's `reflect` matches torch's; NumPy also has `symmetric`, which repeats the edge (`1 2 3` → `1 | 1 2 3 | 3`)."
+  - "`reflect` skips the edge value (`2 1 2 3 2`), `edge` repeats it (`1 1 2 3 3`) — easy to mix up."
+  - "On a batch `(N, H, W)`, an int pads the batch axis too; use `((0, 0), (p, p), (p, p))` to pad only H and W."
+related: [concatenate, roll, tile]
+example:
+  note: A 2×2 block framed by a ring of zeros — (2, 2) becomes (4, 4).
+  inputs:
+    x: {shape: [2, 2], init: arange}
+  params: {pad_width: 1, mode: constant}
+presets:
+  - label: Edge (repeat the border)
+    note: "Each border cell copies the nearest edge value."
+    inputs:
+      x: {shape: [3, 3], init: arange}
+    params: {pad_width: 1, mode: edge}
+  - label: Mirror the edges (reflect)
+    note: "The border mirrors the values next to the edge, without repeating the edge."
+    inputs:
+      x: {shape: [3, 3], init: arange}
+    params: {pad_width: 1, mode: reflect}
+  - label: Wrap around
+    note: "The border continues from the opposite side, like a periodic tile."
+    inputs:
+      x: {shape: [3, 3], init: arange}
+    params: {pad_width: 1, mode: wrap}
+  - label: A vector, pad 2, reflect
+    note: "[0, 1, 2, 3] → 2 1 | 0 1 2 3 | 2 1."
+    inputs:
+      x: {shape: [4], init: arange}
+    params: {pad_width: 2, mode: reflect}
+challenges:
+  - prompt: Grow the `(3, 3)` input to shape **(7, 7)**.
+    hint: "3 + 2 · pad_width = 7."
+    goal: {shape: [7, 7]}
+    solution:
+      inputs:
+        x: {shape: [3, 3], init: arange}
+      params: {pad_width: 2, mode: constant}
+  - prompt: "Pad the vector `[0, 1, 2, 3]` so that it reads `0, 0, 1, 2, 3, 3`."
+    hint: "Repeat the end values outward."
+    goal: {shape: [6], values: [0, 0, 1, 2, 3, 3]}
+    solution:
+      inputs:
+        x: {shape: [4], init: arange}
+      params: {pad_width: 1, mode: edge}
+quiz:
+  - type: mcq
+    prompt: "What is `np.pad(np.array([1, 2, 3]), 1, mode='reflect')`?"
+    choices:
+      - "`[1, 1, 2, 3, 3]`"
+      - "`[2, 1, 2, 3, 2]`"
+      - "`[0, 1, 2, 3, 0]`"
+      - "`[3, 1, 2, 3, 1]`"
+    answer: 1
+    explain: "reflect mirrors across the edge without repeating it. `edge` gives `[1, 1, 2, 3, 3]`, `wrap` `[3, 1, 2, 3, 1]`, `constant` `[0, 1, 2, 3, 0]`."
+  - type: mcq
+    prompt: "`imgs` has shape `(8, 28, 28)` (a batch). What shape does `np.pad(imgs, 2)` give?"
+    choices:
+      - "`(8, 32, 32)`"
+      - "`(12, 32, 32)`"
+      - "`(8, 30, 30)`"
+      - "`(8, 28, 32)`"
+    answer: 1
+    explain: "An int pads **every** axis, including the batch axis: 8 + 4 = 12. Use `((0, 0), (2, 2), (2, 2))` to get `(8, 32, 32)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(12.).reshape(3, 4)
+      out = np.pad(x, 2, mode='edge')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {pad_width: 2, mode: edge}
+    answer: [7, 8]
+    explain: "Each axis grows by $2 \\cdot 2 = 4$: 3 → 7 and 4 → 8."
+  - type: value
+    prompt: |
+      What is `out[0, 1]`?
+      ```python
+      x = np.arange(9.).reshape(3, 3)   # [[0, 1, 2], [3, 4, 5], [6, 7, 8]]
+      out = np.pad(x, 1, mode='wrap')
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 3], init: arange}
+      params: {pad_width: 1, mode: wrap}
+    index: [0, 1]
+    answer: 6
+    explain: "The top border row wraps around from the last row of `x`, and column 1 of `out` is column 0 of `x`: `x[2, 0] = 6`."
+  - type: code
+    prompt: "You're porting `F.pad(x, (1, 1, 1, 1), mode='replicate')` for a 2-D `x`. Which NumPy line matches?"
+    choices:
+      - "`np.pad(x, 1, mode='reflect')`"
+      - "`np.pad(x, 1, mode='edge')`"
+      - "`np.pad(x, 1, mode='wrap')`"
+      - "`np.pad(x, 4, mode='edge')`"
+    answer: 1
+    explain: "Torch's `replicate` repeats the edge value — NumPy calls that `edge`. (`wrap` is torch's `circular`.) A width of 4 would pad 4 cells per side."

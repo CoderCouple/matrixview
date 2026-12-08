@@ -1,0 +1,130 @@
+op: diff
+summary: Differences between neighbours along an axis (out[i] = x[i+1] − x[i]), repeated n times; the axis shrinks by n.
+intuition: |
+  `np.diff` answers "how much does each step change?". Along the chosen axis it subtracts each element from the
+  **next** one, so 5 values give 4 differences. It's the discrete derivative, and the inverse of `np.cumsum`.
+
+  `n` repeats the process: `n=2` takes differences of the differences (the discrete second derivative), and the
+  axis shrinks by one more. Note the default `axis=-1` — the **last** axis, not `None` as in `np.sum`.
+formula: |
+  For `n=1` along the last axis:
+  $$\text{out}[i, j] = x[i, j+1] - x[i, j]$$
+  For `n=2`: $\text{out}[i, j] = x[i, j+2] - 2\,x[i, j+1] + x[i, j]$.
+shape_rule: |
+  The diff axis shrinks by `n`; the others stay: `(2, 5)` with `axis=-1`, `n=1` → `(2, 4)`; `n=2` → `(2, 3)`.
+
+  With `axis=0`: `(2, 5)` → `(1, 5)`. If `n` ≥ the axis length the result is empty along that axis.
+worked: |
+  With `x = np.array([[1, 4, 9, 16, 25], [2, 3, 5, 8, 13]])` and `axis=-1`, `n=1`:
+
+  Row 0 (squares): $4{-}1 = 3,\; 9{-}4 = 5,\; 16{-}9 = 7,\; 25{-}16 = 9$
+
+  Row 1 (Fibonacci): $1,\; 2,\; 3,\; 5$
+
+  So `np.diff(x)` is `[[3 5 7 9] [1 2 3 5]]` — shape `(2, 4)`. With `n=2` the squares' second differences are
+  constant: `[[2 2 2] [1 1 2]]`.
+pitfalls:
+  - "The output is **shorter** by `n` along the axis — it won't line up with `x` unless you pass `prepend=`/`append=` (e.g. `np.diff(x, prepend=0)`)."
+  - "The default axis is `-1` (last axis), unlike reductions such as `np.sum` whose default `axis=None` covers everything."
+  - "Unsigned ints wrap around: `np.diff(np.array([5, 3], dtype=np.uint8))` is `[254]`, not `[-2]`. Cast to a signed or float dtype first."
+  - "`out[i]` is `x[i+1] − x[i]` (next minus current), not the other way round."
+  - "PyTorch has the same op as `torch.diff(x, n=1, dim=-1)` — same maths, `dim` instead of `axis`."
+related: [cumsum, subtract, sum]
+example:
+  note: Neighbour differences along each row of a (2, 5) array — 5 values give 4 steps.
+  inputs:
+    x: {shape: [2, 5], dtype: int64, values: [[1, 4, 9, 16, 25], [2, 3, 5, 8, 13]]}
+  params: {n: 1, axis: -1}
+presets:
+  - label: Second differences (n=2)
+    note: Differencing twice — the squares' second differences are all 2.
+    inputs:
+      x: {shape: [2, 5], dtype: int64, values: [[1, 4, 9, 16, 25], [2, 3, 5, 8, 13]]}
+    params: {n: 2, axis: -1}
+  - label: Down the rows (axis=0)
+    note: Row 1 minus row 0, column by column — shape (1, 5).
+    inputs:
+      x: {shape: [2, 5], dtype: int64, values: [[1, 4, 9, 16, 25], [2, 3, 5, 8, 13]]}
+    params: {n: 1, axis: 0}
+  - label: Evenly spaced → constant steps
+    note: arange rows step by 1 every time.
+    inputs:
+      x: {shape: [3, 5], init: arange}
+    params: {n: 1, axis: -1}
+  - label: Random integers
+    note: The default (3, 5) random matrix; steps go up and down.
+    inputs:
+      x: {shape: [3, 5], init: randint}
+    params: {n: 1, axis: -1}
+challenges:
+  - prompt: "From the `(3, 5)` `arange` input, produce a `(2, 5)` output where every value is `5`."
+    hint: "Rows of arange(15) are 5 apart — difference down axis 0."
+    goal: {shape: [2, 5], values: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5]}
+    solution:
+      inputs:
+        x: {shape: [3, 5], init: arange}
+      params: {n: 1, axis: 0}
+  - prompt: "Make a `(1, 3)` output of all `2`s from a `(1, 5)` input."
+    hint: "Second differences of the squares 1, 4, 9, 16, 25."
+    goal: {shape: [1, 3], values: [2, 2, 2]}
+    solution:
+      inputs:
+        x: {shape: [1, 5], values: [[1, 4, 9, 16, 25]]}
+      params: {n: 2, axis: -1}
+quiz:
+  - type: mcq
+    prompt: "What is `np.diff(np.array([3, 7, 4]))`?"
+    choices:
+      - "`[ 4 -3]`"
+      - "`[-4  3]`"
+      - "`[3 4 -3]`"
+      - "`[ 4 -3  0]`"
+    answer: 0
+    explain: "Next minus current: $7 - 3 = 4$, $4 - 7 = -3$. Three values give two differences."
+  - type: mcq
+    prompt: "`x = np.array([5, 3], dtype=np.uint8)`. What is `np.diff(x)`?"
+    choices:
+      - "`[-2]`"
+      - "`[2]`"
+      - "`[254]`"
+      - "It raises an `OverflowError`"
+    answer: 2
+    explain: "uint8 can't hold $-2$, so it wraps around to $256 - 2 = 254$ silently. Cast to a signed dtype (`x.astype(int)`) before differencing."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(2, 3, 4)
+      out = np.diff(x, n=2, axis=-1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 3, 4], init: arange}
+      params: {n: 2, axis: -1}
+    answer: [2, 3, 2]
+    explain: "The last axis (size 4) shrinks by `n = 2` → 2; the other axes are untouched."
+  - type: value
+    prompt: |
+      What is `out[1, 3]`?
+      ```python
+      x = np.array([[1, 4, 9, 16, 25],
+                    [2, 3, 5,  8, 13]])
+      out = np.diff(x)              # n=1, axis=-1
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 5], dtype: int64, values: [[1, 4, 9, 16, 25], [2, 3, 5, 8, 13]]}
+      params: {n: 1, axis: -1}
+    index: [1, 3]
+    answer: 5
+    explain: "`out[1, 3] = x[1, 4] - x[1, 3] = 13 - 8 = 5`."
+  - type: code
+    prompt: "`totals = np.cumsum(daily)` for a 1-D `daily` array. Which line recovers `daily` **with the same length**?"
+    choices:
+      - "`np.diff(totals)`"
+      - "`np.diff(totals, prepend=0)`"
+      - "`np.diff(totals, n=2)`"
+      - "`np.cumsum(totals)`"
+    answer: 1
+    explain: "`np.diff(totals)` gives back `daily[1:]` — one element short. Prepending 0 makes the first difference `totals[0] - 0 = daily[0]`, so the full array returns."

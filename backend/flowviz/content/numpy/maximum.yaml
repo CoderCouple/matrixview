@@ -1,0 +1,123 @@
+op: maximum
+summary: Takes the larger of two arrays element by element, with broadcasting — not to be confused with `np.max`, which reduces.
+intuition: |
+  `np.maximum(x, y)` compares the two arrays cell by cell and keeps the bigger value at each position. The output
+  has as many elements as the broadcast inputs — **nothing is collapsed**.
+
+  That's the key difference from `np.max(x)`, which **reduces** one array to its single largest value (or one per
+  row/column with `axis`). With a scalar-like `y` of zeros, `np.maximum(x, 0)` is ReLU: negatives become 0 and
+  positives pass through.
+formula: |
+  $$\text{out}[i, j] = \max\big(x[i, j],\ y[i, j]\big)$$
+
+  With $y \in \mathbb{R}^{4}$ broadcast against $x \in \mathbb{R}^{3\times4}$: $\text{out}[i, j] = \max(x[i, j], y[j])$.
+  Compare `np.max(x, axis=1)`: $\text{out}[i] = \max_j x[i, j]$ — a reduction.
+shape_rule: |
+  Broadcasting rules: align from the **right**, sizes equal or 1 (or missing), the output takes the larger size.
+
+  `np.maximum((3, 4), (4,))` → `(3, 4)`, while `np.max((3, 4), axis=1)` → `(3,)` and `np.max((3, 4))` → a scalar.
+worked: |
+  With `x = np.arange(12.).reshape(3, 4) - 5` and `y = np.zeros(4)`:
+
+  - `x = [[-5, -4, -3, -2], [-1, 0, 1, 2], [3, 4, 5, 6]]`
+
+  **out[0, 1]** = $\max(-4, 0) = 0$
+
+  **out[1, 3]** = $\max(2, 0) = 2$
+
+  The full result is `[[0, 0, 0, 0], [0, 0, 1, 2], [3, 4, 5, 6]]` — ReLU, still shape `(3, 4)`.
+  For comparison, `np.max(x)` is just `np.float64(6.0)`.
+pitfalls:
+  - "`np.maximum(x, y)` is elementwise; `np.max(x)` reduces. And `np.max(x, y)` does **not** compare — its second argument is `axis`, so `np.max(x, 1)` is the per-row maximum."
+  - "PyTorch's `torch.max(a, b)` compares two tensors elementwise; NumPy's `np.max` never does — use `np.maximum`."
+  - "`nan` wins: `np.maximum([1, np.nan], 0)` is `[1, nan]`. Use `np.fmax` to ignore `nan`s."
+  - "Python's built-in `max(x, y)` on arrays raises `ValueError` (truth value is ambiguous); use `np.maximum`."
+related: [minimum, max, clip, where]
+example:
+  note: ReLU with np.maximum — a (3, 4) array against a (4,) row of zeros.
+  inputs:
+    x: {shape: [3, 4], values: [[-5, -4, -3, -2], [-1, 0, 1, 2], [3, 4, 5, 6]]}
+    y: {shape: [4], init: zeros}
+presets:
+  - label: Per-column floor (3, 4) vs (4,)
+    note: "Each column j gets its own minimum y[j]."
+    inputs:
+      x: {shape: [3, 4], init: arange}
+      y: {shape: [4], values: [5, 5, 8, 8]}
+  - label: Outer maximum (3, 1) vs (1, 4)
+    note: "Both broadcast: out[i, j] = max(x[i], y[j])."
+    inputs:
+      x: {shape: [3, 1], init: arange}
+      y: {shape: [1, 4], init: arange}
+  - label: Same shapes
+    note: Two arrays compete cell by cell.
+    inputs:
+      x: {shape: [2, 3], values: [[1, 7, 3], [9, 2, 6]]}
+      y: {shape: [2, 3], values: [[4, 5, 6], [1, 8, 3]]}
+challenges:
+  - prompt: With `x = arange(6)`, produce `[3, 3, 3, 3, 4, 5]`.
+    hint: "Everything below 3 should be raised to 3."
+    goal: {values: [3, 3, 3, 3, 4, 5]}
+    solution:
+      inputs:
+        x: {shape: [6], init: arange}
+        y: {shape: [1], values: [3]}
+  - prompt: Build `[[0, 1, 2], [1, 1, 2], [2, 2, 2]]` from two `arange` inputs.
+    hint: "out[i, j] = max(i, j): `x` is a column `(3, 1)`, `y` a row `(3,)`."
+    goal: {values: [0, 1, 2, 1, 1, 2, 2, 2, 2]}
+    solution:
+      inputs:
+        x: {shape: [3, 1], init: arange}
+        y: {shape: [3], init: arange}
+quiz:
+  - type: mcq
+    prompt: "`x` has shape `(3, 4)`. Which call returns an array of shape `(3, 4)`?"
+    choices: ["`np.max(x)`", "`np.max(x, axis=1)`", "`np.maximum(x, 0)`", "`x.max(axis=0)`"]
+    answer: 2
+    explain: "`np.maximum` is elementwise, so the shape is kept. `np.max` reduces: to a scalar, to `(3,)` with `axis=1`, or to `(4,)` with `axis=0`."
+  - type: mcq
+    prompt: "`a` and `b` both have shape `(3, 4)`. What does `np.max(a, b)` do?"
+    choices:
+      - "The elementwise maximum of `a` and `b`"
+      - "It treats `b` as the `axis` argument, which fails (or does something unintended)"
+      - "The single largest value across both arrays"
+      - "The same as `torch.max(a, b)`"
+    answer: 1
+    explain: "`np.max(a, axis=None, ...)` — its second positional parameter is `axis`, so `b` is passed as an axis and NumPy raises a `TypeError`. Use `np.maximum(a, b)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.zeros((2, 1, 4))
+      y = np.zeros((3, 1))
+      out = np.maximum(x, y)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [2, 1, 4], init: zeros}
+        y: {shape: [3, 1], init: zeros}
+    answer: [2, 3, 4]
+    explain: "Right-align `(2, 1, 4)` with `( _, 3, 1)`: `4 vs 1 → 4`, `1 vs 3 → 3`, `2 vs missing → 2`."
+  - type: value
+    prompt: |
+      What is `out[0, 2]`?
+      ```python
+      x = np.arange(12.).reshape(3, 4)   # [[0, 1,  2,  3],
+                                         #  [4, 5,  6,  7],
+                                         #  [8, 9, 10, 11]]
+      y = np.array([5., 5., 8., 8.])
+      out = np.maximum(x, y)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+        y: {shape: [4], values: [5, 5, 8, 8]}
+    index: [0, 2]
+    answer: 8
+    explain: "`y` is reused for every row, so column 2 is compared with $y[2] = 8$: $\\max(2, 8) = 8$."
+  - type: code
+    prompt: "Which line applies ReLU (negatives → 0) to an array `x`?"
+    choices: ["`np.max(x, 0)`", "`np.maximum(x, 0)`", "`max(x, 0)`", "`np.max(x, axis=0)`"]
+    answer: 1
+    explain: "`np.maximum(x, 0)` compares every element with 0. `np.max(x, 0)` and `np.max(x, axis=0)` are column-wise **reductions**; Python's `max(x, 0)` raises `ValueError` on arrays with more than one element."

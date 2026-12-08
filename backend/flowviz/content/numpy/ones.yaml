@@ -1,0 +1,101 @@
+op: ones
+summary: Creates a new array of the given `shape` with every element set to 1 (float64 by default).
+intuition: |
+  `np.ones` is `np.zeros` with a different paint colour: you give a `shape`, NumPy gives back that many cells,
+  each holding `1.`. Nothing is read from an input.
+
+  Ones are the **neutral element of multiplication**, which makes them handy: `np.ones(shape) * 7` is an array
+  of sevens, a column of ones in a matrix product adds rows up, and an all-ones mask keeps everything.
+formula: |
+  $$\text{out}[i_0, i_1, \dots] = 1 \quad \text{for every index}$$
+shape_rule: |
+  The output shape **is** the `shape` you pass; the element count is the product of the sizes.
+
+  Examples: `np.ones((2, 3))` → `(2, 3)`, 6 ones. `np.ones(4)` → `(4,)`. `np.ones((3, 1))` → a column, `(3, 1)`.
+worked: |
+  `np.ones((2, 3))`:
+
+  - The shape is `(2, 3)`, so there are $2 \cdot 3 = 6$ cells.
+  - **out[0, 1]** = 1, like every other cell; the total `np.ones((2, 3)).sum()` is $6.0$.
+  - The dtype is **float64**, so `print` shows `[[1. 1. 1.] [1. 1. 1.]]`.
+
+  `np.ones((2, 3)) * 7` turns it into an array of sevens — though `np.full((2, 3), 7.0)` says that more directly.
+pitfalls:
+  - "Pass the shape as **one** tuple: `np.ones((2, 3))`. `np.ones(2, 3)` raises `TypeError` because the second argument is `dtype`. (PyTorch's `torch.ones(2, 3)` is fine.)"
+  - "Default dtype is **float64** in NumPy and float32 in PyTorch. Use `dtype=int` for integer ones."
+  - "`np.ones((2, 3)) + 7` gives eights, not sevens — to fill with a value use `np.full` or multiply."
+  - "`np.ones(3)` has shape `(3,)`; a column needs `np.ones((3, 1))`. The two broadcast very differently."
+related: [zeros, full, ones_like, eye]
+example:
+  note: A (2, 3) array of ones — the shape alone decides the output.
+  params: {shape: [2, 3]}
+presets:
+  - label: A vector
+    note: "`np.ones(5)` — shape (5,)."
+    params: {shape: [5]}
+  - label: A column (3, 1)
+    note: Three rows, one column — broadcasts across columns.
+    params: {shape: [3, 1]}
+  - label: A row (1, 4)
+    note: One row, four columns — broadcasts down rows.
+    params: {shape: [1, 4]}
+  - label: 3-D (2, 2, 3)
+    note: Two stacked 2 × 3 grids of ones.
+    params: {shape: [2, 2, 3]}
+challenges:
+  - prompt: Make an array of ones whose elements add up to **12**, arranged in **3 rows**.
+    hint: "12 ones in 3 rows means 4 columns."
+    goal: {shape: [3, 4]}
+    solution:
+      params: {shape: [3, 4]}
+  - prompt: Make **4** ones arranged as a single **row** (2-D).
+    hint: "A row is 1 × something."
+    goal: {shape: [1, 4], values: [1, 1, 1, 1]}
+    solution:
+      params: {shape: [1, 4]}
+quiz:
+  - type: mcq
+    prompt: "What does `print(np.ones(3))` show?"
+    choices: ["`[1 1 1]`", "`[1. 1. 1.]`", "`[[1.] [1.] [1.]]`", "`tensor([1., 1., 1.])`"]
+    answer: 1
+    explain: "`np.ones` is `float64` by default, so the values print with dots; shape `(3,)` is 1-D. `[1 1 1]` would be an integer array."
+  - type: mcq
+    prompt: "`x` has shape `(3, 4)`. What is `x @ np.ones((4, 1))`?"
+    choices:
+      - "The column sums of `x`, shape `(1, 4)`"
+      - "The row sums of `x`, shape `(3, 1)`"
+      - "`x` itself"
+      - "An error"
+    answer: 1
+    explain: "Each output cell is a row of `x` dotted with a column of ones, which simply adds the row up → shape `(3, 1)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      out = np.ones((2, 1, 3))
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      params: {shape: [2, 1, 3]}
+    answer: [2, 1, 3]
+    explain: "The output shape is exactly the tuple you pass — size-1 dimensions included."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      out = np.ones((2, 3))
+      ```
+    setup:
+      params: {shape: [2, 3]}
+    index: [1, 2]
+    answer: 1
+    explain: "Every cell of `np.ones` is 1."
+  - type: code
+    prompt: "Which line builds a **(2, 3)** array filled with **7.0**?"
+    choices:
+      - "`np.ones((2, 3)) * 7`"
+      - "`np.ones(2, 3) * 7`"
+      - "`np.ones((2, 3)) + 7`"
+      - "`np.ones((2, 3), 7)`"
+    answer: 0
+    explain: "Multiplying ones by 7 gives sevens. `np.ones(2, 3)` and `np.ones((2, 3), 7)` both raise `TypeError` (the second argument is `dtype`), and `+ 7` gives eights."

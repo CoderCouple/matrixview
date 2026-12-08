@@ -1,0 +1,115 @@
+op: cos
+summary: Computes the cosine of every element, treating the values as angles in **radians**.
+intuition: |
+  `np.cos(x)` reads each element as an angle and returns the horizontal position of that point on the unit circle.
+  The output lies in $[-1, 1]$ and repeats every $2\pi$: 0 → 1, $\pi/2$ → 0, $\pi$ → −1, $2\pi$ → 1 again.
+
+  Cosine is sine shifted by a quarter turn ($\cos x = \sin(x + \pi/2)$), and it's **even**: $\cos(-x) = \cos x$.
+  Inputs are radians — convert degrees with `np.deg2rad`. Expect tiny floating-point leftovers: `np.cos(np.pi/2)`
+  is `6.12e-17`, not exactly 0.
+formula: |
+  $$\text{out}[i, j] = \cos\big(x[i, j]\big), \qquad -1 \le \text{out} \le 1$$
+
+  Key values: $\cos 0 = 1$, $\cos\frac{\pi}{3} = \frac12$, $\cos\pi = -1$, $\sin^2 x + \cos^2 x = 1$.
+shape_rule: |
+  Elementwise: the output has **the same shape as `x`**. `(2, 4)` → `(2, 4)`.
+
+  Integer inputs come back as `float64`.
+worked: |
+  With `x = np.array([[0, π/6, π/2, π], [−π/2, π/4, 3π/2, 2π]])` (as floats):
+
+  **out[0, 0]** = $\cos 0 = 1$
+
+  **out[0, 3]** = $\cos \pi = -1$
+
+  **out[1, 1]** = $\cos(\pi/4) \approx 0.7071$
+
+  **out[0, 2]** = $\cos(\pi/2) \approx 6.12 \times 10^{-17}$ — "zero" up to floating-point error. And
+  **out[1, 0]** = $\cos(-\pi/2)$ gives the same tiny value, because cosine is even.
+pitfalls:
+  - "Inputs are radians: `np.cos(180)` is about `-0.598`, not −1. Use `np.cos(np.deg2rad(180))`."
+  - "`np.cos(np.pi / 2)` is `6.123e-17`, not `0` — use `np.isclose` when comparing."
+  - "Cosine is even, so `np.arccos(np.cos(x))` only recovers angles in [0, π]."
+  - "Rotating points uses **both**: `[[c, -s], [s, c]]` with `c = np.cos(t)`, `s = np.sin(t)` — mixing them up rotates the wrong way."
+related: [sin, exp, round, abs]
+example:
+  note: Cosine of 8 angles in radians — 0, π/6, π/2, π on top, −π/2, π/4, 3π/2, 2π below.
+  inputs:
+    x: {shape: [2, 4], values: [[0, 0.5235987755982988, 1.5707963267948966, 3.141592653589793], [-1.5707963267948966, 0.7853981633974483, 4.71238898038469, 6.283185307179586]]}
+presets:
+  - label: arange (3, 4) radians
+    note: Whole-number angles in radians — values swing between −1 and 1.
+    inputs:
+      x: {shape: [3, 4], init: arange}
+  - label: Even symmetry
+    note: cos(−x) = cos(x) — both rows are identical.
+    inputs:
+      x: {shape: [2, 3], values: [[0.5, 1.0, 2.0], [-0.5, -1.0, -2.0]]}
+  - label: Degrees by mistake
+    note: 0, 60, 90 and 180 read as radians — not the textbook values.
+    inputs:
+      x: {shape: [4], values: [0, 60, 90, 180]}
+challenges:
+  - prompt: Produce outputs `[1, -1, 1]` (to floating-point precision).
+    hint: "Cosine is 1 at 0 and 2π, and −1 at π."
+    goal: {values: [1, -1, 1]}
+    solution:
+      inputs:
+        x: {shape: [3], values: [0, 3.141592653589793, 6.283185307179586]}
+  - prompt: Produce an output of shape **(2, 2)** where every value is (approximately) `0.5`.
+    hint: "cos(π/3) = 0.5, and cosine is even."
+    goal: {shape: [2, 2], values: [0.5, 0.5, 0.5, 0.5]}
+    solution:
+      inputs:
+        x: {shape: [2, 2], values: [[1.0471975511965976, -1.0471975511965976], [1.0471975511965976, -1.0471975511965976]]}
+quiz:
+  - type: mcq
+    prompt: "Which identity is true for every real `x`?"
+    choices:
+      - "`np.cos(-x) == -np.cos(x)`"
+      - "`np.cos(-x) == np.cos(x)`"
+      - "`np.cos(x) == np.sin(x)`"
+      - "`np.cos(x) >= 0`"
+    answer: 1
+    explain: "Cosine is an **even** function: mirroring the angle doesn't change the horizontal coordinate. (Sine is the odd one.)"
+  - type: mcq
+    prompt: "What is `np.cos(np.deg2rad(180))`?"
+    choices: ["`1.0`", "`-1.0`", "`0.0`", "About `-0.598`"]
+    answer: 1
+    explain: "180° is π radians and $\\cos\\pi = -1$. Without `deg2rad`, `np.cos(180)` treats 180 as radians and gives about −0.598."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.linspace(0, np.pi, 10).reshape(5, 2)
+      out = np.cos(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [5, 2], init: arange}
+    answer: [5, 2]
+    explain: "`cos` is elementwise — the shape is unchanged."
+  - type: value
+    prompt: |
+      What is `out[1, 2]` (to 3 decimals)?
+      ```python
+      x = np.array([[0.5, 1.0, 2.0],
+                    [-0.5, -1.0, -2.0]])
+      out = np.cos(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[0.5, 1.0, 2.0], [-0.5, -1.0, -2.0]]}
+    index: [1, 2]
+    answer: -0.416
+    explain: "Cosine is even, so $\\cos(-2) = \\cos 2 \\approx -0.4161$ (2 radians is past π/2, hence negative)."
+  - type: code
+    prompt: "`t` is an array of angles in radians. Which line builds the `(len(t), 2)` array of points on the unit circle?"
+    choices:
+      - "`np.stack([np.cos(t), np.sin(t)], axis=1)`"
+      - "`np.stack([np.cos(t), np.cos(t)], axis=1)`"
+      - "`np.cos(t) + np.sin(t)`"
+      - "`np.stack([np.cos(t), np.sin(t)], axis=0)`"
+    answer: 0
+    explain: "A point at angle t is $(\\cos t, \\sin t)$; stacking on `axis=1` gives one row per angle. `axis=0` gives shape `(2, len(t))`, and adding them mixes the coordinates."

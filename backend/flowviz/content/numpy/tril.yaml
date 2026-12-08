@@ -1,0 +1,128 @@
+op: tril
+summary: Keeps the lower triangle of a matrix — the diagonal and everything below it (shifted by `k`) — and sets the rest to 0.
+intuition: |
+  Draw the main diagonal from the top-left to the bottom-right corner. `np.tril` ("triangle, lower") keeps
+  every cell **on or below** that line and zeroes everything above it. The offset `k` slides the line:
+  positive `k` lets more cells survive (the line moves up-right), negative `k` cuts deeper.
+
+  The classic use is a **causal mask**: position `i` may only look at positions `j ≤ i`, which is exactly the
+  lower triangle of a matrix of ones.
+formula: |
+  $$\text{out}[i, j] = \begin{cases} x[i, j] & \text{if } j \le i + k \\ 0 & \text{otherwise} \end{cases}$$
+shape_rule: |
+  **Same shape** as a 2-D (or batched) input — cells are only kept or zeroed. It works on the last two axes,
+  so a `(B, n, n)` stack gets the triangle in every matrix.
+
+  NumPy twist: a **1-D** input of length `n` is first repeated into an `(n, n)` matrix, so
+  `np.tril(np.arange(4.))` has shape `(4, 4)`.
+worked: |
+  With `x = np.arange(16.).reshape(4, 4)` and `k = -1` (cut one below the main diagonal):
+
+  - The shape stays `(4, 4)`.
+  - **out[2, 1]**: is $1 \le 2 + (-1) = 1$? Yes → keep $x[2, 1] = 9$.
+  - **out[2, 2]**: is $2 \le 1$? No → 0. The main diagonal itself is removed.
+
+  The full result is `[[0. 0. 0. 0.] [4. 0. 0. 0.] [8. 9. 0. 0.] [12. 13. 14. 0.]]`.
+pitfalls:
+  - "`k > 0` keeps **more** (the line moves up-right); `k < 0` keeps less — it is easy to flip the sign."
+  - "NumPy calls the offset `k`; PyTorch's `torch.tril` calls it `diagonal`."
+  - "A 1-D input does not raise an error in NumPy (PyTorch does): `np.tril(v)` treats `v` as every row of a square matrix and returns `(n, n)`."
+  - "`np.tril` returns a **copy** with zeros, not a view; for a boolean causal mask use `np.tril(np.ones((n, n), dtype=bool))`."
+related: [triu, eye, diag, where]
+example:
+  note: A 4 × 4 matrix with k = −1 — the main diagonal itself is cut away too.
+  inputs:
+    x: {shape: [4, 4], init: arange}
+  params: {k: -1}
+presets:
+  - label: Main diagonal (k = 0)
+    note: The diagonal and everything below survive.
+    inputs:
+      x: {shape: [4, 4], init: arange}
+    params: {k: 0}
+  - label: One above (k = 1)
+    note: The line moves up-right — one more diagonal survives.
+    inputs:
+      x: {shape: [4, 4], init: arange}
+    params: {k: 1}
+  - label: Causal mask of ones
+    note: Ones on and below the diagonal — the attention mask.
+    inputs:
+      x: {shape: [4, 4], init: ones}
+    params: {k: 0}
+  - label: 1-D input becomes a matrix
+    note: NumPy repeats a length-4 vector into 4 × 4 before cutting.
+    inputs:
+      x: {shape: [4], init: arange}
+    params: {k: 0}
+challenges:
+  - prompt: Keep exactly the **10** cells on and below the main diagonal of a 4 × 4 matrix of ones.
+    hint: "Ones input, k = 0."
+    goal: {values: [1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1]}
+    solution:
+      inputs:
+        x: {shape: [4, 4], init: ones}
+      params: {k: 0}
+  - prompt: On a 4 × 4 `arange` input, keep everything **except** the top-right corner cell.
+    hint: "Move the line up by two so only out[0, 3] falls above it."
+    goal: {values: [0, 1, 2, 0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}
+    solution:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+      params: {k: 2}
+quiz:
+  - type: mcq
+    prompt: "In `np.tril(x)` (k = 0) on a (5, 5) matrix, how many cells keep their value?"
+    choices: ["5", "10", "15", "20"]
+    answer: 2
+    explain: "Row i keeps columns 0…i: $1 + 2 + 3 + 4 + 5 = 15$ cells."
+  - type: mcq
+    prompt: "What does `np.tril(np.arange(4.))` (a **1-D** input) return?"
+    choices:
+      - "An error — `tril` needs a 2-D array"
+      - "The vector unchanged, shape `(4,)`"
+      - "A `(4, 4)` matrix whose row i is `[0, 1, …, i, 0, …]`"
+      - "A `(1, 4)` row"
+    answer: 2
+    explain: "NumPy broadcasts the vector to every row of a 4 × 4 matrix, then keeps the lower triangle: `[[0. 0. 0. 0.] [0. 1. 0. 0.] [0. 1. 2. 0.] [0. 1. 2. 3.]]`. PyTorch's `torch.tril` would raise an error."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(4.)          # shape (4,)
+      out = np.tril(x)
+      ```
+      Answer as a comma-separated shape, e.g. `3, 3`.
+    setup:
+      inputs:
+        x: {shape: [4], init: arange}
+      params: {k: 0}
+    answer: [4, 4]
+    explain: "For a 1-D input NumPy builds an `(n, n)` matrix (each row a copy of `x`) and keeps its lower triangle."
+  - type: value
+    prompt: |
+      What is `out[1, 2]`?
+      ```python
+      x = np.arange(16.).reshape(4, 4)
+      # [[ 0,  1,  2,  3],
+      #  [ 4,  5,  6,  7],
+      #  [ 8,  9, 10, 11],
+      #  [12, 13, 14, 15]]
+      out = np.tril(x, k=1)
+      ```
+    setup:
+      inputs:
+        x: {shape: [4, 4], init: arange}
+      params: {k: 1}
+    index: [1, 2]
+    answer: 6
+    explain: "Keep when $j \\le i + 1$: $2 \\le 1 + 1$ ✓, so the value $x[1, 2] = 6$ survives."
+  - type: code
+    prompt: "Which line builds a **causal** (lower-triangular) boolean mask of size n × n?"
+    choices:
+      - "`np.triu(np.ones((n, n), dtype=bool))`"
+      - "`np.tril(np.ones((n, n), dtype=bool))`"
+      - "`np.eye(n, dtype=bool)`"
+      - "`np.tril(np.zeros((n, n), dtype=bool))`"
+    answer: 1
+    explain: "Position i may attend to j ≤ i: the lower triangle of `True`. `triu` is the opposite, `eye` allows only j = i, and zeros give an all-False mask."

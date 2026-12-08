@@ -1,0 +1,125 @@
+op: clip
+summary: Limits every element to the range `[a_min, a_max]` — values below are raised to `a_min`, values above are lowered to `a_max`.
+intuition: |
+  `np.clip(x, a_min, a_max)` puts a **floor** and a **ceiling** on the data. Anything already inside the range is
+  left alone; anything outside is pushed to the nearest edge. Nothing is removed — the shape stays the same.
+
+  It's NumPy's version of PyTorch's `torch.clamp`. Typical uses: keeping pixel values in `[0, 255]`, keeping
+  probabilities away from exactly 0 before a `log`, or capping outliers. Pass `None` for one side to clip only
+  the other (`np.clip(x, 0, None)` is ReLU).
+formula: |
+  $$\text{out}[i, j] = \min\big(\max(x[i, j],\ a_{\min}),\ a_{\max}\big)$$
+
+  Equivalently `np.minimum(np.maximum(x, a_min), a_max)`.
+shape_rule: |
+  Elementwise: the output has **the same shape as `x`**. `(3, 4)` → `(3, 4)`.
+
+  (`a_min` and `a_max` may also be arrays that broadcast against `x`, giving per-element limits.)
+worked: |
+  With `x = np.arange(12.).reshape(3, 4)`, `a_min = 2` and `a_max = 8`:
+
+  - `x = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]`
+
+  **out[0, 0]** = $\min(\max(0, 2), 8) = 2$ — raised to the floor.
+
+  **out[1, 2]** = $\min(\max(6, 2), 8) = 6$ — inside the range, unchanged.
+
+  **out[2, 3]** = $\min(\max(11, 2), 8) = 8$ — lowered to the ceiling.
+
+  The full result is `[[2, 2, 2, 3], [4, 5, 6, 7], [8, 8, 8, 8]]`.
+pitfalls:
+  - "It's `np.clip`, not `np.clamp` (that's PyTorch's name). The method form `x.clip(2, 8)` works too."
+  - "If `a_min > a_max`, every element becomes `a_max`: `np.clip([1, 5, 9], 8, 2)` is `[2, 2, 2]` — no error."
+  - "`np.clip` returns a new array; `x` is unchanged unless you pass `out=x`."
+  - "Clipping an integer array with float bounds gives a float result: `np.clip(np.arange(12), 2.5, 8).dtype` is `float64`."
+related: [maximum, minimum, where, abs]
+example:
+  note: Clip a (3, 4) array to [2, 8] — low values rise to 2, high values drop to 8.
+  inputs:
+    x: {shape: [3, 4], init: arange}
+  params: {a_min: 2.0, a_max: 8.0}
+presets:
+  - label: Floor only (ReLU-style)
+    note: a_min = 0 with a generous a_max — negatives become 0.
+    inputs:
+      x: {shape: [2, 4], values: [[-3, -1, 0, 2], [5, -0.5, 1.5, -2]]}
+    params: {a_min: 0.0, a_max: 100.0}
+  - label: Keep in [−1, 1]
+    note: Only the outliers move.
+    inputs:
+      x: {shape: [6], values: [-2.5, -1, -0.3, 0.4, 1, 3]}
+    params: {a_min: -1.0, a_max: 1.0}
+  - label: a_min > a_max
+    note: Every element becomes a_max — NumPy doesn't complain.
+    inputs:
+      x: {shape: [3], values: [1, 5, 9]}
+    params: {a_min: 8.0, a_max: 2.0}
+challenges:
+  - prompt: With `x = arange(6)`, produce `[1, 1, 2, 3, 4, 4]`.
+    hint: "The smallest output is 1 and the largest is 4."
+    goal: {values: [1, 1, 2, 3, 4, 4]}
+    solution:
+      inputs:
+        x: {shape: [6], init: arange}
+      params: {a_min: 1.0, a_max: 4.0}
+  - prompt: With `x = arange(4)`, make every output element equal to **2**.
+    hint: "Make the floor and the ceiling the same number."
+    goal: {values: [2, 2, 2, 2]}
+    solution:
+      inputs:
+        x: {shape: [4], init: arange}
+      params: {a_min: 2.0, a_max: 2.0}
+quiz:
+  - type: mcq
+    prompt: "What does `np.clip(x, 0, None)` do?"
+    choices:
+      - "Raises an error — both bounds are required"
+      - "Replaces negatives with 0 and leaves the rest unchanged"
+      - "Sets everything to 0"
+      - "Removes the negative elements"
+    answer: 1
+    explain: "`None` means no limit on that side, so only the floor applies — the same as ReLU, `np.maximum(x, 0)`. Clipping never removes elements."
+  - type: mcq
+    prompt: "What is `np.clip(np.array([1, 5, 9]), 8, 2)` (a_min greater than a_max)?"
+    choices: ["`array([8, 8, 8])`", "`array([2, 2, 2])`", "`array([1, 5, 9])`", "A `ValueError`"]
+    answer: 1
+    explain: "NumPy applies the floor then the ceiling, so everything ends at `a_max = 2`. It doesn't check that the bounds are ordered."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.arange(24.).reshape(4, 6)
+      out = np.clip(x, 5, 10)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [4, 6], init: arange}
+      params: {a_min: 5.0, a_max: 10.0}
+    answer: [4, 6]
+    explain: "Clipping changes values, never the shape — nothing is dropped."
+  - type: value
+    prompt: |
+      What is `out[2, 1]`?
+      ```python
+      x = np.arange(12.).reshape(3, 4)   # [[0, 1,  2,  3],
+                                         #  [4, 5,  6,  7],
+                                         #  [8, 9, 10, 11]]
+      out = np.clip(x, 3, 7)
+      ```
+    setup:
+      inputs:
+        x: {shape: [3, 4], init: arange}
+      params: {a_min: 3.0, a_max: 7.0}
+    index: [2, 1]
+    answer: 7
+    explain: "$x[2, 1] = 9$, which is above the ceiling, so it becomes $a_{\\max} = 7$."
+  - type: code
+    prompt: "`p` holds probabilities that may be exactly 0 or 1. Which line keeps them inside `[1e-7, 1 - 1e-7]` before taking `np.log`?"
+    choices:
+      - "`np.clamp(p, 1e-7, 1 - 1e-7)`"
+      - "`np.clip(p, 1e-7, 1 - 1e-7)`"
+      - "`np.clip(p, 1 - 1e-7, 1e-7)`"
+      - "`p[(p > 1e-7) & (p < 1 - 1e-7)]`"
+    answer: 1
+    explain: "`np.clip(x, low, high)` is the NumPy spelling. `np.clamp` doesn't exist (that's PyTorch); swapping the bounds sets everything to `1e-7`; boolean indexing **drops** elements instead of limiting them."

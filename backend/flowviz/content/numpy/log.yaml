@@ -1,0 +1,113 @@
+op: log
+summary: Takes the natural logarithm (base $e$) of every element — the inverse of `np.exp`.
+intuition: |
+  `np.log(x)` answers, for each cell, "to what power must I raise $e \approx 2.718$ to get this number?".
+  It turns multiplication into addition ($\log(ab) = \log a + \log b$), which is why log-probabilities are
+  added instead of multiplied, and it squashes big ranges: 1, 10, 100 become 0, 2.30, 4.61.
+
+  It is only defined for positive numbers. NumPy doesn't raise for the others — `log(0)` is `-inf` and
+  `log` of a negative is `nan`, each with a `RuntimeWarning`.
+formula: |
+  $$\text{out}[i, j] = \ln x[i, j] \qquad\text{so that}\qquad e^{\text{out}[i, j]} = x[i, j]$$
+
+  Other bases: `np.log10`, `np.log2`, or $\log_b x = \ln x / \ln b$.
+shape_rule: |
+  Elementwise: the output has **the same shape as `x`**. `(2, 3)` → `(2, 3)`.
+
+  Integer inputs come back as `float64`.
+worked: |
+  With `x = np.array([[1., 2., 10.], [100., 0.5, 0.]])`:
+
+  **out[0, 0]** = $\ln 1 = 0$
+
+  **out[0, 2]** = $\ln 10 \approx 2.3026$, and **out[1, 0]** = $\ln 100 \approx 4.6052$ — twice as much, because $100 = 10^2$.
+
+  **out[1, 1]** = $\ln 0.5 \approx -0.6931$ — inputs below 1 give negative logs.
+
+  **out[1, 2]** = $\ln 0 = -\infty$ (NumPy warns but does not raise).
+pitfalls:
+  - "`np.log` is the **natural** log (base e). For base 10 use `np.log10`, for base 2 `np.log2`."
+  - "`np.log(0)` is `-inf` and `np.log(-1)` is `nan`, with a `RuntimeWarning` — no exception. Guard with `np.log(x + eps)` or `np.where`."
+  - "For tiny `x`, `np.log1p(x)` computes $\\ln(1 + x)$ accurately; `np.log(1 + x)` loses precision."
+  - "Integer arrays are converted: `np.log(np.array([1, 2]))` is `float64`, not an integer result."
+related: [exp, sqrt, power, where]
+example:
+  note: Natural log of each element — 1 → 0, below 1 → negative, 0 → −inf.
+  inputs:
+    x: {shape: [2, 3], values: [[1, 2, 10], [100, 0.5, 0]]}
+presets:
+  - label: Powers of e
+    note: log undoes exp, so e^k comes back as k.
+    inputs:
+      x: {shape: [4], values: [1, 2.718281828459045, 7.38905609893065, 20.085536923187668]}
+  - label: Powers of 10
+    note: Each ×10 adds the same amount, ln 10 ≈ 2.303.
+    inputs:
+      x: {shape: [4], values: [1, 10, 100, 1000]}
+  - label: Zero and negatives
+    note: "log(0) = −inf, log(negative) = nan."
+    inputs:
+      x: {shape: [4], values: [-1, 0, 1, 2]}
+challenges:
+  - prompt: Make every output element exactly **0** for an input of shape (2, 3).
+    hint: "Which number has logarithm 0?"
+    goal: {shape: [2, 3], values: [0, 0, 0, 0, 0, 0]}
+    solution:
+      inputs:
+        x: {shape: [2, 3], init: ones}
+  - prompt: Produce an output of shape **(4,)** where every value is negative (and finite).
+    hint: "Inputs strictly between 0 and 1 have negative logs."
+    goal: {shape: [4]}
+    solution:
+      inputs:
+        x: {shape: [4], values: [0.1, 0.2, 0.5, 0.9]}
+quiz:
+  - type: mcq
+    prompt: "What does `np.log(np.array([0., -1.]))` return?"
+    choices:
+      - "A `ValueError`"
+      - "`array([-inf, nan])` with `RuntimeWarning`s"
+      - "`array([0., 0.])`"
+      - "`array([nan, nan])`"
+    answer: 1
+    explain: "NumPy follows IEEE floats: $\\ln 0 = -\\infty$, and the log of a negative number is undefined, so `nan`. It warns rather than raising (Python's `math.log(0)` would raise)."
+  - type: mcq
+    prompt: "Which call gives the base-10 logarithm, so that 1000 → 3?"
+    choices: ["`np.log(x)`", "`np.log10(x)`", "`np.log(x, 10)`", "`np.exp(x) / 10`"]
+    answer: 1
+    explain: "`np.log` is base e. NumPy has `np.log10` and `np.log2`; `np.log` has no base argument (its second positional argument is `out`)."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      x = np.ones((3, 1, 5))
+      out = np.log(x)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        x: {shape: [3, 1, 5], init: ones}
+    answer: [3, 1, 5]
+    explain: "`log` is elementwise — the shape is unchanged."
+  - type: value
+    prompt: |
+      What is `out[1, 0]` (to 3 decimals)?
+      ```python
+      x = np.array([[1., 2., 10.], [100., 0.5, 0.]])
+      out = np.log(x)
+      ```
+    setup:
+      inputs:
+        x: {shape: [2, 3], values: [[1, 2, 10], [100, 0.5, 0]]}
+    index: [1, 0]
+    answer: 4.605
+    explain: "$\\ln 100 = 2 \\ln 10 \\approx 2 \\times 2.3026 \\approx 4.605$."
+  - type: code
+    prompt: "`p` holds probabilities, some exactly 0. Which line computes their logs without producing `-inf`?"
+    choices:
+      - "`np.log(p)`"
+      - "`np.log(p + 1e-12)`"
+      - "`np.log(p) + 1e-12`"
+      - "`np.exp(p)`"
+    answer: 1
+    explain: "Adding a tiny epsilon **inside** the log keeps every argument positive. Adding it after `np.log` still leaves `-inf + 1e-12 = -inf`."

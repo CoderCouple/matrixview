@@ -169,6 +169,8 @@ def input_code(backend: Backend, name: str, arr: np.ndarray, init: str, explicit
     shape = tuple(arr.shape)
     dims = ", ".join(map(str, shape))
     dflt = backend.default_float
+    if dt == "bool":
+        explicit = True  # arange can't build bools; spell the values out
     if not explicit and init == "arange" and arr.ndim >= 1:
         n = arr.size
         base = f"{lib}.arange({n}.)" if dt == dflt else f"{lib}.arange({n}, dtype={lib}.{dt})"
