@@ -166,7 +166,9 @@ def test_api_contract():
     body = res.json()
     assert set(body) == {"steps", "error", "stdout"}
     step = body["steps"][0]
-    assert set(step) == {"index", "line", "endLine", "source", "explanation", "op", "vars", "output", "memory", "frames"}
+    assert set(step) == {
+        "index", "line", "endLine", "source", "explanation", "op", "vars", "output", "memory", "frames", "animation", "opCall",
+    }
     assert step["frames"] == [{"name": "<module>", "line": 2, "vars": step["vars"]}]
     m = step["memory"]
     assert set(m) == {"objects", "created", "freed", "mutated", "sources", "totalBytes", "storages"}
@@ -381,3 +383,105 @@ def test_small_tensor_has_values_not_preview():
     r = execute("import torch\nx = torch.ones(2, 3)")
     o = r["steps"][-1]["memory"]["objects"][0]
     assert o["tensor"] is not None and o["preview"] is None
+
+
+# ---- per-step op animation ------------------------------------------------------------------
+
+
+def step_at(r, line):
+    return [s for s in r["steps"] if s["line"] == line][-1]
+
+
+def anim_inputs(anim):
+    return {t["name"]: t for t in anim["tensors"] if t["role"] == "input"}
+
+
+def test_matmul_animation_uses_user_values():
+    r = execute("import torch\nx = torch.arange(6.).reshape(2, 3)\nw = torch.ones(3, 2) * 2\nh = x @ w\n")
+    s = step_at(r, 4)
+    assert s["animation"]["op"] == "matmul"
+    ins = anim_inputs(s["animation"])
+    assert ins["a"]["data"] == [0.0, 1.0, 2.0, 3.0, 4.0, 5.0] and ins["b"]["data"] == [2.0] * 6
+    assert s["opCall"] == {"op": "matmul", "inputs": {"a": "x", "b": "w"}, "params": {}}
+    assert s["animation"]["explain"]["items"]["o0"][0] is not None
+    # an operand that is itself a call (torch.ones(3, 2) * 2) is ambiguous -> no animation
+    assert step_at(r, 3)["animation"] is None
+
+
+def test_scalar_operand_becomes_0d_tensor():
+    r = execute("import torch\nw = torch.ones(2, 2)\nv = w * 2\n")
+    s = step_at(r, 3)
+    assert s["animation"]["op"] == "mul" and s["opCall"]["inputs"] == {"x": "w", "y": "2"}
+    assert anim_inputs(s["animation"])["y"]["shape"] == []
+
+
+def test_transpose_forms():
+    r = execute("import torch\nx = torch.arange(6.).reshape(2, 3)\ny = x.T\nz = x.t()\nq = torch.transpose(x, 0, 1)\n")
+    for line in (3, 4, 5):
+        s = step_at(r, line)
+        assert s["animation"]["op"] == "transpose", line
+        assert s["opCall"]["params"] == {"dim0": 0, "dim1": 1}
+        assert s["opCall"]["inputs"] == {"x": "x"}
+
+
+def test_sum_with_dim_and_without():
+    r = execute("import torch\nx = torch.arange(6.).reshape(2, 3)\ns = x.sum(dim=1)\nt = x.sum()\nu = torch.sum(x, 0)\nm = x.mean(axis=0, keepdims=True)\n")
+    assert step_at(r, 3)["opCall"]["params"] == {"dim": 1}
+    assert step_at(r, 3)["animation"]["op"] == "sum"
+    assert step_at(r, 4)["opCall"]["params"]["dim"] is None  # torch's default: all elements
+    assert step_at(r, 4)["animation"]["tensors"][-1]["shape"] == []
+    assert step_at(r, 5)["opCall"]["params"]["dim"] == 0
+    assert step_at(r, 6)["opCall"]["params"] == {"dim": 0, "keepdim": True}
+
+
+def test_broadcast_mul():
+    r = execute("import torch\na = torch.arange(3.).reshape(3, 1)\nb = torch.arange(4.).reshape(1, 4)\nz = a * b\n")
+    s = step_at(r, 4)
+    assert s["animation"]["op"] == "mul"
+    assert [t["shape"] for t in s["animation"]["tensors"]] == [[3, 1], [1, 4], [3, 4]]
+    assert len(s["animation"]["edges"]) == 24
+
+
+def test_view_maps_to_reshape():
+    r = execute("import torch\nx = torch.arange(6.)\ny = x.view(3, 2)\nz = x.reshape((2, 3))\n")
+    assert step_at(r, 3)["opCall"] == {"op": "reshape", "inputs": {"x": "x"}, "params": {"shape": [3, 2]}}
+    assert step_at(r, 4)["opCall"]["params"] == {"shape": [2, 3]}
+
+
+def test_no_animation_when_too_big_or_unmapped():
+    r = execute("import torch\nbig = torch.ones(30, 30)\ns = big.sum(dim=0)\nz = torch.zeros(3)\nn = 5\n")
+    assert step_at(r, 3)["animation"] is None and step_at(r, 3)["opCall"] is None
+    assert step_at(r, 4)["animation"] is None
+    assert step_at(r, 5)["animation"] is None
+
+
+def test_animation_inside_loop_and_inplace():
+    r = execute("import torch\nx = torch.ones(2, 2)\nacc = torch.zeros(2, 2)\nfor i in range(2):\n    acc = acc + x\nacc += x\n")
+    bodies = [s for s in r["steps"] if s["line"] == 5]
+    assert len(bodies) == 2 and all(s["animation"]["op"] == "add" for s in bodies)
+    first = anim_inputs(bodies[0]["animation"])["x"]["data"], anim_inputs(bodies[1]["animation"])["x"]["data"]
+    assert first[0] == [0.0] * 4 and first[1] == [1.0] * 4  # each iteration uses that iteration's acc
+    aug = step_at(r, 6)
+    assert aug["animation"]["op"] == "add" and aug["opCall"]["inputs"] == {"x": "acc", "y": "x"}
+
+
+def test_mismatch_with_catalog_defaults_gives_no_animation():
+    # torch.max(x) with no dim returns a scalar; the catalog's max needs a dim -> no misleading animation
+    r = execute("import torch\nx = torch.arange(6.).reshape(2, 3)\nm = torch.max(x)\nv = torch.max(x, dim=1)\n")
+    assert step_at(r, 3)["animation"] is None
+    assert step_at(r, 4)["animation"]["op"] == "max"
+
+
+def test_softmax_relu_and_cat():
+    r = execute("import torch\nimport torch.nn.functional as F\nx = torch.randn(2, 3)\np = F.softmax(x, dim=1)\nq = torch.relu(x)\nc = torch.cat([x, x], dim=0)\n")
+    assert step_at(r, 4)["animation"]["op"] == "softmax"
+    assert step_at(r, 5)["animation"]["op"] == "relu"
+    assert step_at(r, 6)["opCall"]["inputs"] == {"a": "x", "b": "x"} and step_at(r, 6)["animation"]["op"] == "cat"
+
+
+def test_animation_does_not_disturb_user_rng():
+    plain = execute("import torch\na = torch.randn(3)\nb = torch.randn(3)\n")
+    with_anim = execute("import torch\na = torch.randn(3)\nc = a * 2\nb = torch.randn(3)\n")
+    b1 = next(v for v in plain["steps"][-1]["vars"] if v["name"] == "b")["tensor"]["data"]
+    b2 = next(v for v in with_anim["steps"][-1]["vars"] if v["name"] == "b")["tensor"]["data"]
+    assert b1 == b2

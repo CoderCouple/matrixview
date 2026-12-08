@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ExecStep, ExecVar, MemObject, MemPreview } from "../api";
 import { axisColor, cellColor, makeFormatter, type TensorData } from "../tensor";
 
@@ -64,15 +64,15 @@ export function MemoryView({
     const animate = forward && !reduce;
 
     if (animate) {
-      // Survivors glide from where they were.
+      // Survivors glide only if they really moved inside the panel.
       for (const o of mem.objects) {
         const el = block(o.oid);
         const was = prevRects.current.get(o.oid);
         if (!el || !was || mem.created.includes(o.oid)) continue;
-        const now = el.getBoundingClientRect();
+        const now = layoutPos(el, wrap);
         const dx = was.left - now.left;
         const dy = was.top - now.top;
-        if (Math.abs(dx) + Math.abs(dy) > 1)
+        if (Math.abs(dx) + Math.abs(dy) > 2)
           el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 550, easing: "cubic-bezier(.2,.8,.2,1)" });
       }
       // Freed objects dissolve where they used to be.
@@ -83,8 +83,8 @@ export function MemoryView({
         const ghost = node.cloneNode(true) as HTMLElement;
         ghost.classList.add("mem-ghost");
         Object.assign(ghost.style, {
-          left: `${was.left - base.left}px`,
-          top: `${was.top - base.top}px`,
+          left: `${was.left}px`,
+          top: `${was.top}px`,
           width: `${was.width}px`,
         });
         overlay.appendChild(ghost);
@@ -106,18 +106,21 @@ export function MemoryView({
         if (!to) continue;
         const toR = to.getBoundingClientRect();
         for (const s of srcs) {
-          const fromNode = block(s) ?? prevNodes.current.get(s);
-          const fromR = block(s)?.getBoundingClientRect() ?? prevRects.current.get(s);
-          if (!fromNode || !fromR || s === target) continue;
-          const grid = (fromNode.querySelector(".mem-grid") ?? fromNode) as HTMLElement;
+          const live = block(s);
+          const fromNode = live ?? prevNodes.current.get(s);
+          if (!fromNode || s === target) continue;
+          const liveR = live?.getBoundingClientRect();
+          const fromR = liveR ? { left: liveR.left - base.left, top: liveR.top - base.top } : prevRects.current.get(s);
+          if (!fromR) continue;
+          const grid = (fromNode.querySelector(".mem-measured") ?? fromNode) as HTMLElement;
           const clone = grid.cloneNode(true) as HTMLElement;
           clone.classList.add("mem-flyer");
           overlay.appendChild(clone);
-          const gr = grid.getBoundingClientRect();
-          const sx = (gr.width ? gr.left : fromR.left) - base.left;
-          const sy = (gr.height ? gr.top : fromR.top) - base.top;
-          const tx = toR.left - base.left + toR.width / 2 - (gr.width || 60) / 2;
-          const ty = toR.top - base.top + toR.height / 2 - (gr.height || 30) / 2;
+          const gr = live ? grid.getBoundingClientRect() : null;
+          const sx = gr && gr.width ? gr.left - base.left : fromR.left;
+          const sy = gr && gr.height ? gr.top - base.top : fromR.top;
+          const tx = toR.left - base.left + toR.width / 2 - (gr?.width || 60) / 2;
+          const ty = toR.top - base.top + toR.height / 2 - (gr?.height || 30) / 2;
           clone
             .animate(
               [
@@ -156,13 +159,15 @@ export function MemoryView({
       }
     }
 
-    // Remember where everything is (and a snapshot to dissolve later).
+    // Remember where everything is, relative to the panel (and a snapshot to dissolve later).
     prevRects.current = new Map();
     prevNodes.current = new Map();
     for (const o of mem.objects) {
       const el = block(o.oid);
       if (!el) continue;
-      prevRects.current.set(o.oid, el.getBoundingClientRect());
+      // Layout position (ignores running transforms, so a block caught mid-animation isn't "moved").
+      const pos = layoutPos(el, wrap);
+      prevRects.current.set(o.oid, new DOMRect(pos.left, pos.top, el.offsetWidth, el.offsetHeight));
       prevNodes.current.set(o.oid, el.cloneNode(true) as HTMLElement);
     }
 
@@ -283,7 +288,18 @@ export function MemoryView({
   );
 }
 
-function MemBlock({ o, isNew, mutated }: { o: MemObject; isNew: boolean; mutated: boolean }) {
+const MemBlock = memo(MemBlockImpl, (a, b) =>
+  a.isNew === b.isNew &&
+  a.mutated === b.mutated &&
+  a.o.oid === b.o.oid &&
+  a.o.isView === b.o.isView &&
+  a.o.names.join() === b.o.names.join() &&
+  a.o.shape.join() === b.o.shape.join() &&
+  JSON.stringify(a.o.tensor?.data) === JSON.stringify(b.o.tensor?.data) &&
+  a.o.preview?.data === b.o.preview?.data,
+);
+
+function MemBlockImpl({ o, isNew, mutated }: { o: MemObject; isNew: boolean; mutated: boolean }) {
   return (
     <article className={`mem-block${isNew ? " new" : ""}${mutated ? " mutated" : ""}${o.isView ? " view" : ""}`} data-oid={o.oid}>
       <header>
@@ -327,6 +343,19 @@ function MemBlock({ o, isNew, mutated }: { o: MemObject; isNew: boolean; mutated
       </Measured>
     </article>
   );
+}
+
+/** Position of `el` inside `root` from layout offsets — unaffected by CSS/Web-Animation transforms. */
+function layoutPos(el: HTMLElement, root: HTMLElement): { left: number; top: number } {
+  let left = 0;
+  let top = 0;
+  let n: HTMLElement | null = el;
+  while (n && n !== root) {
+    left += n.offsetLeft;
+    top += n.offsetTop;
+    n = n.offsetParent as HTMLElement | null;
+  }
+  return { left, top };
 }
 
 const NUMBERS_UP_TO = 64; // above this, cells are coloured but unlabeled (hover for the value)

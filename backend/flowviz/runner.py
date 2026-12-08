@@ -19,6 +19,7 @@ import io
 import math
 import multiprocessing as mp
 import sys
+import time
 from functools import cache
 from typing import Any
 
@@ -91,6 +92,8 @@ ALLOWED_NODES = (
 )
 MAX_TOTAL_STATEMENTS = 300
 MAX_STEPS = 400
+ANIMATION_MAX_ELEMENTS = 400  # total input elements for a step's op animation (the tracer's limit)
+ANIMATION_BUDGET_S = 1.5  # total time a run may spend building op animations
 RECURSION_LIMIT = 600
 
 # name -> what the statement binds; nothing else can be imported
@@ -384,7 +387,7 @@ def _trace_run(code: str, stdout: io.StringIO, emit) -> None:
     memory = MemoryTracker(backend)
     pending: dict[int, dict] = {}  # id(frame) -> the line it is executing
     prev_vars: dict[int, dict] = {}  # id(frame) -> fingerprints for new/changed/same
-    state = {"steps": 0, "out": 0, "dead": False}
+    state = {"steps": 0, "out": 0, "dead": False, "anim_time": 0.0}
 
     def is_user(f) -> bool:
         return f.f_code.co_filename == USER_FILE and (f.f_code.co_name == "<module>" or not f.f_code.co_name.startswith("<"))
@@ -411,7 +414,13 @@ def _trace_run(code: str, stdout: io.StringIO, emit) -> None:
         names = _read_names(stmt)
         values = {n: lookup(f, n) for n in names}
         before = {n: tuple(v.shape) for n, v in values.items() if isinstance(v, torch.Tensor)}
-        return {"frame": f, "line": line, "stmt": stmt, "reads": memory.reads(list(values.values())), "before": before}
+        plan = None
+        if state["anim_time"] < ANIMATION_BUDGET_S:
+            try:
+                plan = _plan_op_call(stmt, lambda n: lookup(f, n), backend)
+            except Exception:  # planning is best-effort; never break the run
+                plan = None
+        return {"frame": f, "line": line, "stmt": stmt, "reads": memory.reads(list(values.values())), "before": before, "plan": plan}
 
     def snapshot(kind: str, p: dict, current, next_line: int | None = None, ret: Any = _MISSING) -> None:
         if state["steps"] >= MAX_STEPS:
@@ -451,6 +460,11 @@ def _trace_run(code: str, stdout: io.StringIO, emit) -> None:
         else:
             explanation = _explain_line(stmt, merged, p["before"], backend, printed, next_line)
             op = _op_of(_as_simple(stmt), merged, backend) if isinstance(stmt, SIMPLE_STMTS) else None
+        animation = op_call = None
+        if kind == "line" and p.get("plan") and state["anim_time"] < ANIMATION_BUDGET_S:
+            t0 = time.perf_counter()
+            animation, op_call = _run_plan(p["plan"], _line_result(stmt, f, frame_ns), backend)
+            state["anim_time"] += time.perf_counter() - t0
         end = (stmt.end_lineno or line) if isinstance(stmt, SIMPLE_STMTS) and stmt.lineno == line else line
         emit({
             "index": state["steps"],
@@ -463,6 +477,8 @@ def _trace_run(code: str, stdout: io.StringIO, emit) -> None:
             "output": printed,
             "frames": frames_out,
             "memory": memory.step(mem_frames, p["reads"]),
+            "animation": animation,
+            "opCall": op_call,
         })
         state["steps"] += 1
 
@@ -522,6 +538,209 @@ def _trace_run(code: str, stdout: io.StringIO, emit) -> None:
         raise _StepError(line, f"{type(e).__name__}: {e}") from None
     finally:
         sys.settrace(None)
+
+
+# ---- per-step op animation ------------------------------------------------------------------
+
+BINOP_OPS = {ast.MatMult: "matmul", ast.Mult: "mul", ast.Add: "add", ast.Sub: "sub", ast.Div: "div", ast.Pow: "pow"}
+METHOD_ALIASES = {"view": "reshape", "t": "transpose"}
+KW_ALIASES = {"axis": "dim", "keepdims": "keepdim"}
+OPERAND_NODES = (ast.Name, ast.Constant, ast.Subscript, ast.Slice, ast.Tuple, ast.UnaryOp, ast.USub, ast.UAdd, ast.Attribute, ast.Load)
+ANIM_DTYPES = {"float32", "float64", "int64", "int32", "bool"}
+
+
+def _eval_operand(node: ast.AST, lookup) -> Any:
+    """Value of a side-effect-free operand (names, constants, subscripts, .T/.mT), or None."""
+    for n in ast.walk(node):
+        if not isinstance(n, OPERAND_NODES):
+            return None
+        if isinstance(n, ast.Attribute) and n.attr not in ("T", "mT"):
+            return None
+    names = {n.id: lookup(n.id) for n in ast.walk(node) if isinstance(n, ast.Name)}
+    try:
+        expr = ast.fix_missing_locations(ast.Expression(body=node))
+        return eval(compile(expr, "<operand>", "eval"), {"__builtins__": {}}, names)
+    except Exception:
+        return None
+
+
+def _param_value(node: ast.AST, lookup) -> Any:
+    try:
+        v = ast.literal_eval(node)
+    except (ValueError, SyntaxError, TypeError):
+        if not isinstance(node, ast.Name):
+            raise ValueError("not a literal")
+        v = lookup(node.id)
+    if isinstance(v, (bool, int, float, str)) or v is None:
+        return v
+    if isinstance(v, (tuple, list)) and all(isinstance(x, (int, float, bool)) for x in v):
+        return list(v)
+    raise ValueError("unsupported parameter value")
+
+
+def _plan_op_call(stmt: ast.stmt | None, lookup, backend) -> dict | None:
+    """Map a line to a catalog op call: {"op", "inputs": {name: (source, tensor clone)}, "params"}."""
+    import torch
+    import torch.nn.functional as F
+
+    value = None
+    if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
+        value = stmt.value
+    elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name) and stmt.value is not None:
+        value = stmt.value
+    elif isinstance(stmt, ast.Expr) and not _is_print(stmt.value):
+        value = stmt.value
+    elif isinstance(stmt, ast.AugAssign) and isinstance(stmt.target, ast.Name):
+        value = ast.BinOp(left=ast.Name(stmt.target.id, ast.Load()), op=stmt.op, right=stmt.value)
+    if value is None:
+        return None
+
+    tensors: list[tuple[str, Any]] = []  # (source, tensor) in input order
+    params: dict[str, Any] = {}
+    op = None
+
+    if isinstance(value, ast.BinOp) and type(value.op) in BINOP_OPS:
+        op = BINOP_OPS[type(value.op)]
+        left, right = _eval_operand(value.left, lookup), _eval_operand(value.right, lookup)
+        if op == "pow":
+            if not isinstance(left, torch.Tensor) or not isinstance(right, (int, float)) or isinstance(right, bool):
+                return None
+            tensors = [(ast.unparse(value.left), left)]
+            params = {"exponent": float(right)}
+        else:
+            if not any(isinstance(v, torch.Tensor) for v in (left, right)):
+                return None
+            ref = left if isinstance(left, torch.Tensor) else right
+            for node, v in ((value.left, left), (value.right, right)):
+                if isinstance(v, torch.Tensor):
+                    tensors.append((ast.unparse(node), v))
+                elif isinstance(v, (int, float)) and not isinstance(v, bool) and op != "matmul":
+                    tensors.append((ast.unparse(node), torch.tensor(v, dtype=ref.dtype if ref.is_floating_point() or isinstance(v, int) else torch.float32)))
+                else:
+                    return None
+    elif isinstance(value, ast.Attribute) and value.attr in ("T", "mT"):
+        base = _eval_operand(value.value, lookup)
+        if not isinstance(base, torch.Tensor) or (value.attr == "T" and base.dim() != 2) or base.dim() < 2:
+            return None
+        op = "transpose"
+        tensors = [(ast.unparse(value.value), base)]
+        params = {"dim0": 0, "dim1": 1} if value.attr == "T" else {"dim0": -2, "dim1": -1}
+    elif isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute):
+        attr = value.func.attr
+        base_node = value.func.value
+        base = lookup(base_node.id) if isinstance(base_node, ast.Name) else None
+        if base is torch or base is F:
+            op = METHOD_ALIASES.get(attr, attr) if attr == "t" else attr
+        else:
+            receiver = _eval_operand(base_node, lookup)
+            if not isinstance(receiver, torch.Tensor):
+                return None
+            op = METHOD_ALIASES.get(attr, attr)
+            tensors.append((ast.unparse(base_node), receiver))
+        if op not in backend.ops:
+            return None
+        positional: list[Any] = []
+        for arg in value.args:
+            if isinstance(arg, ast.Starred):
+                return None
+            if isinstance(arg, (ast.List, ast.Tuple)):
+                items = [_eval_operand(e, lookup) for e in arg.elts]
+                if items and all(isinstance(t, torch.Tensor) for t in items):
+                    tensors += [(ast.unparse(e), t) for e, t in zip(arg.elts, items)]
+                    continue
+            v = _eval_operand(arg, lookup)
+            if isinstance(v, torch.Tensor):
+                tensors.append((ast.unparse(arg), v))
+            else:
+                positional.append(_param_value(arg, lookup))
+        for kw in value.keywords:
+            if kw.arg is None:
+                return None
+            if isinstance(_eval_operand(kw.value, lookup), torch.Tensor):
+                return None
+            params[KW_ALIASES.get(kw.arg, kw.arg)] = _param_value(kw.value, lookup)
+        spec = backend.ops[op]
+        if attr == "t":
+            if positional or tensors[0][1].dim() != 2:
+                return None
+            params = {"dim0": 0, "dim1": 1}
+        remaining = [prm for prm in spec.params if prm.name not in params]
+        if positional:
+            if len(remaining) == 1 and remaining[0].kind == "int_list":
+                params[remaining[0].name] = positional[0] if len(positional) == 1 and isinstance(positional[0], list) else positional
+            elif len(positional) <= len(remaining):
+                params.update({prm.name: v for prm, v in zip(remaining, positional)})
+            else:
+                return None
+        for prm in spec.params:  # torch's default for an omitted optional dim is "all dims"
+            if prm.name not in params and prm.kind == "optional_int":
+                params[prm.name] = None
+        if any(name not in {prm.name for prm in spec.params} for name in params):
+            return None
+    else:
+        return None
+
+    spec = backend.ops.get(op)
+    if spec is None or len(tensors) != len(spec.inputs):
+        return None
+    if sum(t.numel() for _, t in tensors) > ANIMATION_MAX_ELEMENTS:
+        return None
+    clones = []
+    for (src, t), arg in zip(tensors, spec.inputs):
+        dt = str(t.dtype).removeprefix("torch.")
+        if dt not in ANIM_DTYPES:
+            return None
+        clones.append((arg.name, src, t.detach().clone()))
+    return {"op": op, "inputs": clones, "params": params}
+
+
+def _line_result(stmt: ast.stmt | None, f, frame_ns) -> Any:
+    """The value a line produced: its assigned name, or a bare expression's value."""
+    ns = frame_ns(f)
+    if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
+        name = stmt.targets[0].id
+    elif isinstance(stmt, (ast.AnnAssign, ast.AugAssign)) and isinstance(stmt.target, ast.Name):
+        name = stmt.target.id
+    elif isinstance(stmt, ast.Expr):
+        name = RESULT_NAME
+    else:
+        return _MISSING
+    return ns[name] if name in ns else f.f_globals.get(name, _MISSING)
+
+
+def _run_plan(plan: dict, actual: Any, backend) -> tuple[dict | None, dict | None]:
+    """Replay the planned call through the catalog and keep it only if it reproduces the line."""
+    import numpy as np
+    import torch
+
+    rng = torch.get_rng_state()
+    try:
+        inputs = {
+            name: {"values": t.tolist(), "shape": list(t.shape), "dtype": str(t.dtype).removeprefix("torch.")}
+            for name, _, t in plan["inputs"]
+        }
+        result = backend.run(plan["op"], inputs, plan["params"], 0)
+    except Exception:
+        return None, None
+    finally:
+        torch.set_rng_state(rng)
+
+    expected = [actual] if isinstance(actual, torch.Tensor) else list(actual) if isinstance(actual, (tuple, list)) else None
+    outs = [t for t in result["tensors"] if t["role"] == "output"]
+    if not expected or len(expected) != len(outs) or not all(isinstance(e, torch.Tensor) for e in expected):
+        return None, None
+    for t, e in zip(outs, expected):
+        e = e.detach()
+        if list(e.shape) != t["shape"]:
+            return None, None
+        got = np.array([np.nan if v is None else v for v in t["data"]], dtype=np.float64)
+        for k, sp in t["special"].items():
+            got[int(k)] = float(sp)
+        want = e.to(torch.float64).reshape(-1).numpy() if e.dtype != torch.bool else e.reshape(-1).numpy().astype(np.float64)
+        if not np.allclose(got, want, rtol=1e-4, atol=1e-5, equal_nan=True):
+            return None, None
+    op_call = {"op": plan["op"], "inputs": {name: src for name, src, _ in plan["inputs"]}, "params": plan["params"]}
+    return result, op_call
 
 
 def _as_simple(stmt: ast.stmt) -> ast.stmt:
