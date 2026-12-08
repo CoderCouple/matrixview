@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type InputRequest, type OpSpec, type Setup } from "../api";
 import type { RunResult, TensorData } from "../tensor";
-import { paramGroups, paramLabel } from "./AnimateView";
+import { BroadcastToggles, paramGroups, paramLabel } from "./AnimateView";
 import { usePersistentState } from "./Chrome";
 import type { ParamValue } from "./Controls";
 
@@ -465,7 +465,10 @@ export function ShapePanel({
       {mode === "compare" && groups.length > 0 && inputs ? (
         <ParamCompare op={op} backend={backend} inputs={inputs} params={params} seed={seed} rank={rank} onApply={onApply} />
       ) : (
-        <ShapeDiagram result={result} opName={op.name} paramText={paramsText(op, params)} />
+        <>
+          <ShapeDiagram result={result} opName={op.name} paramText={paramsText(op, params)} />
+          <BroadcastToggles result={result} opName={op.name} />
+        </>
       )}
     </section>
   );
@@ -609,5 +612,10 @@ export function SetupShape({
   const result = useSetupResult(backend, op, setup);
   if (result === "error") return null;
   if (!result) return <div className="compare-loading muted">…</div>;
-  return <ShapeDiagram result={result} opName={op} paramText={setupParamText(setup)} compact mystery={mystery} />;
+  return (
+    <>
+      <ShapeDiagram result={result} opName={op} paramText={setupParamText(setup)} compact mystery={mystery} />
+      {!mystery && <BroadcastToggles result={result} opName={op} />}
+    </>
+  );
 }

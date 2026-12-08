@@ -307,7 +307,7 @@ export function AnimateView({ result, opName }: { result: RunResult; opName: str
         </div>
         <div className="anim-row">
           {inputs.map((t, i) => {
-            const bc = outputs[0] && broadcastPlan(t.shape, outputs[0].shape);
+            const bc = BROADCAST_OPS.has(opName) && outputs[0] && broadcastPlan(t.shape, outputs[0].shape);
             return (
               <div key={t.id} className="anim-item">
                 {i > 0 && <span className="anim-glyph">{glyph}</span>}
@@ -323,7 +323,11 @@ export function AnimateView({ result, opName }: { result: RunResult; opName: str
                       {openBcast === t.id ? "−" : "+"}
                     </button>
                   )}
-                  <TensorView tensor={t} highlight={highlight} color={colorOf(t.id)} badge={rest ? null : badgeFor(t)} />
+                  {bc && openBcast === t.id ? (
+                    <StretchedView t={t} out={outputs[0]} highlight={highlight} color={colorOf(t.id)} />
+                  ) : (
+                    <TensorView tensor={t} highlight={highlight} color={colorOf(t.id)} badge={rest ? null : badgeFor(t)} />
+                  )}
                 </div>
               </div>
             );
@@ -934,20 +938,24 @@ export function ParamVariants({
 
 // ---- broadcasting panel (opened from the ⊕ next to a broadcast input) -------------------------
 
+/** Ops whose inputs are combined under broadcasting rules (stack/unsqueeze only LOOK similar). */
+export const BROADCAST_OPS = new Set(["add", "sub", "mul", "div", "pow", "where", "gt", "masked_fill", "clamp", "linear", "expand"]);
+
 /**
  * How `shape` lines up with `out` under broadcasting (dimensions matched from the
  * right; a missing or size-1 dim stretches). null if nothing is broadcast.
  */
-function broadcastPlan(shape: number[], out: number[]): { aligned: (number | null)[]; stretched: boolean[] } | null {
+export function broadcastPlan(shape: number[], out: number[]): { aligned: (number | null)[]; stretched: boolean[] } | null {
   if (shape.length > out.length) return null;
   const off = out.length - shape.length;
   const aligned = out.map((_, d) => (d < off ? null : shape[d - off]));
-  const stretched = out.map((o, d) => aligned[d] === null || (aligned[d] === 1 && o !== 1));
+  // A dim only "stretches" if the output is bigger than 1 there.
+  const stretched = out.map((o, d) => o > 1 && (aligned[d] === null || aligned[d] === 1));
   for (let d = 0; d < out.length; d++) if (aligned[d] !== null && aligned[d] !== 1 && aligned[d] !== out[d]) return null;
   return stretched.some(Boolean) ? { aligned, stretched } : null;
 }
 
-function BroadcastPanel({
+export function BroadcastPanel({
   input,
   inputs,
   out,
@@ -1057,5 +1065,93 @@ function BroadcastPanel({
         </div>
       </div>
     </section>
+  );
+}
+
+const COLORS_BC = ["var(--t0)", "var(--t1)", "var(--t2)", "var(--t3)"];
+const colorOfBc = (tid: string) => (tid.startsWith("o") ? "var(--tout)" : COLORS_BC[Number(tid.slice(1)) % COLORS_BC.length]);
+
+/**
+ * Small circled + per broadcast input (for diagrams / examples); clicking one
+ * expands the broadcasting panel underneath. Renders nothing if no input is broadcast.
+ */
+export function BroadcastToggles({ result, opName }: { result: RunResult; opName: string }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const out = result.tensors.find((t) => t.role === "output");
+  const inputs = result.tensors.filter((t) => t.role === "input");
+  if (!out || !BROADCAST_OPS.has(opName)) return null;
+  const bcast = inputs.filter((t) => broadcastPlan(t.shape, out.shape));
+  if (bcast.length === 0) return null;
+  const t = bcast.find((x) => x.id === open);
+  return (
+    <div className="bc-inline">
+      <div className="bc-inline-row">
+        {bcast.map((x) => (
+          <button
+            key={x.id}
+            className={`bc-pill${open === x.id ? " open" : ""}`}
+            onClick={() => setOpen((o) => (o === x.id ? null : x.id))}
+            aria-expanded={open === x.id}
+          >
+            <span className="bc-pill-icon">{open === x.id ? "−" : "+"}</span>
+            <code style={{ color: colorOfBc(x.id) }}>{x.name}</code> is broadcast ({x.shape.join(", ")}
+            {x.shape.length === 1 ? "," : ""}) → ({out.shape.join(", ")})
+          </button>
+        ))}
+      </div>
+      {t && <BroadcastPanel input={t} inputs={inputs} out={out} color={colorOfBc(t.id)} colorOf={colorOfBc} onClose={() => setOpen(null)} />}
+    </div>
+  );
+}
+
+/**
+ * A broadcast input drawn IN PLACE at the output's size: every cell is a real
+ * element of the input (data-tid/data-flat point at it), so highlights light up
+ * every reuse of a value. Original cells solid, reused copies faint.
+ */
+function StretchedView({ t, out, highlight, color }: { t: TensorData; out: TensorData; highlight: Highlight; color: string }) {
+  const format = useMemo(() => makeFormatter(t), [t]);
+  const plan = broadcastPlan(t.shape, out.shape);
+  if (!plan) return null;
+  const n = out.rank;
+  const cols = n >= 1 ? out.shape[n - 1] : 1;
+  const rows = n >= 2 ? out.size / cols : 1;
+  const off = n - t.rank;
+  const cells = [];
+  for (let i = 0; i < rows; i++)
+    for (let j = 0; j < cols; j++) {
+      const oflat = i * cols + j;
+      const coords = out.shape.map((dim, d) => Math.floor(oflat / out.strides[d]) % dim);
+      let f = 0;
+      for (let d = 0; d < t.rank; d++) f += (t.shape[d] === 1 ? 0 : coords[d + off]) * t.strides[d];
+      const original = coords.every((c, d) => !plan.stretched[d] || c === 0);
+      const mark = highlight.marks.get(keyOf(t.id, f));
+      const edge = [i === 0 && "r0", i === rows - 1 && "rl", j === 0 && "c0", j === cols - 1 && "cl"].filter(Boolean).join(" ");
+      cells.push(
+        <div
+          key={oflat}
+          className={`cell ${edge}${mark ? ` mark-${mark}` : ""}${original ? "" : " bc-reuse"}`}
+          data-tid={original ? t.id : undefined}
+          data-flat={original ? f : undefined}
+          data-copy-of={original ? undefined : `${t.id}:${f}`}
+          title={original ? `${t.name}[${f}]` : `copy of ${t.name}[${f}] (broadcast — no memory copied)`}
+        >
+          {format(f)}
+        </div>,
+      );
+    }
+  return (
+    <figure className={`tensor tensor-input bc-stretched${highlight.active ? " tracing" : ""}`} style={{ "--tcolor": color } as React.CSSProperties}>
+      <figcaption>
+        <span className="tensor-name">{t.name}</span>
+        <span className="tensor-meta">
+          ({t.shape.join(", ")}
+          {t.shape.length === 1 ? "," : ""}) broadcast → ({out.shape.join(", ")})
+        </span>
+      </figcaption>
+      <div className="tile mtile" style={{ gridTemplateColumns: `repeat(${cols}, minmax(var(--cell-w), auto))` }}>
+        {cells}
+      </div>
+    </figure>
   );
 }
