@@ -60,6 +60,8 @@ export default function App() {
   const [navCollapsed, setNavCollapsed] = usePersistentState("flowviz.navCollapsed", false); // desktop
   const [asideCollapsed, setAsideCollapsed] = usePersistentState("flowviz.asideCollapsed", false);
   const [showLines, setShowLines] = usePersistentState("flowviz.showLines", false); // connector lines across steps
+  const [split, setSplit] = usePersistentState("flowviz.split", false); // docs + docked playground side by side
+  const lastPage = useRef<string | null>(null); // last docs page, to return to when split view opens
   const stageRef = useRef<HTMLDivElement>(null);
   const stageTabRef = useRef(false); // keyboard shortcuts only on Animate / Play
 
@@ -126,6 +128,17 @@ export default function App() {
     document.title =
       route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : `MatrixView — Visual ${TRACK_LABEL[route.track]}`;
   }, [route, opName]);
+
+  const splitOn = split && route.kind !== "playground";
+  useEffect(() => {
+    if (route.kind !== "playground") lastPage.current = location.pathname + location.search;
+  }, [route]);
+  function toggleSplit() {
+    if (split && route.kind !== "playground") return setSplit(false);
+    setSplit(true);
+    // From the playground page: put the docs back on the left, the playground (and its code) on the right.
+    if (route.kind === "playground") navigate(lastPage.current?.startsWith(`/${route.track}`) ? lastPage.current : `/${route.track}`);
+  }
 
   const goOp = (name: string, t?: Tab) => {
     const spec = ops.find((o) => o.name === name);
@@ -327,7 +340,7 @@ export default function App() {
   const stepTensor = step !== null && result ? result.tensors.find((t) => t.id === steps[step]?.tid) : undefined;
 
   return (
-    <div className={`app${navCollapsed ? " nav-collapsed" : ""}${asideCollapsed || !stageTab ? " aside-collapsed" : ""}`}>
+    <div className={`app${navCollapsed ? " nav-collapsed" : ""}${asideCollapsed || !stageTab || splitOn ? " aside-collapsed" : ""}`}>
       <header className="topbar">
         <button
           className="icon-btn nav-toggle"
@@ -379,6 +392,14 @@ export default function App() {
           >
             ⌨ Playground
           </a>
+          <button
+            className={`top-link split-toggle${splitOn ? " on" : ""}`}
+            onClick={toggleSplit}
+            aria-pressed={splitOn}
+            title={splitOn ? "Close the docked playground" : "Practice side by side: docs on the left, code playground on the right"}
+          >
+            ◧ Split
+          </button>
         </nav>
         <div className="topbar-right">
           <span className={`status ${loading ? "busy" : error ? "err" : "ok"}`}>
@@ -413,6 +434,7 @@ export default function App() {
       />
       {navOpen && <div className="backdrop" onClick={() => setNavOpen(false)} />}
 
+      <div className={`work${splitOn ? " split" : ""}`}>
       <main className="main">
         {route.kind === "home" && <Home track={route.track} ops={ops} videoOps={videoOps} progress={Object.fromEntries(Object.entries(progress).filter(([k]) => k.startsWith(`${backend}/`)).map(([k, v]) => [k.slice(k.indexOf("/") + 1), v]))} />}
         {route.kind === "playground" && backend && <PlaygroundView backend={backend} ops={ops} onOpenOp={goOp} />}
@@ -704,6 +726,15 @@ export default function App() {
         )}
         {route.kind === "op" && !op && error && <div className="error">{error}</div>}
       </main>
+      {splitOn && backend && (
+        <section className="dock" aria-label="Code playground">
+          <button className="icon-btn dock-close" onClick={() => setSplit(false)} title="Close split view" aria-label="Close split view">
+            ✕
+          </button>
+          <PlaygroundView backend={backend} ops={ops} onOpenOp={goOp} docked />
+        </section>
+      )}
+      </div>
 
       <aside className="aside">
         <Player

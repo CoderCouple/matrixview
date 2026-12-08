@@ -4,6 +4,7 @@ import type { RunResult, TensorData } from "../tensor";
 import { AnimateView } from "./AnimateView";
 import { MemoryMeter, MemoryView } from "./MemoryView";
 import { ShapeDiagram } from "./ShapeDiagram";
+import { LOAD_CODE_EVENT } from "../routes";
 import { TensorView } from "./TensorView";
 
 /**
@@ -142,16 +143,35 @@ type PlaygroundProps = {
   backend: string;
   ops: OpSpec[];
   onOpenOp: (op: string, tab?: "animate") => void;
+  docked?: boolean; // split view: beside the docs
 };
+
+// The code being edited survives navigation and switching between page and split view.
+const draftKey = (backend: string) => `flowviz.pgCode.${backend}`;
+function loadDraft(backend: string): string | null {
+  try {
+    return sessionStorage.getItem(draftKey(backend));
+  } catch {
+    return null;
+  }
+}
+function saveDraft(backend: string, code: string) {
+  try {
+    sessionStorage.setItem(draftKey(backend), code);
+  } catch {
+    /* private mode: the draft just isn't kept */
+  }
+}
 
 export function PlaygroundView(props: PlaygroundProps) {
   return <Playground key={props.backend} {...props} />; // fresh editor per library
 }
 
-function Playground({ backend, ops, onOpenOp }: PlaygroundProps) {
+function Playground({ backend, ops, onOpenOp, docked = false }: PlaygroundProps) {
   const examples = backend === "numpy" ? NP_EXAMPLES : EXAMPLES;
   const lib = backend === "numpy" ? "NumPy" : "PyTorch";
-  const [code, setCode] = useState(() => codeFromUrl() ?? examples[0].code);
+  const [code, setCode] = useState(() => (docked ? null : codeFromUrl()) ?? loadDraft(backend) ?? examples[0].code);
+  useEffect(() => saveDraft(backend, code), [backend, code]);
   const [result, setResult] = useState<ExecResult | null>(null);
   const [error, setError] = useState<string | null>(null); // rejected / network
   const [running, setRunning] = useState(false);
@@ -166,12 +186,12 @@ function Playground({ backend, ops, onOpenOp }: PlaygroundProps) {
   }, [step]);
   const gutterRef = useRef<HTMLDivElement>(null);
 
-  const run = async () => {
+  const run = async (src: string = code) => {
     setRunning(true);
     setError(null);
     setPlaying(false);
     try {
-      const r = await api.execute(backend, code);
+      const r = await api.execute(backend, src);
       setResult(r);
       setStep(0);
       setPlaying(r.steps.length > 1);
@@ -187,6 +207,18 @@ function Playground({ backend, ops, onOpenOp }: PlaygroundProps) {
   useEffect(() => {
     run();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // "Run step by step" on a Syntax example while docked: load it here and run it.
+  useEffect(() => {
+    if (!docked) return;
+    const on = (e: Event) => {
+      const src = (e as CustomEvent<string>).detail;
+      setCode(src);
+      run(src);
+    };
+    window.addEventListener(LOAD_CODE_EVENT, on);
+    return () => window.removeEventListener(LOAD_CODE_EVENT, on);
+  }, [docked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const steps = result?.steps ?? [];
   const cur: ExecStep | undefined = steps[Math.min(step, steps.length - 1)];
@@ -214,9 +246,9 @@ function Playground({ backend, ops, onOpenOp }: PlaygroundProps) {
     <div className="playground">
       <header className="pg-head">
         <div>
-          <div className="crumbs">Visual PyTorch</div>
+          <div className="crumbs">Visual {lib}</div>
           <h2 className="op-name">Code playground</h2>
-          <p className="doc">
+          <p className="doc pg-intro">
             Write {lib}, press Run, and watch the shape and values of every {backend === "numpy" ? "array" : "tensor"} after each line.
           </p>
         </div>
@@ -243,7 +275,7 @@ function Playground({ backend, ops, onOpenOp }: PlaygroundProps) {
         <div className="pg-bar">
           <span className="pg-lang">›_ Python</span>
           <span className="muted pg-hint">Shift+Enter to run</span>
-          <button className="primary pg-run" onClick={run} disabled={running}>
+          <button className="primary pg-run" onClick={() => run()} disabled={running}>
             {running ? "Running…" : "▶ Run"}
           </button>
         </div>

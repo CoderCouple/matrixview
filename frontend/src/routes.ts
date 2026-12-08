@@ -48,6 +48,18 @@ export function opPath(op: OpSpec, tab?: Tab | null, track: Track = currentTrack
 export const playgroundPath = (track: Track = currentTrack(), code?: string) =>
   `/${track}/playground${code ? `?code=${encodeURIComponent(code)}` : ""}`;
 
+/** Event the docked playground listens for: load this code and run it. */
+export const LOAD_CODE_EVENT = "mv:load-code";
+
+/** Open code in the playground: the docked one if split view is open, else the playground page. */
+export function openInPlayground(code: string) {
+  if (document.querySelector(".dock .playground")) {
+    window.dispatchEvent(new CustomEvent(LOAD_CODE_EVENT, { detail: code }));
+    return;
+  }
+  navigate(playgroundPath(undefined, code));
+}
+
 export function navigate(path: string, replace = false) {
   if (path === location.pathname + location.search) return;
   if (replace) history.replaceState(null, "", path);

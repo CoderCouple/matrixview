@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type Setup, type SyntaxExample, type SyntaxInfo } from "../api";
 import { Md } from "./Lesson";
-import { navigate, playgroundPath } from "../routes";
+import { openInPlayground } from "../routes";
 import { highlightPython } from "./highlight";
 import { SetupShape } from "./ShapeDiagram";
 
@@ -76,7 +76,7 @@ export function SyntaxView({ backend, op, onTry }: { backend: string; op: string
                 {ex.note && <span className="muted">{ex.note}</span>}
                 <span className="example-actions">
                   <CopyButton text={ex.code} />
-                  <button className="link-btn" onClick={() => navigate(playgroundPath(undefined, ex.code))}>
+                  <button className="link-btn" onClick={() => openInPlayground(ex.code)}>
                     ⌨ Run step by step
                   </button>
                   <button className="link-btn" onClick={() => onTry(ex.setup)}>
