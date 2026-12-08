@@ -14,7 +14,7 @@ import {
 import { TensorView } from "./components/TensorView";
 import { Logo, ThemeToggle, isNarrow, usePersistentState } from "./components/Chrome";
 import { ChallengesList, LearnView, PresetsBar, QuizView, TABS, WatchView, type Tab } from "./components/Lesson";
-import { AnimateView, ParamVariants } from "./components/AnimateView";
+import { AnimateView, BROADCAST_OPS, BroadcastPanel, ParamVariants, StretchedView, broadcastPlan } from "./components/AnimateView";
 import { MathCard } from "./components/MathCard";
 import { ShapePanel } from "./components/ShapeDiagram";
 import { Home } from "./components/Home";
@@ -63,6 +63,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("learn");
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [videoOps, setVideoOps] = useState<string[] | null>(null); // from the video manifest
+  const [playBcast, setPlayBcast] = useState<string | null>(null); // Play tab: input expanded to its broadcast shape
   const [progress, setProgress] = usePersistentState<Record<string, number>>("flowviz.progress", {});
 
   const op = useMemo(() => ops.find((o) => o.name === opName) ?? null, [ops, opName]);
@@ -600,10 +601,49 @@ export default function App() {
                     <span className="step-num">1</span> Input{inTensors.length > 1 ? "s" : ""}
                   </h3>
                   <div className="tensor-row">
-                    {inTensors.map((t) => (
-                      <TensorView key={t.id} tensor={t} highlight={highlight} />
-                    ))}
+                    {inTensors.map((t) => {
+                      const out0 = outTensors.length === 1 ? outTensors[0] : null;
+                      const plan = out0 && BROADCAST_OPS.has(op.name) ? broadcastPlan(t.shape, out0.shape) : null;
+                      const open = plan && playBcast === t.id;
+                      return (
+                        <div key={t.id} className="anim-tensor-wrap">
+                          {plan && (
+                            <button
+                              className={`bc-toggle${open ? " open" : ""}`}
+                              onClick={(e) => {
+                                e.stopPropagation(); // don't pin a cell
+                                setPlayBcast((o) => (o === t.id ? null : t.id));
+                              }}
+                              title={open ? "Collapse" : `Show ${t.name} broadcast to (${out0!.shape.join(", ")})`}
+                              aria-expanded={!!open}
+                              aria-label={`Broadcasting of ${t.name}`}
+                            >
+                              {open ? "−" : "+"}
+                            </button>
+                          )}
+                          {open && out0 ? (
+                            <StretchedView t={t} out={out0} highlight={highlight} color="var(--t1)" />
+                          ) : (
+                            <TensorView tensor={t} highlight={highlight} />
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
+                  {(() => {
+                    const t = inTensors.find((x) => x.id === playBcast);
+                    const out0 = outTensors.length === 1 ? outTensors[0] : null;
+                    return t && out0 && BROADCAST_OPS.has(op.name) && broadcastPlan(t.shape, out0.shape) ? (
+                      <BroadcastPanel
+                        input={t}
+                        inputs={inTensors}
+                        out={out0}
+                        color="var(--t1)"
+                        colorOf={(id) => (id.startsWith("o") ? "var(--tout)" : `var(--t${Number(id.slice(1)) % 4})`)}
+                        onClose={() => setPlayBcast(null)}
+                      />
+                    ) : null;
+                  })()}
                 </section>
               )}
 

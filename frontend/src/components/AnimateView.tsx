@@ -1109,7 +1109,7 @@ export function BroadcastToggles({ result, opName }: { result: RunResult; opName
  * element of the input (data-tid/data-flat point at it), so highlights light up
  * every reuse of a value. Original cells solid, reused copies faint.
  */
-function StretchedView({ t, out, highlight, color }: { t: TensorData; out: TensorData; highlight: Highlight; color: string }) {
+export function StretchedView({ t, out, highlight, color }: { t: TensorData; out: TensorData; highlight: Highlight; color: string }) {
   const format = useMemo(() => makeFormatter(t), [t]);
   const plan = broadcastPlan(t.shape, out.shape);
   if (!plan) return null;
