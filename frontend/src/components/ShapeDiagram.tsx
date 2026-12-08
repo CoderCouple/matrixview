@@ -1,4 +1,9 @@
+import { useEffect, useState } from "react";
+import { api, type InputRequest, type OpSpec } from "../api";
 import type { RunResult, TensorData } from "../tensor";
+import { paramGroups, paramLabel } from "./AnimateView";
+import { usePersistentState } from "./Chrome";
+import type { ParamValue } from "./Controls";
 
 /**
  * "At a glance" shape diagram: inputs drawn as grids (3-D+ tensors as a stack
@@ -66,7 +71,17 @@ function sourceOf(result: RunResult): Map<string, string | null> {
   return out;
 }
 
-export function ShapeDiagram({ result, opName, paramText }: { result: RunResult; opName: string; paramText: string }) {
+export function ShapeDiagram({
+  result,
+  opName,
+  paramText,
+  compact = false,
+}: {
+  result: RunResult;
+  opName: string;
+  paramText: string;
+  compact?: boolean; // small card in the comparison grid: no caption
+}) {
   const inputs = result.tensors.filter((t) => t.role === "input");
   const outputs = result.tensors.filter((t) => t.role === "output");
   const src = sourceOf(result);
@@ -108,7 +123,7 @@ export function ShapeDiagram({ result, opName, paramText }: { result: RunResult;
   if (outPos.length === 1) outPos[0].y = midY - frontMid(outPos[0].l);
 
   return (
-    <figure className="shape-diagram">
+    <figure className={`shape-diagram${compact ? " compact" : ""}`}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${opName}: ${shapesSentence(inputs, outputs)}`}>
         <defs>
           <marker id="sd-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -162,7 +177,7 @@ export function ShapeDiagram({ result, opName, paramText }: { result: RunResult;
           />
         ))}
       </svg>
-      <figcaption>
+      {!compact && <figcaption>
         {inputs.length > 0 && (
           <>
             {inputs.map((t, i) => (
@@ -181,7 +196,7 @@ export function ShapeDiagram({ result, opName, paramText }: { result: RunResult;
           </span>
         ))}
         {inputs.length > 1 && <span className="muted sd-legend"> · output cells are coloured by the input they come from</span>}
-      </figcaption>
+      </figcaption>}
     </figure>
   );
 }
@@ -360,4 +375,150 @@ function dims(shape: number[]) {
 function shapesSentence(inputs: TensorData[], outputs: TensorData[]) {
   const f = (t: TensorData) => `${t.name} ${t.shape.join("x") || "scalar"}`;
   return `${inputs.map(f).join(", ")} to ${outputs.map(f).join(", ")}`;
+}
+
+// ---- this setup vs. compare parameters ---------------------------------------------------
+
+const paramsText = (op: OpSpec, params: Record<string, ParamValue>) =>
+  op.params.map((p) => paramLabel(p.name, params[p.name])).join(", ");
+
+/**
+ * The shape diagram with a "Compare parameters" mode: one small diagram per
+ * value of each key parameter (others held at their current values), so e.g.
+ * cat dim=0 and dim=1, or sum keepdim=False/True, sit side by side.
+ */
+export function ShapePanel({
+  result,
+  op,
+  backend,
+  inputs,
+  params,
+  seed,
+  onApply,
+}: {
+  result: RunResult;
+  op: OpSpec;
+  backend: string;
+  inputs: Record<string, InputRequest> | null;
+  params: Record<string, ParamValue>;
+  seed: number;
+  onApply: (name: string, v: ParamValue) => void;
+}) {
+  const [mode, setMode] = usePersistentState<"single" | "compare">("flowviz.shapeMode", "single");
+  const rank = result.tensors.find((t) => t.role === "input")?.rank ?? 1;
+  const groups = paramGroups(op, rank);
+
+  return (
+    <section className="shape-panel">
+      <div className="shape-head">
+        <h3>Shape &amp; size</h3>
+        {groups.length > 0 && (
+          <div className="seg" role="group" aria-label="Diagram mode">
+            <button className={mode === "single" ? "on" : ""} onClick={() => setMode("single")}>
+              This setup
+            </button>
+            <button className={mode === "compare" ? "on" : ""} onClick={() => setMode("compare")}>
+              Compare parameters
+            </button>
+          </div>
+        )}
+      </div>
+      {mode === "compare" && groups.length > 0 && inputs ? (
+        <ParamCompare op={op} backend={backend} inputs={inputs} params={params} seed={seed} rank={rank} onApply={onApply} />
+      ) : (
+        <ShapeDiagram result={result} opName={op.name} paramText={paramsText(op, params)} />
+      )}
+    </section>
+  );
+}
+
+type Variant = { result: RunResult } | { error: string } | null;
+
+function ParamCompare({
+  op,
+  backend,
+  inputs,
+  params,
+  seed,
+  rank,
+  onApply,
+}: {
+  op: OpSpec;
+  backend: string;
+  inputs: Record<string, InputRequest>;
+  params: Record<string, ParamValue>;
+  seed: number;
+  rank: number;
+  onApply: (name: string, v: ParamValue) => void;
+}) {
+  const groups = paramGroups(op, rank);
+  const [variants, setVariants] = useState<Record<string, Variant>>({});
+  const key = JSON.stringify([op.name, inputs, params, seed]);
+
+  useEffect(() => {
+    let live = true;
+    const ctrl = new AbortController();
+    setVariants({});
+    for (const g of groups)
+      for (const v of g.options) {
+        const id = paramLabel(g.name, v);
+        api
+          .run({ backend, op: op.name, inputs, params: { ...params, [g.name]: v }, seed }, ctrl.signal)
+          .then((result) => live && setVariants((prev) => ({ ...prev, [id]: { result } })))
+          .catch((e) => live && e.name !== "AbortError" && setVariants((prev) => ({ ...prev, [id]: { error: e.message } })));
+      }
+    return () => {
+      live = false;
+      ctrl.abort();
+    };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div className="compare">
+      {groups.map((g) => (
+        <div key={g.name} className="compare-group">
+          <div className="compare-title">
+            <code>{g.name}</code>
+            <span className="muted"> — other parameters as they are now</span>
+          </div>
+          <div className="compare-grid">
+            {g.options.map((v) => {
+              const id = paramLabel(g.name, v);
+              const variant = variants[id];
+              const current = String(params[g.name]) === String(v);
+              const out = variant && "result" in variant ? variant.result.tensors.filter((t) => t.role === "output") : [];
+              return (
+                <button
+                  key={id}
+                  className={`compare-card${current ? " current" : ""}${variant && "error" in variant ? " invalid" : ""}`}
+                  onClick={() => onApply(g.name, v)}
+                  title={current ? "Current setting" : `Use ${id}`}
+                >
+                  <div className="compare-label">
+                    <code>{id}</code>
+                    {current && <span className="compare-now">current</span>}
+                    {out.length > 0 && (
+                      <span className="compare-shape">
+                        → {out.map((t) => `(${t.shape.join(", ")}${t.shape.length === 1 ? "," : ""})`).join(" ")}
+                      </span>
+                    )}
+                  </div>
+                  {!variant ? (
+                    <div className="compare-loading muted">running…</div>
+                  ) : "error" in variant ? (
+                    <div className="compare-error">
+                      <b>Not valid here</b>
+                      <span>{variant.error}</span>
+                    </div>
+                  ) : (
+                    <ShapeDiagram result={variant.result} opName={op.name} paramText={id} compact />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }

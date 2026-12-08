@@ -833,22 +833,14 @@ const DIM_PARAMS = new Set(["dim", "dim0", "dim1", "start_dim"]);
 const STEP_PARAMS = new Set(["stride", "padding", "k", "diagonal", "shifts", "kernel_size", "chunks"]);
 const MIN_ONE = new Set(["stride", "k", "kernel_size", "chunks"]);
 
-/**
- * Chips for an op's key parameters (dim, keepdim, stride, ...). Clicking one
- * re-runs the op with that value so the animation shows its effect.
- */
-export function ParamVariants({
-  op,
-  params,
-  rank,
-  onSet,
-}: {
-  op: OpSpec;
-  params: Record<string, ParamValue>;
-  rank: number; // rank of the first input, for the range of `dim`
-  onSet: (name: string, v: ParamValue) => void;
-}) {
-  const groups: { name: string; options: ParamValue[] }[] = [];
+export interface ParamGroup {
+  name: string;
+  options: ParamValue[];
+}
+
+/** The key parameters worth exploring for an op, and the values to try for each. */
+export function paramGroups(op: OpSpec, rank: number): ParamGroup[] {
+  const groups: ParamGroup[] = [];
   for (const p of op.params) {
     if (DIM_PARAMS.has(p.name) && (p.kind === "int" || p.kind === "optional_int")) {
       const opts: ParamValue[] = Array.from({ length: Math.max(rank, 1) }, (_, d) => String(d));
@@ -864,6 +856,28 @@ export function ParamVariants({
       groups.push({ name: p.name, options: [...new Set([Math.max(min, d - 1), d, d + 1])].map(String) });
     }
   }
+  return groups;
+}
+
+export const paramLabel = (name: string, v: ParamValue) =>
+  `${name}=${typeof v === "boolean" ? (v ? "True" : "False") : v}`;
+
+/**
+ * Chips for an op's key parameters (dim, keepdim, stride, ...). Clicking one
+ * re-runs the op with that value so the animation shows its effect.
+ */
+export function ParamVariants({
+  op,
+  params,
+  rank,
+  onSet,
+}: {
+  op: OpSpec;
+  params: Record<string, ParamValue>;
+  rank: number; // rank of the first input, for the range of `dim`
+  onSet: (name: string, v: ParamValue) => void;
+}) {
+  const groups = paramGroups(op, rank);
   if (groups.length === 0) return null;
   return (
     <div className="variants">

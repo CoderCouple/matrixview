@@ -16,7 +16,7 @@ import { Logo, ThemeToggle, isNarrow, usePersistentState } from "./components/Ch
 import { ChallengesList, LearnView, PresetsBar, QuizView, TABS, WatchView, type Tab } from "./components/Lesson";
 import { AnimateView, ParamVariants } from "./components/AnimateView";
 import { MathCard } from "./components/MathCard";
-import { ShapeDiagram } from "./components/ShapeDiagram";
+import { ShapePanel } from "./components/ShapeDiagram";
 import { SyntaxView } from "./components/Syntax";
 import { Connectors, Player, TracePanel } from "./components/Trace";
 import { refsIn, termsOf } from "./expr";
@@ -172,6 +172,18 @@ export default function App() {
       ctrl.abort();
     };
   }, [backend, op, inputs, params, seed]);
+
+  const inputsReq = useMemo(() => {
+    if (!op) return null;
+    const req: Record<string, InputRequest> = {};
+    for (const arg of op.inputs) {
+      const s = inputs[arg.name];
+      const shape = s && parseShape(s.shape);
+      if (!s || !shape) return null;
+      req[arg.name] = { shape, init: s.init, dtype: s.dtype, low: s.low, high: s.high, values: s.values };
+    }
+    return req;
+  }, [op, inputs]);
 
   const index = useMemo(() => (result ? buildIndex(result.edges) : null), [result]);
   const steps = useMemo(() => (result ? animationSteps(result, detail) : []), [result, detail]);
@@ -382,11 +394,15 @@ export default function App() {
               ))}
             </nav>
 
-            {(tab === "learn" || tab === "animate") && result && result.op === op.name && (
-              <ShapeDiagram
+            {(tab === "learn" || tab === "animate") && result && result.op === op.name && backend && (
+              <ShapePanel
                 result={result}
-                opName={op.name}
-                paramText={op.params.map((p) => `${p.name}=${params[p.name] === true ? "True" : params[p.name] === false ? "False" : params[p.name]}`).join(", ")}
+                op={op}
+                backend={backend}
+                inputs={inputsReq}
+                params={params}
+                seed={seed}
+                onApply={(name, v) => setParams((prev) => ({ ...prev, [name]: v }))}
               />
             )}
 
