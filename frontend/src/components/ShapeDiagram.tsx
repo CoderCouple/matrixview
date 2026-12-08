@@ -1,0 +1,363 @@
+import type { RunResult, TensorData } from "../tensor";
+
+/**
+ * "At a glance" shape diagram: inputs drawn as grids (3-D+ tensors as a stack
+ * of sheets), joined by arrows into the op and on to the output, each labelled
+ * with its shape. Output cells are coloured by which input they came from, so
+ * cat / stack / repeat / split show where every part ends up.
+ */
+
+const COLORS = ["var(--t0)", "var(--t1)", "var(--t2)", "var(--t3)"];
+const OUT = "var(--tout)";
+const MAX_SHEETS = 6; // draw at most this many layers of a 3-D+ tensor
+const GAP = 34; // vertical gap between stacked inputs
+const LABEL_H = 40; // shape line + size line
+const NAME_H = 18;
+
+interface Layout {
+  t: TensorData;
+  rank: number;
+  sheets: number; // product of leading dims (rank >= 3), else 1
+  depth: number; // sheets drawn as cube depth (0 for rank < 3)
+  rows: number;
+  cols: number;
+  cs: number; // cell size
+  d: number; // depth unit (oblique offset per sheet)
+  w: number;
+  h: number; // drawing height without name/labels
+}
+
+const DIM_L = 22; // room on the left for the rows dimension line
+const DIM_B = 20; // room below for the cols dimension line
+
+function layoutOf(t: TensorData, budget: number): Layout {
+  const shape = t.shape;
+  const rank = shape.length;
+  const cols = rank >= 1 ? shape[rank - 1] : 1;
+  const rows = rank >= 2 ? shape[rank - 2] : 1;
+  const sheets = shape.slice(0, -2).reduce((a, b) => a * b, 1);
+  const depth = rank >= 3 ? Math.max(1, Math.min(sheets, MAX_SHEETS)) : 0;
+  const cs = Math.max(6, Math.min(26, Math.floor(budget / Math.max(rows, cols, 1))));
+  const d = Math.max(6, Math.round(cs * 0.5));
+  return {
+    t,
+    rank,
+    sheets,
+    depth,
+    rows,
+    cols,
+    cs,
+    d,
+    w: DIM_L + cols * cs + depth * d + (rank >= 3 ? 26 : 0),
+    h: depth * d + rows * cs + (rank >= 1 ? DIM_B : 0),
+  };
+}
+
+/** Which input each output element reads from (only when it's exactly one input). */
+function sourceOf(result: RunResult): Map<string, string | null> {
+  const seen = new Map<string, Set<string>>();
+  for (const [oid, of, iid] of result.edges) {
+    const k = `${oid}:${of}`;
+    if (!seen.has(k)) seen.set(k, new Set());
+    seen.get(k)!.add(iid);
+  }
+  const out = new Map<string, string | null>();
+  for (const [k, ids] of seen) out.set(k, ids.size === 1 ? [...ids][0] : null);
+  return out;
+}
+
+export function ShapeDiagram({ result, opName, paramText }: { result: RunResult; opName: string; paramText: string }) {
+  const inputs = result.tensors.filter((t) => t.role === "input");
+  const outputs = result.tensors.filter((t) => t.role === "output");
+  const src = sourceOf(result);
+  const colorOfId = (id: string) => (id.startsWith("o") ? OUT : COLORS[Number(id.slice(1)) % COLORS.length]);
+
+  const ins = inputs.map((t) => layoutOf(t, inputs.length > 2 ? 90 : 120));
+  const outs = outputs.map((t) => layoutOf(t, 150));
+
+  // Column geometry.
+  const blockH = (l: Layout) => NAME_H + l.h + LABEL_H;
+  const colH = (ls: Layout[]) => ls.reduce((s, l) => s + blockH(l), 0) + Math.max(0, ls.length - 1) * GAP;
+  const inW = Math.max(60, ...ins.map((l) => l.w));
+  const outW = Math.max(60, ...outs.map((l) => l.w));
+  // Single tensors in a column are centred on the arrow by their front face, so the
+  // canvas must fit what sits above and below that line.
+  const singles = [...(ins.length === 1 ? ins : []), ...(outs.length === 1 ? outs : [])];
+  const above = Math.max(0, ...singles.map((l) => NAME_H + frontMid(l)));
+  const below = Math.max(0, ...singles.map((l) => l.h - frontMid(l) + LABEL_H));
+  const H = Math.max(colH(ins), colH(outs), 90, above + below) + 16;
+  const pad = 14;
+  const fanX = pad + inW + (ins.length > 1 ? 60 : 8);
+  const arrowLen = Math.max(150, opName.length * 9 + paramText.length * 7 + 40);
+  const outX = fanX + arrowLen;
+  const W = outX + outW + pad;
+  const midY = Math.max(H / 2 - (below - above) / 2, above + 8);
+
+  const place = (ls: Layout[], x0: number, colWidth: number, align: "left" | "right") => {
+    let y = (H - colH(ls)) / 2;
+    return ls.map((l) => {
+      const x = align === "right" ? x0 + colWidth - l.w : x0;
+      const pos = { l, x, y: y + NAME_H };
+      y += blockH(l) + GAP;
+      return pos;
+    });
+  };
+  const inPos = place(ins, pad, inW, "right");
+  if (inPos.length === 1) inPos[0].y = midY - frontMid(inPos[0].l);
+  const outPos = place(outs, outX, outW, "left");
+  if (outPos.length === 1) outPos[0].y = midY - frontMid(outPos[0].l);
+
+  return (
+    <figure className="shape-diagram">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${opName}: ${shapesSentence(inputs, outputs)}`}>
+        <defs>
+          <marker id="sd-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--text-2)" />
+          </marker>
+        </defs>
+
+        {/* fan-in lines from each input to the junction, then one arrow to the output */}
+        {inPos.length > 1 && inPos.map(({ l, x, y }) => (
+          <line
+            key={l.t.id}
+            x1={x + l.w + 6}
+            y1={y + frontMid(l)}
+            x2={fanX}
+            y2={midY}
+            stroke="var(--text-2)"
+            strokeWidth={1.4}
+          />
+        ))}
+        <line
+          x1={inPos.length > 1 ? fanX : inPos.length ? inPos[0].x + inPos[0].l.w + 8 : pad}
+          y1={midY}
+          x2={outX - 10}
+          y2={midY}
+          stroke="var(--text-2)"
+          strokeWidth={1.4}
+          markerEnd="url(#sd-arrow)"
+        />
+        <text x={(fanX + outX) / 2} y={midY - 10} textAnchor="middle" className="sd-op">
+          {opName}
+        </text>
+        {paramText && (
+          <text x={(fanX + outX) / 2} y={midY + 20} textAnchor="middle" className="sd-param">
+            {paramText}
+          </text>
+        )}
+
+        {inPos.map(({ l, x, y }) => (
+          <Tensor key={l.t.id} l={l} x={x} y={y} fill={() => colorOfId(l.t.id)} />
+        ))}
+        {outPos.map(({ l, x, y }) => (
+          <Tensor
+            key={l.t.id}
+            l={l}
+            x={x}
+            y={y}
+            fill={(flat) => {
+              const s = src.get(`${l.t.id}:${flat}`);
+              return s ? colorOfId(s) : OUT;
+            }}
+          />
+        ))}
+      </svg>
+      <figcaption>
+        {inputs.length > 0 && (
+          <>
+            {inputs.map((t, i) => (
+              <span key={t.id}>
+                {i > 0 && <span className="muted"> , </span>}
+                <b style={{ color: colorOfId(t.id) }}>{t.name}</b> {dims(t.shape)}
+              </span>
+            ))}
+            <span className="muted"> → </span>
+          </>
+        )}
+        {outputs.map((t, i) => (
+          <span key={t.id}>
+            {i > 0 && <span className="muted"> , </span>}
+            <b style={{ color: OUT }}>{t.name}</b> {dims(t.shape)}
+          </span>
+        ))}
+        {inputs.length > 1 && <span className="muted sd-legend"> · output cells are coloured by the input they come from</span>}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** y of the middle of the front face, relative to the tensor's top. */
+function frontMid(l: Layout) {
+  return l.depth * l.d + (l.rows * l.cs) / 2;
+}
+
+const axisColor = (axis: number) => `var(--axis-${axis % 6})`;
+
+function Tensor({ l, x, y, fill }: { l: Layout; x: number; y: number; fill: (flat: number) => string }) {
+  const { t, rank, rows, cols, cs, d, depth, sheets } = l;
+  const per = rows * cols;
+  const fx = x + DIM_L; // front face origin
+  const fy = y + depth * d;
+  const W = cols * cs;
+  const H = rows * cs;
+  const sheetOf = (s: number) => (s === depth - 1 && sheets > depth ? sheets - 1 : s); // last drawn layer stands for the rest
+  const cellFill = (flat: number, pct: number) =>
+    ({ fill: `color-mix(in oklab, ${fill(flat)} ${pct}%, var(--surface))`, stroke: "var(--text)" }) as const;
+  const sw = cs > 10 ? 1.1 : 0.7;
+  const parts = [];
+
+  // Cube faces (rank >= 3): top face shows each layer's first row, right face each layer's last column.
+  for (let s = depth - 1; s >= 0; s--) {
+    const sheet = sheetOf(s);
+    for (let c = 0; c < cols; c++) {
+      const x0 = fx + c * cs + s * d;
+      const y0 = fy - s * d;
+      parts.push(
+        <polygon
+          key={`t${s}-${c}`}
+          points={`${x0},${y0} ${x0 + cs},${y0} ${x0 + cs + d},${y0 - d} ${x0 + d},${y0 - d}`}
+          style={cellFill(sheet * per + c, 18)}
+          strokeWidth={sw}
+          strokeOpacity={0.6}
+        />,
+      );
+    }
+    for (let r = 0; r < rows; r++) {
+      const x0 = fx + W + s * d;
+      const y0 = fy + r * cs - s * d;
+      parts.push(
+        <polygon
+          key={`r${s}-${r}`}
+          points={`${x0},${y0} ${x0 + d},${y0 - d} ${x0 + d},${y0 + cs - d} ${x0},${y0 + cs}`}
+          style={cellFill(sheet * per + r * cols + cols - 1, 12)}
+          strokeWidth={sw}
+          strokeOpacity={0.6}
+        />,
+      );
+    }
+  }
+  // Front face: the first layer (or the whole tensor for rank <= 2).
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++)
+      parts.push(
+        <rect
+          key={`f${r}-${c}`}
+          x={fx + c * cs}
+          y={fy + r * cs}
+          width={cs}
+          height={cs}
+          style={cellFill(r * cols + c, 28)}
+          strokeWidth={sw}
+          strokeOpacity={0.8}
+        />,
+      );
+
+  // Dimension lines: one per axis, sized and coloured like the shape.
+  const dimsLines = [];
+  if (rank >= 1) {
+    const yb = fy + H + 10;
+    dimsLines.push(
+      <DimLine key="cols" x1={fx} y1={yb} x2={fx + W} y2={yb} label={String(cols)} color={axisColor(rank - 1)} side="below" />,
+    );
+  }
+  if (rank >= 2) {
+    const xl = fx - 10;
+    dimsLines.push(
+      <DimLine key="rows" x1={xl} y1={fy} x2={xl} y2={fy + H} label={String(rows)} color={axisColor(rank - 2)} side="left" />,
+    );
+  }
+  if (rank >= 3) {
+    const lead = t.shape.slice(0, -2);
+    const x0 = fx + W + 6;
+    const y0 = fy + H + 4;
+    dimsLines.push(
+      <DimLine
+        key="depth"
+        x1={x0}
+        y1={y0}
+        x2={x0 + depth * d}
+        y2={y0 - depth * d}
+        label={lead.join("×")}
+        color={axisColor(rank - 3)}
+        side="right"
+      />,
+    );
+  }
+
+  const n = t.size;
+  return (
+    <g>
+      <text x={fx + (W + depth * d) / 2} y={y - 6} textAnchor="middle" className="sd-name">
+        {t.name}
+      </text>
+      {parts}
+      {dimsLines}
+      <text x={fx + W / 2} y={fy + H + DIM_B + 20} textAnchor="middle" className="sd-shape">
+        {rank === 0
+          ? "scalar"
+          : t.shape.map((v, i) => (
+              <tspan key={i}>
+                {i > 0 && <tspan className="sd-x"> × </tspan>}
+                <tspan style={{ fill: axisColor(i) }}>{v}</tspan>
+              </tspan>
+            ))}
+      </text>
+      <text x={fx + W / 2} y={fy + H + DIM_B + 36} textAnchor="middle" className="sd-size">
+        {n} value{n === 1 ? "" : "s"}
+      </text>
+    </g>
+  );
+}
+
+/** A measured edge: a line with end ticks and the size written beside it. */
+function DimLine({
+  x1,
+  y1,
+  x2,
+  y2,
+  label,
+  color,
+  side,
+}: {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  label: string;
+  color: string;
+  side: "below" | "left" | "right";
+}) {
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const nx = -(y2 - y1) / len; // unit normal for the end ticks
+  const ny = (x2 - x1) / len;
+  const t = 3.5;
+  const mx = (x1 + x2) / 2;
+  const my = (y1 + y2) / 2;
+  const lx = side === "left" ? mx - 6 : side === "right" ? mx + 7 : mx;
+  const ly = side === "below" ? my + 13 : side === "right" ? my + 4 : my + 4;
+  return (
+    <g style={{ stroke: color, fill: color }}>
+      <line x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={1.2} />
+      <line x1={x1 - nx * t} y1={y1 - ny * t} x2={x1 + nx * t} y2={y1 + ny * t} strokeWidth={1.2} />
+      <line x1={x2 - nx * t} y1={y2 - ny * t} x2={x2 + nx * t} y2={y2 + ny * t} strokeWidth={1.2} />
+      <text
+        x={lx}
+        y={ly}
+        textAnchor={side === "left" ? "end" : side === "right" ? "start" : "middle"}
+        className="sd-dim"
+        style={{ stroke: "none" }}
+      >
+        {label}
+      </text>
+    </g>
+  );
+}
+
+function dims(shape: number[]) {
+  return <span className="sd-dims">({shape.join(", ")}{shape.length === 1 ? "," : ""})</span>;
+}
+
+function shapesSentence(inputs: TensorData[], outputs: TensorData[]) {
+  const f = (t: TensorData) => `${t.name} ${t.shape.join("x") || "scalar"}`;
+  return `${inputs.map(f).join(", ")} to ${outputs.map(f).join(", ")}`;
+}

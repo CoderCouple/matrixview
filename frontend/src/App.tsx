@@ -16,6 +16,7 @@ import { Logo, ThemeToggle, isNarrow, usePersistentState } from "./components/Ch
 import { ChallengesList, LearnView, PresetsBar, QuizView, TABS, WatchView, type Tab } from "./components/Lesson";
 import { AnimateView, ParamVariants } from "./components/AnimateView";
 import { MathCard } from "./components/MathCard";
+import { ShapeDiagram } from "./components/ShapeDiagram";
 import { SyntaxView } from "./components/Syntax";
 import { Connectors, Player, TracePanel } from "./components/Trace";
 import { refsIn, termsOf } from "./expr";
@@ -380,6 +381,14 @@ export default function App() {
                 </button>
               ))}
             </nav>
+
+            {(tab === "learn" || tab === "animate") && result && result.op === op.name && (
+              <ShapeDiagram
+                result={result}
+                opName={op.name}
+                paramText={op.params.map((p) => `${p.name}=${params[p.name] === true ? "True" : params[p.name] === false ? "False" : params[p.name]}`).join(", ")}
+              />
+            )}
 
             {tab === "learn" && (
               <LearnView op={op} lesson={lesson} onTab={setTab} onRelated={(n) => selectOp(ops, n)} />

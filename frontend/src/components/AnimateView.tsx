@@ -831,6 +831,7 @@ function pulse(el: HTMLElement, color: string, delay: number, duration: number) 
 
 const DIM_PARAMS = new Set(["dim", "dim0", "dim1", "start_dim"]);
 const STEP_PARAMS = new Set(["stride", "padding", "k", "diagonal", "shifts", "kernel_size", "chunks"]);
+const MIN_ONE = new Set(["stride", "k", "kernel_size", "chunks"]);
 
 /**
  * Chips for an op's key parameters (dim, keepdim, stride, ...). Clicking one
@@ -859,7 +860,8 @@ export function ParamVariants({
       groups.push({ name: p.name, options: p.choices });
     } else if (p.kind === "int" && STEP_PARAMS.has(p.name) && typeof p.default === "number") {
       const d = p.default;
-      groups.push({ name: p.name, options: [...new Set([Math.max(0, d - 1), d, d + 1])].map(String) });
+      const min = MIN_ONE.has(p.name) ? 1 : 0; // stride 0 / kernel 0 / 0 chunks are invalid
+      groups.push({ name: p.name, options: [...new Set([Math.max(min, d - 1), d, d + 1])].map(String) });
     }
   }
   if (groups.length === 0) return null;

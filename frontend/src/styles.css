@@ -2559,10 +2559,7 @@ button.primary:hover:not(:disabled) {
   backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-lg);
-  position: sticky;
-  bottom: 12px;
-  z-index: 6;
+  box-shadow: var(--shadow);
 }
 
 .ac-row {
@@ -2755,4 +2752,87 @@ button.primary:hover:not(:disabled) {
   border: 1.5px solid var(--tcolor, var(--accent));
   background: color-mix(in oklab, var(--tcolor, var(--accent)) 10%, transparent);
   animation: caption-in 300ms ease both;
+}
+
+/* ---- shape diagram ("at a glance") ------------------------------------------------- */
+
+.shape-diagram {
+  margin: 0;
+  padding: 16px 18px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.shape-diagram svg {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  max-height: 340px;
+  margin: 0 auto;
+}
+
+.shape-diagram figcaption {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.sd-op {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.sd-param {
+  font-family: var(--mono);
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.sd-name {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--text-2);
+}
+
+.sd-shape {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.sd-more {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.sd-dims {
+  font-family: var(--mono);
+}
+
+.sd-legend {
+  font-size: 12px;
+}
+
+.sd-dim {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sd-x {
+  fill: var(--muted);
+  font-weight: 400;
+}
+
+.sd-size {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  fill: var(--muted);
 }
