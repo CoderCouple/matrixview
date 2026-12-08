@@ -2972,3 +2972,46 @@ button.primary:hover:not(:disabled) {
   font-size: 11.5px;
   overflow-wrap: anywhere;
 }
+
+/* syntax examples: code + output beside the shape diagram */
+.example-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(220px, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.example-code {
+  min-width: 0;
+}
+
+.example-shape {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.example-shape-label {
+  background: var(--surface-2);
+  color: var(--muted);
+  padding: 6px 12px;
+}
+
+.example-shape .shape-diagram {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 8px 10px;
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+
+@media (max-width: 900px) {
+  .example-body {
+    grid-template-columns: 1fr;
+  }
+}
