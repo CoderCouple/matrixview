@@ -160,6 +160,52 @@ function highlight(op: string, name: string, v: number | undefined, i: number, j
   return false;
 }
 
+/** The parameters people actually reach for, per op (the rest sit behind "Show all"). */
+const COMMON: Record<string, string[]> = {
+  sum: ["dim", "keepdim"],
+  mean: ["dim", "keepdim"],
+  max: ["dim"],
+  argmax: ["dim"],
+  prod: ["dim"],
+  cumsum: ["dim"],
+  std: ["dim"],
+  norm: ["dim"],
+  softmax: ["dim"],
+  tril: ["diagonal"],
+  triu: ["diagonal"],
+  reshape: ["shape"],
+  permute: ["dims"],
+  transpose: ["dim0", "dim1"],
+  flatten: ["start_dim"],
+  unsqueeze: ["dim"],
+  squeeze: ["dim"],
+  expand: ["size"],
+  repeat: ["repeats"],
+  flip: ["dims"],
+  roll: ["shifts"],
+  cat: ["dim"],
+  stack: ["dim"],
+  chunk: ["chunks", "dim"],
+  narrow: ["start", "length"],
+  gather: ["dim"],
+  index_select: ["dim"],
+  topk: ["k", "dim"],
+  sort: ["descending"],
+  einsum: ["equation"],
+  conv1d: ["stride", "padding"],
+  conv2d: ["stride", "padding"],
+  max_pool2d: ["kernel_size", "stride"],
+  avg_pool2d: ["kernel_size", "stride"],
+  pad: ["pad", "mode"],
+  clamp: ["min", "max"],
+  pow: ["exponent"],
+  dropout: ["p"],
+  gt: ["other"],
+  arange: ["end", "step"],
+  linspace: ["steps"],
+  eye: ["n"],
+};
+
 /** Ops whose parameter decides WHICH cells survive are clearest on a matrix of ones. */
 const EXPLORER_INPUTS: Record<string, Record<string, InputRequest>> = {
   tril: { x: { shape: [5, 5], init: "ones", dtype: "float32", low: 0, high: 10 } },
@@ -189,12 +235,24 @@ export function ParamExplorer({
   const own = EXPLORER_INPUTS[op.name];
   const usedInputs = own ?? inputs;
   const usedShape = own ? Object.values(own)[0].shape : shape;
-  const list = useMemo(() => explorables(op, usedShape), [op, usedShape.join()]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!usedInputs || list.length === 0) return null;
+  const all = useMemo(() => explorables(op, usedShape), [op, usedShape.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [showAll, setShowAll] = useState(false);
+  const common = COMMON[op.name];
+  const commonList = common ? all.filter((e) => common.includes(e.p.name)) : all.slice(0, 2);
+  const list = showAll || commonList.length === 0 ? all : commonList;
+  const hidden = all.length - commonList.length;
+  if (!usedInputs || all.length === 0) return null;
   return (
     <section className="px-panel">
-      <LiveWidget op={op} backend={backend} inputs={usedInputs} params={params} list={list} onApply={onApply} />
-      {list.length >= 2 && <ComboGrid op={op} backend={backend} inputs={usedInputs} params={params} list={list} onApply={onApply} />}
+      {hidden > 0 && (
+        <label className="px-showall">
+          <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
+          Show all parameters <span className="muted">({hidden} less common)</span>
+        </label>
+      )}
+      <LiveWidget
+        key={list.map((e) => e.p.name).join()} op={op} backend={backend} inputs={usedInputs} params={params} list={list} onApply={onApply} />
+      {list.length >= 2 && <ComboGrid key={list.map((e) => e.p.name).join()} op={op} backend={backend} inputs={usedInputs} params={params} list={list} onApply={onApply} />}
       <h3 className="px-title">Explore one parameter at a time</h3>
       {list.map((e) => (
         <ParamCard key={e.p.name} op={op} backend={backend} inputs={usedInputs} params={params} e={e} onApply={onApply} />

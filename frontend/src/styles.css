@@ -5108,3 +5108,17 @@ button.primary:hover:not(:disabled) {
   font-weight: 700;
   color: var(--tout);
 }
+
+.px-showall {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.px-showall .muted {
+  font-size: 12px;
+}
