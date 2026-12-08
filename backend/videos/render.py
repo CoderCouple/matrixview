@@ -2,6 +2,7 @@
 
     uv run --group video python videos/render.py matmul
     uv run --group video python videos/render.py --all-pilot [--quality low|high]
+    uv run --group video python videos/render.py --backend numpy sum multiply swapaxes
 
 Everything is typeset in LaTeX (MathTex/Tex). The video is built from the same
 RunResult the UI uses: tensors become bracketed matrices, and each explained
@@ -10,7 +11,11 @@ value — that morph into one another (flowviz/exprtex.py tokens), with numbers
 flying out of the source matrix entries and the result flying into the output.
 Each tensor keeps one colour in matrices and equations alike.
 
-Output: frontend/public/videos/torch/<op>.mp4 (+ .jpg poster), 720p30 for --quality high.
+Output: frontend/public/videos/<backend>/<op>.mp4 (+ .jpg poster), 720p30 for --quality high.
+
+NumPy ops reuse the scene of their PyTorch twin (NUMPY_ARCHETYPE: `multiply` plays mul's
+broadcast scene, `swapaxes` plays transpose's, ...). The scene reads NumPy's own call
+arguments (OpVideo.kw), and every caption uses NumPy's words: array, axis, keepdims, np.<name>.
 """
 
 from __future__ import annotations
@@ -90,7 +95,8 @@ from flowviz.backends import get_backends  # noqa: E402
 from flowviz.exprtex import element_tex, num_tex, symbol, tokens  # noqa: E402
 
 PILOT = ["matmul", "add", "sum", "reshape", "conv2d"]
-OUT_DIR = ROOT / "frontend" / "public" / "videos" / "torch"
+VIDEO_ROOT = ROOT / "frontend" / "public" / "videos"
+OUT_DIR = VIDEO_ROOT / "torch"
 
 BG = "#0c0e13"
 TENSOR_COLORS = {"a": BLUE, "x": BLUE, "b": GREEN, "y": GREEN, "weight": MAROON, "bias": PURPLE, "index": GOLD, "mask": GOLD, "cond": GOLD}
@@ -115,12 +121,12 @@ MATS_MAX_W, MATS_MAX_H = 12.8, 3.6
 # ---- data ----------------------------------------------------------------------------
 
 
-def load_setup(op: str) -> tuple[dict, dict, str, str]:
+def load_setup(op: str, lib: str = "torch") -> tuple[dict, dict, str, str]:
     """(inputs, params, note, summary) from the op's lesson example, else defaults."""
     try:
         from flowviz.lessons import load_lessons
 
-        lesson = load_lessons("torch").get(op)
+        lesson = load_lessons(lib).get(op)
     except Exception as e:  # lessons are optional; a broken file shouldn't block videos
         print(f"  (lessons unavailable: {e})")
         lesson = None
@@ -172,11 +178,15 @@ def tex_escape(text: str) -> str:
 
 UNICODE_MATH = {"Σ": r"$\Sigma$", "Π": r"$\Pi$", "·": r"$\cdot$", "≤": r"$\le$", "≥": r"$\ge$", "√": r"$\surd$",
                 "ε": r"$\varepsilon$", "×": r"$\times$", "−": "-", "…": r"\dots{}", "→": r"$\to$", "²": r"$^2$",
-                "—": "---", "–": "--", "ₖ": r"$_k$", "ⱼ": r"$_j$", "ᵢ": r"$_i$", "ₙ": r"$_n$", "ₒ": r"$_o$"}
+                "—": "---", "–": "--", "ₖ": r"$_k$", "ⱼ": r"$_j$", "ᵢ": r"$_i$", "ₙ": r"$_n$", "ₒ": r"$_o$",
+                "σ": r"$\sigma$", "⌊": r"$\lfloor$", "⌋": r"$\rfloor$", "∞": r"$\infty$", "ᵀ": r"$^{\mathsf T}$"}
 
 
-def md_to_tex(text: str) -> str:
-    """Lesson markdown/plain text -> safe Tex: `code` -> \\texttt, **bold** dropped, $math$ kept."""
+def md_to_tex(text: str, angles: bool = False) -> str:
+    """Lesson markdown/plain text -> safe Tex: `code` -> \\texttt, **bold** dropped, $math$ kept.
+
+    angles=True also typesets < and > as math (text-mode < and > print as ¡ and ¿); NumPy videos use it."""
+    table = {**UNICODE_MATH, "<": "$<$", ">": "$>$"} if angles else UNICODE_MATH
     out = []
     for part in re.split(r"(\$[^$]+\$|`[^`]+`)", text):
         if len(part) > 1 and part[0] == part[-1] == "$":
@@ -184,14 +194,21 @@ def md_to_tex(text: str) -> str:
         elif len(part) > 1 and part[0] == part[-1] == "`":
             out.append(r"\texttt{" + tex_escape(part[1:-1]) + "}")
         else:
-            out.append("".join(UNICODE_MATH.get(c, c) for c in tex_escape(part.replace("**", ""))))
+            out.append("".join(table.get(c, c) for c in tex_escape(part.replace("**", ""))))
     return "".join(out)
 
 
-def rule_parts(op: str, result: dict) -> list[tuple[str, str | None]]:
-    """The op's rule as colourable MathTex parts: (tex, tensor name or None)."""
+def rule_parts(op: str, result: dict, lib: str = "torch", kw: dict | None = None) -> list[tuple[str, str | None]]:
+    """The op's rule as colourable MathTex parts: (tex, tensor name or None).
+
+    `op` is the scene archetype; for NumPy, `kw` holds the call's own arguments (axis, ddof, ...)."""
     ins = {t["name"]: t for t in result["tensors"] if t["role"] == "input"}
     out = r"\mathrm{out}"
+    kw = kw or {}
+    if lib == "numpy":
+        parts = numpy_rule_parts(op, result, ins, kw)
+        if parts is not None:
+            return parts
     match op:
         case "matmul":
             return [(out + "_{ij}", "out"), ("=", None), (r"\sum_k", None), ("a_{ik}", "a"), (r"\,", None), ("b_{kj}", "b")]
@@ -247,6 +264,98 @@ def rule_parts(op: str, result: dict) -> list[tuple[str, str | None]]:
         case "conv2d":
             return [(out + "_{ij}", "out"), ("=", None), (r"\sum_{p,q}", None), (r"x_{i+p,\,j+q}", "x"), (r"\,", None), ("w_{pq}", "weight")]
     return []
+
+
+def numpy_rule_parts(op: str, result: dict, ins: dict, kw: dict) -> list[tuple[str, str | None]] | None:
+    """Rules that depend on NumPy's arguments (axis, ddof, n) or exist only in NumPy; None = same as torch."""
+    out = r"\mathrm{out}"
+    osh = next(t for t in result["tensors"] if t["role"] == "output")["shape"]
+    reductions = {"sum", "mean", "prod", "std", "var", "norm", "max", "min", "argmax", "argmin", "cumsum", "cumprod",
+                  "median", "any", "all"}
+    if op in reductions and "x" in ins:
+        axis = kw.get("axis")
+        two_d = len(ins["x"]["shape"]) == 2
+        if axis is None and op not in ("cumsum", "cumprod"):
+            body = {"sum": r"\sum_{i,j}", "prod": r"\prod_{i,j}", "max": r"\max_{i,j}", "min": r"\min_{i,j}",
+                    "mean": r"\frac{1}{n}\sum_{i,j}", "any": r"\bigvee_{i,j}", "all": r"\bigwedge_{i,j}"}.get(op)
+            return [(out, "out"), ("=", None), (body, None), ("x_{ij}", "x")] if body else None
+        red = "i" if two_d and axis is not None and axis % 2 == 0 else "j"  # the reduced index
+        kept = "j" if red == "i" else "i"
+        xs = "x_{ij}"
+        n = r"n" if kw.get("ddof", 0) == 0 else rf"n - {kw['ddof']}"
+        dev = r"\textstyle\sum_" + red + r"(x_{ij} - \bar{x}_" + kept + r")^2"
+        body = {
+            "sum": [(r"\sum_" + red, None), (xs, "x")],
+            "mean": [(r"\frac{1}{n}\sum_" + red, None), (xs, "x")],
+            "prod": [(r"\prod_" + red, None), (xs, "x")],
+            "std": [(r"\sqrt{\tfrac{1}{" + n + "}" + dev + "}", "x")],
+            "var": [(r"\tfrac{1}{" + n + "}" + dev, "x")],
+            "norm": [(r"\sqrt{\textstyle\sum_" + red + r" x_{ij}^2}", "x")],
+            "max": [(r"\max_" + red, None), (xs, "x")],
+            "min": [(r"\min_" + red, None), (xs, "x")],
+            "argmax": [(r"\operatorname*{argmax}_" + red, None), (xs, "x")],
+            "argmin": [(r"\operatorname*{argmin}_" + red, None), (xs, "x")],
+            "median": [(r"\operatorname*{median}_" + red, None), (xs, "x")],
+            "any": [(r"\bigvee_" + red, None), (xs, "x")],
+            "all": [(r"\bigwedge_" + red, None), (xs, "x")],
+        }
+        if op in ("cumsum", "cumprod"):
+            big = r"\sum" if op == "cumsum" else r"\prod"
+            return [(out + "_{ij}", "out"), ("=", None), (big + r"_{k \le " + red + "}", None),
+                    ((r"x_{kj}" if red == "i" else r"x_{ik}"), "x")]
+        return [(out + "_" + kept, "out"), ("=", None), *body[op]]
+    if op == "diff" and kw.get("n") == 1 and len(ins["x"]["shape"]) == 2:
+        rows = kw.get("axis", -1) % 2 == 0
+        nxt = r"x_{i+1,\,j}" if rows else r"x_{i,\,j+1}"
+        return [(out + "_{ij}", "out"), ("=", None), (nxt, "x"), ("-", None), ("x_{ij}", "x")]
+    if op == "repeat_each" and kw.get("axis") is not None and len(ins["x"]["shape"]) == 2:
+        r = kw["repeats"]
+        src = rf"x_{{\lfloor i/{r} \rfloor,\, j}}" if kw["axis"] % 2 == 0 else rf"x_{{i,\, \lfloor j/{r} \rfloor}}"
+        return [(out + "_{ij}", "out"), ("=", None), (src, "x")]
+    if op in ("permute", "transpose") and "x" in ins:  # np.transpose(x, axes) / np.swapaxes(x, a, b)
+        R = len(ins["x"]["shape"])
+        if op == "permute":
+            axes = list(kw["axes"]) if kw.get("axes") is not None else list(reversed(range(R)))
+        else:
+            axes = list(range(R))
+            a1, a2 = int(kw["axis1"]) % R, int(kw["axis2"]) % R
+            axes[a1], axes[a2] = axes[a2], axes[a1]
+        letters = "ijkl"[:R]
+        src = "".join(letters[axes.index(a)] for a in range(R))  # x's axis a is read by output axis axes.index(a)
+        return [(out + "_{" + letters + "}", "out"), ("=", None), ("x_{" + src + "}", "x")]
+    if op == "diag" and len(ins["x"]["shape"]) == 1:
+        k = int(kw.get("k", 0))
+        cell = "i,i" if k == 0 else (rf"i,\,i+{k}" if k > 0 else rf"i+{-k},\,i")
+        return [(out + "_{" + cell + "}", "out"), ("=", None), ("x_i", "x"), (r"\quad(\text{every other cell } 0)", None)]
+    if op == "trace":
+        return [(out, "out"), ("=", None), (r"\sum_i", None), ("x_{ii}", "x")]
+    if op == "whole" and result["op"] == "inv":
+        return [("x", "x"), (r"\;@\;", None), (out, "out"), ("=", None), ("I", None),
+                (r"\quad(\text{every entry of out depends on all of } x)", None)]
+    if op == "nonzero":
+        return [(r"(\mathrm{out0}_k,\, \mathrm{out1}_k)", "out"), ("=", None), (r"\text{coordinates of the } k\text{-th non-zero } x", "x")]
+    if op == "argwhere":
+        return [(out + "_{k,:}", "out"), ("=", None), (r"\text{coordinates of the } k\text{-th non-zero } x", "x")]
+    if op == "unique":
+        return [(out, "out"), ("=", None), (r"\text{the distinct values of } x\text{, sorted}", "x")]
+    if op == "extract":
+        return [(out, "out"), ("=", None), (r"x_{ij}", "x"), (r"\text{ for every } (i, j) \text{ where }", None), (r"c_{ij}", "cond"),
+                (r"\text{, in row-major order}", None)]
+    if op == "searchsorted":
+        return [(out + "_n", "out"), ("=", None), (r"\#\{\, i : ", None), ("a_i", "a"), ("<", None), ("v_n", "v"), (r"\,\}", None)]
+    if op == "meshgrid":
+        ij = kw.get("indexing") == "ij"
+        return [(out + "0_{ij}", "out"), ("=", None), ("x_i" if ij else "x_j", "x"), (r",\qquad", None),
+                (out + "1_{ij}", "out"), ("=", None), ("y_j" if ij else "y_i", "y")]
+    if op in ("maximum", "minimum", "mod") and len(ins) == 2:
+        xs, ys = ins["x"]["shape"], ins["y"]["shape"]
+        lhs = out + "_{" + "ij"[2 - len(osh):] + "}"
+        xi, yi = f"x_{{{bsub(xs, osh)}}}", f"y_{{{bsub(ys, osh)}}}"
+        if op == "mod":
+            return [(lhs, "out"), ("=", None), (xi, "x"), (r"\bmod", None), (yi, "y")]
+        return [(lhs, "out"), ("=", None), ({"maximum": r"\max(", "minimum": r"\min("}[op], None), (xi, "x"), (",", None),
+                (yi, "y"), (")", None)]
+    return None
 
 
 # ---- archetype: elementwise functions ----------------------------------------------------
@@ -351,6 +460,53 @@ BROADCAST_OPS = {"add": "+", "sub": "-", "mul": r"\times", "div": r"\div", "wher
 # near-black background.
 AXIS_COLORS = ["#fb923c", "#2dd4bf", "#a78bfa"]
 
+# ---- NumPy ---------------------------------------------------------------------------------------
+#
+# A NumPy op plays the scene of its PyTorch twin (its "archetype"); ops without a twin get the
+# nearest archetype or a small scene of their own (named here so they can't collide with a torch op).
+# Anything not listed is its own archetype (sum → sum, flip → flip, ...).
+NUMPY_ARCHETYPE = {
+    # elementwise
+    "multiply": "mul", "subtract": "sub", "divide": "div", "power": "pow", "clip": "clamp", "greater": "gt",
+    # movement
+    "transpose": "permute", "swapaxes": "transpose", "ravel": "flatten", "expand_dims": "unsqueeze",
+    "broadcast_to": "expand", "tile": "repeat", "concatenate": "cat", "vstack": "cat", "hstack": "cat", "split": "chunk",
+    "repeat": "repeat_each",  # np.repeat repeats each element in place; torch's x.repeat is np.tile
+    # creation from a shape (or another array's shape)
+    "zeros": "fill", "ones": "fill", "full": "fill", "zeros_like": "fill", "ones_like": "fill", "full_like": "fill",
+    # selection
+    "take": "index_select", "take_along_axis": "gather",
+    # whole-matrix results: no per-element formula
+    "inv": "whole", "det": "whole",
+}
+BROADCAST_OPS.update({"maximum": None, "minimum": None, "mod": r"\bmod"})
+REDUCE_OPS |= {"min", "argmin", "var", "median", "cumprod", "any", "all", "diff"}
+MOVE_OPS |= {"repeat_each", "diag", "meshgrid"}
+SELECT_OPS |= {"extract", "nonzero", "argwhere", "unique", "argsort", "searchsorted"}
+CONTRACT_OPS |= {"inner", "tensordot", "trace"}
+
+# What NumPy hands back (checked with np.shares_memory on NumPy 2.x).
+NUMPY_MEMORY = {
+    "reshape": "a view when the layout allows it (otherwise a copy)", "ravel": "a view when possible (otherwise a copy)",
+    "transpose": "a view --- shares memory with $x$", "swapaxes": "a view --- shares memory with $x$",
+    "flip": "a view --- shares memory with $x$, read backwards", "roll": "a copy",
+    "expand_dims": "a view", "squeeze": "a view", "broadcast_to": "a read-only view --- no new memory",
+    "tile": "a copy --- new memory", "repeat": "a copy --- new memory", "concatenate": "a copy", "stack": "a copy",
+    "vstack": "a copy", "hstack": "a copy", "split": "views into $x$", "pad": "a copy",
+    "diag": "a new array", "meshgrid": "two new arrays (copies)",
+}
+
+# Ops whose NumPy lesson example is poor for its video (see reasons inline); these setups win.
+NUMPY_FORCE: dict[str, dict] = {
+    # the lesson's log(0) = -inf and log(100) don't fit on one graph; keep x > 0 and small
+    "log": {"inputs": {"x": {"values": [[0.25, 0.5, 1.0, 1.5], [2.0, 3.0, 4.0, 5.0]], "shape": [2, 4]}}},
+}
+
+
+def archetype(op: str, lib: str) -> str:
+    """The scene an op plays: itself for torch, its twin's (or its own small) scene for NumPy."""
+    return NUMPY_ARCHETYPE.get(op, op) if lib == "numpy" else op
+
 
 def as2d(shape: list[int]) -> tuple[int, int]:
     """Shape as (rows, cols) for display; 1-D is one row."""
@@ -368,7 +524,7 @@ def bsub(shape: list[int], out_shape: list[int], letters: str = "ij") -> str:
 
 
 class Fn:
-    def __init__(self, rule, apply, f, x_range, y_range, color, caption, character=None, y_label="y", step=False):
+    def __init__(self, rule, apply, f, x_range, y_range, color, caption, character=None, y_label="y", step=False, jumps=None):
         self.rule = rule  # MathTex for the formula, e.g. \sigma(x)=\frac{1}{1+e^{-x}}
         self.apply = apply  # arg tex -> (MathTex parts, index of the part holding the arg)
         self.f = f  # numpy curve
@@ -378,6 +534,7 @@ class Fn:
         self.character = character  # optional extras on the graph: asymptotes, bands, the kink
         self.y_label = y_label
         self.step = step  # draw as a step function (gt)
+        self.jumps = jumps  # x positions where the curve jumps (round, floor, sign): drawn with gaps there
 
 
 def _call(name: str):
@@ -388,7 +545,7 @@ def _paren_if_negative(a: str) -> str:
     return f"({a})" if a.startswith("-") else a
 
 
-def function_spec(op: str, params: dict) -> Fn | None:
+def function_spec(op: str, params: dict, lib: str = "torch") -> Fn | None:
     p = {**{k: v for k, v in (FAMILY_SETUPS.get(op, {}).get("params", {})).items()}, **params}
     match op:
         case "exp":
@@ -420,7 +577,8 @@ def function_spec(op: str, params: dict) -> Fn | None:
                       rf"Exponent $p = {et}$: negatives come out positive, and big values grow fast.")
         case "clamp":
             lo, hi = p.get("min", -1.0), p.get("max", 1.0)
-            return Fn(r"\mathrm{clamp}(x) = \min(\max(x,\, %g),\, %g)" % (lo, hi), _call(r"\mathrm{clamp}"),
+            name = r"\mathrm{clip}" if lib == "numpy" else r"\mathrm{clamp}"
+            return Fn(name + r"(x) = \min(\max(x,\, %g),\, %g)" % (lo, hi), _call(name),
                       lambda x: np.clip(x, lo, hi), (-2.5, 2.5, 1), (lo - 0.8, hi + 0.8, 1), ORANGE,
                       rf"Values below ${lo:g}$ or above ${hi:g}$ are flattened onto the band edges.", ("band", lo, hi))
         case "gt":
@@ -428,7 +586,60 @@ def function_spec(op: str, params: dict) -> Fn | None:
             return Fn(r"x > %g" % o, lambda a: ([a, r"> %g" % o], 0), lambda x: (x > o).astype(float), (-2.5, 2.5, 1),
                       (-0.3, 1.4, 1), TEAL, rf"A step: \texttt{{False}} up to ${o:g}$, \texttt{{True}} after it.", ("step", o),
                       step=True)
+        # NumPy-only elementwise functions
+        case "square":
+            return Fn(r"x^{2}", lambda a: ([r"{%s}^{2}" % _paren_if_negative(a)], 0), np.square, (-3.5, 3.5, 1), (-1, 10, 2), MAROON,
+                      r"$x^2$ is never negative: $-3$ and $3$ both land on $9$.")
+        case "round":
+            dec = int(p.get("decimals", 0))
+            rule = r"\mathrm{round}(x)" if dec == 0 else r"\mathrm{round}(x,\, %d)" % dec
+            unit = 10.0 ** -dec
+            return Fn(rule, _call(r"\mathrm{round}"), lambda x: np.round(x, dec), (-2.5, 2.5, 1), (-2.5, 2.5, 1), GOLD,
+                      r"Nearest whole number; exact halves go to the \emph{even} one: $0.5 \to 0$, $1.5 \to 2$, $2.5 \to 2$.", jumps=[(k + 0.5) * unit for k in range(-40, 40)])
+        case "floor":
+            return Fn(r"\lfloor x \rfloor", lambda a: ([r"\lfloor", a, r"\rfloor"], 1), np.floor, (-3.5, 3.5, 1), (-3.5, 3.5, 1), GOLD,
+                      r"A staircase that always steps \emph{down}: $-1.5 \to -2$ (towards $-\infty$, not towards $0$).",
+                      jumps=list(range(-40, 41)))
+        case "sign":
+            return Fn(r"\mathrm{sign}(x)", _call(r"\mathrm{sign}"), np.sign, (-3.5, 3.5, 1), (-1.6, 1.6, 1), TEAL,
+                      r"$-1$ for every negative, $+1$ for every positive --- and exactly $0$ at $0$.", "sign_dot", jumps=[0.0])
+        case "sin":
+            return Fn(r"\sin(x)", _call(r"\sin"), np.sin, (-2, 6.6, 1), (-1.4, 1.4, 1), BLUE,
+                      r"$x$ is in \emph{radians}: $\sin$ swings between $-1$ and $1$ and repeats every $2\pi \approx 6.28$.",
+                      "asymptotes_pm1")
+        case "cos":
+            return Fn(r"\cos(x)", _call(r"\cos"), np.cos, (-2, 6.6, 1), (-1.4, 1.4, 1), GREEN,
+                      r"$\cos$ is $\sin$ shifted left by $\pi/2$: it starts at $1$ when $x = 0$ and repeats every $2\pi$.",
+                      "asymptotes_pm1")
     return None
+
+
+def nice_step(span: float) -> float:
+    """A 1/2/5 × 10^k tick step giving about 6 ticks over `span`."""
+    raw = max(span / 6, 1e-9)
+    mag = 10 ** np.floor(np.log10(raw))
+    step = float(next(m * mag for m in (1, 2, 5, 10) if m * mag >= raw))
+    return int(step) if step.is_integer() else step  # an int step gives whole-number tick labels
+
+
+def fit_window(fn: Fn, xs: list[float], ys: list[float]) -> Fn:
+    """Widen the graph window (NumPy lesson examples) so every input and output point is on screen."""
+    x0, x1, xstep = fn.x_range
+    y0, y1, ystep = fn.y_range
+    if xs and (min(xs) < x0 or max(xs) > x1):
+        lo, hi = min(x0, min(xs) - 0.1 * (max(xs) - min(xs)) - 0.3), max(x1, max(xs) + 0.1 * (max(xs) - min(xs)) + 0.3)
+        fn.x_range = (lo, hi, nice_step(hi - lo))
+    if ys and (min(ys) < y0 or max(ys) > y1):
+        lo, hi = min(y0, min(ys) - 0.08 * (max(ys) - min(ys)) - 0.3), max(y1, max(ys) + 0.08 * (max(ys) - min(ys)) + 0.3)
+        fn.y_range = (lo, hi, nice_step(hi - lo))
+    # both axes must cross at 0 inside the window (dots start on the x-axis, y = 0)
+    for attr in ("x_range", "y_range"):
+        lo, hi, st = getattr(fn, attr)
+        if lo > 0 or hi < 0:
+            pad = 0.08 * (hi - lo)
+            lo, hi = min(lo, -pad), max(hi, pad)
+            setattr(fn, attr, (lo, hi, nice_step(hi - lo)))
+    return fn
 
 
 # ---- mobjects --------------------------------------------------------------------------
@@ -512,9 +723,17 @@ class TensorMatrix(VGroup):
 
 
 class OpVideo(Scene):
-    def __init__(self, op: str, result: dict, note: str, summary: str, **kwargs):
+    def __init__(self, op: str, result: dict, note: str, summary: str, lib: str = "torch", kw: dict | None = None, **kwargs):
         super().__init__(**kwargs)
-        self.op = op
+        self.lib = lib
+        self.np = lib == "numpy"
+        self.name = op  # the real op (np.swapaxes → "swapaxes")
+        self.op = archetype(op, lib)  # the scene it plays (swapaxes → "transpose")
+        self.kw = kw or {}  # the call's resolved arguments (NumPy scenes read params from here)
+        # vocabulary
+        self.TENSOR = "array" if self.np else "tensor"
+        self.DIM = "axis" if self.np else "dim"
+        self.KEEPDIM = "keepdims" if self.np else "keepdim"
         self.result = result
         self.note = note
         self.summary = summary
@@ -532,6 +751,22 @@ class OpVideo(Scene):
         self.pool = None  # entries that may be dimmed, when an op rebuilds a matrix
 
     # ---- shared pieces -------------------------------------------------------------
+
+    def md(self, text: str) -> str:
+        return md_to_tex(text, angles=self.np)
+
+    def nm(self, torch_tex: str) -> str:
+        """An op's name for captions (TeX): as written for torch, or NumPy's real call name (np.expand_dims)."""
+        if not self.np:
+            return torch_tex
+        from flowviz.backends.numpy_backend import API_NAMES
+
+        return tex_escape(API_NAMES.get(self.name, f"numpy.{self.name}").replace("numpy.", "np.", 1))
+
+    def axis_kw(self) -> int | None:
+        """NumPy's `axis` argument, normalised to 0..ndim-1 (None stays None)."""
+        a = self.kw.get("axis")
+        return None if a is None else int(a) % max(len(self.inputs[0]["shape"]), 1)
 
     def caption(self, text: str, wait: float = 0.9):
         new = Tex(text, font_size=32, color=GREY_A)
@@ -552,7 +787,7 @@ class OpVideo(Scene):
             self.title.scale_to_fit_width(12.5)
         self.title.move_to([0, TITLE_Y, 0])
         self.play(Write(self.title), run_time=1.2)
-        parts = rule_parts(self.op, self.result)
+        parts = rule_parts(self.op, self.result, self.lib, self.kw)
         fn = getattr(self, "fn", None)
         if fn is not None:
             self.rule = MathTex(fn.rule, font_size=40, color=fn.color)
@@ -563,7 +798,7 @@ class OpVideo(Scene):
                     mob.set_color(OUT_COLOR if name == "out" else TENSOR_COLORS.get(name, TEAL))
         else:
             rule = self.result["explain"]["rule"]
-            self.rule = Tex(md_to_tex(rule), font_size=30) if rule else VGroup()
+            self.rule = Tex(self.md(rule), font_size=30) if rule else VGroup()
         if self.rule.width > 12.5:
             self.rule.scale_to_fit_width(12.5)
         self.rule.move_to([0, RULE_Y, 0])
@@ -668,6 +903,8 @@ class OpVideo(Scene):
         return anims
 
     def sources_of(self, flat: int) -> list[tuple[str, int]]:
+        if self.op in ("any", "all"):
+            return [(self.inputs[0]["id"], f) for f in self.slice_flats(flat)]
         return [(i, f) for o, of, i, f in self.result["edges"] if o == "o0" and of == flat]
 
     def dim_pool(self) -> list:
@@ -775,7 +1012,7 @@ class OpVideo(Scene):
             self.add(self.rule)
         self.play(self.rule.animate.scale(1.25).move_to([0, 0.9, 0]), run_time=1.0)
         if self.summary:
-            summary = Tex(r"\parbox{11.5cm}{\centering " + md_to_tex(self.summary) + "}", font_size=34, color=GREY_A)
+            summary = Tex(r"\parbox{11.5cm}{\centering " + self.md(self.summary) + "}", font_size=34, color=GREY_A)
             summary.next_to(self.rule, DOWN, buff=0.7)
             self.play(FadeIn(summary, shift=0.3 * UP), run_time=1.2)
         self.wait(3.5)
@@ -784,7 +1021,10 @@ class OpVideo(Scene):
     # ---- op bodies ----------------------------------------------------------------------
 
     def construct(self):
-        self.fn = function_spec(self.op, self.params())
+        self.fn = function_spec(self.op, self.params(), self.lib)
+        if self.fn is not None and self.np:
+            self.fn = fit_window(self.fn, [float(v) for v in self.inputs[0]["data"]],
+                                 [float(v) for v in self.out["data"] if isinstance(v, (int, float)) and not isinstance(v, bool)])
         self.intro()
         if self.fn is not None:
             self.body_function()
@@ -804,12 +1044,21 @@ class OpVideo(Scene):
             self.body_norm()
         elif self.op in CREATE_OPS:
             self.body_create()
+        elif self.op == "fill":
+            self.body_fill()
+        elif self.op == "whole":
+            self.body_whole()
         else:
             getattr(self, f"body_{self.op}", self.body_generic)()
         self.outro()
 
     def params(self) -> dict:
-        """Op params parsed back from the code string (`name=value`)."""
+        """Op params parsed back from the code string (`name=value`); NumPy's come from its call arguments."""
+        if self.np:
+            k = self.kw
+            names = {"power": {"exponent": "p"}, "clip": {"min": "a_min", "max": "a_max"}, "greater": {"other": "other"},
+                     "round": {"decimals": "decimals"}}.get(self.name, {})
+            return {new: float(k[old]) for new, old in names.items() if k.get(old) is not None}
         out = {}
         for k, v in re.findall(r"(\w+)=([-\d.]+)", self.result["code"]):
             out[k] = float(v)
@@ -825,7 +1074,7 @@ class OpVideo(Scene):
         row = self.layout(self.build_mats(), allow_stack=True)
         self.show_mats(row)
         if self.note:
-            self.caption(md_to_tex(self.note))
+            self.caption(self.md(self.note))
         else:
             self.caption(r"Each output entry is computed only from the inputs that stay lit.")
         n = self.out["size"]
@@ -880,7 +1129,7 @@ class OpVideo(Scene):
         y_is_row = display_shape(y.t)[0] == 1
         row = self.layout([x, plus, y, eq, out])
         self.show_mats(row)
-        self.caption(md_to_tex(self.note) if self.note else r"Add the two tensors entry by entry.")
+        self.caption(self.md(self.note) if self.note else rf"Add the two {self.TENSOR}s entry by entry.")
 
         if y_is_row and rows > 1:
             self.caption(r"$y$ has only one row, so it is \emph{broadcast}: reused for every row of $x$.", wait=0.3)
@@ -914,7 +1163,7 @@ class OpVideo(Scene):
         row = self.layout([x, arrow, out])
         self.show_mats(row)
         what = {"None": "all entries", "0": "each column", "-2": "each column"}.get(dim, "each row")
-        self.caption(md_to_tex(self.note) if self.note else rf"Add up {what} into a single number.")
+        self.caption(self.md(self.note) if self.note else rf"Add up {what} into a single number.")
         n = self.out["size"]
         for k in range(min(n, 3)):
             if k == 1:
@@ -991,15 +1240,18 @@ class OpVideo(Scene):
                 extras.add(MathTex(t, color=GREY_B).scale(0.55).next_to(axes.c2p(x0, y), LEFT, buff=0.15))
         else:
             lo = max(x0, 1e-3) if self.op in ("log", "sqrt") else x0
+            # step-like curves (round, floor, sign) are drawn in pieces, with a gap at each jump
+            gaps = {"discontinuities": [j for j in fn.jumps if lo < j < x1], "dt": 0.004, "use_smoothing": False} if fn.jumps else {}
             curve = axes.plot(lambda v: float(np.clip(fn.f(np.array(v)), y0 - 5, y1 + 5)), x_range=[lo, x1, 0.01],
-                              color=fn.color, stroke_width=5)
+                              color=fn.color, stroke_width=5, **gaps)
             y_lo, y_hi = axes.c2p(0, y0)[1], axes.c2p(0, y1)[1]
             curve = curve.copy()
             # keep the curve inside the window
             pts = curve.points
             keep = (pts[:, 1] >= y_lo - 1e-3) & (pts[:, 1] <= y_hi + 1e-3)
             if not keep.all():
-                curve = axes.plot(lambda v: float(fn.f(np.array(v))), x_range=self.visible_x(fn, lo), color=fn.color, stroke_width=5)
+                curve = axes.plot(lambda v: float(fn.f(np.array(v))), x_range=self.visible_x(fn, lo), color=fn.color, stroke_width=5,
+                                  **gaps)
         kind = fn.character[0] if isinstance(fn.character, tuple) else fn.character
         dashed = dict(color=GREY_B, dash_length=0.08, stroke_width=2)
 
@@ -1029,6 +1281,9 @@ class OpVideo(Scene):
             extras.add(*[hline(y, color=fn.color, dash_length=0.1, stroke_width=2, stroke_opacity=0.7) for y in (lo_, hi_)])
         elif kind == "kink":
             extras.add(Dot(axes.c2p(0, 0), color=fn.color, radius=0.08))
+        elif kind == "sign_dot":  # sign(0) = 0: a filled dot on the axis, open ends on the two branches
+            extras.add(Dot(axes.c2p(0, 0), color=fn.color, radius=0.08),
+                       *[Dot(axes.c2p(0, y), color=BG, radius=0.07).set_stroke(fn.color, 3) for y in (-1, 1)])
         return VGroup(axes, labels, curve, extras), axes, curve, extras
 
     @staticmethod
@@ -1275,7 +1530,7 @@ class OpVideo(Scene):
             self.wait(0.6)
             ones += [(k, c, g) for k, c, g, _ in ghosts if osh[c] != 1]
         if ones:
-            self.caption(r"Every size-$1$ dimension stretches to match the other tensor.", wait=0.2)
+            self.caption(rf"Every size-$1$ dimension stretches to match the other {self.TENSOR}.", wait=0.2)
             stretched = []
             for k, c, m in ones:
                 new = MathTex(str(osh[c]), color=AXIS_COLORS[c % 3]).move_to(m)
@@ -1362,7 +1617,7 @@ class OpVideo(Scene):
         stand_ins = [sl for sl, tm in zip(slots, ins) if sl is not tm]
         visible = [m for m in pieces if not any(m is sl for sl in stand_ins)] + [tm for tm in ins if tm.t["id"] in stretch]
         self.play(LaggedStart(*[FadeIn(m, shift=0.3 * DOWN) for m in visible], lag_ratio=0.2), run_time=1.6)
-        self.caption(md_to_tex(self.note) if self.note else r"Now the values.", wait=0.4)
+        self.caption(self.md(self.note) if self.note else r"Now the values.", wait=0.4)
 
         # broadcast: the smaller tensor's own entries move home, ghost copies slide out to fill the grid
         tag = VGroup()
@@ -1416,8 +1671,14 @@ class OpVideo(Scene):
             self.caption(r"Masked cells now hold the fill value; the rest are unchanged.", wait=1.2)
         elif self.op == "where":
             self.caption(r"Every cell came from exactly one of $x$ or $y$.", wait=1.2)
+        elif self.op in ("maximum", "minimum"):
+            other = r"\texttt{np.max}" if self.op == "maximum" else r"\texttt{np.min}"
+            self.caption(rf"\texttt{{{self.nm(self.op)}}} compares pairs element by element --- unlike {other}, which reduces an axis.",
+                         wait=1.2)
+        elif self.op == "mod":
+            self.caption(r"Each remainder takes the sign of the divisor $y$, like Python's \texttt{\%}.", wait=1.2)
         else:
-            self.caption(r"The smaller tensor was reused --- never actually copied in memory.", wait=1.2)
+            self.caption(rf"The smaller {self.TENSOR} was reused --- never actually copied in memory.", wait=1.2)
 
     @staticmethod
     def src_flat(k: int, shape: list[int], out_shape: list[int]) -> int:
@@ -1502,6 +1763,8 @@ class OpVideo(Scene):
     # ---- archetype: reductions (ReduceScene) ----------------------------------------------------
 
     def reduce_dim(self) -> int | None:
+        if self.np:
+            return self.axis_kw()
         m = re.search(r"dim=([-\d]+)", self.result["code"])
         return int(m.group(1)) % len(self.inputs[0]["shape"]) if m else None
 
@@ -1530,7 +1793,7 @@ class OpVideo(Scene):
         dims = r" \times ".join(map(str, sh))
         self.caption(rf"$x$ has shape ${dims}$.", wait=0.6)
         if d is None:
-            self.caption(r"\texttt{dim=None}: every axis is reduced.", wait=0.4)
+            self.caption(rf"\texttt{{{self.DIM}=None}}: every axis is reduced.", wait=0.4)
             out_txt = MathTex("()", color=OUT_COLOR).move_to(txt)
             self.play(ReplacementTransform(txt, out_txt), block.animate.scale(0.15).set_opacity(0.3), run_time=1.4)
             self.caption(r"Everything collapses to a single number: shape $()$.", wait=1.0)
@@ -1538,16 +1801,20 @@ class OpVideo(Scene):
             return
         digit = txt[1 + 2 * d]
         brace = VGroup(block[1], block[2]) if d == R - 1 else VGroup(block[3], block[4])
-        verb = {"sum": "sum", "mean": "mean", "prod": "product", "std": "std", "norm": "norm",
-                "max": "max", "argmax": "argmax", "cumsum": "cumsum"}[self.op]
-        self.caption(rf"\texttt{{{verb}}} over \texttt{{dim={d}}}: the axis of size ${sh[d]}$.", wait=0.2)
+        verb = self.nm({"sum": "sum", "mean": "mean", "prod": "product", "std": "std", "norm": "norm",
+                        "max": "max", "argmax": "argmax", "cumsum": "cumsum"}.get(self.op, self.op))
+        self.caption(rf"\texttt{{{verb}}} over \texttt{{{self.DIM}={d}}}: the axis of size ${sh[d]}$.", wait=0.2)
         self.play(Indicate(digit, scale_factor=1.6, color=AXIS_COLORS[d % 3]), Indicate(brace, scale_factor=1.2, color=AXIS_COLORS[d % 3]),
                   run_time=1.4)
-        if self.op == "cumsum":
+        if self.op == "diff":
+            return self.diff_shape_stage(head, name, txt, block, sh, d)
+        if self.op in ("cumsum", "cumprod"):
             arrow = Arrow(block[0].get_left() + 0.1 * LEFT, block[0].get_right() + 0.1 * RIGHT, buff=0, color=AXIS_COLORS[d % 3],
                           stroke_width=4).next_to(block, UP, buff=0.2)
             self.play(Create(arrow), run_time=0.8)
-            self.caption(rf"\texttt{{cumsum}} keeps a running total at every position: same shape $({', '.join(map(str, sh))})$.", wait=1.6)
+            what = "total" if self.op == "cumsum" else "product"
+            self.caption(rf"\texttt{{{self.nm('cumsum')}}} keeps a running {what} at every position: same shape $({', '.join(map(str, sh))})$.",
+                         wait=1.6)
             self.play(FadeOut(VGroup(head, block, arrow)), run_time=0.6)
             return
         # the axis collapses: brace and size go, cells merge into one
@@ -1571,7 +1838,7 @@ class OpVideo(Scene):
                                                                [new_txt[2 + 2 * j] for j in range(len(out_sh) - 1)])]
         self.play(Transform(block, squashed), *anims, run_time=1.8)
         what = "row" if d == R - 1 else "column"
-        self.caption(rf"Each {what} collapses to one number; \texttt{{dim={d}}} disappears.", wait=0.4)
+        self.caption(rf"Each {what} collapses to one number; \texttt{{{self.DIM}={d}}} disappears.", wait=0.4)
         out_block = self.shape_block(out_sh, None, OUT_COLOR, cell=0.45, out_rank=len(out_sh)).move_to(block)
         for lbl in [m for m in out_block if isinstance(m, MathTex)]:
             lbl.set_color(AXIS_COLORS[out_axes[-1] % 3])
@@ -1580,11 +1847,11 @@ class OpVideo(Scene):
         # keepdim=True: the axis stays, with size 1
         kd_txt = self.shape_text(keep_sh)
         kd_txt[1 + 2 * d].set_color(AXIS_COLORS[d % 3])
-        kd_name = Tex(r"\texttt{keepdim=True}:", font_size=34, color=GREY_A)
+        kd_name = Tex(rf"\texttt{{{self.KEEPDIM}=True}}:", font_size=34, color=GREY_A)
         kd_head = VGroup(kd_name, kd_txt).arrange(RIGHT, buff=0.25).move_to([-3.0, -0.9, 0])
         kd_block = self.shape_block(keep_sh, None, OUT_COLOR, cell=0.45, out_rank=R).move_to([2.6, -1.1, 0])
         self.play(FadeIn(kd_head, shift=0.2 * UP), FadeIn(kd_block, shift=0.2 * UP), run_time=1.0)
-        self.caption(r"With \texttt{keepdim=True} the axis stays as size $1$, so the result still lines up with $x$ for broadcasting.",
+        self.caption(rf"With \texttt{{{self.KEEPDIM}=True}} the axis stays as size $1$, so the result still lines up with $x$ for broadcasting.",
                      wait=1.6)
         stage = [m for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)]
         self.play(*[FadeOut(m) for m in stage], run_time=0.7)
@@ -1597,7 +1864,7 @@ class OpVideo(Scene):
         outs = [t for t in self.result["tensors"] if t["role"] == "output"]
         for t in outs:
             self.mats[t["id"]] = TensorMatrix(t, OUT_COLOR if t["id"] == "o0" else GOLD, placeholder=True)
-        arrow = MathTex(r"\xrightarrow{\ \texttt{dim=%s}\ }" % (d if d is not None else "None"), font_size=44)
+        arrow = MathTex(r"\xrightarrow{\ \texttt{%s=%s}\ }" % (self.DIM, d if d is not None else "None"), font_size=44)
         pieces = [x, arrow, *[self.mats[t["id"]] for t in outs]]
         row = self.layout(pieces)
         self.show_mats(row)
@@ -1606,10 +1873,21 @@ class OpVideo(Scene):
 
     # -- value stages ---------------------------------------------------------------------------
 
+    def slice_flats(self, k: int) -> list[int]:
+        """Input entries reduced into output k, from the geometry (axis reduction)."""
+        sh = list(self.inputs[0]["shape"])
+        d = self.reduce_dim()
+        if d is None:
+            return list(range(int(np.prod(sh))))
+        coords = list(np.unravel_index(k, [v for i, v in enumerate(sh) if i != d]))
+        return [int(np.ravel_multi_index(coords[:d] + [j] + coords[d:], sh)) for j in range(sh[d])]
+
     def row_sources(self, k: int, tid: str = "o0") -> list[int]:
+        if self.op in ("any", "all"):  # their edges hold only the deciding entries; the slice is all of them
+            return self.slice_flats(k)
         return sorted(f for o, of, i, f in self.result["edges"] if o == tid and of == k and i == self.inputs[0]["id"])
 
-    def merge_row(self, k: int, joiner: str, total, speed: str = "full", lhs: str | None = None):
+    def merge_row(self, k: int, joiner: str, total, speed: str = "full", lhs: str | None = None, total_tex: str | None = None):
         """Entries of the reduced slice slide down into a row, joiners pop in between, the row
         squeezes and merges into one number. Returns the equation [lhs, =, value]."""
         rt = 1.0 if speed == "full" else 0.6
@@ -1631,7 +1909,7 @@ class OpVideo(Scene):
         self.wait(0.4 * rt)
         rhs = VGroup(*eq[2:])
         self.play(rhs.animate.arrange(RIGHT, buff=0.04).scale(0.85).next_to(eq[1], RIGHT, buff=0.2), run_time=0.7 * rt)
-        val = MathTex(num_tex(total), color=OUT_COLOR, font_size=EQ_FONT).next_to(eq[1], RIGHT, buff=0.2)
+        val = MathTex(total_tex or num_tex(total), color=OUT_COLOR, font_size=EQ_FONT).next_to(eq[1], RIGHT, buff=0.2)
         self.play(ReplacementTransform(rhs, val), run_time=0.9 * rt)
         return VGroup(eq[0], eq[1], val)
 
@@ -1656,7 +1934,7 @@ class OpVideo(Scene):
         self.per_row(n, lambda k, sp: self.land(k, self.merge_row(k, "+", self.out["data"][k], sp), sp))
         if d is not None:
             total = sum(self.inputs[0]["data"])
-            self.caption(rf"With \texttt{{dim=None}} every entry merges into one scalar: ${num_tex(total)}$, shape $()$.", wait=1.4)
+            self.caption(rf"With \texttt{{{self.DIM}=None}} every entry merges into one scalar: ${num_tex(total)}$, shape $()$.", wait=1.4)
 
     def reduce_prod(self, n, d):
         self.caption(r"Slide the entries together and multiply them.", wait=0.2)
@@ -1666,7 +1944,7 @@ class OpVideo(Scene):
         x = self.mats[self.inputs[0]["id"]]
         size = self.inputs[0]["shape"][d]
         digit = x.shape_label[0][1 + 2 * d] if len(x.shape_label[0]) > 1 + 2 * d else x.shape_label
-        self.caption(rf"Add the entries up, then divide by $n = {size}$ --- the size of \texttt{{dim={d}}}.", wait=0.2)
+        self.caption(rf"Add the entries up, then divide by $n = {size}$ --- the size of \texttt{{{self.DIM}={d}}}.", wait=0.2)
 
         def one(k, sp):
             rt = 1.0 if sp == "full" else 0.6
@@ -1728,16 +2006,18 @@ class OpVideo(Scene):
         self.play(FadeIn(val, shift=0.2 * UP), run_time=0.6)
         self.land(k, val, "fast", tid)
 
-    def reduce_std(self, n, d):
+    def reduce_std(self, n, d, root: bool = True):
+        """std (root=True) or var: mean, deviations, squares, divide by n - ddof (torch.std: ddof = 1), square root."""
         x = self.mats[self.inputs[0]["id"]]
         k = 0
         srcs = self.row_sources(k)
         vals = [self.inputs[0]["data"][f] for f in srcs]
         m = len(vals)
+        ddof = int(self.kw.get("ddof", 0)) if self.np else 1
         mean = sum(vals) / m
         dev = [v - mean for v in vals]
         sq = [v * v for v in dev]
-        var = sum(sq) / (m - 1)
+        var = sum(sq) / (m - ddof)
         T = lambda v: num_tex(v)  # noqa: E731
         bar = r"\bar{x}"
         on, off = self.highlight(k)
@@ -1768,12 +2048,30 @@ class OpVideo(Scene):
         summ = [r"\sum (x - \bar{x})^2", "=", T(sum(sq))]
         self.play(FadeOut(cur), run_time=0.3)
         cur = self.chain([sqp, sqv, summ])
-        self.caption(rf"\dots divide by $n - 1 = {m - 1}$ (\texttt{{torch.std}} is unbiased by default) \dots", wait=0.2)
-        self.play(FadeOut(cur), run_time=0.3)
-        cur = self.chain([[r"\mathrm{var}", "=", T(sum(sq)), r"\div", str(m - 1)], [r"\mathrm{var}", "=", T(var)]])
-        self.caption(r"\dots and take the square root.", wait=0.2)
+        if not self.np:
+            self.caption(rf"\dots divide by $n - 1 = {m - 1}$ (\texttt{{torch.std}} is unbiased by default) \dots", wait=0.2)
+        elif ddof == 0:
+            self.caption(rf"\dots divide by $n = {m}$ (NumPy's default \texttt{{ddof=0}}; torch uses $n - 1$) \dots", wait=0.2)
+        else:
+            self.caption(rf"\dots divide by $n - \texttt{{ddof}} = {m} - {ddof} = {m - ddof}$ \dots", wait=0.2)
         self.play(FadeOut(cur), run_time=0.3)
         lhs = element_tex(self.out, k)
+        if not root:  # var stops here: the variance is the output
+            cur = self.chain([[lhs, "=", T(sum(sq)), r"\div", str(m - ddof)], [lhs, "=", entry_texts(self.out)[k]]],
+                             colors=[{0: OUT_COLOR}, {0: OUT_COLOR, 2: OUT_COLOR}])
+            self.land(k, cur)
+            self.play(*off(), run_time=0.4)
+            self.caption(r"The other row: same steps." if n == 2 else r"The other rows: same steps.", wait=0)
+            for k in range(1, n):
+                on, off = self.highlight(k)
+                self.play(*on, run_time=0.5)
+                self.fast_value(k)
+                self.play(*off(), run_time=0.3)
+            self.caption(r"\texttt{np.var} is the square of \texttt{np.std} --- same \texttt{ddof}, no square root.", wait=1.4)
+            return
+        cur = self.chain([[r"\mathrm{var}", "=", T(sum(sq)), r"\div", str(m - ddof)], [r"\mathrm{var}", "=", T(var)]])
+        self.caption(r"\dots and take the square root.", wait=0.2)
+        self.play(FadeOut(cur), run_time=0.3)
         cur = self.chain([[lhs, "=", rf"\sqrt{{{T(var)}}}"], [lhs, "=", entry_texts(self.out)[k]]],
                          colors=[{0: OUT_COLOR}, {0: OUT_COLOR, 2: OUT_COLOR}])
         self.land(k, cur)
@@ -1808,7 +2106,7 @@ class OpVideo(Scene):
             self.land(k, cur, "full" if k == 0 else "fast")
             self.play(*off(), run_time=0.3)
 
-    def tournament(self, k: int, show_index: bool, speed: str = "full"):
+    def tournament(self, k: int, show_index: bool, speed: str = "full", lo: bool = False):
         """max/argmax as a knock-out: pairs compare, the larger advances with a "max" badge, losers dim.
         Returns (champion mobject, champion's column index)."""
         rt = 1.0 if speed == "full" else 0.55
@@ -1835,7 +2133,7 @@ class OpVideo(Scene):
                     nxt.append(players[i])
                     continue
                 a, b = players[i], players[i + 1]
-                win, lose = (a, b) if a[1] >= b[1] else (b, a)
+                win, lose = (a, b) if (a[1] <= b[1] if lo else a[1] >= b[1]) else (b, a)  # ties: the first one wins
                 pos = [(a[0].get_x() + b[0].get_x()) / 2, level_y[min(level + 1, 2)], 0]
                 w = win[0].copy()
                 lines.add(Line(a[0].get_top() + 0.05 * UP, pos + 0.25 * DOWN, color=GREY_B, stroke_width=2),
@@ -1848,18 +2146,19 @@ class OpVideo(Scene):
             players = nxt
             level += 1
         champ = players[0]
-        badge = Tex(r"max", font_size=22, color=YELLOW).next_to(champ[0], RIGHT, buff=0.12)
+        badge = Tex(r"min" if lo else r"max", font_size=22, color=YELLOW).next_to(champ[0], RIGHT, buff=0.12)
         self.play(FadeIn(badge, scale=0.5), Indicate(champ[0], color=YELLOW), run_time=0.8 * rt)
         bracket = VGroup(*[m for m in self.mobjects if isinstance(m, MathTex) and m.get_y() < EQ_Y + 1.0 and m is not champ[0]
                            and m is not self.caption_mob and m not in (self.title, self.rule)])
         return champ, badge, lines
 
-    def reduce_max(self, n, d, argmax: bool = False):
+    def reduce_max(self, n, d, argmax: bool = False, lo: bool = False):
         x = self.mats[self.inputs[0]["id"]]
         cols = as2d(self.inputs[0]["shape"])[1]
         idx = VGroup(*[MathTex(str(c), font_size=22, color=GREY_B).next_to(x.entry(c), UP, buff=0.12) for c in range(cols)])
         self.play(FadeIn(idx, lag_ratio=0.1), run_time=0.6)
-        self.caption(r"A knock-out: compare in pairs, the larger one goes through." if not argmax else
+        self.caption((r"A knock-out: compare in pairs, the smaller one goes through." if lo else
+                      r"A knock-out: compare in pairs, the larger one goes through.") if not argmax else
                      r"A knock-out again --- but what we keep is the winner's \emph{position}.", wait=0.2)
         has_idx = "o1" in self.mats
         for k in range(n):
@@ -1868,7 +2167,7 @@ class OpVideo(Scene):
             sp = "full" if k == 0 else "fast"
             on, off = self.highlight(k)
             self.play(*on, run_time=0.5)
-            champ, badge, lines = self.tournament(k, show_index=argmax or has_idx, speed=sp)
+            champ, badge, lines = self.tournament(k, show_index=argmax or has_idx, speed=sp, lo=lo)
             m_, v, c = champ
             if argmax:
                 i_tex = MathTex(str(c), color=OUT_COLOR, font_size=EQ_FONT).move_to(m_)
@@ -1886,18 +2185,125 @@ class OpVideo(Scene):
         self.play(FadeOut(idx), run_time=0.4)
         if has_idx:
             self.caption(r"\texttt{torch.max(x, dim)} returns both: the \texttt{values} and their \texttt{indices}.", wait=1.4)
+        elif self.np:
+            word = "min" if lo else "max"
+            self.caption(rf"\texttt{{np.arg{word}}} returns only the positions --- \texttt{{np.{word}}} gives the values." if argmax else
+                         rf"\texttt{{np.{word}}} returns only the values --- \texttt{{np.arg{word}}} gives their positions.", wait=1.4)
 
     def reduce_argmax(self, n, d):
         self.reduce_max(n, d, argmax=True)
 
-    def reduce_cumsum(self, n, d):
+    def reduce_min(self, n, d):
+        self.reduce_max(n, d, lo=True)
+
+    def reduce_argmin(self, n, d):
+        self.reduce_max(n, d, argmax=True, lo=True)
+
+    def reduce_var(self, n, d):
+        self.reduce_std(n, d, root=False)
+
+    def reduce_cumprod(self, n, d):
+        self.reduce_cumsum(n, d, prod=True)
+
+    def reduce_any(self, n, d, every: bool = False):
+        joiner = r"\land" if every else r"\lor"
+        self.caption(r"AND the slice together: a single \textbf{F} makes it \textbf{F}." if every else
+                     r"OR the slice together: a single \textbf{T} is enough.", wait=0.2)
+        texts = entry_texts(self.out)
+        self.per_row(n, lambda k, sp: self.land(k, self.merge_row(k, joiner, None, sp, total_tex=texts[k]), sp))
+        self.caption(rf"\texttt{{{self.nm('any')}}} is \textbf{{T}} where {'every' if every else 'at least one'} entry of the slice is "
+                     r"\textbf{T} (non-zero).", wait=1.4)
+
+    def reduce_all(self, n, d):
+        self.reduce_any(n, d, every=True)
+
+    def reduce_median(self, n, d):
+        """Values slide into median(...), sort in place, the middle one (or the mean of two) is the answer."""
+        x = self.mats[self.inputs[0]["id"]]
+        self.caption(r"Sort the slice, then take the value in the middle.", wait=0.2)
+        for k in range(n):
+            if k:
+                self.caption(r"The next one goes the same way.", wait=0)
+            rt = 1.0 if k == 0 else 0.6
+            on, off = self.highlight(k)
+            self.play(*on, run_time=0.5 * rt)
+            srcs = self.slice_flats(k)
+            vals = [self.inputs[0]["data"][f] for f in srcs]
+            texts = [x.texts[f] for f in srcs]
+            L = len(vals)
+            order = sorted(range(L), key=lambda i: vals[i])
+            lhs = element_tex(self.out, k)
+
+            def eq(seq):
+                parts = [lhs, "=", r"\operatorname{median}("]
+                for i, t in enumerate(seq):
+                    parts += ([","] if i else []) + [t]
+                m = MathTex(*parts, ")", font_size=EQ_FONT).move_to([0, EQ_Y, 0])
+                m[0].set_color(OUT_COLOR)
+                for i in range(len(seq)):
+                    m[3 + 2 * i].set_color(BLUE)
+                return m
+
+            a, b = eq(texts), eq([texts[i] for i in order])
+            frame = [0, 1, 2] + [4 + 2 * i for i in range(L - 1)] + [2 * L + 2]
+            self.play(*[FadeIn(a[j]) for j in frame],
+                      LaggedStart(*[TransformFromCopy(x.entry(f), a[3 + 2 * i], path_arc=-0.3) for i, f in enumerate(srcs)], lag_ratio=0.1),
+                      *self.lift([x.entry(f) for f in srcs]), run_time=1.4 * rt)
+            if k == 0:
+                self.caption(r"Sort them \dots", wait=0)
+            self.play(*[ReplacementTransform(a[3 + 2 * i], b[3 + 2 * pos], path_arc=-0.8) for pos, i in enumerate(order)],
+                      *[ReplacementTransform(a[j], b[j]) for j in frame], run_time=1.4 * rt)
+            picks = [L // 2] if L % 2 else [L // 2 - 1, L // 2]
+            boxes = VGroup(*[SurroundingRectangle(b[3 + 2 * p], color=YELLOW, buff=0.08) for p in picks])
+            if k == 0:
+                self.caption(r"\dots the middle one is the median." if L % 2 else
+                             r"\dots an even count has two middles: the median is their mean.", wait=0)
+            self.play(Create(boxes), run_time=0.7 * rt)
+            self.wait(0.4 * rt)
+            val = MathTex(lhs, "=", entry_texts(self.out)[k], font_size=EQ_FONT).move_to([0, EQ_Y, 0])
+            val[0].set_color(OUT_COLOR)
+            val[2].set_color(OUT_COLOR)
+            rest = [b[j] for j in range(2, 2 * L + 3) if j not in [3 + 2 * p for p in picks]]
+            self.play(ReplacementTransform(b[0], val[0]), ReplacementTransform(b[1], val[1]),
+                      ReplacementTransform(VGroup(*[b[3 + 2 * p] for p in picks]), val[2]), FadeOut(VGroup(*rest)), FadeOut(boxes),
+                      run_time=1.0 * rt)
+            self.land(k, val, "full" if k == 0 else "fast")
+            self.play(*off(), run_time=0.3)
+        self.caption(r"Half below, half above: unlike the mean, one outlier can't drag the median.", wait=1.4)
+
+    def diff_shape_stage(self, head, name, txt, block, sh: list[int], d: int):
+        """np.diff: the axis shrinks by n (5 values have 4 neighbour gaps)."""
+        n = int(self.kw.get("n", 1))
+        out_sh = list(self.out["shape"])
+        R = len(sh)
+        new_txt = self.shape_text(out_sh).move_to(txt, aligned_edge=LEFT)
+        out_name = MathTex(r"\mathrm{out}:", color=OUT_COLOR).move_to(name, aligned_edge=RIGHT)
+        out_block = self.shape_block(out_sh, None, OUT_COLOR, cell=0.45, out_rank=R).move_to(block)
+        self.play(ReplacementTransform(name, out_name), ReplacementTransform(txt, new_txt), Transform(block, out_block), run_time=1.6)
+        gaps = rf"{sh[d]} values have {sh[d] - 1} neighbour gaps" if n == 1 else rf"each of the $n = {n}$ passes loses one entry"
+        self.caption(rf"{gaps}: \texttt{{axis={d}}} shrinks by $n$, ${sh[d]} \to {out_sh[d]}$.", wait=1.6)
+        self.play(FadeOut(VGroup(head, block, out_name, new_txt)), run_time=0.6)
+
+    def reduce_diff(self, n, d):
+        cols = as2d(self.out["shape"])[1]
+        self.caption(r"Each output is the next entry minus the current one.", wait=0.2)
+        firsts = list(dict.fromkeys(k for k in (0, 1, cols) if k < n))
+        for step, k in enumerate(firsts):
+            if step == 2:
+                self.caption(r"Next row: the same neighbour steps.", wait=0)
+            self.explain(k, "full" if step == 0 else "fast")
+        self.quick_fill(list(range(n)), r"The rest the same way.")
+        self.caption(r"\texttt{np.diff} turns values into steps --- the reverse of \texttt{np.cumsum}.", wait=1.4)
+
+    def reduce_cumsum(self, n, d, prod: bool = False):
         x = self.mats[self.inputs[0]["id"]]
         out = self.mats["o0"]
         rows, cols = as2d(self.inputs[0]["shape"])
-        self.caption(r"A cursor walks along each row, carrying a running total.", wait=0.2)
+        self.caption(r"A cursor walks along each row, carrying a running product." if prod else
+                     r"A cursor walks along each row, carrying a running total.", wait=0.2)
         for r in range(rows):
             if r:
-                self.caption(r"Next row: the total starts again from $0$.", wait=0)
+                self.caption(r"Next row: a fresh running product." if prod else r"Next row: the total starts again from $0$.", wait=0)
             full = r == 0
             cursor = SurroundingRectangle(x.entry(r * cols), color=YELLOW, buff=0.1)
             self.play(Create(cursor), run_time=0.4)
@@ -1911,7 +2317,7 @@ class OpVideo(Scene):
                     if c == 0:
                         parts, fl = [lhs, "=", x.texts[k]], {0: {2: x.entry(k)}}
                     else:
-                        parts = [lhs, "=", entry_texts(self.out)[k - 1], "+", x.texts[k]]
+                        parts = [lhs, "=", entry_texts(self.out)[k - 1], r"\cdot" if prod else "+", x.texts[k]]
                         fl = {0: {2: self.filled[k - 1], 4: x.entry(k)}}
                     cur = self.chain([parts, [lhs, "=", val_txt]] if c else [parts],
                                      colors=[{0: OUT_COLOR, 2: OUT_COLOR if c else BLUE, 4: BLUE}, {0: OUT_COLOR, 2: OUT_COLOR}][: 2 if c else 1],
@@ -1923,12 +2329,15 @@ class OpVideo(Scene):
                     self.filled[k] = t
                     self.play(FadeOut(out.placeholders[k]), TransformFromCopy(x.entry(k), t), run_time=0.45)
             self.play(FadeOut(cursor), run_time=0.3)
-        self.caption(r"Each output position holds the total of everything up to it --- same shape as $x$.", wait=1.4)
+        self.caption(rf"Each output position holds the {'product' if prod else 'total'} of everything up to it --- same shape as $x$.",
+                     wait=1.4)
 
     # ---- archetype: movement (MoveScene) ---------------------------------------------------------
 
     def mp(self) -> dict:
-        """Movement params parsed back from the code string."""
+        """Movement params parsed back from the code string; NumPy's come from its call arguments."""
+        if self.np:
+            return self.np_mp()
         c = self.result["code"]
         out: dict = {}
         if m := re.search(r"permute\(x, \(([\d, ]+)\)\)", c):
@@ -1951,6 +2360,35 @@ class OpVideo(Scene):
             out["reps"] = [int(v) for v in m.group(1).split(",") if v.strip()]
         return out
 
+    def np_mp(self) -> dict:
+        """NumPy's movement arguments, in the vocabulary the movement scenes read (dims, pair, dim, shift, pad, reps)."""
+        k, name = self.kw, self.name
+        R = len(self.inputs[0]["shape"]) if self.inputs else 0
+        out: dict = {}
+        if name == "transpose":
+            out["dims"] = list(k["axes"]) if k.get("axes") is not None else list(reversed(range(R)))
+        elif name == "swapaxes":
+            out["pair"] = (int(k["axis1"]), int(k["axis2"]))
+        elif name == "flip":
+            out["dims"] = [int(k["axis"])] if k.get("axis") is not None else list(range(R))
+        elif name == "roll":
+            out["shift"], out["dim"] = int(k["shift"]), (int(k["axis"]) if k.get("axis") is not None else 0)
+        elif name == "pad":
+            out["pad"] = [int(k["pad_width"])] * (2 * R)
+            out["mode"] = k.get("mode", "constant")
+        elif name == "tile":
+            reps = [int(v) for v in k["reps"]]
+            out["reps"] = [1] * (R - len(reps)) + reps  # np.tile pads short reps with leading 1s
+        elif name == "repeat":
+            out["repeats"], out["dim"] = int(k["repeats"]), k.get("axis")
+        elif name == "vstack":
+            out["dim"] = 0
+        elif name == "hstack":
+            out["dim"] = 1 if R >= 2 else 0
+        elif k.get("axis") is not None:  # expand_dims, squeeze, concatenate, stack, split
+            out["dim"] = int(k["axis"])
+        return out
+
     def axis_sources(self, out_rank: int, in_rank: int) -> list:
         """For each output axis, the input axis it came from (None = new / re-measured)."""
         P = self.mp()
@@ -1968,7 +2406,7 @@ class OpVideo(Scene):
         if op == "squeeze":
             d = P.get("dim", 0) % in_rank
             return [k if k < d else k + 1 for k in range(out_rank)]
-        if op in ("reshape", "flatten"):
+        if op in ("reshape", "flatten", "meshgrid") or (op == "diag" and out_rank != in_rank):
             return [None] * out_rank
         return list(range(out_rank))
 
@@ -2014,15 +2452,15 @@ class OpVideo(Scene):
             case "flatten":
                 return rf"{prod(ins[0])} = {n_in}"
             case "permute":
-                return r"\texttt{dims} = (" + ", ".join(map(str, P["dims"])) + ")"
+                return r"\texttt{%s} = (" % ("axes" if self.np else "dims") + ", ".join(map(str, P["dims"])) + ")"
             case "transpose":
-                return rf"\text{{swap dims }} {P['pair'][0]} \leftrightarrow {P['pair'][1]}"
+                return rf"\text{{swap {'axes' if self.np else 'dims'} }} {P['pair'][0]} \leftrightarrow {P['pair'][1]}"
             case "flip" | "roll":
                 return r"\text{same shape}"
             case "unsqueeze":
-                return rf"\text{{insert a }} 1 \text{{ at dim }} {P.get('dim', 0)}"
+                return rf"\text{{insert a }} 1 \text{{ at {self.DIM} }} {P.get('dim', 0)}"
             case "squeeze":
-                return rf"\text{{drop the }} 1 \text{{ at dim }} {P.get('dim', 0)}"
+                return rf"\text{{drop the }} 1 \text{{ at {self.DIM} }} {P.get('dim', 0)}"
             case "expand":
                 return " ,\; ".join(f"{a} \\to {b}" for a, b in zip(ins[0], outs[0]) if a != b)
             case "repeat":
@@ -2031,7 +2469,17 @@ class OpVideo(Scene):
                 d = P.get("dim", 0)
                 return " + ".join(str(s[d]) for s in ins) + f" = {outs[0][d]}"
             case "stack":
-                return rf"\text{{new dim {P.get('dim', 0)} of size }} {len(ins)}"
+                return rf"\text{{new {self.DIM} {P.get('dim', 0)} of size }} {len(ins)}"
+            case "repeat_each":
+                d = P.get("dim")
+                if d is None:
+                    return rf"{n_in} \cdot {P['repeats']} = {n_in * P['repeats']}\ \text{{(flattened)}}"
+                return rf"{ins[0][d]} \cdot {P['repeats']} = {outs[0][d]}"
+            case "diag":
+                return (rf"({ins[0][0]},) \to {outs[0][0]} \times {outs[0][1]}" if len(ins[0]) == 1 else
+                        rf"{ins[0][0]} \times {ins[0][1]} \to ({outs[0][0]},)")
+            case "meshgrid":
+                return rf"({ins[0][0]},),\ ({ins[1][0]},) \to {outs[0][0]} \times {outs[0][1]}"
             case "chunk":
                 d = P.get("dim", 0)
                 return f"{ins[0][d]} = " + " + ".join(str(o[d]) for o in outs)
@@ -2072,8 +2520,13 @@ class OpVideo(Scene):
         eq.next_to(arrow, DOWN, buff=0.3)
         self.play(FadeIn(heads_in, shift=0.2 * RIGHT), FadeIn(blocks_in, shift=0.2 * UP), run_time=1.2)
         dims = lambda sh: r" \times ".join(map(str, sh)) or "()"  # noqa: E731
-        self.caption(rf"Start with $x$ of shape ${dims(ins[0]['shape'])}$." if len(ins) == 1 else
-                     rf"Two tensors of shape ${dims(ins[0]['shape'])}$.", wait=0.5)
+        if len(ins) > 1 and any(list(t["shape"]) != list(ins[0]["shape"]) for t in ins):
+            tup = lambda sh: "(" + ", ".join(map(str, sh)) + ("," if len(sh) == 1 else "") + ")"  # noqa: E731
+            self.caption("Inputs: " + " and ".join(rf"${symbol(t['name'])}$ of shape ${tup(t['shape'])}$" for t in ins) + ".", wait=0.5)
+        else:
+            first = f"({ins[0]['shape'][0]},)" if self.np and len(ins[0]["shape"]) == 1 else dims(ins[0]["shape"])
+            self.caption(rf"Start with $x$ of shape ${first}$." if len(ins) == 1 else
+                         rf"Two {self.TENSOR}s of shape ${dims(ins[0]['shape'])}$.", wait=0.5)
         # digits fly from their input axis to the output axis they become (colours travel with them)
         src_txt = heads_in[0][1]
         anims = [FadeIn(arrow)]
@@ -2095,7 +2548,13 @@ class OpVideo(Scene):
                      for k in range(len(h[1]) // 2) if (h[1][1 + 2 * k].tex_string == "1") or self.op == "stack" and k == self.mp().get("dim", 0)]
             if focus:
                 self.play(*[Indicate(m, scale_factor=1.7, color=GOLD) for m in focus], run_time=1.0)
-        self.caption(rf"No arithmetic --- values only move. The result is {MEMORY[self.op]}.", wait=1.6)
+        memory = NUMPY_MEMORY[self.name] if self.np else MEMORY[self.op]
+        if self.name == "diag" and self.np and len(ins[0]["shape"]) == 2:
+            memory = "a read-only view of the diagonal"
+        if self.np:
+            self.caption(rf"Values only move, no arithmetic. The result is {memory}.", wait=1.6)
+        else:
+            self.caption(rf"No arithmetic --- values only move. The result is {memory}.", wait=1.6)
         stage = [m for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)]
         self.play(*[FadeOut(m) for m in stage], run_time=0.7)
 
@@ -2200,7 +2659,10 @@ class OpVideo(Scene):
 
     def move_permute(self):
         dims = self.mp()["dims"]
-        self.caption(rf"\texttt{{out[i, j, k] = x[...]}}: axis $d$ of the result is axis \texttt{{dims[d]}} $= {tuple(dims)}$ of $x$.", wait=0.2)
+        if self.np:
+            self.caption(rf"Axis $d$ of the result is axis \texttt{{axes[d]}} of $x$, with \texttt{{axes}} $= {tuple(dims)}$.", wait=0.2)
+        else:
+            self.caption(rf"\texttt{{out[i, j, k] = x[...]}}: axis $d$ of the result is axis \texttt{{dims[d]}} $= {tuple(dims)}$ of $x$.", wait=0.2)
         self.move_examples(self.pick_examples(), arc=-0.6)
         self.fly_rest(arc=-0.6, lag=0.04)
         self.caption(r"Coordinates are reordered; the values themselves never change.", wait=1.4)
@@ -2267,7 +2729,7 @@ class OpVideo(Scene):
         rows, cols = as2d(self.out["shape"])
         self.caption(rf"Lay the values out as they are \dots", wait=0)
         tmp = self.copy_in_place()
-        self.caption(rf"\dots then mirror them across \texttt{{dim={dims[0]}}}.", wait=0.2)
+        self.caption(rf"\dots then mirror them across \texttt{{{self.DIM}={dims[0]}}}.", wait=0.2)
         axis = Line(self.mats["o0"].matrix.get_top() + 0.1 * UP, self.mats["o0"].matrix.get_bottom() + 0.1 * DOWN, color=GOLD,
                     stroke_width=3).move_to(self.mats["o0"].matrix)
         if dims[0] % len(self.out["shape"]) == 0 and len(self.out["shape"]) == 2:
@@ -2280,7 +2742,8 @@ class OpVideo(Scene):
             anims.append(ReplacementTransform(tmp[f], t, path_arc=PI * 0.7))
         self.play(*anims, run_time=2.0)
         self.play(FadeOut(axis), run_time=0.4)
-        self.caption(r"\texttt{flip} returns a reversed copy --- each value moved to its mirror position.", wait=1.4)
+        self.caption(r"\texttt{np.flip} returns a view: the same memory, read backwards --- nothing is copied." if self.np else
+                     r"\texttt{flip} returns a reversed copy --- each value moved to its mirror position.", wait=1.4)
 
     def move_roll(self):
         P = self.mp()
@@ -2289,7 +2752,7 @@ class OpVideo(Scene):
         out = self.mats["o0"]
         self.caption(rf"Lay the values out as they are \dots", wait=0)
         tmp = self.copy_in_place()
-        self.caption(rf"\dots then shift everything {sh} step{'s' if abs(sh) != 1 else ''} along \texttt{{dim={d}}}; what falls off the end wraps around.",
+        self.caption(rf"\dots then shift everything {sh} step{'s' if abs(sh) != 1 else ''} along \texttt{{{self.DIM}={d}}}; what falls off the end wraps around.",
                      wait=0.2)
         step = out.entry(1).get_center() - out.entry(0).get_center() if d == len(self.out["shape"]) - 1 else \
             out.entry(cols).get_center() - out.entry(0).get_center()
@@ -2334,18 +2797,20 @@ class OpVideo(Scene):
                        MathTex(r"\big]", color=GOLD).stretch_to_fit_height(x.matrix.height + 0.45).next_to(x.matrix, RIGHT, buff=0.08))
         one = MathTex(r"\text{size-}1\text{ axis}", font_size=26, color=GOLD).next_to(outer, DOWN, buff=0.15)
         if self.op == "unsqueeze":
-            self.caption(r"\texttt{unsqueeze}: the values stay where they are; a new size-$1$ axis wraps around them.", wait=0.3)
+            self.caption(rf"\texttt{{{self.nm('unsqueeze')}}}: the values stay where they are; a new size-$1$ axis wraps around them.", wait=0.3)
             self.play(GrowFromCenter(outer), FadeIn(one, shift=0.1 * UP), run_time=1.2)
             self.play(ReplacementTransform(VGroup(x.label, x.shape_label), VGroup(out.label, out.shape_label)), run_time=1.0)
         else:
             self.add(outer)
-            self.caption(r"\texttt{squeeze}: the size-$1$ axis around the values is removed; the values stay put.", wait=0.3)
+            self.caption(rf"\texttt{{{self.nm('squeeze')}}}: the size-$1$ axis around the values is removed; the values stay put.", wait=0.3)
             self.play(Indicate(outer, color=GOLD), FadeIn(one), run_time=1.0)
             self.play(FadeOut(outer, scale=1.3), FadeOut(one), ReplacementTransform(VGroup(x.label, x.shape_label),
                                                                                     VGroup(out.label, out.shape_label)), run_time=1.2)
         self.wait(0.6)
-        cap = (r"Shape $(4,) \to (1, 4)$: same 4 values, one more axis." if self.op == "unsqueeze"
-               else r"Shape $(1, 4) \to (4,)$: same 4 values, one axis fewer.")
+        fmt = lambda sh: "(" + ", ".join(map(str, sh)) + ("," if len(sh) == 1 else "") + ")"  # noqa: E731
+        n = self.out["size"]  # from the actual shapes
+        cap = (rf"Shape ${fmt(self.inputs[0]['shape'])} \to {fmt(self.out['shape'])}$: same {n} values, "
+               + ("one more axis." if self.op == "unsqueeze" else "one axis fewer."))
         self.caption(cap, wait=1.6)
 
     def move_expand(self):
@@ -2355,16 +2820,18 @@ class OpVideo(Scene):
                  k % as2d(self.out["shape"])[1] == 0]
         self.move_examples([("o0", k) for k in homes[:2]], arc=-0.4)
         rest = [k for k in self.remaining()]
-        self.caption(r"The other cells are faint \emph{ghosts}: a view, no new memory.", wait=0)
+        self.caption(r"The other cells are faint \emph{ghosts}: a read-only view, no new memory." if self.np else
+                     r"The other cells are faint \emph{ghosts}: a view, no new memory.", wait=0)
         srcs = [self.mats[self.dest[k][0]].entry(self.dest[k][1]) for k in rest]
         self.play(LaggedStart(*[self.flight(o, k, -0.3, ghost=self.dest[(o, k)][1] != k // as2d(self.out["shape"])[1] or k % as2d(self.out["shape"])[1] != 0)
                                 for o, k in rest], lag_ratio=0.08), *self.lift(srcs), run_time=2.2)
-        self.caption(r"\texttt{expand} never copies --- compare \texttt{repeat}, which does.", wait=1.4)
+        self.caption(r"\texttt{np.broadcast\_to} never copies --- compare \texttt{np.tile}, which does." if self.np else
+                     r"\texttt{expand} never copies --- compare \texttt{repeat}, which does.", wait=1.4)
 
     def move_repeat(self):
         rows_in, cols_in = as2d(self.inputs[0]["shape"])
         cols_out = as2d(self.out["shape"])[1]
-        self.caption(r"\texttt{repeat} tiles solid copies of $x$ --- new memory.", wait=0.2)
+        self.caption(rf"\texttt{{{self.nm('repeat')}}} tiles solid copies of $x$ --- new memory.", wait=0.2)
         tiles = {}
         for (o, k) in sorted(self.dest):
             r, c = divmod(k, cols_out)
@@ -2379,11 +2846,17 @@ class OpVideo(Scene):
 
     def move_cat(self):
         d = self.mp().get("dim", 0)
-        self.caption(rf"$a$ and $b$ slide together along \texttt{{dim={d}}}.", wait=0.2)
+        self.caption(rf"$a$ and $b$ slide together along \texttt{{{self.DIM}={d}}}.", wait=0.2)
         for t in self.inputs:
             keys = [k for k in sorted(self.dest) if self.dest[k][0] == t["id"]]
             self.play(LaggedStart(*[self.flight(o, k, -0.2) for o, k in keys], lag_ratio=0.05), run_time=1.5)
-        self.caption(rf"$a$'s rows, then $b$'s rows: sizes add along \texttt{{dim={d}}}.", wait=1.4)
+        if not self.np:
+            self.caption(rf"$a$'s rows, then $b$'s rows: sizes add along \texttt{{dim={d}}}.", wait=1.4)
+            return
+        what = "rows" if d == 0 and len(self.out["shape"]) == 2 else "columns" if len(self.out["shape"]) == 2 else "entries"
+        name = {"vstack": r"\texttt{np.vstack} is \texttt{np.concatenate} with \texttt{axis=0}",
+                "hstack": r"\texttt{np.hstack} is \texttt{np.concatenate} with \texttt{axis=1}"}.get(self.name, "sizes add up")
+        self.caption(rf"$a$'s {what}, then $b$'s {what}: {name}.", wait=1.4)
 
     def move_stack(self):
         self.caption(r"$a$ becomes layer $0$ of a new axis \dots", wait=0.2)
@@ -2392,11 +2865,12 @@ class OpVideo(Scene):
                 self.caption(r"\dots and $b$ slides in as layer $1$.", wait=0.1)
             keys = [k for k in sorted(self.dest) if self.dest[k][0] == t["id"]]
             self.play(LaggedStart(*[self.flight(o, k, -0.2) for o, k in keys], lag_ratio=0.05), run_time=1.5)
-        self.caption(r"\texttt{stack} adds a new axis; \texttt{cat} grows an existing one.", wait=1.4)
+        self.caption(r"\texttt{np.stack} adds a new axis; \texttt{np.concatenate} grows an existing one." if self.np else
+                     r"\texttt{stack} adds a new axis; \texttt{cat} grows an existing one.", wait=1.4)
 
     def move_chunk(self):
         d = self.mp().get("dim", 0)
-        self.caption(rf"$x$ splits along \texttt{{dim={d}}} into equal pieces.", wait=0.2)
+        self.caption(rf"$x$ splits along \texttt{{{self.DIM}={d}}} into equal pieces.", wait=0.2)
         outs = [t["id"] for t in self.result["tensors"] if t["role"] == "output"]
         for i, oid in enumerate(outs):
             keys = [k for k in sorted(self.dest) if k[0] == oid]
@@ -2416,7 +2890,7 @@ class OpVideo(Scene):
         self.caption(r"\texttt{narrow} is a view: the slice still lives inside $x$.", wait=1.4)
 
     def move_pad(self):
-        mode = re.search(r"mode='(\w+)'", self.result["code"])
+        mode = re.search(r"mode='(\w+)'", self.result["code"]) if not self.np else re.match(r"(\w+)", self.mp()["mode"])
         self.caption(r"The values keep their places, now framed by a border.", wait=0.2)
         self.fly_rest(arc=-0.3, caption=None)
         border = [k for k in range(self.out["size"]) if ("o0", k) not in self.dest]
@@ -2431,6 +2905,63 @@ class OpVideo(Scene):
             self.placed[("o0", k)] = start
         self.play(LaggedStart(*anims, lag_ratio=0.04), run_time=1.8)
         self.caption(r"Each side grew by its pad amount; nothing inside changed.", wait=1.4)
+
+    def move_repeat_each(self):
+        """np.repeat: every element is copied `repeats` times in place, next to itself (not np.tile's whole blocks)."""
+        P = self.mp()
+        r, d = P["repeats"], P.get("dim")
+        where = rf"along \texttt{{axis={d}}}" if d is not None else r"(the array is flattened first, \texttt{axis=None})"
+        self.caption(rf"Each element is copied ${r}$ times in place, right next to itself, {where}.", wait=0.2)
+        by_src: dict = {}
+        for key in sorted(self.dest):
+            by_src.setdefault(self.dest[key][1], []).append(key)
+        groups = [keys for _, keys in sorted(by_src.items())]
+        for g in groups[:2]:  # two elements slowly: both copies leave at once
+            src = self.mats[self.dest[g[0]][0]].entry(self.dest[g[0]][1])
+            self.play(Indicate(src, color=BLUE, scale_factor=1.3), run_time=0.5)
+            self.play(*[self.flight(o, k, -0.4) for o, k in g], *self.lift([src]), run_time=1.1)
+        self.fly_rest(arc=-0.4, lag=0.05, caption=r"The rest, element by element.")
+        self.caption(r"\texttt{np.repeat}: $[a, b] \to [a, a, b, b]$. \texttt{np.tile} would give $[a, b, a, b]$.", wait=1.6)
+
+    def move_diag(self):
+        """np.diag: a 1-D input is laid down a diagonal of a zero matrix (2-D input: the diagonal is read out)."""
+        k = int(self.kw.get("k", 0))
+        builds = len(self.inputs[0]["shape"]) == 1
+        where = "the main diagonal" if k == 0 else rf"diagonal $k = {k}$ ({'above' if k > 0 else 'below'} the main one)"
+        if not builds:
+            self.caption(rf"Read the values on {where} into a 1-D array.", wait=0.2)
+            self.move_examples(self.pick_examples(2), arc=-0.4)
+            self.fly_rest(arc=-0.4)
+            self.caption(r"A 2-D input gives back its diagonal --- a read-only view.", wait=1.4)
+            return
+        cell = "i, i" if k == 0 else (rf"i, i + {k}" if k > 0 else rf"i + {-k}, i")  # where np.diag puts x[i]
+        self.caption(rf"Each $x_i$ goes to $\mathrm{{out}}[{cell}]$, on {where}.", wait=0.2)
+        self.move_examples(sorted(self.dest)[:2], arc=-0.4)
+        self.fly_rest(arc=-0.4, caption=None)
+        off = [i for i in range(self.out["size"]) if ("o0", i) not in self.dest]
+        self.caption(r"Every other cell is $0$.", wait=0)
+        anims = []
+        for i in off:
+            t = self.land_target("o0", i, None, fill_color=GREY_B)
+            anims.append(AnimationGroup(FadeOut(self.mats["o0"].placeholders[i]), FadeIn(t, scale=0.6)))
+        self.play(LaggedStart(*anims, lag_ratio=0.05), run_time=1.4)
+        self.caption(r"1-D in: \texttt{np.diag} builds a matrix. 2-D in: it reads the diagonal out.", wait=1.4)
+
+    def move_meshgrid(self):
+        """np.meshgrid: X repeats x across every row, Y repeats y down every column."""
+        ij = self.kw.get("indexing") == "ij"
+        x_t, y_t = self.inputs
+        outs = [t["id"] for t in self.result["tensors"] if t["role"] == "output"]
+        names = [symbol(self.tensors[o]["name"]) for o in outs]
+        for n_, (t, oid) in enumerate(zip((x_t, y_t), outs)):
+            along = ("down every column" if n_ == 0 else "across every row") if ij else ("across every row" if n_ == 0 else "down every column")
+            self.caption(rf"${names[n_]}$ repeats ${symbol(t['name'])}$ {along}.", wait=0.2)
+            keys = sorted(k for k in self.dest if k[0] == oid)
+            self.play(LaggedStart(*[self.flight(o, k, -0.3) for o, k in keys], lag_ratio=0.06),
+                      *self.lift([self.mats[t["id"]].entry(f) for f in range(t["size"])]), run_time=2.0)
+            self.wait(0.4)
+        mode = r"\texttt{indexing='ij'}: $x$ down, $y$ across" if ij else r"\texttt{indexing='xy'}: $x$ across, $y$ down"
+        self.caption(rf"{mode} --- each cell holds one $(x, y)$ grid point.", wait=1.6)
 
     # ---- archetype: indexing / selection (SelectScene) -------------------------------------------
 
@@ -2449,6 +2980,8 @@ class OpVideo(Scene):
         sh = lambda t: "(" + ", ".join(map(str, t["shape"])) + ("," if len(t["shape"]) == 1 else "") + ")"  # noqa: E731
         x = ins[0]
         dim = int(m.group(1)) if (m := re.search(r"dim=(-?\d+)", c)) else None
+        if self.np:
+            return self.np_select_shape_stage(heads_in, heads_out, blocks_in, blocks_out, arrow, sh)
         cap = {
             "gather": lambda: rf"\texttt{{gather}}: the output takes the \emph{{index}}'s shape ${sh(ins[1])}$.",
             "index_select": lambda: rf"\texttt{{index\_select}} on \texttt{{dim=0}}: that axis becomes \texttt{{len(index)}} $= {ins[1]['shape'][0]}$.",
@@ -2470,6 +3003,36 @@ class OpVideo(Scene):
         stage = [m for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)]
         self.play(*[FadeOut(m) for m in stage], run_time=0.7)
 
+    def np_select_shape_stage(self, heads_in, heads_out, blocks_in, blocks_out, arrow, sh):
+        ins, outs, x = self.inputs, [t for t in self.result["tensors"] if t["role"] == "output"], self.inputs[0]
+        ax = self.kw.get("axis")
+        n_out = outs[0]["shape"][0] if outs[0]["shape"] else 1
+        cap = {
+            "gather": lambda: rf"\texttt{{np.take\_along\_axis}}: the output takes the shape of \texttt{{indices}}, ${sh(ins[1])}$.",
+            "index_select": lambda: rf"\texttt{{np.take}} on \texttt{{axis={ax}}}: that axis becomes \texttt{{len(indices)}} $= {ins[1]['shape'][0]}$.",
+            "sort": lambda: rf"\texttt{{np.sort}}: same shape ${sh(x)}$; each slice along \texttt{{axis={ax}}} is sorted on its own.",
+            "argsort": lambda: rf"\texttt{{np.argsort}}: same shape ${sh(x)}$, but it holds positions (integers), not values.",
+            "tril": lambda: rf"\texttt{{np.tril}}: same shape ${sh(x)}$ --- only a triangle is kept, the rest becomes $0$.",
+            "triu": lambda: rf"\texttt{{np.triu}}: same shape ${sh(x)}$ --- only a triangle is kept, the rest becomes $0$.",
+            "extract": lambda: rf"\texttt{{np.extract}}: one entry per \textbf{{T}} in \texttt{{cond}} --- 1-D, length ${n_out}$.",
+            "nonzero": lambda: rf"\texttt{{np.nonzero}}: one index array per axis of $x$, one entry per non-zero (${n_out}$).",
+            "argwhere": lambda: rf"\texttt{{np.argwhere}}: one row per non-zero entry, one column per axis: ${sh(outs[0])}$.",
+            "unique": lambda: rf"\texttt{{np.unique}}: 1-D, one entry per distinct value: ${sh(outs[0])}$.",
+            "searchsorted": lambda: rf"\texttt{{np.searchsorted}}: one slot number per value of $v$: shape ${sh(ins[1])}$.",
+        }[self.op]()
+        self.play(FadeIn(heads_in, shift=0.2 * RIGHT), FadeIn(blocks_in, shift=0.2 * UP), run_time=1.2)
+        self.caption(r"First, the shapes.", wait=0.3)
+        src = heads_in[1][1] if self.op in ("gather", "searchsorted") else heads_in[0][1]
+        anims = [FadeIn(arrow)]
+        for h in heads_out:
+            anims += [FadeIn(h[0]), TransformFromCopy(src, h[1])]
+        self.play(*anims, FadeIn(blocks_out, shift=0.2 * UP), run_time=1.6)
+        if self.op in ("gather", "searchsorted"):
+            self.play(Indicate(heads_in[1][1], color=GOLD), Indicate(blocks_in[1], color=GOLD, scale_factor=1.1), run_time=1.0)
+        self.caption(cap, wait=1.6)
+        stage = [m for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)]
+        self.play(*[FadeOut(m) for m in stage], run_time=0.7)
+
     def body_select(self):
         self.select_shape_stage()
         ins, outs = self.inputs, [t for t in self.result["tensors"] if t["role"] == "output"]
@@ -2484,7 +3047,7 @@ class OpVideo(Scene):
         for i, t in enumerate(outs):
             pieces += ([MathTex(",", font_size=48)] if i else []) + [self.mats[t["id"]]]
         row = self.layout(pieces)
-        if self.op in ("sort", "topk"):  # leave the lower band free for the bars
+        if self.op in ("sort", "topk", "argsort"):  # leave the lower band free for the bars
             row.scale(min(1.0, 2.5 / row.height)).move_to([0, 1.0, 0])
         self.show_mats(row)
         getattr(self, f"select_{self.op}")()
@@ -2512,7 +3075,8 @@ class OpVideo(Scene):
             col = SurroundingRectangle(VGroup(*[x.entry(r * cols_x + v) for r in range(rows_x)]), color=GOLD, buff=0.08, stroke_width=2)
             if k < 3:
                 full = k == 0
-                eq1 = MathTex(rf"\mathrm{{out}}[{i},{j}]", "=", rf"x[{i},\ ", rf"\mathrm{{index}}[{i},{j}]", "]", font_size=EQ_FONT)
+                iname = r"\mathrm{indices}" if self.np else r"\mathrm{index}"
+                eq1 = MathTex(rf"\mathrm{{out}}[{i},{j}]", "=", rf"x[{i},\ ", rf"{iname}[{i},{j}]", "]", font_size=EQ_FONT)
                 eq2 = MathTex(rf"\mathrm{{out}}[{i},{j}]", "=", rf"x[{i},\ ", str(v), "]", font_size=EQ_FONT)
                 eq3 = MathTex(rf"\mathrm{{out}}[{i},{j}]", "=", entry_texts(self.out)[k], font_size=EQ_FONT)
                 for e in (eq1, eq2, eq3):
@@ -2535,7 +3099,8 @@ class OpVideo(Scene):
                           run_time=1.0 if full else 0.6)
                 self.remove(ghost)
                 if full:
-                    self.caption(rf"\texttt{{index[{i},{j}]}} $= {v}$ $\Rightarrow$ column ${v}$: they cross at \texttt{{x[{i},{v}]}}.", wait=0.4)
+                    self.caption(rf"\texttt{{{'indices' if self.np else 'index'}[{i},{j}]}} $= {v}$ $\Rightarrow$ column ${v}$: they cross at \texttt{{x[{i},{v}]}}.",
+                                 wait=0.4)
                 self.play(Indicate(x.entry(f), color=YELLOW, scale_factor=1.5), run_time=0.6)
                 self.play(ReplacementTransform(eq2, eq3), TransformFromCopy(x.entry(f), eq3[2]), run_time=0.8)
                 self.play(self.drop("o0", k, eq3[2]), FadeOut(VGroup(*eq3[:2])), run_time=0.9)
@@ -2549,7 +3114,7 @@ class OpVideo(Scene):
                 self.play(TransformFromCopy(x.entry(f), t, path_arc=-0.4), FadeOut(out.placeholders[k]), FadeOut(VGroup(row, col)),
                           run_time=0.7)
         self.play(FadeOut(heads), run_time=0.4)
-        self.caption(r"Same shape as \texttt{index}; each value picked from its own row of $x$.", wait=1.4)
+        self.caption(rf"Same shape as \texttt{{{'indices' if self.np else 'index'}}}; each value picked from its own row of $x$.", wait=1.4)
 
     def select_index_select(self):
         x, idx, out = (self.mats[t["id"]] for t in (self.inputs[0], self.inputs[1], self.out))
@@ -2597,9 +3162,10 @@ class OpVideo(Scene):
 
     def sort_like(self, k_keep: int | None):
         x = self.mats[self.inputs[0]["id"]]
-        vals_o, idx_o = self.mats["o0"], self.mats["o1"]
+        # which outputs get what: torch sort/topk return (values, indices); np.sort values only, np.argsort indices only
+        kinds = {"argsort": [("o0", "idx")]}.get(self.op, [("o0", "val")]) if self.np else [("o0", "val"), ("o1", "idx")]
         rows, cols = as2d(self.inputs[0]["shape"])
-        desc = "descending=True" in self.result["code"] or self.op == "topk"
+        desc = False if self.np else ("descending=True" in self.result["code"] or self.op == "topk")
         kc = as2d(self.out["shape"])[1]
         for r in range(rows):
             row_vals = self.inputs[0]["data"][r * cols:(r + 1) * cols]
@@ -2621,12 +3187,14 @@ class OpVideo(Scene):
                     self.play(*[bars[i].animate.set_opacity(0.2) for i in rest],
                               *[bars[i].animate.move_to([xs[pos], bars[i].get_y() + 0.25, 0]) for pos, i in enumerate(keep)], run_time=1.6)
                 self.wait(0.4)
-                self.caption(r"Values go to \texttt{values}; the column labels travel to \texttt{indices}.", wait=0.2)
+                self.caption({"argsort": r"Only the grey column labels travel to the output: the order that sorts the row.",
+                              "sort": r"The sorted values drop into the output."}.get(self.op, "") if self.np else
+                             r"Values go to \texttt{values}; the column labels travel to \texttt{indices}.", wait=0.2)
                 anims = []
                 for pos, i in enumerate(keep):
                     k = r * kc + pos
-                    anims.append(self.drop("o0", k, bars[i][1].copy(), run_time=1.0))
-                    anims.append(self.drop("o1", k, bars[i][2].copy(), run_time=1.0))
+                    for oid, kind in kinds:
+                        anims.append(self.drop(oid, k, bars[i][1 if kind == "val" else 2].copy(), run_time=1.0))
                 self.play(LaggedStart(*anims, lag_ratio=0.1), run_time=2.2)
                 self.play(FadeOut(VGroup(*bars)), run_time=0.5)
                 if rows > 1:
@@ -2636,21 +3204,145 @@ class OpVideo(Scene):
                 anims = []
                 for pos, i in enumerate(order):
                     k = r * kc + pos
-                    for oid, col in (("o0", None), ("o1", None)):
+                    for oid, kind in kinds:
                         t = self.mats[oid].entry(k).copy().set_opacity(1).set_color(self.mats[oid].color)
-                        src = x.entry(r * cols + i) if oid == "o0" else MathTex(str(i), color=GREY_B).scale(0.55).next_to(x.entry(r * cols + i), DOWN, buff=0.05)
-                        anims.append(AnimationGroup(TransformFromCopy(src, t, path_arc=-0.4) if oid == "o0" else ReplacementTransform(src, t, path_arc=-0.4),
+                        src = x.entry(r * cols + i) if kind == "val" else MathTex(str(i), color=GREY_B).scale(0.55).next_to(x.entry(r * cols + i), DOWN, buff=0.05)
+                        anims.append(AnimationGroup(TransformFromCopy(src, t, path_arc=-0.4) if kind == "val" else ReplacementTransform(src, t, path_arc=-0.4),
                                                     FadeOut(self.mats[oid].placeholders[k])))
                 self.play(LaggedStart(*anims, lag_ratio=0.08), run_time=2.0)
         fin = (r"\texttt{indices} tell you where each sorted value used to be." if k_keep is None
                else rf"\texttt{{topk}} = the first $k$ of a descending sort: values and their original columns.")
+        if self.np:
+            fin = (r"\texttt{np.argsort} gives the order; \texttt{np.take\_along\_axis} applies it." if self.op == "argsort"
+                   else r"\texttt{np.sort} returns a sorted copy --- ascending; there is no \texttt{descending=} flag.")
         self.caption(fin, wait=1.4)
 
     def select_sort(self):
         self.sort_like(None)
 
+    def select_argsort(self):
+        self.sort_like(None)
+
     def select_topk(self):
         self.sort_like(as2d(self.out["shape"])[1])
+
+    def select_extract(self):
+        """np.extract(cond, x) = x[cond]: the True cells of the mask pick entries of x, read in row-major order."""
+        cond, x = self.mats[self.inputs[0]["id"]], self.mats[self.inputs[1]["id"]]
+        picks = [f for f, v in enumerate(self.inputs[0]["data"]) if v]
+        others = [x.entry(f) for f in range(self.inputs[1]["size"]) if f not in picks]
+        self.caption(r"Where \texttt{cond} is \textbf{T}, the matching entry of $x$ is kept.", wait=0.2)
+        boxes = VGroup(*[SurroundingRectangle(cond.entry(f), color=GOLD, buff=0.08) for f in picks])
+        xboxes = VGroup(*[SurroundingRectangle(x.entry(f), color=GOLD, buff=0.08) for f in picks])
+        self.play(LaggedStart(*[Create(b_) for b_ in boxes], lag_ratio=0.2), run_time=1.0)
+        self.play(TransformFromCopy(boxes, xboxes), *[e.animate.set_opacity(0.3) for e in others], run_time=1.1)
+        self.caption(r"They are read in row-major order into a 1-D array.", wait=0)
+        for k, f in enumerate(picks):
+            self.play(self.drop("o0", k, x.entry(f).copy(), run_time=0.8 if k < 2 else 0.5))
+        self.play(FadeOut(boxes), FadeOut(xboxes), *[e.animate.set_opacity(1) for e in others], run_time=0.6)
+        self.caption(r"\texttt{np.extract(cond, x)} is \texttt{x[cond]}: always 1-D, always a copy.", wait=1.4)
+
+    def coordinates_out(self, argwhere: bool):
+        """np.nonzero / np.argwhere: walk x in row-major order; every non-zero entry writes down its coordinates."""
+        x_t = self.inputs[0]
+        x = self.mats[x_t["id"]]
+        sh = list(x_t["shape"])
+        R = len(sh)
+        flats = [f for f, v in enumerate(x_t["data"]) if v]
+        coords = [list(np.unravel_index(f, sh)) for f in flats]
+        # axis labels: row numbers left of x, column numbers above it (in their axis colours)
+        rows, cols = as2d(sh)
+        labels = VGroup()
+        col_lbl = [MathTex(str(c), font_size=24, color=AXIS_COLORS[(R - 1) % 3]).next_to(x.entry(c), UP, buff=0.16) for c in range(cols)]
+        labels.add(*col_lbl)
+        row_lbl = []
+        if R == 2:
+            row_lbl = [MathTex(str(r), font_size=24, color=AXIS_COLORS[0]).next_to(x.matrix, LEFT, buff=0.15).set_y(x.entry(r * cols).get_y())
+                       for r in range(rows)]
+            labels.add(*row_lbl)
+        self.play(FadeIn(labels, lag_ratio=0.1), run_time=0.7)
+        zeros = [x.entry(f) for f in range(x_t["size"]) if f not in flats]
+        self.caption(r"Walk $x$ in row-major order; every non-zero entry writes down its coordinates.", wait=0.2)
+        self.play(*[e.animate.set_opacity(0.3) for e in zeros], run_time=0.6)
+        for k, (f, c) in enumerate(zip(flats, coords)):
+            rt = 1.0 if k < 2 else 0.6
+            box = SurroundingRectangle(x.entry(f), color=YELLOW, buff=0.08)
+            eq = MathTex(r"x[" + ", ".join(map(str, c)) + "]", "=", x.texts[f], r"\ne 0", font_size=EQ_FONT).move_to([0, EQ_Y, 0])
+            eq[0].set_color(BLUE)
+            self.play(Create(box), FadeIn(eq, shift=0.2 * UP), run_time=0.6 * rt)
+            srcs = ([row_lbl[c[0]], col_lbl[c[1]]] if R == 2 else [col_lbl[c[0]]])
+            anims = []
+            for a, src in enumerate(srcs):
+                oid, slot = ("o0", k * R + a) if argwhere else (f"o{a}", k)
+                anims.append(self.drop(oid, slot, src.copy(), run_time=0.9 * rt))
+            self.play(*anims, *[Indicate(m_, color=YELLOW) for m_ in srcs], run_time=0.9 * rt)
+            self.play(FadeOut(box), FadeOut(eq), run_time=0.3 * rt)
+        self.play(FadeOut(labels), *[e.animate.set_opacity(1) for e in zeros], run_time=0.5)
+
+    def select_nonzero(self):
+        self.coordinates_out(argwhere=False)
+        self.caption(r"Rows in \texttt{out0}, columns in \texttt{out1}: \texttt{x[np.nonzero(x)]} gives the values back.", wait=1.6)
+
+    def select_argwhere(self):
+        self.coordinates_out(argwhere=True)
+        self.caption(r"One row per hit: \texttt{np.argwhere(x)} is \texttt{np.transpose(np.nonzero(x))}.", wait=1.6)
+
+    def select_unique(self):
+        """np.unique: equal values merge into one entry; the distinct values come out sorted."""
+        x_t = self.inputs[0]
+        x = self.mats[x_t["id"]]
+        self.caption(r"Equal values merge into one entry; the distinct values come out sorted.", wait=0.2)
+        for k, v in enumerate(self.out["data"]):
+            same = [f for f, u in enumerate(x_t["data"]) if u == v]
+            rt = 1.0 if k < 2 else 0.6
+            boxes = VGroup(*[SurroundingRectangle(x.entry(f), color=YELLOW, buff=0.08) for f in same])
+            self.play(Create(boxes), run_time=0.5 * rt)
+            target = self.mats["o0"].entry(k)
+            extra = [x.entry(f).copy() for f in same[1:]]
+            self.play(self.drop("o0", k, x.entry(same[0]).copy(), run_time=1.0 * rt),
+                      *[m_.animate(path_arc=-0.4).move_to(target).set_opacity(0) for m_ in extra], run_time=1.0 * rt)
+            self.remove(*extra)
+            if k == 0 and len(same) > 1:
+                self.caption(rf"{len(same)} copies of ${entry_texts(self.out)[k]}$ became one.", wait=0.3)
+            self.play(FadeOut(boxes), run_time=0.3 * rt)
+        self.caption(r"\texttt{np.unique} always sorts; \texttt{return\_counts=True} would also say how many of each.", wait=1.4)
+
+    def select_searchsorted(self):
+        """np.searchsorted(a, v): the slot in sorted a where each v would be inserted (side='left')."""
+        a_t, v_t = self.inputs
+        a, v = self.mats[a_t["id"]], self.mats[v_t["id"]]
+        n = a_t["size"]
+        xs = [a.entry(i).get_x() for i in range(n)]
+        step = (xs[1] - xs[0]) if n > 1 else 0.8
+        slot_x = [xs[0] - step / 2] + [(xs[i - 1] + xs[i]) / 2 for i in range(1, n)] + [xs[-1] + step / 2]
+        y = a.matrix.get_bottom()[1] - 0.25
+        slots = VGroup(*[MathTex(str(i), font_size=32, color=GOLD).move_to([sx, y - 0.05, 0]) for i, sx in enumerate(slot_x)])
+        ticks = VGroup(*[Line([sx, a.matrix.get_top()[1] - 0.05, 0], [sx, a.matrix.get_bottom()[1] + 0.05, 0], color=GOLD,
+                              stroke_width=2, stroke_opacity=0.6) for sx in slot_x[1:-1]])
+        self.play(FadeIn(slots, lag_ratio=0.1), Create(ticks), run_time=1.0)
+        self.caption(r"Gold numbers are the gaps of $a$: slot $i$ sits just before $a[i]$.", wait=0.4)
+        at = entry_texts(a_t)
+        vt = entry_texts(v_t)
+        for k in range(v_t["size"]):
+            rt = 1.0 if k < 2 else 0.6
+            i = int(self.out["data"][k])
+            fly = v.entry(k).copy()
+            above = [slot_x[i], a.matrix.get_top()[1] + 0.35, 0]
+            self.play(fly.animate(path_arc=-0.5).move_to(above), Indicate(slots[i], color=YELLOW, scale_factor=1.5), run_time=0.9 * rt)
+            if i == 0:
+                why = rf"{vt[k]} \le {at[0]}"
+            elif i == n:
+                why = rf"{at[-1]} < {vt[k]}"
+            else:
+                why = rf"{at[i - 1]} < {vt[k]} \le {at[i]}"
+            eq = MathTex(why, r"\ \Rightarrow\ \text{slot } " + str(i), font_size=EQ_FONT).move_to([0, EQ_Y, 0])
+            eq[1].set_color(GOLD)
+            self.play(FadeIn(eq, shift=0.2 * UP), run_time=0.5 * rt)
+            if k == 0:
+                self.wait(0.6)
+            self.play(self.drop("o0", k, slots[i].copy(), run_time=0.9 * rt), FadeOut(fly), FadeOut(eq), run_time=0.9 * rt)
+        self.play(FadeOut(slots), FadeOut(ticks), run_time=0.4)
+        self.caption(r"\texttt{side='left'} (the default): a value equal to $a[i]$ goes \emph{before} it.", wait=1.4)
 
     def tri_overlay(self, mat, d: int, rows: int, cols: int, upper: bool, color=GOLD):
         """Outline the cells on the diagonal j − i = d (a line would strike through the digits)."""
@@ -2661,7 +3353,10 @@ class OpVideo(Scene):
         x = self.mats[self.inputs[0]["id"]]
         out = self.mats["o0"]
         rows, cols = as2d(self.inputs[0]["shape"])
-        d = int(m.group(1)) if (m := re.search(r"diagonal=(-?\d+)", self.result["code"])) else 0
+        if self.np:
+            d = int(self.kw.get("k", 0))
+        else:
+            d = int(m.group(1)) if (m := re.search(r"diagonal=(-?\d+)", self.result["code"])) else 0
         rel = r"\ge" if upper else r"\le"
         line = self.tri_overlay(x, d, rows, cols, upper)
         self.caption(rf"Gold cells are the diagonal $j - i = {d}$; keep cells with $j - i {rel} {d}$, zero the rest.", wait=0.2)
@@ -2703,7 +3398,8 @@ class OpVideo(Scene):
         """diagonal = 2, 1, 0, −1, −2 on a 5×5 of ones: what `diagonal` selects."""
         self.play(*[FadeOut(m) for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)], run_time=0.7)
         rel = r"\ge" if upper else r"\le"
-        self.caption(rf"What \texttt{{diagonal}} means (rule: $j - i {rel} d$):", wait=0.2)
+        v = "k" if self.np else "d"  # the offset's name: np.tril(x, k) / torch.tril(x, diagonal)
+        self.caption(rf"What \texttt{{{'k' if self.np else 'diagonal'}}} means (rule: $j - i {rel} {v}$):", wait=0.2)
         labels = {2: r"2 above the main diagonal", 1: r"1 above", 0: r"main", -1: r"1 below", -2: r"2 below"}
         panels = VGroup()
         cell = 0.34
@@ -2717,15 +3413,16 @@ class OpVideo(Scene):
                     sq.set_stroke(GOLD if on_diag else GREY_B, 3 if on_diag else 1, opacity=1 if on_diag else 0.5)
                     sq.set_fill(OUT_COLOR if kept else GREY_D, opacity=0.6 if kept else 0.12)
                     grid.add(sq)
-            ttl = MathTex(rf"d = {d}", color=GOLD).scale(0.6).next_to(grid, UP, buff=0.15)
+            ttl = MathTex(rf"{v} = {d}", color=GOLD).scale(0.6).next_to(grid, UP, buff=0.15)
             sub = Tex(labels[d], font_size=22, color=GREY_A).next_to(grid, DOWN, buff=0.15)
             panels.add(VGroup(ttl, grid, sub))
         panels.arrange(RIGHT, buff=0.45).move_to([0, 0.2, 0])
         if panels.width > 13:
             panels.scale_to_fit_width(13)
         self.play(LaggedStart(*[FadeIn(p_, shift=0.2 * UP) for p_ in panels], lag_ratio=0.25), run_time=2.4)
-        self.caption(rf"Gold cells are the diagonal $j - i = d$; filled cells are kept by \texttt{{{'triu' if upper else 'tril'}}}.", wait=2.0)
-        self.caption(r"Positive $d$ moves the line up and right; negative $d$ moves it down and left.", wait=2.0)
+        self.caption(rf"Gold cells are the diagonal $j - i = {v}$; filled cells are kept by \texttt{{{self.nm('triu' if upper else 'tril')}}}.",
+                     wait=2.0)
+        self.caption(rf"Positive ${v}$ moves the line up and right; negative ${v}$ moves it down and left.", wait=2.0)
 
     # ---- archetype: contractions (ContractScene) -----------------------------------------------
 
@@ -2734,7 +3431,7 @@ class OpVideo(Scene):
         ins = self.inputs
         c = self.result["code"]
         if self.op == "einsum":
-            eq = re.search(r"einsum\('([^']+)'", c).group(1).replace(" ", "")
+            eq = (self.kw["subscripts"] if self.np else re.search(r"einsum\('([^']+)'", c).group(1)).replace(" ", "")
             lhs, out = eq.split("->")
             return [(t, l, t["shape"]) for t, l in zip(ins, lhs.split(","))], out
         if self.op == "linear":
@@ -2742,8 +3439,19 @@ class OpVideo(Scene):
             return [(x, "nk", x["shape"]), (w, "ko", w["shape"][::-1]), (b, "o", b["shape"])], "no"
         if self.op == "bmm":
             return [(ins[0], "bik", ins[0]["shape"]), (ins[1], "bkj", ins[1]["shape"])], "bij"
-        if self.op == "dot":
+        if self.op == "dot" and len(ins[0]["shape"]) == len(ins[1]["shape"]) == 1:
             return [(ins[0], "k", ins[0]["shape"]), (ins[1], "k", ins[1]["shape"])], ""
+        if self.op == "trace":  # both axes walk together along the diagonal, and are summed
+            return [(ins[0], "ii", ins[0]["shape"])], ""
+        if self.op in ("inner", "tensordot"):
+            ra, rb = len(ins[0]["shape"]), len(ins[1]["shape"])
+            if self.op == "inner":  # the last axes meet
+                la, lb = "il"[:ra - 1] + "k", "jm"[:rb - 1] + "k"
+            else:  # the last `axes` axes of a meet the first `axes` axes of b
+                n = int(self.kw.get("axes", 1))
+                la = "ijlm"[:ra - n] + "kqr"[:n]
+                lb = "kqr"[:n] + "nps"[:rb - n]
+            return [(ins[0], la, ins[0]["shape"]), (ins[1], lb, ins[1]["shape"])], "".join(ch for ch in la + lb if (la + lb).count(ch) == 1)
         if self.op == "outer":
             return [(ins[0], "i", ins[0]["shape"]), (ins[1], "j", ins[1]["shape"])], "ij"
         ra, rb = len(ins[0]["shape"]), len(ins[1]["shape"])
@@ -2784,7 +3492,10 @@ class OpVideo(Scene):
             "bmm": r"Batched matmul: the batch axis $b$ passes straight through.",
             "dot": r"Dot product: both vectors share their only axis.",
             "outer": r"Outer product: nothing is shared --- the sizes multiply out.",
-            "einsum": r"\texttt{einsum}: every axis gets a letter.",
+            "einsum": rf"\texttt{{{self.nm('einsum')}}}: every axis gets a letter.",
+            "inner": r"\texttt{np.inner}: the \emph{last} axes of $a$ and $b$ meet --- their sizes must match.",
+            "tensordot": rf"\texttt{{np.tensordot}}, \texttt{{axes={self.kw.get('axes', 1)}}}: the last axes of $a$ meet the first axes of $b$.",
+            "trace": r"\texttt{np.trace}: both axes of $x$ walk together, down the diagonal.",
             "linear": r"\texttt{linear} is $x \, w^{\mathsf T} + \beta$: $w$ is stored as (out $\times$ in), so it is transposed.",
         }[self.op], wait=0.6)
         links = VGroup()
@@ -2792,7 +3503,11 @@ class OpVideo(Scene):
             g = size_of.get(ch, [])
             for a_, b_ in zip(g, g[1:]):
                 links.add(DashedLine(a_[0].get_right() + 0.1 * RIGHT, b_[0].get_right() + 0.1 * RIGHT, color=SHARED_K, stroke_width=3))
-        if len(links):
+        if self.op == "trace":  # one tensor, two axes: the shared letter means "the same index", not "equal sizes"
+            self.play(*[Indicate(m[0], color=SHARED_K, scale_factor=1.4) for m in size_of["i"]], run_time=1.0)
+            self.caption(r"Both indices are $i$: only the diagonal cells $x[i, i]$ take part.", wait=0.6)
+            self.play(*[m.animate.set_opacity(0.2) for m in size_of["i"]], run_time=0.8)
+        elif len(links):
             note = Tex(r"must be equal", font_size=26, color=SHARED_K).next_to(links, RIGHT, buff=0.15)
             self.play(Create(links), FadeIn(note), *[Indicate(m[0], color=SHARED_K, scale_factor=1.4) for ch in summed for m in size_of[ch]],
                       run_time=1.4)
@@ -2822,6 +3537,7 @@ class OpVideo(Scene):
         dims = r" \times ".join(str(first_of[ch]) for ch in out_letters) or "()"
         self.caption({
             "dot": r"$(n,) \cdot (n,) \to ()$: a single number.",
+            "trace": r"$(n \times n) \to ()$: a single number.",
             "outer": rf"$(n,) \otimes (m,) \to ({dims})$: one cell for every pair, no sum.",
             "einsum": rf"Letters right of \texttt{{->}} survive; letters only on the left are summed: $({dims})$.",
             "bmm": rf"$(b \times n \times k) @ (b \times k \times m) \to ({dims})$.",
@@ -2859,12 +3575,25 @@ class OpVideo(Scene):
             self.explain(0, "full")
             self.explain(min(n - 1, 3), "fast")
             self.quick_fill(list(range(n)))
+        elif self.op in ("inner", "tensordot"):
+            k = next(ch for ch in "".join(l for _, l, _ in self.contract_letters()[0]) if ch not in self.contract_letters()[1])
+            self.caption(r"Row $i$ of $a$ dotted with row $j$ of $b$: the shared $k$ runs, the products add." if self.op == "inner" else
+                         rf"For each output cell, ${k}$ runs over the shared axis and the products add --- here exactly matmul.", wait=0.3)
+            self.explain(0, "full")
+            self.explain(min(n - 1, 3), "fast")
+            self.quick_fill(list(range(n)))
+        elif self.op == "trace":
+            self.caption(r"Walk down the diagonal and add.", wait=0.3)
+            self.explain(0, "full")
         elif self.op == "linear":
             self.caption(r"Row of $x$ times row of $w$ (= column of $w^{\mathsf T}$), then $+\,\beta_o$.", wait=0.3)
             self.explain(0, "full")
             self.explain(min(n - 1, 3), "fast")
             self.quick_fill(list(range(n)), r"The bias $\beta$ is added to every row: broadcast down the rows.")
-        self.caption(r"Shared index summed away; the outer indices survive.", wait=1.0)
+        if self.op == "trace":
+            self.caption(r"The diagonal was summed away: a single number, the sum of the eigenvalues.", wait=1.0)
+        else:
+            self.caption(r"Shared index summed away; the outer indices survive.", wait=1.0)
 
     # ---- archetype: sliding windows (WindowScene) -------------------------------------------------
 
@@ -3114,23 +3843,26 @@ class OpVideo(Scene):
         out_t = self.out
         names = {"arange": ["start", "end", "step"], "linspace": ["start", "end", "steps"], "eye": ["n"]}[self.op]
         vals = [v.strip() for v in args.split(",")]
+        if self.np:  # NumPy's own argument names and values
+            names = {"arange": ["start", "stop", "step"], "linspace": ["start", "stop", "num"], "eye": ["N"]}[self.op]
+            vals = [str(self.kw[nm_]) for nm_ in names]
         box_txt = MathTex(r",\ ".join(rf"\mathrm{{{nm}}}={v}" for nm, v in zip(names, vals)), font_size=34)
         box = VGroup(SurroundingRectangle(box_txt, color=GREY_B, buff=0.2), box_txt).move_to([-4.0, 1.4, 0])
-        arr = VGroup(Arrow(LEFT, RIGHT, color=GREY_B), Tex(r"\texttt{" + self.op + "}", font_size=28)).arrange(DOWN, buff=0.1)
+        arr = VGroup(Arrow(LEFT, RIGHT, color=GREY_B), Tex(r"\texttt{" + self.nm(self.op) + "}", font_size=28)).arrange(DOWN, buff=0.1)
         arr.next_to(box, RIGHT, buff=0.4)
         oshape = VGroup(MathTex(r"\mathrm{out}:", color=OUT_COLOR), self.shape_text(out_t["shape"])).arrange(RIGHT, buff=0.2)
         oshape.next_to(arr, RIGHT, buff=0.4).align_to(box, DOWN).shift(0.05 * UP)
         oblock = self.any_block(out_t["shape"], OUT_COLOR)
         oblock.scale(min(1.0, 4.5 / oblock.width, 1.8 / oblock.height)).next_to(oshape, DOWN, buff=0.6)
         self.play(FadeIn(box), run_time=0.8)
-        self.caption(r"No input tensor --- only arguments.", wait=0.4)
+        self.caption(rf"No input {self.TENSOR} --- only arguments.", wait=0.4)
         self.play(GrowArrow(arr[0]), FadeIn(arr[1]), FadeIn(oshape), FadeIn(oblock), run_time=1.4)
         f = [float(v) for v in vals]
         if self.op == "arange":
             n = out_t["size"]
-            self.caption(rf"$\lceil ({vals[1]} - {vals[0]}) / {vals[2]} \rceil = {n}$ values --- \texttt{{end}} is \emph{{excluded}}.", wait=1.6)
+            self.caption(rf"$\lceil ({vals[1]} - {vals[0]}) / {vals[2]} \rceil = {n}$ values --- \texttt{{{names[1]}}} is \emph{{excluded}}.", wait=1.6)
         elif self.op == "linspace":
-            self.caption(rf"Exactly \texttt{{steps}} $= {vals[2]}$ values, both ends included.", wait=1.6)
+            self.caption(rf"Exactly \texttt{{{names[2]}}} $= {vals[2]}$ values, both ends included.", wait=1.6)
         else:
             self.caption(rf"An ${vals[0]} \times {vals[0]}$ matrix.", wait=1.2)
         stage = [m for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)]
@@ -3153,7 +3885,7 @@ class OpVideo(Scene):
                 k = i * nn + i
                 one = out.entry(k).copy().set_opacity(1).set_color(OUT_COLOR)
                 self.play(ReplacementTransform(zeros[k], one), Indicate(one, color=YELLOW, scale_factor=1.4), run_time=0.6)
-            self.caption(r"\texttt{eye} is the identity: $A \, I = A$ for any matrix $A$.", wait=1.6)
+            self.caption(rf"\texttt{{{self.nm('eye')}}} is the identity: $A \, I = A$ for any matrix $A$.", wait=1.6)
             return
         out.scale(min(1.0, 12.0 / out.width)).move_to([0, -1.6, 0])
         lo, hi = f[0], f[1]
@@ -3163,12 +3895,12 @@ class OpVideo(Scene):
         if self.op == "arange":
             end = Circle(radius=0.1, color=RED, stroke_width=3).move_to(nl.n2p(hi))
             self.play(Create(end), run_time=0.4)
-            self.caption(r"Hop from \texttt{start} by \texttt{step}; the open circle at \texttt{end} is never reached.", wait=0.2)
+            self.caption(rf"Hop from \texttt{{start}} by \texttt{{step}}; the open circle at \texttt{{{names[1]}}} is never reached.", wait=0.2)
         else:
             gap = Brace(Line(nl.n2p(lo), nl.n2p(lo + step)), UP, buff=0.35)
             gl = MathTex(rf"\tfrac{{{num_tex(hi)} - {num_tex(lo)}}}{{{int(f[2])} - 1}} = {num_tex(step)}", color=GOLD).scale(0.6).next_to(gap, UP, buff=0.08)
             self.play(FadeIn(gap), FadeIn(gl), run_time=0.8)
-            self.caption(r"Evenly spaced points; the first and last land exactly on \texttt{start} and \texttt{end}.", wait=0.2)
+            self.caption(rf"Evenly spaced points; the first and last land exactly on \texttt{{start}} and \texttt{{{names[1]}}}.", wait=0.2)
         dot = Dot(nl.n2p(lo), color=YELLOW, radius=0.1)
         self.play(FadeIn(dot, scale=0.5), run_time=0.4)
         txts = entry_texts(out_t)
@@ -3181,6 +3913,89 @@ class OpVideo(Scene):
             self.play(FadeIn(lab, shift=0.1 * UP), run_time=0.25)
             self.play(self.fill(k, lab, run_time=0.6))
         self.caption(rf"{out_t['size']} values, written into \texttt{{out}} in order.", wait=1.4)
+
+    # ---- NumPy: arrays filled from a shape (zeros, ones, full and their *_like forms) -----------------
+
+    def body_fill(self):
+        out_t = self.out
+        like = self.name.endswith("_like")
+        kind = self.name.removesuffix("_like")
+        value = entry_texts(out_t)[0] if out_t["size"] else "0"
+        shape = "(" + ", ".join(map(str, out_t["shape"])) + ("," if len(out_t["shape"]) == 1 else "") + ")"
+        out = TensorMatrix(out_t, OUT_COLOR, placeholder=True)
+        self.mats["o0"] = out
+        if like:
+            x = TensorMatrix(self.inputs[0], self.colors[self.inputs[0]["id"]])
+            self.mats[self.inputs[0]["id"]] = x
+            row = self.layout([x, MathTex(r"\longrightarrow", font_size=48), out])
+            self.show_mats(row)
+            self.caption(r"Only $x$'s \emph{shape} (and dtype) is read \dots", wait=0.2)
+            self.play(Indicate(x.shape_label, color=GOLD, scale_factor=1.6), TransformFromCopy(x.shape_label, out.shape_label), run_time=1.2)
+            self.caption(r"\dots its values are ignored.", wait=0.2)
+            self.play(*[e.animate.set_opacity(0.25) for e in x.entries], run_time=0.8)
+        else:
+            args = rf"\mathrm{{shape}}={shape}" + (rf",\ \mathrm{{fill\_value}}={num_tex(self.kw['fill_value'])}" if kind == "full" else "")
+            box_txt = MathTex(args, font_size=34)
+            box = VGroup(SurroundingRectangle(box_txt, color=GREY_B, buff=0.2), box_txt)
+            row = self.layout([box, MathTex(r"\longrightarrow", font_size=48), out])
+            self.play(FadeIn(box), run_time=0.8)
+            self.caption(r"No input array --- just a shape" + (" and a value." if kind == "full" else "."), wait=0.4)
+            self.play(FadeIn(row[1]), FadeIn(out), run_time=1.0)
+        self.caption(rf"Every cell gets the same value: ${value}$.", wait=0)
+        anims = []
+        for k in range(out_t["size"]):
+            t = out.entry(k).copy().set_opacity(1).set_color(OUT_COLOR)
+            self.filled[k] = t
+            anims.append(AnimationGroup(FadeOut(out.placeholders[k]), FadeIn(t, scale=1.6)))
+        self.play(LaggedStart(*anims, lag_ratio=0.08), run_time=min(2.4, 0.8 + 0.15 * len(anims)))
+        self.wait(0.6)
+        if like:
+            v = ", v" if kind == "full" else ""
+            self.caption(rf"\texttt{{np.{tex_escape(self.name)}(x{v})}} is \texttt{{np.{kind}(x.shape{v}, dtype=x.dtype)}}.", wait=1.6)
+        elif kind == "full":
+            self.caption(r"The dtype follows \texttt{fill\_value}: \texttt{7.0} gives float64, \texttt{7} would give int64.", wait=1.6)
+        else:
+            self.caption(rf"\texttt{{np.{kind}}} gives float64 by default; pass \texttt{{dtype=}} for anything else.", wait=1.6)
+
+    # ---- NumPy: whole-matrix results (inv, det) --------------------------------------------------------
+
+    def body_whole(self):
+        """No per-element formula: every output entry depends on all of x. Show input, output, and a check."""
+        x_t = self.inputs[0]
+        x, out = self.build_mats()
+        arrow = MathTex(r"\longrightarrow", font_size=48)
+        row = self.layout([x, arrow, out])
+        row.scale(min(1.0, 2.6 / row.height)).move_to([0, 0.9, 0])
+        self.show_mats(row)
+        if self.note:
+            self.caption(self.md(self.note), wait=1.2)
+        self.caption(r"There is no per-entry formula: every output entry depends on \emph{all} of $x$.", wait=0.4)
+        n = int(x_t["shape"][0])
+        t = entry_texts(x_t)
+        if self.name == "det" and n == 2:
+            lhs = r"\det x"
+            stages = [[lhs, "=", t[0], r"\cdot", t[3], "-", t[1], r"\cdot", t[2]],
+                      [lhs, "=", num_tex(float(x_t["data"][0]) * float(x_t["data"][3])), "-", num_tex(float(x_t["data"][1]) * float(x_t["data"][2]))],
+                      [lhs, "=", entry_texts(self.out)[0]]]
+            flies = {0: {2: x.entry(0), 4: x.entry(3), 6: x.entry(1), 8: x.entry(2)}}
+            colors = [{2: BLUE, 4: BLUE, 6: BLUE, 8: BLUE}, {}, {2: OUT_COLOR}]
+            self.caption(r"For a $2 \times 2$ matrix: $\det = ad - bc$.", wait=0.2)
+            cur = self.chain(stages, colors=colors, flies=flies)
+            self.land(0, cur)
+            self.caption(r"$\det \ne 0$, so $x$ is invertible; the unit square's area is scaled by $\det x$.", wait=1.4)
+            return
+        self.quick_fill(list(range(self.out["size"])), r"NumPy solves for the whole result at once (LAPACK).")
+        if self.name == "inv":
+            prod = np.array(x_t["data"], dtype=float).reshape(n, n) @ np.array(self.out["data"], dtype=float).reshape(n, n)
+            ident = r"\begin{bmatrix}" + r"\\".join("&".join(num_tex(round(float(v), 6) + 0.0) for v in r_) for r_ in prod) + r"\end{bmatrix}"
+            check = MathTex(r"x \;@\; \mathrm{out}", "=", ident, font_size=EQ_FONT).move_to([0, EQ_Y, 0])
+            check[0].set_color(BLUE)
+            check[2].set_color(OUT_COLOR)
+            self.caption(r"Check: multiplying back gives the identity.", wait=0)
+            self.play(Write(check), run_time=1.4)
+            self.wait(1.0)
+            self.play(FadeOut(check), run_time=0.5)
+            self.caption(r"If $\det x = 0$ there is no inverse: NumPy raises \texttt{LinAlgError}.", wait=1.4)
 
     def body_reshape(self):
         x, out = self.build_mats()
@@ -3309,19 +4124,35 @@ class OpVideo(Scene):
 # ---- rendering ---------------------------------------------------------------------------------
 
 
-def render(op: str, quality: str) -> Path:
-    backend = get_backends()["torch"]
+def snap_tiny(result: dict) -> dict:
+    """Float noise such as sin(pi) = 1.2e-16 prints as 0 (exact -0.0, e.g. np.round(-0.5), is kept)."""
+    for t in result["tensors"]:
+        if t["dtypeKind"] == "float":
+            t["data"] = [0.0 if isinstance(v, float) and 0 < abs(v) < 1e-12 else v for v in t["data"]]
+    return result
+
+
+def render(op: str, quality: str, lib: str = "torch") -> Path:
+    backend = get_backends()[lib]
     if op not in backend.ops:
-        raise SystemExit(f"unknown op '{op}'")
-    inputs, params, note, summary = load_setup(op)
+        raise SystemExit(f"unknown {lib} op '{op}'")
+    inputs, params, note, summary = load_setup(op, lib)
     source = "lesson" if (inputs or params) else "default"
-    # A lesson's example wins (the video then matches the Learn tab) unless the op is listed in
-    # FAMILY_FORCE because its lesson example is poor for the visual.
-    if op in FAMILY_SETUPS and (source == "default" or op in FAMILY_FORCE):
-        inputs, params = FAMILY_SETUPS[op].get("inputs", {}), FAMILY_SETUPS[op].get("params", {})
-        source = "family" + (" (forced over lesson)" if op in FAMILY_FORCE and source == "lesson" else "")
-    print(f"  setup: {source}", flush=True)
+    if lib == "torch":
+        # A lesson's example wins (the video then matches the Learn tab) unless the op is listed in
+        # FAMILY_FORCE because its lesson example is poor for the visual.
+        if op in FAMILY_SETUPS and (source == "default" or op in FAMILY_FORCE):
+            inputs, params = FAMILY_SETUPS[op].get("inputs", {}), FAMILY_SETUPS[op].get("params", {})
+            source = "family" + (" (forced over lesson)" if op in FAMILY_FORCE and source == "lesson" else "")
+    elif op in NUMPY_FORCE:
+        inputs, params = NUMPY_FORCE[op].get("inputs", {}), NUMPY_FORCE[op].get("params", {})
+        source = "numpy family (forced over lesson)"
+    print(f"  setup: {source}" + (f", scene: {archetype(op, lib)}" if lib != "torch" else ""), flush=True)
     result = backend.run(op, inputs, params, 0)
+    spec = backend.ops[op]
+    kw = {p.name: p.coerce(params.get(p.name, p.default)) for p in spec.params}  # exactly what the call received
+    if lib == "numpy":
+        result = snap_tiny(result)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     dest = OUT_DIR / f"{op}.mp4"
     w, h, fps = (1280, 720, 30) if quality == "high" else (854, 480, 15)
@@ -3339,7 +4170,7 @@ def render(op: str, quality: str) -> Path:
                 "output_file": op,
             }
         ):
-            scene = OpVideo(op, result, note, summary)
+            scene = OpVideo(op, result, note, summary, lib=lib, kw=kw)
             scene.render()
             shutil.copyfile(scene.renderer.file_writer.movie_file_path, dest)
     write_poster(dest)
@@ -3377,22 +4208,24 @@ def main() -> None:
     global OUT_DIR
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("ops", nargs="*")
-    ap.add_argument("--all-pilot", action="store_true", help=f"render {', '.join(PILOT)}")
+    ap.add_argument("--backend", choices=["torch", "numpy"], default="torch", help="which library's ops to render")
+    ap.add_argument("--all-pilot", action="store_true", help=f"render {', '.join(PILOT)} (torch)")
+    ap.add_argument("--all", action="store_true", help="render every op of the backend")
     ap.add_argument("--quality", choices=["low", "high"], default="high")
     ap.add_argument("--out-dir", type=Path, help="write here instead of the frontend (previews)")
     ap.add_argument("--manifest-only", action="store_true", help="just rescan and rewrite index.json")
     args = ap.parse_args()
-    if args.out_dir:
-        OUT_DIR = args.out_dir
+    OUT_DIR = args.out_dir or VIDEO_ROOT / args.backend
     if args.manifest_only:
         print(f"  -> {write_manifest()}")
         return
-    ops = list(dict.fromkeys(args.ops + (PILOT if args.all_pilot else [])))
+    every = list(get_backends()[args.backend].ops) if args.all else []
+    ops = list(dict.fromkeys(args.ops + (PILOT if args.all_pilot else []) + every))
     if not ops:
-        ap.error("give op names or --all-pilot")
+        ap.error("give op names, --all or --all-pilot")
     for op in ops:
-        print(f"rendering {op} …", flush=True)
-        print(f"  -> {render(op, args.quality)}", flush=True)
+        print(f"rendering {args.backend} {op} …", flush=True)
+        print(f"  -> {render(op, args.quality, args.backend)}", flush=True)
     print(f"  -> {write_manifest()}", flush=True)
 
 

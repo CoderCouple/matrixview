@@ -180,7 +180,8 @@ def test_api_contract():
     v = step["vars"][0]
     assert set(v) == {"name", "status", "kind", "tensor", "shape", "dtype", "repr"}
     assert v["tensor"]["id"] == "v0" and v["tensor"]["role"] == "output" and v["tensor"]["shape"] == [5]
-    assert client.post("/api/execute", json={"backend": "numpy", "code": "x = 1"}).status_code == 400
+    # the runner supports torch and numpy; any other backend is rejected
+    assert client.post("/api/execute", json={"backend": "jax", "code": "x = 1"}).status_code == 400
 
 
 # ---- memory ("watching RAM") ---------------------------------------------------------------
