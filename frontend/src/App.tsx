@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { api, type BackendInfo, type InputRequest, type Lesson, type OpSpec, type Setup } from "./api";
 import {
   InputEditor,
@@ -24,6 +24,8 @@ import { label, type RunResult } from "./tensor";
 import { animationSteps, buildIndex, computeHighlight, linkedTo, type Detail, type ElementRef } from "./trace";
 
 const DEFAULT_OP = "matmul";
+// three.js is loaded only when the 3D view is shown.
+const Matmul3D = lazy(() => import("./components/Matmul3D"));
 const RUN_DEBOUNCE_MS = 250;
 const STEP_MS = 700; // per animation step at 1×
 
@@ -471,6 +473,14 @@ export default function App() {
             )}
             {tab === "animate" && error && <div className="error">{error}</div>}
             {tab === "animate" && result && result.op === op.name && <AnimateView key={op.name} result={result} opName={op.name} />}
+            {tab === "animate" &&
+              op.name === "matmul" &&
+              result?.op === "matmul" &&
+              result.tensors.filter((t) => t.role === "input").every((t) => t.rank === 2) && (
+                <Suspense fallback={<div className="three-panel muted">Loading 3D…</div>}>
+                  <Matmul3D result={result} />
+                </Suspense>
+              )}
 
             {tab === "play" && lesson && <PresetsBar presets={lesson.presets} onApply={applyLessonSetup} />}
 

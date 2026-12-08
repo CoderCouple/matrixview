@@ -3224,3 +3224,77 @@ button.primary:hover:not(:disabled) {
 .anim .mtile .cell {
   padding: 7px 10px;
 }
+
+/* ---- three.js 3D view ---------------------------------------------------------------- */
+
+.three-panel {
+  padding: 14px 18px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.three-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.three-head h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+
+.beta {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.three-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.three-actions .lines-toggle {
+  margin-right: 6px;
+}
+
+.three-host {
+  height: 460px;
+  margin-top: 10px;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 30%, var(--surface-2), var(--surface));
+  border: 1px solid var(--border);
+  overflow: hidden;
+  cursor: grab;
+}
+
+.three-host:active {
+  cursor: grabbing;
+}
+
+.three-caption {
+  margin-top: 10px;
+  min-height: 1.5em;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+@media (max-width: 720px) {
+  .three-host {
+    height: 340px;
+  }
+}
