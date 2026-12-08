@@ -106,7 +106,7 @@ export function ShapeDiagram({
   const pad = 14;
   const fanX = pad + inW + (ins.length > 1 ? 60 : 8);
   const arrowLen = Math.max(150, opName.length * 9 + paramText.length * 7 + 40);
-  const outX = fanX + arrowLen;
+  const outX = ins.length ? fanX + arrowLen : pad; // no inputs: just draw the tensor
   const W = outX + outW + pad;
   const midY = Math.max(H / 2 - (below - above) / 2, above + 8);
 
@@ -145,7 +145,7 @@ export function ShapeDiagram({
             strokeWidth={1.4}
           />
         ))}
-        <line
+        {inPos.length > 0 && <line
           x1={inPos.length > 1 ? fanX : inPos.length ? inPos[0].x + inPos[0].l.w + 8 : pad}
           y1={midY}
           x2={outX - 10}
@@ -153,11 +153,11 @@ export function ShapeDiagram({
           stroke="var(--text-2)"
           strokeWidth={1.4}
           markerEnd="url(#sd-arrow)"
-        />
-        <text x={(fanX + outX) / 2} y={midY - 10} textAnchor="middle" className="sd-op">
+        />}
+        {inPos.length > 0 && <text x={(fanX + outX) / 2} y={midY - 10} textAnchor="middle" className="sd-op">
           {opName}
-        </text>
-        {paramText && (
+        </text>}
+        {paramText && ins.length > 0 && (
           <text x={(fanX + outX) / 2} y={midY + 20} textAnchor="middle" className="sd-param">
             {paramText}
           </text>

@@ -17,13 +17,15 @@ import { ChallengesList, LearnView, PresetsBar, QuizView, TABS, WatchView, type 
 import { AnimateView, ParamVariants } from "./components/AnimateView";
 import { MathCard } from "./components/MathCard";
 import { ShapePanel } from "./components/ShapeDiagram";
+import { Home } from "./components/Home";
+import { PlaygroundView } from "./components/Playground";
+import { namespaceOf, navigate, opPath, useRoute } from "./routes";
 import { SyntaxView } from "./components/Syntax";
 import { Connectors, Player, TracePanel } from "./components/Trace";
 import { refsIn, termsOf } from "./expr";
 import { label, type RunResult } from "./tensor";
 import { animationSteps, buildIndex, computeHighlight, linkedTo, type Detail, type ElementRef } from "./trace";
 
-const DEFAULT_OP = "matmul";
 // three.js is loaded only when the 3D view is shown.
 const Matmul3D = lazy(() => import("./components/Matmul3D"));
 const RUN_DEBOUNCE_MS = 250;
@@ -80,7 +82,7 @@ export default function App() {
       .ops(backend)
       .then((list) => {
         setOps(list);
-        selectOp(list, list.some((o) => o.name === DEFAULT_OP) ? DEFAULT_OP : list[0]?.name);
+        setOps(list); // the route effect below selects the op named in the URL
       })
       .catch((e) => setError(e.message));
   }, [backend]);
@@ -92,6 +94,35 @@ export default function App() {
       .then(setVideoOps)
       .catch(() => setVideoOps(null)); // no manifest yet: fall back to "ops with lessons"
   }, [backend]);
+
+  const route = useRoute();
+
+  // The URL decides which op (and tab) is open.
+  useEffect(() => {
+    if (route.kind !== "op" || ops.length === 0) return;
+    if (route.op !== opName) {
+      if (!ops.some((o) => o.name === route.op)) {
+        navigate("/", true); // unknown op in the URL
+        return;
+      }
+      selectOp(ops, route.op);
+    }
+    if (route.tab) setTab(route.tab);
+  }, [route, ops]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    document.title =
+      route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : "MatrixView — Visual PyTorch";
+  }, [route, opName]);
+
+  const goOp = (name: string, t?: Tab) => {
+    const spec = ops.find((o) => o.name === name);
+    if (spec) navigate(opPath(spec, t));
+  };
+  const changeTab = (t: Tab) => {
+    setTab(t);
+    if (op) navigate(opPath(op, t), true);
+  };
 
   function selectOp(list: OpSpec[], name: string | undefined) {
     const spec = list.find((o) => o.name === name);
@@ -294,7 +325,14 @@ export default function App() {
         >
           ☰
         </button>
-        <div className="brand">
+        <div
+          className="brand"
+          role="link"
+          tabIndex={0}
+          onClick={() => navigate("/")}
+          onKeyDown={(e) => e.key === "Enter" && navigate("/")}
+          title="Home"
+        >
           <Logo />
           <h1>
             Matrix<span>View</span>
@@ -330,7 +368,7 @@ export default function App() {
 
       <OpSidebar
         ops={ops}
-        selected={opName}
+        selected={route.kind === "op" ? opName : null}
         open={navOpen}
         progress={Object.fromEntries(
           Object.entries(progress)
@@ -338,14 +376,16 @@ export default function App() {
             .map(([k, v]) => [k.slice(k.indexOf("/") + 1), v]),
         )}
         onSelect={(n) => {
-          selectOp(ops, n);
+          goOp(n);
           setNavOpen(false);
         }}
       />
       {navOpen && <div className="backdrop" onClick={() => setNavOpen(false)} />}
 
       <main className="main">
-        {op && (
+        {route.kind === "home" && <Home ops={ops} videoOps={videoOps} progress={Object.fromEntries(Object.entries(progress).filter(([k]) => k.startsWith(`${backend}/`)).map(([k, v]) => [k.slice(k.indexOf("/") + 1), v]))} />}
+        {route.kind === "playground" && backend && <PlaygroundView backend={backend} ops={ops} onOpenOp={goOp} />}
+        {route.kind === "op" && op && (
           <>
             <section className="op-header">
               <div className="crumbs">
@@ -385,7 +425,7 @@ export default function App() {
                   role="tab"
                   aria-selected={tab === t.id}
                   className={tab === t.id ? "on" : ""}
-                  onClick={() => setTab(t.id)}
+                  onClick={() => changeTab(t.id)}
                 >
                   <span className="tab-icon">{t.icon}</span>
                   {t.label}
@@ -409,7 +449,7 @@ export default function App() {
             )}
 
             {tab === "learn" && (
-              <LearnView op={op} lesson={lesson} onTab={setTab} onRelated={(n) => selectOp(ops, n)} />
+              <LearnView op={op} lesson={lesson} onTab={changeTab} onRelated={(n) => goOp(n)} />
             )}
             {tab === "syntax" && backend && (
               <SyntaxView
@@ -417,7 +457,7 @@ export default function App() {
                 op={op.name}
                 onTry={(setup) => {
                   applyLessonSetup(setup);
-                  setTab("play");
+                  changeTab("play");
                 }}
               />
             )}
@@ -426,11 +466,8 @@ export default function App() {
                 backend={backend}
                 op={op.name}
                 withVideo={videoOps ?? ops.filter((o) => o.hasLesson).map((o) => o.name)}
-                onTab={setTab}
-                onSelect={(n) => {
-                  selectOp(ops, n);
-                  setTab("watch");
-                }}
+                onTab={changeTab}
+                onSelect={(n) => goOp(n, "watch")}
               />
             )}
             {tab === "quiz" && (
@@ -447,7 +484,7 @@ export default function App() {
                 }
                 onTry={(setup) => {
                   applyLessonSetup(setup);
-                  setTab("play");
+                  changeTab("play");
                 }}
               />
             )}
@@ -570,7 +607,7 @@ export default function App() {
             {tab === "play" && lesson && <ChallengesList challenges={lesson.challenges} result={result} />}
           </>
         )}
-        {!op && error && <div className="error">{error}</div>}
+        {route.kind === "op" && !op && error && <div className="error">{error}</div>}
       </main>
 
       <aside className="aside">
@@ -605,11 +642,4 @@ export default function App() {
       </aside>
     </div>
   );
-}
-
-/** "torch." / "F." / "tensor." prefix shown before the op name, from its code template. */
-function namespaceOf(code: string, name: string): string {
-  const m = code.match(new RegExp(`([\\w.{}]*\\.)${name}\\(`));
-  if (!m) return "";
-  return m[1].startsWith("{") ? "tensor." : m[1];
 }

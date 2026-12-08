@@ -38,6 +38,35 @@ export interface OpSpec {
   docsUrl: string | null; // official library docs page for this op
 }
 
+// ---- code playground (backend/flowviz/runner.py) ---------------------------------
+
+export interface ExecVar {
+  name: string;
+  status: "new" | "changed" | "same";
+  kind: "tensor" | "value";
+  tensor: import("./tensor").TensorData | null; // null when too large or not a tensor
+  shape: number[] | null;
+  dtype: string | null;
+  repr: string;
+}
+
+export interface ExecStep {
+  index: number;
+  line: number;
+  endLine: number;
+  source: string;
+  explanation: string;
+  op: string | null; // catalog op this statement uses, if any
+  vars: ExecVar[];
+  output: string;
+}
+
+export interface ExecResult {
+  steps: ExecStep[];
+  error: { line: number | null; message: string } | null;
+  stdout: string;
+}
+
 // ---- syntax tab (backend/flowviz/syntax.py) ---------------------------------------
 
 export interface SyntaxParam {
@@ -150,6 +179,12 @@ export const api = {
     fetch(`/videos/${backend}/index.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))))
       .then((m: { videos: string[] }) => m.videos),
+  execute: (backend: string, code: string) =>
+    request<ExecResult>("/api/execute", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ backend, code }),
+    }),
   syntax: (backend: string, op: string) => request<SyntaxInfo>(`/api/backends/${backend}/ops/${op}/syntax`),
   lesson: (backend: string, op: string) => request<Lesson>(`/api/backends/${backend}/ops/${op}/lesson`),
   run: (req: RunRequest, signal?: AbortSignal) =>
