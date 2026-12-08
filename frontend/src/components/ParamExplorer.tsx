@@ -194,6 +194,7 @@ export function ParamExplorer({
   return (
     <section className="px-panel">
       <LiveWidget op={op} backend={backend} inputs={usedInputs} params={params} list={list} onApply={onApply} />
+      {list.length >= 2 && <ComboGrid op={op} backend={backend} inputs={usedInputs} params={params} list={list} onApply={onApply} />}
       <h3 className="px-title">Explore one parameter at a time</h3>
       {list.map((e) => (
         <ParamCard key={e.p.name} op={op} backend={backend} inputs={usedInputs} params={params} e={e} onApply={onApply} />
@@ -544,6 +545,133 @@ function LiveWidget({
             </>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+// ---- combination grid: two parameters against each other ------------------------------------
+
+/** Rows = values of one parameter, columns = values of another; every cell is a real run. */
+function ComboGrid({
+  op,
+  backend,
+  inputs,
+  params,
+  list,
+  onApply,
+}: {
+  op: OpSpec;
+  backend: string;
+  inputs: Record<string, InputRequest>;
+  params: Record<string, ParamValue>;
+  list: Explorable[];
+  onApply: (name: string, v: ParamValue) => void;
+}) {
+  const [aName, setA] = useState(list[0].p.name);
+  const [bName, setB] = useState(list[1].p.name);
+  const A = list.find((e) => e.p.name === aName) ?? list[0];
+  const B = list.find((e) => e.p.name === bName && e.p.name !== A.p.name) ?? list.find((e) => e.p.name !== A.p.name)!;
+  const rowsOpts = A.strip.slice(0, 5);
+  const colsOpts = B.strip.slice(0, 5);
+  const [cells, setCells] = useState<Record<string, RunResult | string>>({});
+  const reqKey = JSON.stringify([op.name, inputs, params, A.p.name, B.p.name]);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setCells({});
+    for (const ra of rowsOpts)
+      for (const cb of colsOpts) {
+        const id = `${ra.key}|${cb.key}`;
+        api
+          .run({ backend, op: op.name, inputs, params: { ...params, [A.p.name]: ra.send, [B.p.name]: cb.send }, seed: 0 }, ctrl.signal)
+          .then((r) => setCells((prev) => ({ ...prev, [id]: r })))
+          .catch((err) => err.name !== "AbortError" && setCells((prev) => ({ ...prev, [id]: err.message })));
+      }
+    return () => ctrl.abort();
+  }, [reqKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pick = (label: string, value: string, set: (v: string) => void, exclude: string) => (
+    <label className="cg-pick">
+      {label}
+      <select value={value} onChange={(e) => set(e.target.value)}>
+        {list
+          .filter((e) => e.p.name !== exclude)
+          .map((e) => (
+            <option key={e.p.name}>{e.p.name}</option>
+          ))}
+      </select>
+    </label>
+  );
+
+  return (
+    <div className="px-card cg">
+      <div className="px-head">
+        <h4>Combine two parameters</h4>
+        <span className="muted">every cell is a real result — see how they interact</span>
+      </div>
+      <div className="cg-picks">
+        {pick("rows", A.p.name, setA, B.p.name)}
+        <span className="muted">×</span>
+        {pick("columns", B.p.name, setB, A.p.name)}
+      </div>
+      <div className="cg-scroll">
+        <table className="cg-table">
+          <thead>
+            <tr>
+              <th className="cg-corner">
+                <code>{A.p.name}</code> ↓ / <code>{B.p.name}</code> →
+              </th>
+              {colsOpts.map((c) => (
+                <th key={c.key}>
+                  <code>
+                    {B.p.name}={c.label}
+                  </code>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rowsOpts.map((ra) => (
+              <tr key={ra.key}>
+                <th>
+                  <code>
+                    {A.p.name}={ra.label}
+                  </code>
+                </th>
+                {colsOpts.map((cb) => {
+                  const r = cells[`${ra.key}|${cb.key}`];
+                  const out = typeof r === "object" ? r.tensors.find((t) => t.role === "output") : undefined;
+                  return (
+                    <td key={cb.key}>
+                      <button
+                        className="cg-cell"
+                        title={`Use ${A.p.name}=${ra.label}, ${B.p.name}=${cb.label} in the animation`}
+                        onClick={() => {
+                          onApply(A.p.name, typeof ra.send === "boolean" ? ra.send : String(ra.send));
+                          onApply(B.p.name, typeof cb.send === "boolean" ? cb.send : String(cb.send));
+                        }}
+                      >
+                        {typeof r === "object" ? (
+                          <>
+                            <MiniResult r={r} op={op.name} name={A.p.name === "diagonal" ? "diagonal" : B.p.name} v={A.p.name === "diagonal" ? ra.num : cb.num} />
+                            <span className="cg-shape">({out?.shape.join(", ")}{out?.shape.length === 1 ? "," : ""})</span>
+                          </>
+                        ) : typeof r === "string" ? (
+                          <span className="px-err" title={r}>
+                            not valid
+                          </span>
+                        ) : (
+                          <span className="px-wait">…</span>
+                        )}
+                      </button>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

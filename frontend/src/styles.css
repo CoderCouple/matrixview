@@ -5037,3 +5037,74 @@ button.primary:hover:not(:disabled) {
     grid-template-columns: 1fr;
   }
 }
+
+/* combination grid */
+.cg-picks {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cg-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.cg-pick select {
+  font-family: var(--mono);
+}
+
+.cg-scroll {
+  overflow-x: auto;
+}
+
+.cg-table {
+  border-collapse: separate;
+  border-spacing: 8px;
+}
+
+.cg-table th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+  text-align: center;
+}
+
+.cg-table tbody th {
+  text-align: right;
+}
+
+.cg-corner {
+  font-weight: 400 !important;
+  color: var(--muted) !important;
+}
+
+.cg-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 96px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.cg-cell:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.cg-shape {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--tout);
+}
