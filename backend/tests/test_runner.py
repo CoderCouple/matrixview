@@ -106,10 +106,6 @@ def test_large_tensor_sent_without_values():
         "import torch\ntorch.load('x')",
         "import torch\ntorch.save(torch.ones(1), 'x')",
         "import torch\nx = torch.hub",
-        "for i in range(3):\n    pass",
-        "while True:\n    pass",
-        "f = lambda x: x",
-        "def f():\n    pass",
         "import torch\nx = torch.ones(2)\ny = x._private",
         "getattr(1, 'real')",
         "eval('1')",
@@ -118,10 +114,22 @@ def test_large_tensor_sent_without_values():
         "with open('x') as f:\n    pass",
         "try:\n    pass\nexcept Exception:\n    pass",
         "import torch\nx = torch.ones(2)\nx.data = torch.zeros(2)",
-        "x = [i for i in range(3)]",
         "del x",
         "import torch.utils",
         "from torch import load",
+        # unsafe code is still rejected inside loops, defs, comprehensions and lambdas
+        "for i in range(2):\n    x = open('f')",
+        "def f(x):\n    return x.__class__",
+        "def _hidden():\n    pass",
+        "def f(_x):\n    return 1",
+        "while True:\n    import os",
+        "y = [getattr(i, 'real') for i in range(3)]",
+        "g = lambda t: t.storage()",
+        "async def f():\n    pass",
+        "def f():\n    global x",
+        "def f():\n    yield 1",
+        "@print\ndef f():\n    pass",
+        "import torch\nfor i in range(2):\n    torch.save(i, 'x')",
     ],
 )
 def test_unsafe_code_rejected(code):
@@ -158,8 +166,218 @@ def test_api_contract():
     body = res.json()
     assert set(body) == {"steps", "error", "stdout"}
     step = body["steps"][0]
-    assert set(step) == {"index", "line", "endLine", "source", "explanation", "op", "vars", "output"}
+    assert set(step) == {"index", "line", "endLine", "source", "explanation", "op", "vars", "output", "memory", "frames"}
+    assert step["frames"] == [{"name": "<module>", "line": 2, "vars": step["vars"]}]
+    m = step["memory"]
+    assert set(m) == {"objects", "created", "freed", "mutated", "sources", "totalBytes", "storages"}
+    assert set(m["objects"][0]) == {
+        "oid", "storage", "shape", "dtype", "strides", "offset", "bytes", "storageBytes", "isView", "names", "tensor",
+        "preview",
+    }
+    assert m["objects"][0]["tensor"]["id"] == "t1" and m["totalBytes"] == 20 and m["storages"] == 1
     v = step["vars"][0]
     assert set(v) == {"name", "status", "kind", "tensor", "shape", "dtype", "repr"}
     assert v["tensor"]["id"] == "v0" and v["tensor"]["role"] == "output" and v["tensor"]["shape"] == [5]
     assert client.post("/api/execute", json={"backend": "numpy", "code": "x = 1"}).status_code == 400
+
+
+# ---- memory ("watching RAM") ---------------------------------------------------------------
+
+
+def mem(code):
+    r = execute(code)
+    assert r["error"] is None, r["error"]
+    return [s["memory"] for s in r["steps"]]
+
+
+def obj(m, name):
+    return next(o for o in m["objects"] if name in o["names"])
+
+
+def test_reassignment_creates_new_object_and_frees_old():
+    m = mem("import torch\nx = torch.zeros(2, 3)\nx = x + 1\n")
+    first, second = obj(m[0], "x"), obj(m[1], "x")
+    assert m[0]["created"] == [first["oid"]]
+    assert second["oid"] != first["oid"]
+    assert m[1]["created"] == [second["oid"]]
+    assert m[1]["freed"] == [{"oid": first["oid"], "names": ["x"], "shape": [2, 3], "bytes": 24}]
+    assert m[1]["sources"] == {second["oid"]: [first["oid"]]}
+    assert m[1]["mutated"] == []
+
+
+def test_in_place_ops_keep_the_object():
+    m = mem("import torch\nx = torch.zeros(2, 3)\nx += 1\nx.add_(1)\nx[0, 0] = 5\n")
+    oid = obj(m[0], "x")["oid"]
+    for step in m[1:]:
+        assert obj(step, "x")["oid"] == oid
+        assert step["mutated"] == [oid]
+        assert step["created"] == [] and step["freed"] == []
+        assert step["sources"] == {oid: [oid]}
+    assert obj(m[-1], "x")["tensor"]["data"][0] == 5.0
+
+
+def test_view_shares_storage():
+    m = mem("import torch\nx = torch.arange(6.).reshape(2, 3)\ny = x.view(6)\nt = x.t()\nz = x.clone()\n")
+    last = m[-1]
+    x, y, t, z = (obj(last, n) for n in "xytz")
+    assert y["storage"] == x["storage"] == t["storage"]
+    assert y["isView"] and t["isView"]
+    assert t["strides"] == [1, 3]
+    assert z["storage"] != x["storage"] and not z["isView"]
+    assert last["storages"] == 2
+    assert last["totalBytes"] == 24 + 24  # x's storage counted once for x, y, t
+    assert y["bytes"] == 24 and y["storageBytes"] == 24
+
+
+def test_mutating_a_view_mutates_its_base():
+    m = mem("import torch\nx = torch.zeros(2, 3)\nrow = x[0]\nrow[1] = 7\n")
+    x_oid, row_oid = obj(m[-1], "x")["oid"], obj(m[-1], "row")["oid"]
+    assert set(m[-1]["mutated"]) == {x_oid, row_oid}
+    assert obj(m[1], "row")["offset"] == 0 and obj(m[1], "row")["isView"]
+
+
+def test_aliases_are_one_object():
+    m = mem("import torch\na = torch.ones(3)\nb = a\n")
+    assert len(m[1]["objects"]) == 1
+    assert m[1]["objects"][0]["names"] == ["a", "b"]
+    assert m[1]["created"] == [] and m[1]["mutated"] == []
+
+
+def test_sources_for_matmul():
+    m = mem("import torch\nx = torch.ones(2, 3)\nw = torch.ones(3, 4)\nh = x @ w\n")
+    h = obj(m[2], "h")
+    assert m[2]["created"] == [h["oid"]]
+    assert m[2]["sources"] == {h["oid"]: [obj(m[2], "x")["oid"], obj(m[2], "w")["oid"]]}
+
+
+def test_lists_of_tensors_are_tracked():
+    m = mem("import torch\nx = torch.arange(6.)\nparts = torch.chunk(x, 3)\n")
+    names = [o["names"][0] for o in m[1]["objects"]]
+    assert names == ["x", "parts[0]", "parts[1]", "parts[2]"]
+    assert all(o["storage"] == obj(m[1], "x")["storage"] for o in m[1]["objects"])
+    assert obj(m[1], "parts[2]")["offset"] == 4
+
+
+def test_ids_stable_and_objects_in_first_seen_order():
+    m = mem("import torch\na = torch.ones(1)\nb = torch.ones(2)\nc = torch.ones(3)\n")
+    assert [o["oid"] for o in m[-1]["objects"]] == ["t1", "t2", "t3"]
+    assert [o["storage"] for o in m[-1]["objects"]] == ["s1", "s2", "s3"]
+    assert obj(m[-1], "a")["tensor"]["id"] == "t1"
+
+
+
+# ---- line-by-line tracing ---------------------------------------------------------------
+
+
+def test_for_loop_one_step_per_iteration():
+    r = execute("import torch\nx = torch.arange(3.)\nacc = torch.zeros(1)\nfor i in range(3):\n    acc = acc + x[i]\nprint(acc)\n")
+    assert r["error"] is None
+    lines = [s["line"] for s in r["steps"]]
+    assert lines == [2, 3, 4, 5, 4, 5, 4, 5, 4, 6]
+    loop_heads = [s for s in r["steps"] if s["line"] == 4]
+    assert [s["explanation"] for s in loop_heads[:3]] == ["Loop: i = 0.", "Loop: i = 1.", "Loop: i = 2."]
+    assert loop_heads[-1]["explanation"].startswith("Loop finished")
+    bodies = [s for s in r["steps"] if s["line"] == 5]
+    oids = []
+    for s in bodies:
+        m = s["memory"]
+        acc = next(o for o in m["objects"] if "acc" in o["names"])
+        assert m["created"] == [acc["oid"]]
+        assert len(m["freed"]) == 1 and m["freed"][0]["names"] == ["acc"]
+        assert m["freed"][0]["oid"] in m["sources"][acc["oid"]]  # read the old acc (and x)
+        oids.append(acc["oid"])
+    assert len(set(oids)) == 3  # a new object every iteration
+    assert next(v for v in bodies[-1]["vars"] if v["name"] == "acc")["tensor"]["data"] == [3.0]
+
+
+def test_in_place_in_a_loop_is_mutation():
+    r = execute("import torch\nacc = torch.zeros(2)\nfor i in range(3):\n    acc.add_(1)\n")
+    assert r["error"] is None
+    bodies = [s for s in r["steps"] if s["line"] == 4]
+    assert len(bodies) == 3
+    oid = bodies[0]["memory"]["mutated"][0]
+    for s in bodies:
+        assert s["memory"]["mutated"] == [oid] and s["memory"]["created"] == [] and s["memory"]["freed"] == []
+    assert s["memory"]["sources"] == {oid: [oid]}
+
+
+def test_function_called_twice_has_frames_and_returns():
+    code = "import torch\ndef double(t):\n    y = t * 2\n    return y\na = double(torch.ones(2))\nb = double(a)\n"
+    r = execute(code)
+    assert r["error"] is None
+    kinds = [(s["line"], s["explanation"].split()[0]) for s in r["steps"]]
+    assert kinds[0] == (2, "Define")
+    calls = [s for s in r["steps"] if s["explanation"].startswith("Call double")]
+    returns = [s for s in r["steps"] if s["explanation"].startswith("Return")]
+    assert len(calls) == 2 and len(returns) == 2
+    inner = next(s for s in r["steps"] if s["line"] == 3)
+    assert [f["name"] for f in inner["frames"]] == ["<module>", "double"]
+    assert {v["name"] for v in inner["vars"]} == {"t", "y"}  # top-level vars = innermost frame
+    assert "double:y" in [n for o in inner["memory"]["objects"] for n in o["names"]]
+    ret = returns[0]
+    assert ret["frames"][-1]["name"] == "double"
+    assert any(v["name"] == "return" for v in ret["vars"])
+    after = next(s for s in r["steps"] if s["line"] == 5 and s["explanation"].startswith("Calls double"))
+    assert [f["name"] for f in after["frames"]] == ["<module>"]
+    assert any(v["name"] == "a" for v in after["vars"])
+    # the function's local y is freed once the call has returned and a holds the result
+    assert all("double:" not in n for o in after["memory"]["objects"] for n in o["names"])
+
+
+def test_while_loop_hits_step_cap():
+    r = execute("i = 0\nwhile True:\n    i = i + 1\n")
+    assert r["error"]["message"] == "Stopped after 400 steps — reduce loop sizes."
+    assert len(r["steps"]) == 400
+
+
+def test_comprehension_and_lambda():
+    r = execute("import torch\nxs = [torch.ones(2) * i for i in range(3)]\nsq = lambda t: t * t\ny = sq(xs[2])\ntotal = sum(v.sum() for v in xs)\n")
+    assert r["error"] is None
+    assert [s["line"] for s in r["steps"]] == [2, 3, 4, 5]  # one step per line, not per iteration
+    m = r["steps"][0]["memory"]
+    assert [o["names"] for o in m["objects"]] == [["xs[0]"], ["xs[1]"], ["xs[2]"]]
+    y = next(v for v in r["steps"][2]["vars"] if v["name"] == "y")
+    assert y["tensor"]["data"] == [4.0, 4.0]
+
+
+def test_if_else_conditions():
+    r = execute("x = 5\nif x > 3:\n    y = 1\nelse:\n    y = 2\nif x > 10:\n    z = 1\n")
+    heads = {s["line"]: s["explanation"] for s in r["steps"] if s["line"] in (2, 6)}
+    assert heads[2] == "Condition is True." and heads[6] == "Condition is False."
+
+
+def test_recursion_limit():
+    r = execute("def f(n):\n    return f(n + 1)\nf(0)\n")
+    assert r["error"] is not None
+
+
+def test_argument_aliases_caller_tensor():
+    code = "import torch\ndef double(t):\n    return t * 2\na = torch.ones(2)\nb = double(a)\n"
+    r = execute(code)
+    call = next(s for s in r["steps"] if s["explanation"].startswith("Call double"))
+    shared = next(o for o in call["memory"]["objects"] if "a" in o["names"])
+    assert shared["names"] == ["a", "double:t"]
+
+
+def test_big_tensor_gets_heatmap_preview():
+    import base64
+
+    from flowviz.runner import execute
+
+    r = execute("import torch\nx = torch.arange(32 * 784.).reshape(32, 784)\ny = torch.zeros(4, 600, 700)")
+    objs = {o["names"][0]: o for o in r["steps"][-1]["memory"]["objects"]}
+    px = objs["x"]["preview"]
+    assert objs["x"]["tensor"] is None
+    assert (px["rows"], px["cols"], px["colStep"]) == (32, 196, 4)  # 784 sampled every 4th column
+    assert len(base64.b64decode(px["data"])) == 32 * 196
+    assert px["min"] == 0 and px["max"] == 32 * 784 - 1
+    py = objs["y"]["preview"]
+    assert py["tileRows"] == 600 and py["rows"] <= 256 and py["cols"] <= 256
+
+
+def test_small_tensor_has_values_not_preview():
+    from flowviz.runner import execute
+
+    r = execute("import torch\nx = torch.ones(2, 3)")
+    o = r["steps"][-1]["memory"]["objects"][0]
+    assert o["tensor"] is not None and o["preview"] is None

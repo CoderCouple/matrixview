@@ -50,7 +50,46 @@ export interface ExecVar {
   repr: string;
 }
 
+/** A tensor object living in memory after a step (playground "RAM" view). */
+export interface MemObject {
+  oid: string; // stable across steps
+  storage: string; // views share a storage id
+  shape: number[];
+  dtype: string;
+  strides: number[];
+  offset: number;
+  bytes: number;
+  storageBytes: number;
+  isView: boolean;
+  names: string[];
+  tensor: import("./tensor").TensorData | null; // null when too large to show values
+  preview: MemPreview | null; // heatmap image for tensors too large for values
+}
+
+/** A big tensor as an image: one byte per (sampled) cell over min..max. */
+export interface MemPreview {
+  rows: number;
+  cols: number;
+  data: string; // base64 uint8, row-major
+  min: number;
+  max: number;
+  rowStep: number;
+  colStep: number;
+  tileRows: number | null; // rank >= 3: tiles are stacked; a seam every tileRows rows
+}
+
+export interface MemoryState {
+  objects: MemObject[];
+  created: string[];
+  freed: { oid: string; names: string[]; shape: number[]; bytes: number }[];
+  mutated: string[];
+  sources: Record<string, string[]>; // created/mutated object -> objects the statement read
+  totalBytes: number;
+  storages: number;
+}
+
 export interface ExecStep {
+  memory?: MemoryState;
   index: number;
   line: number;
   endLine: number;

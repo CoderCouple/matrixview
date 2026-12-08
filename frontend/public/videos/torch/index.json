@@ -5,18 +5,23 @@
     "bmm",
     "clamp",
     "conv2d",
+    "div",
     "dropout",
     "exp",
     "gt",
     "log",
+    "masked_fill",
     "matmul",
+    "mul",
     "permute",
     "pow",
     "relu",
     "reshape",
     "sigmoid",
     "sqrt",
+    "sub",
     "sum",
-    "tanh"
+    "tanh",
+    "where"
   ]
 }

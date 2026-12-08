@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type ExecResult, type ExecStep, type ExecVar, type OpSpec } from "../api";
 import type { RunResult, TensorData } from "../tensor";
+import { usePersistentState } from "./Chrome";
+import { MemoryView } from "./MemoryView";
 import { ShapeDiagram } from "./ShapeDiagram";
 import { TensorView } from "./TensorView";
 
@@ -90,6 +92,12 @@ export function PlaygroundView({
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const [view, setView] = usePersistentState<"memory" | "details">("flowviz.pgView", "memory");
+  const prevStep = useRef(0);
+  const forward = step === prevStep.current + 1;
+  useEffect(() => {
+    prevStep.current = step;
+  }, [step]);
   const gutterRef = useRef<HTMLDivElement>(null);
 
   const run = async () => {
@@ -245,6 +253,20 @@ export function PlaygroundView({
                 ›
               </button>
             </div>
+            {steps.length > 30 ? (
+              <div className="pg-scrub">
+                <input
+                  type="range"
+                  className="scrub"
+                  min={0}
+                  max={steps.length - 1}
+                  value={step}
+                  onChange={(e) => go(+e.target.value)}
+                  aria-label="Step"
+                />
+                <span className="muted">line {cur.line}</span>
+              </div>
+            ) : (
             <div className="pg-steps" role="group" aria-label="Steps">
               {steps.map((s, i) => (
                 <button key={i} className={`pg-step${i === step ? " on" : ""}${i < step ? " done" : ""}`} onClick={() => go(i)} title={s.source}>
@@ -252,6 +274,7 @@ export function PlaygroundView({
                 </button>
               ))}
             </div>
+            )}
             <div className="seg" role="group" aria-label="Speed">
               {[0.5, 1, 2].map((v) => (
                 <button key={v} className={speed === v ? "on" : ""} onClick={() => setSpeed(v)}>
@@ -261,7 +284,7 @@ export function PlaygroundView({
             </div>
           </section>
 
-          <section className="pg-step-card" key={step}>
+          <section className="pg-step-card">
             <div className="pg-step-head">
               <span className="pg-step-num">
                 Step {step + 1} / {steps.length}
@@ -276,6 +299,18 @@ export function PlaygroundView({
             <p className="pg-explain">{cur.explanation}</p>
             {cur.output && <pre className="output-block pg-out">{cur.output}</pre>}
 
+            <div className="seg pg-view" role="group" aria-label="View">
+              <button className={view === "memory" ? "on" : ""} onClick={() => setView("memory")}>
+                Memory
+              </button>
+              <button className={view === "details" ? "on" : ""} onClick={() => setView("details")}>
+                Details
+              </button>
+            </div>
+
+            {view === "memory" && cur.memory && <MemoryView steps={steps} step={step} forward={forward} />}
+            {(view === "details" || !cur.memory) && (
+            <>
             <div className="pg-vars">
               {cur.vars
                 .filter((v) => v.status !== "same")
@@ -294,6 +329,8 @@ export function PlaygroundView({
                     </span>
                   ))}
               </div>
+            )}
+            </>
             )}
           </section>
         </>

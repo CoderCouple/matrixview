@@ -54,6 +54,7 @@ from manim import (  # noqa: E402
     YELLOW,
     AnimationGroup,
     Axes,
+    Brace,
     Create,
     DashedLine,
     Dot,
@@ -205,6 +206,21 @@ def rule_parts(op: str, result: dict) -> list[tuple[str, str | None]]:
             co = display_shape(next(t for t in result["tensors"] if t["role"] == "output"))[1]
             return [(out + r"_{\lfloor p/%d \rfloor,\; p \bmod %d}" % (co, co), "out"), ("=", None),
                     (r"x_{\lfloor p/%d \rfloor,\; p \bmod %d}" % (ci, ci), "x")]
+        case "add" | "sub" | "mul" | "div" if len(ins) == 2:
+            osh = next(t for t in result["tensors"] if t["role"] == "output")["shape"]
+            xs, ys = ins["x"]["shape"], ins["y"]["shape"]
+            sym = {"add": "+", "sub": "-", "mul": r"\cdot", "div": "/"}[op]
+            return [(out + "_{" + "ij"[2 - len(osh):] + "}", "out"), ("=", None), (f"x_{{{bsub(xs, osh)}}}", "x"), (sym, None),
+                    (f"y_{{{bsub(ys, osh)}}}", "y")]
+        case "where":
+            osh = next(t for t in result["tensors"] if t["role"] == "output")["shape"]
+            return [(out + "_{ij}", "out"), ("=", None), (f"x_{{{bsub(ins['x']['shape'], osh)}}}", "x"), (r"\text{ if }", None),
+                    (f"c_{{{bsub(ins['cond']['shape'], osh)}}}", "cond"), (r"\text{ else }", None), (f"y_{{{bsub(ins['y']['shape'], osh)}}}", "y")]
+        case "masked_fill":
+            osh = ins["x"]["shape"]
+            v = re.search(r"masked_fill\(mask, ([-\d.]+)\)", result["code"])
+            return [(out + "_{ij}", "out"), ("=", None), ((v.group(1) if v else "v"), None), (r"\text{ if }", None),
+                    (f"m_{{{bsub(ins['mask']['shape'], osh)}}}", "mask"), (r"\text{ else }", None), ("x_{ij}", "x")]
         case "conv2d":
             return [(out + "_{ij}", "out"), ("=", None), (r"\sum_{p,q}", None), (r"x_{i+p,\,j+q}", "x"), (r"\,", None), ("w_{pq}", "weight")]
     return []
@@ -234,6 +250,47 @@ FAMILY_SETUPS: dict[str, dict] = {
     "gt": {"inputs": {"x": {"values": SPREAD, "shape": [2, 4]}}, "params": {"other": 0.0}},
     "dropout": {"inputs": {"x": {"values": [[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]], "shape": [2, 4]}}, "params": {"p": 0.5}},
 }
+
+
+# ---- archetype: elementwise binary + broadcasting ------------------------------------------
+#
+# Setups that actually broadcast (several defaults are same-shape), with small readable values.
+FAMILY_SETUPS.update({
+    "add": {"inputs": {"x": {"values": [[0.0, 1.0, 2.0, 3.0], [4.0, 5.0, 6.0, 7.0], [8.0, 9.0, 10.0, 11.0]], "shape": [3, 4]},
+                       "y": {"values": [10.0, 20.0, 30.0, 40.0], "shape": [4]}}},            # (3,4) + (4,)
+    "sub": {"inputs": {"x": {"values": [[10.0, 11.0, 12.0, 13.0], [20.0, 21.0, 22.0, 23.0], [30.0, 31.0, 32.0, 33.0]], "shape": [3, 4]},
+                       "y": {"values": [1.0, 2.0, 3.0, 4.0], "shape": [4]}}},                # (3,4) − (4,)
+    "mul": {"inputs": {"x": {"values": [[1.0], [2.0], [3.0]], "shape": [3, 1]},
+                       "y": {"values": [[1.0, 2.0, 3.0, 4.0]], "shape": [1, 4]}}},           # (3,1) × (1,4): a times table
+    "div": {"inputs": {"x": {"values": [[2.0, 6.0, 12.0], [4.0, 9.0, 8.0]], "shape": [2, 3]},
+                       "y": {"values": [2.0, 3.0, 4.0], "shape": [3]}}},                     # (2,3) ÷ (3,): whole-number results
+    "where": {"inputs": {"cond": {"values": [[True, False, True, False], [False, True, True, False]], "shape": [2, 4], "dtype": "bool"},
+                         "x": {"values": [[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]], "shape": [2, 4]},
+                         "y": {"values": [-1.0, -2.0, -3.0, -4.0], "shape": [4]}}},          # y (4,) broadcasts over rows
+    "masked_fill": {"inputs": {"x": {"values": [[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]], "shape": [2, 4]},
+                               "mask": {"values": [True, False, False, True], "shape": [4], "dtype": "bool"}},
+                    "params": {"value": -1.0}},                                              # mask (4,) picks whole columns
+})
+BROADCAST_OPS = {"add": "+", "sub": "-", "mul": r"\times", "div": r"\div", "where": None, "masked_fill": None}
+# Per-axis colours from the UI (frontend/src/styles.css --axis-0..2). The dark-theme values of the
+# same hues are used: the light-theme ones (#c2410c, #0f766e, #7c3aed) are too dark on the video's
+# near-black background.
+AXIS_COLORS = ["#fb923c", "#2dd4bf", "#a78bfa"]
+
+
+def as2d(shape: list[int]) -> tuple[int, int]:
+    """Shape as (rows, cols) for display; 1-D is one row."""
+    if len(shape) == 0:
+        return 1, 1
+    if len(shape) == 1:
+        return 1, shape[0]
+    return int(np.prod(shape[:-1])), shape[-1]
+
+
+def bsub(shape: list[int], out_shape: list[int], letters: str = "ij") -> str:
+    """Subscript an input uses under broadcasting: its own dims, right-aligned; size-1 dims → 0."""
+    off = len(out_shape) - len(shape)
+    return "".join("0" if (d == 1 and out_shape[off + k] != 1) else letters[off + k] for k, d in enumerate(shape))
 
 
 class Fn:
@@ -550,13 +607,20 @@ class OpVideo(Scene):
         Returns (animations in, a function building the animations out). The "out" animations
         are built lazily: Manim's .animate keeps one target per mobject, so building both now
         would overwrite the dimming target."""
-        keep = []
+        keep, origins = [], []
         for tid, f in self.sources_of(flat):
             keep += [self.source(tid, f, flat), self.mats[tid].entry(f)]
+            o = self.origin(tid, flat) if getattr(self, "origin", None) else None
+            if o is not None and o is not self.source(tid, f, flat):
+                keep.append(o)
+                origins.append(o)
         dim = [m for m in self.dim_pool() if not any(m is k for k in keep)]
         focus = SurroundingRectangle(self.mats["o0"].entry(flat), color=OUT_COLOR, buff=0.1, stroke_width=4)
         lit = [m for m in keep if any(m is p for p in self.dim_pool())]
+        lit = [m for m in lit if not any(m is o for o in origins)]
         on = [m.animate.set_opacity(0.25) for m in dim] + [FadeIn(focus)] + [Indicate(m, scale_factor=1.15, color=m.get_color()) for m in lit[:12]]
+        # a broadcast copy points back at the original entry it came from
+        on += [Indicate(o, scale_factor=1.35, color=WHITE) for o in origins]
         return on, lambda: [m.animate.set_opacity(1) for m in dim] + [FadeOut(focus)]
 
     def explain(self, flat: int, speed: str = "full", sources=None):
@@ -649,6 +713,8 @@ class OpVideo(Scene):
         self.intro()
         if self.fn is not None:
             self.body_function()
+        elif self.op in BROADCAST_OPS:
+            self.body_broadcast()
         else:
             getattr(self, f"body_{self.op}", self.body_generic)()
         self.outro()
@@ -1033,6 +1099,316 @@ class OpVideo(Scene):
         self.quick_fill(survivors)
         self.play(FadeOut(crosses), run_time=0.5)
         self.caption(r"Random every call (only in training); here the seed is fixed so you can follow along.", wait=1.2)
+
+    # ---- archetype: elementwise binary + broadcasting (BroadcastScene) -------------------------
+
+    def shape_block(self, shape: list[int], out_shape: list[int] | None, color: str, cell: float = 0.3, out_rank: int | None = None):
+        """Block schematic of a shape (as in the UI's shape diagram): a grid of cells with a size
+        brace under it (last axis) and beside it (first axis), sizes in axis colours. With out_shape,
+        the block is drawn stretched to it: the tensor's own cells solid, broadcast copies faint."""
+        rank_out = out_rank or len(out_shape or shape)  # axis colours index the output's axes
+        rows, cols = as2d(out_shape or shape)
+        own_r, own_c = as2d(shape)
+        grid = VGroup()
+        for r in range(rows):
+            for c in range(cols):
+                own = (r < own_r or own_r == rows) and (c < own_c or own_c == cols) and (r < own_r) and (c < own_c)
+                sq = Rectangle(width=cell, height=cell).set_stroke(color, 1.5, opacity=0.9 if own else 0.45)
+                sq.set_fill(color, opacity=0.45 if own else 0.1)
+                grid.add(sq.move_to([c * cell, -r * cell, 0]))
+        group = VGroup(grid)
+        b = Brace(grid, DOWN, buff=0.06, sharpness=1.2)
+        b_lbl = MathTex(str(cols), color=AXIS_COLORS[max(rank_out - 1, 0) % 3]).scale(0.55).next_to(b, DOWN, buff=0.06)
+        group.add(b, b_lbl)
+        if len(out_shape or shape) >= 2:
+            lb = Brace(grid, LEFT, buff=0.06, sharpness=1.2)
+            l_lbl = MathTex(str(rows), color=AXIS_COLORS[max(rank_out - 2, 0) % 3]).scale(0.55).next_to(lb, LEFT, buff=0.06)
+            group.add(lb, l_lbl)
+        return group
+
+    def shape_stage(self):
+        """Broadcasting, shapes first: right-align the shapes, give missing dims a ghost 1, stretch
+        every size-1 dim to the output's size, then the output shape — text and block schematics."""
+        osh = self.out["shape"]
+        R = len(osh)
+        col_x = [-3.6 + 1.15 * c - 1.15 * (R - 1) for c in range(R)]
+        row_y = [1.55 - 0.72 * k for k in range(len(self.inputs))]
+        table, cells, ones = VGroup(), [], []
+        for k, t in enumerate(self.inputs):
+            name = MathTex(symbol(t["name"]) + ":", color=self.colors[t["id"]]).move_to([col_x[0] - 1.25, row_y[k], 0])
+            row_cells = {}
+            off = R - len(t["shape"])
+            for d, size in enumerate(t["shape"]):
+                c = off + d
+                m = MathTex(str(size), color=AXIS_COLORS[c % 3]).move_to([col_x[c], row_y[k], 0])
+                row_cells[c] = m
+                if size == 1 and osh[c] != 1:
+                    ones.append((k, c, m))
+            seps = VGroup(*[MathTex(r"\times", color=GREY_B).scale(0.8).move_to([(col_x[c] + col_x[c + 1]) / 2, row_y[k], 0])
+                            for c in range(off, R - 1)])
+            table.add(name, *row_cells.values(), seps)
+            cells.append((off, row_cells, seps))
+        line_y = row_y[-1] - 0.5
+        rule = Line([col_x[0] - 1.9, line_y, 0], [col_x[-1] + 0.5, line_y, 0], color=GREY_B, stroke_width=2)
+        out_y = line_y - 0.55
+        out_name = MathTex(r"\mathrm{out}:", color=OUT_COLOR).move_to([col_x[0] - 1.25, out_y, 0])
+        out_cells = VGroup(*[MathTex(str(sz), color=AXIS_COLORS[c % 3]).move_to([col_x[c], out_y, 0]) for c, sz in enumerate(osh)])
+        out_seps = VGroup(*[MathTex(r"\times", color=GREY_B).scale(0.8).move_to([(col_x[c] + col_x[c + 1]) / 2, out_y, 0])
+                            for c in range(R - 1)])
+
+        # block schematics on the right: inputs in a row, the output below
+        blocks = [self.shape_block(t["shape"], None, self.colors[t["id"]], out_rank=R) for t in self.inputs]
+        op_sym = BROADCAST_OPS.get(self.op)
+        top = VGroup()
+        for i, blk in enumerate(blocks):
+            if i:
+                top.add(MathTex(op_sym or ",", color=GREY_B).scale(0.8))
+            top.add(blk)
+        top.arrange(RIGHT, buff=0.35, aligned_edge=UP).move_to([3.4, 1.0, 0])
+        out_block = self.shape_block(osh, None, OUT_COLOR).move_to([3.4, -1.0, 0])
+        arrow = MathTex(r"\Downarrow", color=GREY_B).move_to([3.4, (top.get_bottom()[1] + out_block.get_top()[1]) / 2, 0])
+
+        self.caption(r"First, the shapes. Dimensions are matched from the right.", wait=0.2)
+        self.play(LaggedStart(*[FadeIn(m, shift=0.2 * RIGHT) for m in table], lag_ratio=0.08),
+                  LaggedStart(*[FadeIn(b) for b in top], lag_ratio=0.2), run_time=2.2)
+        self.wait(0.6)
+
+        # missing leading dims get a ghost 1 first
+        ghosts = []
+        for k, (off, row_cells, seps) in enumerate(cells):
+            for c in range(off):
+                g = MathTex("1", color=GREY_B).set_opacity(0.6).move_to([col_x[c], row_y[k], 0])
+                sep = MathTex(r"\times", color=GREY_B).scale(0.8).move_to([(col_x[c] + col_x[c + 1]) / 2, row_y[k], 0]).set_opacity(0.6)
+                ghosts.append((k, c, g, sep))
+        if ghosts:
+            self.caption(r"A missing dimension counts as size $1$.", wait=0.2)
+            self.play(*[FadeIn(VGroup(g, sep), shift=0.2 * RIGHT) for _, _, g, sep in ghosts], run_time=1.0)
+            self.wait(0.6)
+            ones += [(k, c, g) for k, c, g, _ in ghosts if osh[c] != 1]
+        if ones:
+            self.caption(r"Every size-$1$ dimension stretches to match the other tensor.", wait=0.2)
+            stretched = []
+            for k, c, m in ones:
+                new = MathTex(str(osh[c]), color=AXIS_COLORS[c % 3]).move_to(m)
+                stretched.append(ReplacementTransform(m, new))
+            new_top = VGroup()
+            for i, t in enumerate(self.inputs):
+                if i:
+                    new_top.add(top[2 * i - 1].copy())
+                new_top.add(self.shape_block(t["shape"], osh, self.colors[t["id"]]))
+            new_top.arrange(RIGHT, buff=0.35, aligned_edge=UP).move_to(top)
+            if new_top.width > 6.2:
+                new_top.scale_to_fit_width(6.2)
+            self.play(*stretched, Transform(top, new_top), run_time=1.8)
+            self.wait(0.6)
+        self.caption(r"Dimensions are matched from the right; size $1$ stretches.", wait=0.2)
+        self.play(Create(rule), FadeIn(out_name), LaggedStart(*[FadeIn(m, shift=0.2 * DOWN) for m in [*out_cells, *out_seps]], lag_ratio=0.1),
+                  FadeIn(arrow), FadeIn(out_block, shift=0.2 * DOWN), run_time=1.6)
+        dims = r" \times ".join(str(v) for v in osh)
+        self.caption(rf"So the result has shape ${dims}$.", wait=1.4)
+        stage = [m for m in self.mobjects if m not in (self.title, self.rule, self.caption_mob)]
+        self.play(*[FadeOut(m) for m in stage], run_time=0.8)
+
+    def stretched_matrix(self, tm: TensorMatrix, out_shape: list[int]):
+        """The tensor written out at the output's shape: its own values at home, broadcast copies around."""
+        rows, cols = as2d(out_shape)
+        own_r, own_c = as2d(tm.t["shape"])
+        texts = tm.texts
+        grid, home = [], []
+        for r in range(rows):
+            row = []
+            for c in range(cols):
+                rr, cc = (0 if own_r == 1 else r), (0 if own_c == 1 else c)
+                row.append(texts[rr * own_c + cc])
+                home.append(rr * own_c + cc)
+            grid.append(row)
+        widest = max((len(re.sub(r"\\mathrm\{(.*?)\}|\\", r"\1", t)) for t in texts), default=1)
+        m = Matrix(grid, element_to_mobject=MathTex, h_buff=max(1.15, 0.36 * widest + 0.3), v_buff=0.8)
+        m.get_brackets().set_color(tm.color)
+        for e, h in zip(m.get_entries(), home):
+            e.set_color(tm.entries[h].get_color())
+        return m, home
+
+    def body_broadcast(self):
+        self.shape_stage()
+        osh = self.out["shape"]
+        mats = self.build_mats()
+        ins, out = mats[:-1], mats[-1]
+        if self.op == "where":  # mask cells take their colour from the tensor they pick
+            cond = self.mats[self.inputs[0]["id"]]
+            for e, v in zip(cond.entries, self.inputs[0]["data"]):
+                e.set_color(BLUE if v else GREEN)
+        if self.op == "masked_fill":
+            mask = self.mats[self.inputs[1]["id"]]
+            for e, v in zip(mask.entries, self.inputs[1]["data"]):
+                e.set_color(GOLD if v else GREY_B)
+
+        # Lay out with the broadcast tensors at their stretched size, so nothing moves later.
+        stretch = {}
+        slots = []
+        for tm in ins:
+            if list(tm.t["shape"]) != list(osh):
+                sm, home = self.stretched_matrix(tm, osh)
+                stretch[tm.t["id"]] = (sm, home)
+                head = VGroup(tm.label.copy(), tm.shape_label.copy()).arrange(RIGHT, buff=0.15)
+                slots.append(VGroup(head, sm).arrange(DOWN, buff=0.25))
+            else:
+                slots.append(tm)
+        sym = BROADCAST_OPS.get(self.op)
+        pieces = []
+        for i, slot in enumerate(slots):
+            if i:
+                pieces.append(MathTex(sym if sym else ",", font_size=48))
+            pieces.append(slot)
+        pieces += [MathTex(r"=" if sym else r"\rightarrow", font_size=48), out]
+        row = self.layout(pieces)
+        for tm, slot in zip(ins, slots):
+            if tm.t["id"] in stretch:
+                sm = stretch[tm.t["id"]][0]
+                # same type size as the stretched grid, with the tensor's own values on their home cells
+                tm.scale(sm.get_entries()[0].height / tm.entries[0].height)
+                tm.shift(sm.get_entries()[0].get_center() - tm.entries[0].get_center())
+                head = VGroup(tm.label, tm.shape_label)
+                head.shift(slot[0].get_center() - head.get_center())
+        stand_ins = [sl for sl, tm in zip(slots, ins) if sl is not tm]
+        visible = [m for m in pieces if not any(m is sl for sl in stand_ins)] + [tm for tm in ins if tm.t["id"] in stretch]
+        self.play(LaggedStart(*[FadeIn(m, shift=0.3 * DOWN) for m in visible], lag_ratio=0.2), run_time=1.6)
+        self.caption(md_to_tex(self.note) if self.note else r"Now the values.", wait=0.4)
+
+        # broadcast: the smaller tensor's own entries move home, ghost copies slide out to fill the grid
+        tag = VGroup()
+        for tm in ins:
+            if tm.t["id"] not in stretch:
+                continue
+            sm, home = stretch[tm.t["id"]]
+            ents = list(sm.get_entries())
+            own_r, own_c = as2d(tm.t["shape"])
+            rows, cols = as2d(osh)
+            homes = [i for i in range(len(ents)) if (i // cols) < own_r and (i % cols) < own_c]
+            ghosts = [i for i in range(len(ents)) if i not in homes]
+            self.play(ReplacementTransform(tm.matrix.get_brackets(), sm.get_brackets()),
+                      *[ReplacementTransform(tm.entries[home[i]], ents[i]) for i in homes], run_time=1.0)
+            for i in ghosts:
+                ents[i].set_opacity(0.45)
+            # copies slide down (rows) or across (columns) from their home entry
+            self.play(LaggedStart(*[TransformFromCopy(ents[self.home_index(i, own_r, own_c, cols)], ents[i]) for i in ghosts],
+                                  lag_ratio=0.06), run_time=1.8)
+            lbl = Tex(r"broadcast", font_size=26, color=GREY_B).next_to(sm, DOWN, buff=0.15)
+            tag.add(lbl)
+            self.play(FadeIn(lbl, shift=0.1 * UP), run_time=0.5)
+            stretch[tm.t["id"]] = (sm, home, ents)
+        self.wait(0.4)
+
+        # sources: an input's value for out position f is its stretched entry there
+        def at(tid, flat, out_flat):
+            if tid in stretch:
+                return stretch[tid][2][out_flat]
+            return None
+
+        self.source_override = at
+        pool = []
+        for tm in ins:
+            pool += stretch[tm.t["id"]][2] if tm.t["id"] in stretch else tm.entries
+        self.pool = pool
+        self.origin = lambda tid, out_flat: (stretch[tid][2][self.home_index(out_flat, *as2d(self.mats[tid].t["shape"]), as2d(osh)[1])]
+                                             if tid in stretch else None)
+
+        n = self.out["size"]
+        if self.op == "where":
+            self.caption(r"The mask picks per cell: \textbf{T} takes $x$, \textbf{F} takes $y$.", wait=0.3)
+        elif self.op == "masked_fill":
+            self.caption(r"Where the mask is \textbf{T}, the value overwrites $x$; elsewhere $x$ is kept.", wait=0.3)
+        firsts = self.first_entries(n, osh)
+        for step, k in enumerate(firsts):
+            self.explain(k, "full" if step == 0 else "fast")
+        self.sweep_rows([k for k in range(n) if k not in firsts])
+        self.play(FadeOut(tag), run_time=0.4)
+        if self.op == "masked_fill":
+            self.caption(r"Masked cells now hold the fill value; the rest are unchanged.", wait=1.2)
+        elif self.op == "where":
+            self.caption(r"Every cell came from exactly one of $x$ or $y$.", wait=1.2)
+        else:
+            self.caption(r"The smaller tensor was reused --- never actually copied in memory.", wait=1.2)
+
+    @staticmethod
+    def src_flat(k: int, shape: list[int], out_shape: list[int]) -> int:
+        """Flat index, in a broadcast input, of the element feeding output element k."""
+        cols = as2d(out_shape)[1]
+        own_r, own_c = as2d(shape)
+        r, c = divmod(k, cols)
+        return (0 if own_r == 1 else r) * own_c + (0 if own_c == 1 else c)
+
+    @staticmethod
+    def home_index(i: int, own_r: int, own_c: int, cols: int) -> int:
+        """Position (in the stretched grid) of the original entry that cell i is a copy of."""
+        r, c = divmod(i, cols)
+        return (0 if own_r == 1 else r) * cols + (0 if own_c == 1 else c)
+
+    def first_entries(self, n: int, osh: list[int]) -> list[int]:
+        """Two worked entries: the first one, and one in a later row (so a broadcast copy is used)."""
+        rows, cols = as2d(osh)
+        second = min(n - 1, cols + 2) if rows > 1 else min(n - 1, 2)
+        if self.op in ("where", "masked_fill"):  # one of each outcome
+            m = self.inputs[0] if self.op == "where" else self.inputs[1]
+            takes = [bool(m["data"][self.src_flat(k, m["shape"], osh)]) for k in range(n)]
+            a = next((k for k in range(n) if takes[k]), 0)
+            b = next((k for k in range(n) if not takes[k]), min(1, n - 1))
+            return list(dict.fromkeys([a, b]))
+        return list(dict.fromkeys([0, second]))
+
+    def sweep_rows(self, rest: list[int]):
+        """Fill the remaining outputs row by row; masked_fill strikes through overwritten values."""
+        if not rest:
+            return
+        self.caption(r"The rest fill in row by row.", wait=0)
+        cols = as2d(self.out["shape"])[1]
+        rows = {}
+        for k in rest:
+            rows.setdefault(k // cols, []).append(k)
+        groups = []
+        for r, ks in sorted(rows.items()):
+            anims = []
+            for k in ks:
+                target = self.mats["o0"].entry(k).copy().set_opacity(1).set_color(OUT_COLOR)
+                self.filled[k] = target
+                anims.append(AnimationGroup(FadeOut(self.mats["o0"].placeholders[k]), FadeIn(target, scale=1.5)))
+            groups.append(AnimationGroup(*anims))
+        if self.op == "masked_fill":
+            self.overwrite_masked(rest, groups)
+            return
+        self.play(LaggedStart(*groups, lag_ratio=0.45), run_time=min(3.2, 1.0 + 0.6 * len(groups)))
+        self.wait(0.8)
+
+    def overwrite_masked(self, rest: list[int], groups):
+        """masked_fill: every cell first shows x's value; masked cells get struck through and the
+        fill value drops in on top, then the struck value leaves."""
+        osh = self.out["shape"]
+        mask_t, x_t = self.inputs[1], self.inputs[0]
+        masked = [k for k in rest if mask_t["data"][self.src_flat(k, mask_t["shape"], osh)]]
+        kept = [k for k in rest if k not in masked]
+        x_txt = entry_texts(x_t)
+        olds, strikes, news = [], [], []
+        out = self.mats["o0"]
+        for k in masked:
+            old = MathTex(x_txt[k], color=BLUE).match_height(out.entry(k)).move_to(out.entry(k))
+            olds.append(old)
+            strikes.append(Line(old.get_left() + 0.08 * LEFT, old.get_right() + 0.08 * RIGHT, color=RED, stroke_width=4))
+            new = out.entry(k).copy().set_opacity(1).set_color(OUT_COLOR)
+            self.filled[k] = new
+            news.append(new)
+        keep_anims = []
+        for k in kept:
+            t = out.entry(k).copy().set_opacity(1).set_color(OUT_COLOR)
+            self.filled[k] = t
+            keep_anims.append(AnimationGroup(FadeOut(out.placeholders[k]), TransformFromCopy(self.mats[x_t["id"]].entry(k), t)))
+        self.play(*[FadeOut(out.placeholders[k]) for k in masked], *[FadeIn(o) for o in olds],
+                  LaggedStart(*keep_anims, lag_ratio=0.15), run_time=1.6)
+        self.caption(r"Masked cells: the old value is struck out \dots", wait=0)
+        self.play(*[Create(st) for st in strikes], run_time=0.8)
+        self.caption(r"\dots and the fill value drops in.", wait=0)
+        self.play(*[FadeOut(VGroup(o, st), shift=0.3 * DOWN) for o, st in zip(olds, strikes)],
+                  *[FadeIn(n_, shift=0.5 * DOWN) for n_ in news], run_time=1.2)
+        self.wait(0.8)
 
     def body_reshape(self):
         x, out = self.build_mats()
