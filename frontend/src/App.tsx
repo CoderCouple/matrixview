@@ -13,6 +13,7 @@ import {
 } from "./components/Controls";
 import { TensorView } from "./components/TensorView";
 import { Logo, ThemeToggle, isNarrow, usePersistentState } from "./components/Chrome";
+import { PrivacyView } from "./components/Privacy";
 import { ReelsView, useReels } from "./components/Reels";
 import { FlashcardsView, ReviewView, dueCount, useCardStates } from "./components/Flashcards";
 import { ChallengesList, LearnView, PresetsBar, QuizView, TABS, WatchView, type Tab } from "./components/Lesson";
@@ -128,7 +129,7 @@ export default function App() {
 
   useEffect(() => {
     document.title =
-      route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : route.kind === "review" ? "Review · MatrixView" : route.kind === "reels" ? "Reels · MatrixView" : `MatrixView — Visual ${TRACK_LABEL[route.track]}`;
+      route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : route.kind === "review" ? "Review · MatrixView" : route.kind === "reels" ? "Reels · MatrixView" : route.kind === "privacy" ? "Privacy · MatrixView" : `MatrixView — Visual ${TRACK_LABEL[route.track]}`;
   }, [route, opName]);
 
   const reels = useReels();
@@ -468,6 +469,7 @@ export default function App() {
       <div className={`work${splitOn ? " split" : ""}`}>
       <main className="main">
         {route.kind === "home" && <Home track={route.track} ops={ops} videoOps={videoOps} progress={Object.fromEntries(Object.entries(progress).filter(([k]) => k.startsWith(`${backend}/`)).map(([k, v]) => [k.slice(k.indexOf("/") + 1), v]))} />}
+        {route.kind === "privacy" && <PrivacyView />}
         {route.kind === "reels" && backend && (
           <ReelsView backend={backend} label={TRACK_LABEL[route.track]} start={route.op} onOpenOp={(n) => goOp(n)} />
         )}

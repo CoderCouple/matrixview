@@ -135,6 +135,17 @@ export function Home({
           );
         })}
       </section>
+      <footer className="home-footer muted">
+        <a
+          href="/privacy"
+          onClick={(e) => {
+            e.preventDefault();
+            navigate("/privacy");
+          }}
+        >
+          Privacy policy
+        </a>
+      </footer>
     </div>
   );
 }
