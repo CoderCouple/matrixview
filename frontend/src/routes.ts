@@ -21,6 +21,7 @@ export const TRACK_LABEL: Record<Track, string> = { pytorch: "PyTorch", numpy: "
 export type Route = { track: Track } & (
   | { kind: "home" }
   | { kind: "privacy" }
+  | { kind: "terms" }
   | { kind: "playground" }
   | { kind: "review" }
   | { kind: "reels"; op: string | null }
@@ -35,6 +36,7 @@ export function parseRoute(path = location.pathname, search = location.search): 
   const parts = path.split("/").filter(Boolean);
   const track: Track = parts[0] === "numpy" ? "numpy" : "pytorch";
   if (parts[0] === "privacy") return { track, kind: "privacy" };
+  if (parts[0] === "terms") return { track, kind: "terms" };
   if (!TRACKS.includes(parts[0] as Track)) return { track, kind: "home" };
   if (parts[1] === "playground") return { track, kind: "playground" };
   if (parts[1] === "review") return { track, kind: "review" };

@@ -6029,3 +6029,15 @@ button.top-link.on {
 .home-footer a {
   color: inherit;
 }
+
+.home-footer .sep {
+  margin: 0 10px;
+}
+
+.home-footer .yt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--text-2);
+}

@@ -136,15 +136,28 @@ export function Home({
         })}
       </section>
       <footer className="home-footer muted">
-        <a
-          href="/privacy"
-          onClick={(e) => {
-            e.preventDefault();
-            navigate("/privacy");
-          }}
-        >
-          Privacy policy
+        <a className="yt-link" href="https://www.youtube.com/@contextzeroai" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 28 20" width="22" height="16" aria-hidden="true">
+            <rect width="28" height="20" rx="5" fill="#FF0000" />
+            <path d="M11 5.5v9l8-4.5z" fill="#fff" />
+          </svg>
+          Watch the 60-second explainers on YouTube · ContextZeroAI
         </a>
+        <span className="sep">·</span>
+        {(["privacy", "terms"] as const).map((p, i) => (
+          <span key={p}>
+            {i > 0 && <span className="sep">·</span>}
+            <a
+              href={`/${p}`}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(`/${p}`);
+              }}
+            >
+              {p === "privacy" ? "Privacy policy" : "Terms of service"}
+            </a>
+          </span>
+        ))}
       </footer>
     </div>
   );
