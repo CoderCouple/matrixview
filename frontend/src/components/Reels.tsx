@@ -134,13 +134,21 @@ function Reel({
     const el = ref.current;
     const v = video.current;
     if (!el || !v) return;
+    // Start from the top only when a reel *becomes* the one in view; the observer also
+    // fires on the way from 60% to 100% visible, which used to restart it mid-sentence.
+    let active = false;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting && e.intersectionRatio > 0.6) {
+        const inView = e.isIntersecting && e.intersectionRatio > 0.6;
+        if (inView && !active) {
+          active = true;
           v.currentTime = 0;
           v.play().catch(() => setPaused(true));
           setPaused(false);
-        } else v.pause();
+        } else if (!inView && active) {
+          active = false;
+          v.pause();
+        }
       },
       { threshold: [0, 0.6, 1] },
     );
