@@ -1,0 +1,81 @@
+{
+  "op": "squeeze",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is two by three. What does x dot squeeze zero give?",
+      "caption": "Watch to find out",
+      "question": "`x.shape == (2, 3)`. What does `x.squeeze(0)` return?",
+      "choices": [
+        "an error",
+        "shape `(3,)`",
+        "shape `(2, 3)`, unchanged",
+        "shape `(6,)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot squeeze, of x, dim zero. x is one by three, holding zero, one and two.",
+      "caption": "`torch.squeeze(x, 0)`"
+    },
+    {
+      "id": "demo",
+      "text": "Axis zero has size one. It's just an extra pair of brackets around the row. Squeeze peels those brackets off. The values never move: zero, one, two, in the same order. Only the shape changes.",
+      "caption": "Same values, one fewer axis"
+    },
+    {
+      "id": "shape",
+      "text": "The size one axis is deleted, so one by three becomes three. The count stays three. And it's a view: nothing is copied.",
+      "caption": "(1, 3) → (3,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. With no dim, squeeze removes every size one axis. A batch of one image silently loses its batch axis. Name the dim.",
+      "caption": "No dim? Every size-1 axis goes",
+      "code": [
+        {
+          "code": "x.squeeze()",
+          "note": "(1, 1, 8, 8) → (8, 8)",
+          "ok": false
+        },
+        {
+          "code": "x.squeeze(0)",
+          "note": "(1, 1, 8, 8) → (1, 8, 8)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: two by three, unchanged. Axis zero isn't size one, so squeeze quietly does nothing.",
+      "caption": "Answer: C",
+      "why": "Axis 0 isn't size 1: a silent no-op"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.squeeze in 60 seconds: (1, 3) to (3,) #Shorts",
+      "torch.squeeze on a non-size-1 axis does nothing, silently #Shorts",
+      "squeeze() with no dim can eat your batch axis #Shorts"
+    ],
+    "summary": "How torch.squeeze works: it removes a size-1 axis without moving any values, so a (1, 3) row becomes a (3,) vector, and the result is a view. Squeezing an axis that isn't size 1 is a silent no-op, and squeeze() with no dim removes every size-1 axis, including a batch of one.",
+    "tags": [
+      "torch.squeeze",
+      "squeeze",
+      "pytorch squeeze",
+      "size-1 axis",
+      "remove dimension",
+      "batch dimension",
+      "tensor shapes",
+      "view",
+      "pytorch"
+    ]
+  }
+}

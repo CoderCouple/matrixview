@@ -1,0 +1,80 @@
+{
+  "op": "pow",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: minus four, to the power one half, in torch. What comes out?",
+      "caption": "Watch to find out",
+      "question": "What is `torch.tensor([-4.]) ** 0.5`?",
+      "choices": [
+        "`2`",
+        "`-2`",
+        "`nan`",
+        "an error"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot pow, of x, two. x is two by three: minus two, minus one, zero, then one, two, three.",
+      "caption": "`torch.pow(x, 2)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value goes through the same curve: x squared. Minus two becomes four. Minus one becomes one. Zero stays zero. Squaring wipes out the sign, so both sides of the parabola match. The second row gives one, four, nine.",
+      "caption": "Each value, squared on its own"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. Pow works element by element, so two by three in gives two by three out. A tensor exponent would broadcast, like any binary op.",
+      "caption": "(2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A negative number has no real square root. Torch doesn't raise an error. It quietly returns not a number.",
+      "caption": "Negative base, half power: nan",
+      "code": [
+        {
+          "code": "torch.tensor([4.]) ** 0.5",
+          "note": "tensor([2.])",
+          "ok": true
+        },
+        {
+          "code": "torch.tensor([-4.]) ** 0.5",
+          "note": "tensor([nan]), no error",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: not a number. Minus four has no real square root.",
+      "caption": "Answer: C",
+      "why": "−4 has no real square root"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.pow in 60 seconds: why (-4) ** 0.5 is nan #Shorts",
+      "Squaring a tensor, visualized: torch.pow and the parabola #Shorts",
+      "torch.pow explained: elementwise powers, same shape #Shorts"
+    ],
+    "summary": "How torch.pow works: every element is raised to the same exponent on its own, so a (2, 3) tensor stays (2, 3). Squaring wipes out the sign, and a negative base with a fractional exponent quietly gives nan instead of an error.",
+    "tags": [
+      "torch.pow",
+      "pow",
+      "power",
+      "elementwise",
+      "square",
+      "nan",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

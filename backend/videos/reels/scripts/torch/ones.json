@@ -1,0 +1,78 @@
+{
+  "op": "ones",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: torch dot ones, two by three, plus seven. What's inside?",
+      "caption": "Watch to find out",
+      "question": "What does `torch.ones(2, 3) + 7` contain?",
+      "choices": [
+        "six sevens",
+        "six eights",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot ones, of two, three. There's no input tensor at all, just a size.",
+      "caption": "`torch.ones(2, 3)`"
+    },
+    {
+      "id": "demo",
+      "text": "Torch reads the size, two by three, and lays out an empty grid. Then every cell gets the same value: one. Six cells, six ones. Nothing is read from an input. The default type is float thirty two, so each one prints as one point.",
+      "caption": "Every cell gets the value 1"
+    },
+    {
+      "id": "shape",
+      "text": "The output shape is exactly the size you pass. Two by three gives two by three, so two times three, six elements. And torch dot ones of three is a flat vector, not a column.",
+      "caption": "size (2, 3) → shape (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Want sevens? Adding seven to ones gives eights. Multiply by seven instead, or better, use torch dot full.",
+      "caption": "`+ 7` gives eights, not sevens",
+      "code": [
+        {
+          "code": "torch.ones(2, 3) + 7",
+          "note": "all eights",
+          "ok": false
+        },
+        {
+          "code": "torch.full((2, 3), 7.)",
+          "note": "all sevens, shape (2, 3)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: six eights. Every cell starts at one, and one plus seven is eight.",
+      "caption": "Answer: B",
+      "why": "Every cell is 1, and 1 + 7 = 8"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.ones in 60 seconds: the size IS the shape #Shorts",
+      "torch.ones(2, 3) + 7 is NOT sevens! #Shorts",
+      "torch.ones vs torch.full, visualized #Shorts"
+    ],
+    "summary": "How torch.ones works: it takes only a size and fills every cell with 1, as float32 by default. torch.ones(2, 3) has shape (2, 3) and six elements. To fill with another value, multiply or use torch.full, because adding 7 to ones gives eights.",
+    "tags": [
+      "torch.ones",
+      "torch.full",
+      "tensor creation",
+      "pytorch",
+      "float32",
+      "tensor shapes",
+      "dtype"
+    ]
+  }
+}

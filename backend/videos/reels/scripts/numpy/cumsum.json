@@ -1,0 +1,80 @@
+{
+  "op": "cumsum",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quiz: num pie dot cum sum of a two by four, no axis. What shape?",
+      "caption": "Watch to find out",
+      "question": "`x.shape == (2, 4)`. What is `np.cumsum(x).shape` (no `axis`)?",
+      "choices": [
+        "`(2, 4)`",
+        "`(8,)`",
+        "`()`",
+        "`(4,)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot cum sum, of x, with axis equals one. x is zero to seven, in two rows of four.",
+      "caption": "`np.cumsum(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "A cursor walks along each row, carrying a running total. Row zero: zero, then zero plus one is one, plus two is three, plus three is six. Next row, the total starts again. Four, nine, fifteen, twenty two.",
+      "caption": "A running total along each row"
+    },
+    {
+      "id": "shape",
+      "text": "Nothing collapses. Two by four in, two by four out. The last column, six and twenty two, is exactly the sum of each row.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Now the trap. Leave out axis, and Num Pie flattens x first. You get one long running total, of shape eight. Pass axis to keep the grid.",
+      "caption": "No axis? It flattens first",
+      "code": [
+        {
+          "code": "np.cumsum(x)",
+          "note": "flattened: shape (8,)",
+          "ok": false
+        },
+        {
+          "code": "np.cumsum(x, axis=1)",
+          "note": "per row: shape (2, 4)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: shape eight. With no axis, cum sum flattens the array first.",
+      "caption": "Answer: B",
+      "why": "No axis means flatten first"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.cumsum in 60 seconds: a running total, visualized #Shorts",
+      "np.cumsum keeps the shape: (2, 4) in, (2, 4) out #Shorts",
+      "np.cumsum without axis flattens your array! #Shorts"
+    ],
+    "summary": "How np.cumsum works: it walks along an axis keeping a running total, so each output is the sum of everything up to that position. Nothing collapses, so a (2, 4) array gives a (2, 4) result and the last column is each row's sum. Leave out axis and NumPy flattens first, giving shape (8,).",
+    "tags": [
+      "np.cumsum",
+      "numpy cumsum",
+      "cumulative sum",
+      "running total",
+      "prefix sum",
+      "numpy",
+      "array shapes",
+      "python"
+    ]
+  }
+}

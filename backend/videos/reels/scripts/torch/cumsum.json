@@ -1,0 +1,80 @@
+{
+  "op": "cumsum",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is two by four. Torch dot cum sum, dim one. What shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 4)`. What shape is `torch.cumsum(x, dim=1)`?",
+      "choices": [
+        "`(2,)`",
+        "`(4,)`",
+        "`(2, 4)`",
+        "`(8,)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot cum sum, of x, with dim equals one. Row zero is one, two, three, four. Row one is two, zero, one, five.",
+      "caption": "`torch.cumsum(x, dim=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "A cursor walks along each row, carrying a running total. Row zero: one, then one plus two is three, plus three is six, plus four is ten. Next row, the total starts again. Two, two, three, eight.",
+      "caption": "A running total along each row"
+    },
+    {
+      "id": "shape",
+      "text": "Nothing collapses. Two by four in, two by four out. The last column, ten and eight, is exactly the sum of each row.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Unlike num pie, torch has no default here. Leave out dim, and you get a type error. Always pass dim.",
+      "caption": "No dim? It's an error",
+      "code": [
+        {
+          "code": "torch.cumsum(x)",
+          "note": "TypeError: missing dim",
+          "ok": false
+        },
+        {
+          "code": "torch.cumsum(x, dim=1)",
+          "note": "per row, shape (2, 4)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: two by four. Cum sum accumulates, it never reduces.",
+      "caption": "Answer: C",
+      "why": "It accumulates, it doesn't reduce"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.cumsum in 60 seconds: a running total, visualized #Shorts",
+      "torch.cumsum keeps the shape: (2, 4) in, (2, 4) out #Shorts",
+      "torch.cumsum without dim is an error! #Shorts"
+    ],
+    "summary": "How torch.cumsum works: it walks along a dimension keeping a running total, so each output is the sum of everything up to that position. Nothing collapses, so a (2, 4) tensor gives a (2, 4) result, and the last entry of each row is that row's sum. Unlike NumPy, dim is required.",
+    "tags": [
+      "torch.cumsum",
+      "cumsum",
+      "cumulative sum",
+      "running total",
+      "prefix sum",
+      "pytorch",
+      "tensor shapes",
+      "pytorch tutorial"
+    ]
+  }
+}

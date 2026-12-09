@@ -1,0 +1,79 @@
+{
+  "op": "median",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what is num pie dot median, of one, two, three, four?",
+      "caption": "Watch to find out",
+      "question": "What is `np.median([1, 2, 3, 4])`?",
+      "choices": [
+        "`2`",
+        "`2.5`",
+        "`3`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot median, of x, axis equals one. x is two by five, one row of seven, one, five, three, nine.",
+      "caption": "`np.median(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Take each row, sort it, and pick the value in the middle. Row zero sorts to one, three, five, seven, nine. The middle is five. Row one sorts to zero, two, four, six, eight, so its median is four. Half below, half above.",
+      "caption": "Sort, then take the middle"
+    },
+    {
+      "id": "shape",
+      "text": "The shape rule: the axis you reduce disappears. Two by five, along axis one, becomes just two. The result is float sixty four.",
+      "caption": "(2, 5) → (2,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "With an even count, there are two middles, and Num Pie averages them. Torch dot median returns the lower one instead.",
+      "caption": "Even count? NumPy averages",
+      "code": [
+        {
+          "code": "np.median([1, 2, 3, 4])",
+          "note": "2.5: mean of the middle two",
+          "ok": null
+        },
+        {
+          "code": "torch.median(t)",
+          "note": "2: the lower middle",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two point five. Num Pie averages the two middle values.",
+      "caption": "Answer: B",
+      "why": "Even count: mean of the two middles"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.median in 60 seconds: sort, then take the middle #Shorts",
+      "np.median([1, 2, 3, 4]) is 2.5, not 2! #Shorts",
+      "np.median vs torch.median: even counts explained #Shorts"
+    ],
+    "summary": "How np.median works: each slice along the axis is sorted and the middle value is picked, so the axis disappears and a (2, 5) array with axis=1 gives (2,). With an even count NumPy averages the two middle values, while torch.median returns the lower one.",
+    "tags": [
+      "np.median",
+      "numpy median",
+      "median",
+      "torch.median",
+      "reduction",
+      "axis",
+      "statistics",
+      "array shapes"
+    ]
+  }
+}

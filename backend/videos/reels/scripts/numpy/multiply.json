@@ -1,0 +1,79 @@
+{
+  "op": "multiply",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: two by three, star, three by two. What happens?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 3)`, `y` is `(3, 2)`. What does `x * y` do?",
+      "choices": [
+        "Matrix product, `(2, 2)`",
+        "Gives shape `(3, 3)`",
+        "Raises a broadcasting error"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot multiply, of x and y. x is a three by one column. y is a one by four row.",
+      "caption": "`np.multiply(x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "Multiply works cell by cell, and nothing is summed. But first, broadcasting. The column stretches across four columns, and the row stretches down three rows. Then each pair multiplies. Row two, column three is three times four, twelve. Out comes a whole times table.",
+      "caption": "Stretch, then multiply cell by cell"
+    },
+    {
+      "id": "shape",
+      "text": "Line the shapes up from the right. One meets four, so four wins. Three meets one, so three wins. The result is three by four.",
+      "caption": "(3, 1) * (1, 4) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The star is not matrix multiplication. Two by three, star three by two, is a broadcasting error. For the matrix product, use the at sign.",
+      "caption": "`*` is not matmul",
+      "code": [
+        {
+          "code": "x * y  # (2, 3) * (3, 2)",
+          "note": "ValueError: can't broadcast",
+          "ok": false
+        },
+        {
+          "code": "x @ y",
+          "note": "matrix product, (2, 2)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: an error. Three meets two, neither is one, so they can't broadcast.",
+      "caption": "Answer: C",
+      "why": "3 vs 2 don't broadcast"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.multiply in 60 seconds: a times table from (3,1) * (1,4) #Shorts",
+      "NumPy * is not matmul: (2,3) * (3,2) is an error #Shorts",
+      "numpy.multiply and broadcasting, visualized #Shorts"
+    ],
+    "summary": "How np.multiply works: it multiplies matching cells, with no sum, after broadcasting the shapes from the right. A (3, 1) column times a (1, 4) row stretches into a (3, 4) times table, while (2, 3) * (3, 2) fails to broadcast; use @ for the matrix product.",
+    "tags": [
+      "np.multiply",
+      "numpy multiply",
+      "elementwise multiplication",
+      "broadcasting",
+      "outer product",
+      "matmul",
+      "numpy",
+      "array shapes"
+    ]
+  }
+}

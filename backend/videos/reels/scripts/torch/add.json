@@ -1,0 +1,77 @@
+{
+  "op": "add",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: which of these additions raises a shape error?",
+      "caption": "Watch to find out",
+      "question": "Which addition raises a shape error?",
+      "choices": [
+        "`(3, 4) + (4,)`",
+        "`(3, 4) + (3, 1)`",
+        "`(3, 4) + (3,)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot add, of x and y. x is three by four. y is a vector of four numbers.",
+      "caption": "`torch.add(x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "y has only one row, so it's broadcast. It's copied down, to match every row of x. Now the shapes match, and each output is just x plus y, at the same position. Same row, same column, one addition. The same thing happens at every position, giving a three by four result.",
+      "caption": "y is reused for every row"
+    },
+    {
+      "id": "shape",
+      "text": "Broadcasting lines the shapes up from the right. Four matches four. The missing dimension counts as size one, and stretches to three. So the result is three by four.",
+      "caption": "(3, 4) + (4,) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Watch out. Because shapes align from the right, a vector of three won't add to this matrix, even though x has three rows. Give it shape three by one instead.",
+      "caption": "Shapes align from the right",
+      "code": [
+        {
+          "code": "x + torch.ones(3)",
+          "note": "error: 4 vs 3",
+          "ok": false
+        },
+        {
+          "code": "x + torch.ones(3, 1)",
+          "note": "one value per row",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C. Lined up from the right, three meets four, and neither one is a one.",
+      "caption": "Answer: C",
+      "why": "From the right: 3 meets 4"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.add in 60 seconds: broadcasting (3,4) + (4,) #Shorts",
+      "Broadcasting explained: why (3,4) + (4,) works #Shorts",
+      "Which tensor addition fails? Broadcasting rules #Shorts"
+    ],
+    "summary": "How torch.add broadcasts: shapes are lined up from the right; a missing or size-1 dimension stretches to match. A (3, 4) matrix plus a (4,) vector reuses the vector for every row and gives (3, 4).",
+    "tags": [
+      "torch.add",
+      "broadcasting",
+      "tensor addition",
+      "shape mismatch",
+      "unsqueeze",
+      "tensor shapes"
+    ]
+  }
+}

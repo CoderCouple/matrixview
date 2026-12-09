@@ -1,0 +1,80 @@
+{
+  "op": "swapaxes",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: swap axes zero, one, on a three by four. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "What shape does `np.swapaxes(x, 0, 1)` give for a `(3, 4)` x?",
+      "choices": [
+        "`(3, 4)`",
+        "`(4, 3)`",
+        "`(12,)`",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot swap axes, of x, zero, one. x holds zero to eleven, in three rows of four.",
+      "caption": "`np.swapaxes(x, 0, 1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Watch each number move. The value at row i, column j, lands at row j, column i. So column zero, zero, four, eight, becomes row zero. Nothing is computed. Values only move.",
+      "caption": "x[j, i] moves to out[i, j]"
+    },
+    {
+      "id": "shape",
+      "text": "The two chosen sizes trade places. Three by four becomes four by three. Any other axes stay put. And the result is a view, sharing memory with x.",
+      "caption": "(3, 4) → (4, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The gotcha: swapping is not reshaping. Reshape to four by three gives the same shape, but different rows. Zero, one, two, not zero, four, eight.",
+      "caption": "Same shape, different values",
+      "code": [
+        {
+          "code": "x.reshape(4, 3)[0]",
+          "note": "[0, 1, 2]",
+          "ok": false
+        },
+        {
+          "code": "np.swapaxes(x, 0, 1)[0]",
+          "note": "[0, 4, 8]",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four by three. The two sizes simply trade places.",
+      "caption": "Answer: B",
+      "why": "Swapped axes trade their sizes"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.swapaxes in 60 seconds: two axes trade places #Shorts",
+      "numpy.swapaxes visualized: (3, 4) becomes (4, 3) #Shorts",
+      "swapaxes vs reshape: same shape, different values #Shorts"
+    ],
+    "summary": "How np.swapaxes works: the two chosen axes trade places, so x[j, i] moves to out[i, j] and a (3, 4) array becomes (4, 3). Nothing is copied; the result is a view, and unlike reshape it keeps each column together.",
+    "tags": [
+      "np.swapaxes",
+      "numpy swapaxes",
+      "numpy.swapaxes",
+      "transpose",
+      "swapaxes vs reshape",
+      "array view",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.linspace in 60 seconds: count the points, not the gaps #Shorts",
+    "numpy.linspace visualized: both ends included #Shorts",
+    "Why np.linspace(0, 1, 10) doesn't step by 0.1 #Shorts"
+  ],
+  "description": "How np.linspace works: you give start, stop and a count, and it places num evenly spaced points with both ends included. num points make num - 1 gaps, so np.linspace(0, 1, 5) steps by 0.25 and always returns a 1-D array of shape (num,).\n\nQuiz: What does np.linspace(0, 1, 5) return?\nA) [0, .2, .4, .6, .8]  B) [0, .25, .5, .75, 1]  C) [.2, .4, .6, .8, 1]\n(answer in the video)\n\nGotcha: num points make num − 1 gaps. np.linspace(0, 1, 10) → step 1/9 ≈ 0.111; np.linspace(0, 1, 11) → step 0.1, 1.0 included.\n\nTry it yourself: https://matrixview-puce.vercel.app/numpy/creation/linspace?tab=animate\n\nnp.linspace(0.0, 1.0, 5)\n\n#Shorts #NumPy #Python #DataScience #MachineLearning",
+  "tags": "np.linspace, numpy linspace, numpy.linspace, linspace vs arange, evenly spaced, fence post, array creation, numpy, NumPy, array shapes, Python, machine learning, MatrixView, visualization, NumPy tutorial",
+  "pinned": "Quiz time: What does np.linspace(0, 1, 5) return? A) [0, .2, .4, .6, .8]  B) [0, .25, .5, .75, 1]  C) [.2, .4, .6, .8, 1] Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

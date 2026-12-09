@@ -1,0 +1,80 @@
+{
+  "op": "full",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what d type does torch dot full, two by two, seven, give?",
+      "caption": "Watch to find out",
+      "question": "What is the dtype of `torch.full((2, 2), 7)`?",
+      "choices": [
+        "`torch.float32`",
+        "`torch.int64`",
+        "`torch.float64`",
+        "`torch.int32`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot full, size two by three, fill value seven point oh.",
+      "caption": "`torch.full((2, 3), 7.)`"
+    },
+    {
+      "id": "demo",
+      "text": "There's no input tensor at all. Torch builds a fresh grid, and drops the same value into every cell. Seven, seven, seven, across row zero. Seven, seven, seven, across row one. Six cells, all seven, adding up to forty two.",
+      "caption": "Every cell gets the fill value"
+    },
+    {
+      "id": "shape",
+      "text": "The shape rule is simple. The output shape is exactly the size you pass. Two by three in, two by three out. The fill value never changes it.",
+      "caption": "size (2, 3) → shape (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The trap: the d type follows the fill value. Seven point oh gives float thirty two. A plain seven gives int sixty four. And the size must be one tuple.",
+      "caption": "The dtype follows the fill value",
+      "code": [
+        {
+          "code": "torch.full((2, 2), 7)",
+          "note": "int64, not float",
+          "ok": false
+        },
+        {
+          "code": "torch.full((2, 2), 7.)",
+          "note": "float32",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: int sixty four. A plain integer fill value makes an integer tensor.",
+      "caption": "Answer: B",
+      "why": "An int fill value gives int64"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.full in 60 seconds: why full((2, 2), 7) is int64 #Shorts",
+      "torch.full visualized: one value in every cell #Shorts",
+      "torch.full dtype trap: 7 vs 7. #Shorts"
+    ],
+    "summary": "How torch.full works: it builds a new tensor of the size you pass and puts the same fill value in every cell, so torch.full((2, 3), 7.) is a (2, 3) grid of sevens. The dtype follows the fill value: 7. gives float32, but a plain 7 gives int64.",
+    "tags": [
+      "torch.full",
+      "pytorch full",
+      "tensor creation",
+      "dtype",
+      "int64",
+      "float32",
+      "tensor shapes",
+      "torch.ones"
+    ]
+  }
+}

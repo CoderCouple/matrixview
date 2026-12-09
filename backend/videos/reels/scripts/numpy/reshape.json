@@ -1,0 +1,85 @@
+{
+  "op": "reshape",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is three by four. Which of these reshapes fails?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(3, 4)`. Which `np.reshape(x, shape)` fails?",
+      "choices": [
+        "`(2, 6)`",
+        "`(4, -1)`",
+        "`(5, 2)`",
+        "`(2, 2, 3)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot reshape, of x, two comma six. x holds zero to eleven, three by four.",
+      "caption": "`np.reshape(x, (2, 6))`"
+    },
+    {
+      "id": "demo",
+      "text": "Reshape does no arithmetic. It reads x row by row, zero to eleven, like one long strip. Then it cuts the strip every six numbers. Row zero is zero to five, row one is six to eleven.",
+      "caption": "Read in order, cut every six"
+    },
+    {
+      "id": "shape",
+      "text": "The rule: the element count must match. Three times four is twelve, two times six is twelve. One size may be minus one, and Num Pie works it out.",
+      "caption": "(3, 4) → (2, 6): 12 elements"
+    },
+    {
+      "id": "gotcha",
+      "text": "The gotcha: the result is usually a view. Write ninety nine into it, and x changes too. Call copy for separate data.",
+      "caption": "It's a view: writes reach x",
+      "code": [
+        {
+          "code": "y = x.reshape(2, 6)",
+          "note": "a view: shares x's memory",
+          "ok": null
+        },
+        {
+          "code": "y[0, 0] = 99",
+          "note": "x[0, 0] is now 99 too",
+          "ok": false
+        },
+        {
+          "code": "y = x.reshape(2, 6).copy()",
+          "note": "independent data",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: five by two. Ten slots can't hold twelve numbers, so it raises a value error.",
+      "caption": "Answer: C",
+      "why": "5 × 2 = 10, not 12"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.reshape in 60 seconds: which reshape fails? #Shorts",
+      "numpy reshape visualized: read in order, cut into new rows #Shorts",
+      "np.reshape returns a view! Writes reach the original #Shorts"
+    ],
+    "summary": "How np.reshape works: it reads the array in row-major order and cuts that strip into the new shape, so a (3, 4) array of 0..11 becomes (2, 6) with rows 0-5 and 6-11. The element count must match, so (5, 2) raises a ValueError, and the result is usually a view that shares memory with the original.",
+    "tags": [
+      "np.reshape",
+      "numpy reshape",
+      "numpy",
+      "row-major order",
+      "view vs copy",
+      "array shapes",
+      "-1 in reshape",
+      "ValueError"
+    ]
+  }
+}

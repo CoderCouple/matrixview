@@ -1,0 +1,80 @@
+{
+  "op": "zeros",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what is the d type of torch dot zeros, two, three?",
+      "caption": "Watch to find out",
+      "question": "What is the dtype of `torch.zeros(2, 3)`?",
+      "choices": [
+        "`torch.int64`",
+        "`torch.float32`",
+        "`torch.float64`",
+        "`torch.bool`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot zeros, two, three. There is no input tensor. You only pass the size.",
+      "caption": "`torch.zeros(2, 3)`"
+    },
+    {
+      "id": "demo",
+      "text": "The size alone decides everything. Two rows, three columns, so six cells. Every cell is filled with zero. Out one, two is zero, like every other cell. It prints as zero point, because the default type is float thirty two.",
+      "caption": "Every cell is zero"
+    },
+    {
+      "id": "shape",
+      "text": "The output shape is exactly the size you pass. Two, three gives two by three. One number, like five, gives a flat vector of five, not a five by five matrix.",
+      "caption": "(2, 3) → (2, 3), 6 zeros"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. To copy another tensor's shape, don't pass the tensor itself. That raises a type error. Use torch dot zeros like, which also keeps its d type and device.",
+      "caption": "Match a tensor? Use zeros_like",
+      "code": [
+        {
+          "code": "torch.zeros(x)",
+          "note": "TypeError: pass sizes",
+          "ok": false
+        },
+        {
+          "code": "torch.zeros_like(x)",
+          "note": "same shape, dtype, device",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: float thirty two. That's PyTorch's default float type.",
+      "caption": "Answer: B",
+      "why": "float32 is PyTorch's default"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.zeros in 60 seconds: the size decides everything #Shorts",
+      "What dtype is torch.zeros(2, 3)? PyTorch explained #Shorts",
+      "torch.zeros vs torch.zeros_like: the trap #Shorts"
+    ],
+    "summary": "How torch.zeros works: you pass only a size, and every cell of the new tensor is 0. The output shape is exactly the size you pass, so torch.zeros(2, 3) gives a (2, 3) float32 tensor with 6 zeros. To match another tensor, use torch.zeros_like.",
+    "tags": [
+      "torch.zeros",
+      "pytorch zeros",
+      "zeros_like",
+      "tensor creation",
+      "float32",
+      "dtype",
+      "tensor shapes",
+      "pytorch tutorial"
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "op": "topk",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: top k of a two by four, with k two. What comes back?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 4)`. What does `torch.topk(x, 2, dim=1)` return?",
+      "choices": [
+        "one `(2,)` tensor",
+        "one `(2, 2)` tensor",
+        "two `(2, 2)` tensors"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot top k, of x, k equals two, dim equals one. x is two by four.",
+      "caption": "`torch.topk(x, 2, dim=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Draw row zero as bars: three, seven, two, five. The grey number under each bar is its column. The two tallest lift out, largest first. Seven, from column one. Five, from column three. Values go to values, and the columns go to indices. Row one gives eight and six, from columns two and zero.",
+      "caption": "The k tallest bars, largest first"
+    },
+    {
+      "id": "shape",
+      "text": "Dim one shrinks from four to k, which is two. So values and indices are both two by two.",
+      "caption": "(2, 4), k=2 → two (2, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Top k returns a pair. Unpack it into values and indices. And k bigger than the dim size raises an error.",
+      "caption": "It returns a pair: unpack it",
+      "code": [
+        {
+          "code": "x.topk(5, dim=1)",
+          "note": "error: k > 4",
+          "ok": false
+        },
+        {
+          "code": "v, i = x.topk(2, dim=1)",
+          "note": "values, indices: both (2, 2)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: two tensors, each two by two. Values and their indices.",
+      "caption": "Answer: C",
+      "why": "Values and indices, dim 1 shrinks to k"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.topk in 60 seconds: the k largest values and where they were #Shorts",
+      "torch.topk visualized: values AND indices #Shorts",
+      "What does torch.topk return? Two tensors, not one #Shorts"
+    ],
+    "summary": "How torch.topk works: along dim it picks the k largest values, largest first, and returns them together with their original indices. The chosen dim shrinks to k, so a (2, 4) tensor with k=2, dim=1 gives values and indices of shape (2, 2).",
+    "tags": [
+      "torch.topk",
+      "topk",
+      "top-k",
+      "pytorch",
+      "values and indices",
+      "top-5 accuracy",
+      "sorting",
+      "tensor shapes"
+    ]
+  }
+}

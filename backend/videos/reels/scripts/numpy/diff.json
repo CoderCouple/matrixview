@@ -1,0 +1,79 @@
+{
+  "op": "diff",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot diff, of three, seven, four. What comes out?",
+      "caption": "Watch to find out",
+      "question": "What is `np.diff(np.array([3, 7, 4]))`?",
+      "choices": [
+        "`[4, -3]`",
+        "`[-4, 3]`",
+        "`[3, 4, -3]`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot diff, of x. x is two by five: square numbers on top, and Fibonacci numbers below.",
+      "caption": "`np.diff(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each output is the next value minus the current one. Four minus one is three. Nine minus four is five. Then seven, and nine. The bottom row gives one, two, three, five. Values become steps.",
+      "caption": "Next value minus current value"
+    },
+    {
+      "id": "shape",
+      "text": "The diff axis shrinks by n. The default axis is the last one, and five values have four gaps. So two by five becomes two by four.",
+      "caption": "(2, 5) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Watch out for unsigned integers. Five, three as u int eight gives two hundred fifty four, not minus two. Cast to a signed type first.",
+      "caption": "Unsigned ints wrap around",
+      "code": [
+        {
+          "code": "np.diff(np.uint8([5, 3]))",
+          "note": "[254]: wraps around",
+          "ok": false
+        },
+        {
+          "code": "np.diff(np.int64([5, 3]))",
+          "note": "[-2]",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: four, minus three. Next minus current, so three values give two steps.",
+      "caption": "Answer: A",
+      "why": "Next minus current: 7 − 3, 4 − 7"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.diff in 60 seconds: values become steps, (2, 5) to (2, 4) #Shorts",
+      "np.diff of [3, 7, 4]? Next minus current #Shorts",
+      "numpy.diff and the uint8 wrap-around trap #Shorts"
+    ],
+    "summary": "How np.diff works: each output is the next value minus the current one along the last axis by default, so five values give four steps and a (2, 5) array becomes (2, 4). Watch out for unsigned integers: np.diff of uint8 [5, 3] wraps around to [254].",
+    "tags": [
+      "np.diff",
+      "numpy diff",
+      "numpy.diff",
+      "differences",
+      "discrete derivative",
+      "cumsum",
+      "array shapes",
+      "uint8 overflow"
+    ]
+  }
+}

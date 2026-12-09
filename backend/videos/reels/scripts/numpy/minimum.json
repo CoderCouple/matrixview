@@ -1,0 +1,79 @@
+{
+  "op": "minimum",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quiz: x is three by four. Num pie dot minimum, of x and zero. What shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(3, 4)`. What is `np.minimum(x, 0).shape`?",
+      "choices": [
+        "`(3, 4)`",
+        "`(4,)`",
+        "a scalar, `()`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot minimum, of x and y. x holds zero to eleven, three by four. y is a row of caps: two, four, six, eight.",
+      "caption": "`np.minimum(x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "First, y broadcasts down every row. Then each pair competes, and the smaller value wins. Zero against two keeps zero. Four against two drops to two. It's a ceiling: each column gets its own cap. Values under the cap stay put.",
+      "caption": "Smaller value wins"
+    },
+    {
+      "id": "shape",
+      "text": "Line the shapes up from the right. Three by four, and four. The row stretches down, so the result is three by four. Nothing is collapsed.",
+      "caption": "(3, 4), (4,) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Don't mix it up with num pie dot min. It reduces, and its second argument is an axis.",
+      "caption": "`np.min` reduces, `np.minimum` compares",
+      "code": [
+        {
+          "code": "np.min(x, 5)",
+          "note": "AxisError: 5 is an axis",
+          "ok": false
+        },
+        {
+          "code": "np.minimum(x, 5)",
+          "note": "caps every value at 5",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: three by four. Minimum compares element by element, so the shape is kept.",
+      "caption": "Answer: A",
+      "why": "Elementwise, so nothing is reduced"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.minimum in 60 seconds: a per-column ceiling #Shorts",
+      "np.minimum vs np.min: compare vs reduce #Shorts",
+      "numpy.minimum and broadcasting, visualized #Shorts"
+    ],
+    "summary": "How np.minimum works: it compares two arrays element by element, after broadcasting, and keeps the smaller value. A (3, 4) array against a (4,) row of caps gives a (3, 4) result, while np.min reduces an axis and treats its second argument as an axis.",
+    "tags": [
+      "np.minimum",
+      "numpy minimum",
+      "np.min",
+      "elementwise",
+      "broadcasting",
+      "clip",
+      "numpy",
+      "array shapes"
+    ]
+  }
+}

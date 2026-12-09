@@ -1,0 +1,80 @@
+{
+  "op": "norm",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is two by four. What shape is its norm along axis one?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 4)`. What shape is `np.linalg.norm(x, axis=1)`?",
+      "choices": [
+        "`(4,)`",
+        "`(2,)`",
+        "`(2, 1)`",
+        "`()`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot lin alg dot norm, of x, axis equals one. x is two by four.",
+      "caption": "`np.linalg.norm(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each row is treated as a vector. Square every entry, add them up, and take the square root. Row zero: one, four, four and zero sum to nine. The root of nine is three. Row one: four twos, squared, make sixteen. The root is four. So the lengths are three and four.",
+      "caption": "Square, sum, square root"
+    },
+    {
+      "id": "shape",
+      "text": "The reduced axis disappears. Two by four, along axis one, becomes two. With no axis at all, you get one number: the root of twenty five, which is five.",
+      "caption": "(2, 4) → (2,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The trap: there is no num pie dot norm. It lives in lin alg. Call the short name, and you get an attribute error.",
+      "caption": "It lives in np.linalg",
+      "code": [
+        {
+          "code": "np.norm(x)",
+          "note": "AttributeError",
+          "ok": false
+        },
+        {
+          "code": "np.linalg.norm(x)",
+          "note": "Frobenius norm: 5.0",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: just two. One length per row, and axis one disappears.",
+      "caption": "Answer: B",
+      "why": "One length per row"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.linalg.norm in 60 seconds: the length of every row #Shorts",
+      "numpy norm visualized: square, sum, square root #Shorts",
+      "There is no np.norm! np.linalg.norm explained #Shorts"
+    ],
+    "summary": "How np.linalg.norm works: square every entry, add them up and take the square root. With axis=1 each row of a (2, 4) array is one vector, giving lengths [3, 4] and shape (2,); with no axis you get the Frobenius norm, 5.0.",
+    "tags": [
+      "np.linalg.norm",
+      "numpy norm",
+      "L2 norm",
+      "Euclidean norm",
+      "Frobenius norm",
+      "vector length",
+      "axis",
+      "array shapes"
+    ]
+  }
+}

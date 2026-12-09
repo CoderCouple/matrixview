@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "conv2d in 60 seconds: why 4×4 becomes 2×2 #Shorts",
+    "Convolution visualized: slide, multiply, add up #Shorts",
+    "6×6 image, 3×3 kernel: what size comes out? #Shorts"
+  ],
+  "description": "How F.conv2d works: a small kernel slides over the input, and at each stop the overlapping values are multiplied and added into one output number. Each side shrinks to H − k + 1, so a 4×4 input with a 3×3 kernel gives 2×2, unless you add padding.\n\nQuiz: A 6×6 input, a 3×3 kernel, stride 1, no padding. Output size?\nA) 6×6  B) 4×4  C) 3×3\n(answer in the video)\n\nGotcha: No padding? The image shrinks. F.conv2d(x, w) → 28×28 → 26×26; F.conv2d(x, w, padding=1) → 28×28 → 28×28.\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/conv2d?tab=animate\n\nF.conv2d(x, weight, stride=1, padding=0)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "conv2d, F.conv2d, convolution, CNN, kernel, padding, stride, output size, pytorch, PyTorch, tensor shapes, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: A 6×6 input, a 3×3 kernel, stride 1, no padding. Output size? A) 6×6  B) 4×4  C) 3×3 Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

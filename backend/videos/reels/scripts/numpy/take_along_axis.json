@@ -1,0 +1,81 @@
+{
+  "op": "take_along_axis",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is four by ten, indices four by three, axis one. Output shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(4, 10)`, `idx` is `(4, 3)`. What shape is `np.take_along_axis(x, idx, axis=1)`?",
+      "choices": [
+        "`(4, 10)`",
+        "`(4, 3)`",
+        "`(4, 4, 3)`",
+        "`(12,)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot take along axis, of x, indices, axis one. x is three by four. Indices is three by two.",
+      "caption": "`np.take_along_axis(x, indices, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each row of indices picks columns from its own row of x. Row zero says three, then zero, so it reads three and zero. Row one says one, one, so it reads five, twice. Row two reads eight and ten. The row comes from the position, the column from the index.",
+      "caption": "Each row picks its own columns"
+    },
+    {
+      "id": "shape",
+      "text": "The output takes the shape of indices, not x. Three by four, with three by two indices, gives three by two.",
+      "caption": "(3, 4), indices (3, 2) → (3, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Arg max drops a dimension, so this fails. Pass keep dims equals true.",
+      "caption": "argmax needs keepdims=True",
+      "code": [
+        {
+          "code": "np.take_along_axis(x, x.argmax(1), 1)",
+          "note": "ValueError: dims differ",
+          "ok": false
+        },
+        {
+          "code": "x.argmax(1, keepdims=True)",
+          "note": "shape (3, 1), works",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four by three. The output always takes the shape of indices.",
+      "caption": "Answer: B",
+      "why": "The output takes the shape of indices"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.take_along_axis in 60 seconds: each row picks its own columns #Shorts",
+      "numpy take_along_axis visualized: NumPy's gather #Shorts",
+      "take_along_axis with argmax fails? Use keepdims=True #Shorts"
+    ],
+    "summary": "How np.take_along_axis works: each row of indices lists which columns to read from the same row of x, so the output always takes the shape of indices. Indices must have as many dims as x, so pass keepdims=True to argmax before using it.",
+    "tags": [
+      "np.take_along_axis",
+      "take_along_axis",
+      "numpy",
+      "gather",
+      "argmax",
+      "argsort",
+      "fancy indexing",
+      "keepdims",
+      "array shapes"
+    ]
+  }
+}

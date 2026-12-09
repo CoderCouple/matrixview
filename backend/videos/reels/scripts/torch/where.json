@@ -1,0 +1,80 @@
+{
+  "op": "where",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: torch dot where. When the condition is false, which value wins?",
+      "caption": "Watch to find out",
+      "question": "When `c` is False, where does a cell of `torch.where(c, a, b)` come from?",
+      "choices": [
+        "`a`",
+        "`b`",
+        "It becomes 0",
+        "It becomes `nan`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot where, of cond, x, and y. cond is a two by four grid of trues and falses.",
+      "caption": "`torch.where(cond, x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "Where cond is true, take the value from x. Where it's false, take it from y. y is a single row, so it's reused in every row. Row zero is true, false, true, false. That gives one, minus two, three, minus four. It's an if else, for every cell.",
+      "caption": "True takes x, False takes y"
+    },
+    {
+      "id": "shape",
+      "text": "All three inputs broadcast together, lined up from the right. Two by four, two by four, and four. The missing dimension stretches, so the output is two by four.",
+      "caption": "(2, 4), (2, 4), (4,) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "With only the condition, torch dot where picks no values. It returns a tuple of index tensors, like nonzero.",
+      "caption": "One argument? You get indices",
+      "code": [
+        {
+          "code": "torch.where(cond, x, y)",
+          "note": "values, shape (2, 4)",
+          "ok": true
+        },
+        {
+          "code": "torch.where(cond)",
+          "note": "a tuple of index tensors",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: from b. True picks the second argument, false picks the third.",
+      "caption": "Answer: B",
+      "why": "False picks the third argument"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.where in 60 seconds: an if/else for every element #Shorts",
+      "torch.where visualized: True takes x, False takes y #Shorts",
+      "torch.where with one argument returns indices! #Shorts"
+    ],
+    "summary": "How torch.where works: where cond is True the result takes the value from x, where it is False from y. cond, x and y broadcast together, lined up from the right, so (2, 4), (2, 4) and (4,) give a (2, 4) result. With only one argument, torch.where returns a tuple of index tensors instead.",
+    "tags": [
+      "torch.where",
+      "pytorch where",
+      "conditional selection",
+      "boolean mask",
+      "broadcasting",
+      "tensor shapes",
+      "pytorch",
+      "nonzero"
+    ]
+  }
+}

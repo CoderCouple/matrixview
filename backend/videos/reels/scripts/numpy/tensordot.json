@@ -1,0 +1,79 @@
+{
+  "op": "tensordot",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: which tensordot call equals a at b, for two matrices?",
+      "caption": "Watch to find out",
+      "question": "Which `axes` makes `np.tensordot(a, b, axes=?)` equal `a @ b`?",
+      "choices": [
+        "`axes=0`",
+        "`axes=1`",
+        "`axes=2`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot tensor dot, of a and b, axes equals one. a is two by three, and b is three by two.",
+      "caption": "`np.tensordot(a, b, axes=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "The last axis of a meets the first axis of b. Take row zero of a, and column zero of b. Multiply the pairs: zero times zero, one times two, two times four. Add them up: ten. Every cell is one row meeting one column.",
+      "caption": "a's tail meets b's head"
+    },
+    {
+      "id": "shape",
+      "text": "The shared threes must match, and they're summed away. What's left, a's two, then b's two, makes the result two by two.",
+      "caption": "(2, 3) · (3, 2) → (2, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The default is axes equals two. On these matrices that tries to match two by three with three by two, and fails.",
+      "caption": "The default is axes=2",
+      "code": [
+        {
+          "code": "np.tensordot(a, b)",
+          "note": "axes=2: shape-mismatch error",
+          "ok": false
+        },
+        {
+          "code": "np.tensordot(a, b, axes=1)",
+          "note": "(2, 2), same as a @ b",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: axes equals one. One shared axis, summed away, is exactly mat mul.",
+      "caption": "Answer: B",
+      "why": "One shared axis, summed: matmul"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.tensordot in 60 seconds: axes=1 is matmul #Shorts",
+      "numpy tensordot visualized: a's tail meets b's head #Shorts",
+      "Why np.tensordot(a, b) fails on matrices: the default axes=2 #Shorts"
+    ],
+    "summary": "How np.tensordot works: the last axes of a are matched with the first axes of b, multiplied and summed away; everything else is kept. With axes=1, (2, 3) and (3, 2) give (2, 2), exactly a @ b. The default is axes=2, which fails on these matrices.",
+    "tags": [
+      "np.tensordot",
+      "numpy tensordot",
+      "tensor contraction",
+      "matmul",
+      "matrix multiplication",
+      "axes",
+      "array shapes",
+      "linear algebra"
+    ]
+  }
+}

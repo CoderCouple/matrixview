@@ -1,0 +1,79 @@
+{
+  "op": "flatten",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: flatten a thirty two, three, eight, eight batch. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(32, 3, 8, 8)`. What is `torch.flatten(x).shape`?",
+      "choices": [
+        "`(32, 192)`",
+        "`(6144,)`",
+        "`(32, 3, 64)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot flatten, of x. Here x is two by three by two, holding zero to eleven.",
+      "caption": "`torch.flatten(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Flatten reads x in row-major order, the way you read a page. Each number gets a position: zero, one, two, and so on. Then they're written into one long row, in that same order. Nothing is computed. The values only move.",
+      "caption": "Read row by row, into one line"
+    },
+    {
+      "id": "shape",
+      "text": "Start dim is zero by default, so every axis merges into one. Two times three times two is twelve. The result has shape twelve. The element count never changes.",
+      "caption": "(2, 3, 2) → (12,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. On a batch, plain flatten merges the batch axis too. Pass start dim equals one, to keep one row per sample.",
+      "caption": "Keep the batch: start_dim=1",
+      "code": [
+        {
+          "code": "x.flatten()",
+          "note": "(32, 3, 8, 8) → (6144,)",
+          "ok": false
+        },
+        {
+          "code": "x.flatten(start_dim=1)",
+          "note": "(32, 192): one row each",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: six thousand one hundred forty four. Every axis, the batch too, merges into one.",
+      "caption": "Answer: B",
+      "why": "32 × 3 × 8 × 8 = 6144, all merged"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.flatten in 60 seconds: any shape into one line #Shorts",
+      "torch.flatten forgot start_dim=1? Your batch is gone #Shorts",
+      "What shape does torch.flatten give for (32, 3, 8, 8)? #Shorts"
+    ],
+    "summary": "How torch.flatten works: it reads the tensor in row-major order and lays every element out in one line, so (2, 3, 2) becomes (12,). By default start_dim=0 merges the batch axis too; pass start_dim=1 to keep one row per sample, e.g. (32, 3, 8, 8) → (32, 192).",
+    "tags": [
+      "torch.flatten",
+      "flatten",
+      "pytorch",
+      "start_dim",
+      "row-major order",
+      "reshape",
+      "tensor shapes",
+      "CNN features"
+    ]
+  }
+}

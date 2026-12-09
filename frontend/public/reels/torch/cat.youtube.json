@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.cat in 60 seconds: sizes add along the dim #Shorts",
+    "torch.cat vs torch.stack: (4,3) or (2,2,3)? #Shorts",
+    "Concatenate tensors visualized with torch.cat #Shorts"
+  ],
+  "description": "How torch.cat works: tensors are joined end to end along an existing dimension, so the sizes along that dimension add. Two (2, 3) tensors joined along dim 0 give (4, 3); stack would create a new dimension instead.\n\nQuiz: a and b are (2, 3). Shape of torch.cat([a, b], dim=0)?\nA) (2, 2, 3)  B) (4, 3)  C) (2, 6)\n(answer in the video)\n\nGotcha: cat joins, stack adds a dim. torch.cat([a, b]) → shape (4, 3); torch.stack([a, b]) → shape (2, 2, 3).\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/shape/cat?tab=animate\n\ntorch.cat([a, b], dim=0)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "torch.cat, concatenate, torch.stack, cat vs stack, join tensors, tensor shapes, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: a and b are (2, 3). Shape of torch.cat([a, b], dim=0)? A) (2, 2, 3)  B) (4, 3)  C) (2, 6) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

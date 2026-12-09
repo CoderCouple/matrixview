@@ -1,0 +1,82 @@
+{
+  "op": "sin",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what does num pie dot sin, of ninety, return?",
+      "caption": "Watch to find out",
+      "question": "What does `np.sin(90)` return?",
+      "choices": [
+        "`1.0`",
+        "about `0.894`",
+        "`0.0`",
+        "`-1.0`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot sin, of x. x is a two by four array of angles, in radians.",
+      "caption": "`np.sin(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each value is read as an angle, and goes through the sine curve. Zero gives zero. Pi over six gives one half. Pi over two gives one. Three pi over two gives minus one. Every output lands between minus one and one.",
+      "caption": "Each angle goes through the sine curve"
+    },
+    {
+      "id": "shape",
+      "text": "Sine works element by element, so the shape never changes. Two by four in, two by four out. Integer inputs come back as float sixty four.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The angles are radians, not degrees. Sine of ninety is about zero point eight nine four. Convert with num pie dot deg two rad first.",
+      "caption": "Radians, not degrees",
+      "code": [
+        {
+          "code": "np.sin(90)",
+          "note": "0.894, read as radians",
+          "ok": false
+        },
+        {
+          "code": "np.sin(np.deg2rad(90))",
+          "note": "1.0",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: about zero point eight nine four. Ninety is read as radians, not degrees.",
+      "caption": "Answer: B",
+      "why": "90 is read as radians, not degrees"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.sin in 60 seconds: why np.sin(90) is not 1 #Shorts",
+      "numpy.sin visualized: every angle through the sine curve #Shorts",
+      "Radians vs degrees: the np.sin trap #Shorts"
+    ],
+    "summary": "How np.sin works: every element is read as an angle in radians and goes through the sine curve on its own, so a (2, 4) array stays (2, 4) and every output lies between -1 and 1. Angles in degrees must be converted with np.deg2rad first: np.sin(90) is about 0.894, not 1.",
+    "tags": [
+      "np.sin",
+      "numpy sin",
+      "numpy.sin",
+      "sine",
+      "radians",
+      "degrees",
+      "deg2rad",
+      "elementwise",
+      "trigonometry",
+      "array shapes"
+    ]
+  }
+}

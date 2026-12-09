@@ -1,0 +1,79 @@
+{
+  "op": "add",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: plain Python lists. One, two, plus three, four?",
+      "caption": "Watch to find out",
+      "question": "What is `[1, 2] + [3, 4]` in plain Python?",
+      "choices": [
+        "`[4, 6]`",
+        "`[1, 2, 3, 4]`",
+        "`array([4, 6])`",
+        "a `TypeError`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot add, of x and y. x is three by four, and y is a vector of four.",
+      "caption": "`np.add(x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "y has only one row, so it's broadcast. It's copied down, to sit under every row of x. Now each output is x plus y at the same spot. Zero plus zero is zero. Then the rest fill in, row by row. The last row reads eight, ten, twelve, fourteen.",
+      "caption": "y is reused for every row"
+    },
+    {
+      "id": "shape",
+      "text": "Shapes line up from the right. Four matches four. The missing dimension stretches to three. So three by four, plus four, gives three by four.",
+      "caption": "(3, 4) + (4,) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Python lists don't add element by element. Plus just glues them together. Turn them into arrays first, or call num pie dot add.",
+      "caption": "Lists concatenate, arrays add",
+      "code": [
+        {
+          "code": "[1, 2] + [3, 4]",
+          "note": "[1, 2, 3, 4]: glued",
+          "ok": false
+        },
+        {
+          "code": "np.add([1, 2], [3, 4])",
+          "note": "array([4, 6])",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: one, two, three, four. Plus on lists concatenates.",
+      "caption": "Answer: B",
+      "why": "+ on lists concatenates"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.add in 60 seconds: broadcasting (3,4) + (4,) #Shorts",
+      "Why [1, 2] + [3, 4] is not [4, 6] in Python #Shorts",
+      "numpy add visualized: the vector is reused for every row #Shorts"
+    ],
+    "summary": "How np.add works: it adds two arrays element by element, broadcasting shapes lined up from the right. A (3, 4) array plus a (4,) vector reuses the vector for every row and gives (3, 4). Plain Python lists concatenate with +, so convert them to arrays first.",
+    "tags": [
+      "np.add",
+      "numpy add",
+      "broadcasting",
+      "numpy",
+      "python lists",
+      "array addition",
+      "array shapes"
+    ]
+  }
+}

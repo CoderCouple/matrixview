@@ -1,0 +1,81 @@
+{
+  "op": "cos",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what is num pie dot cos, of one hundred eighty?",
+      "caption": "Watch to find out",
+      "question": "What is `np.cos(180)`?",
+      "choices": [
+        "`-1.0`",
+        "`1.0`",
+        "`0.0`",
+        "about `-0.598`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot cos, of x. x is a two by four array of angles, in radians.",
+      "caption": "`np.cos(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value goes through the same wave. Zero becomes one. Pi over six becomes zero point eight six six. Pi becomes minus one, and two pi is back to one. Pi over two lands on zero. The output always stays between minus one and one.",
+      "caption": "Each angle rides the cosine wave"
+    },
+    {
+      "id": "shape",
+      "text": "Cos works element by element, so the shape never changes. Two by four in, two by four out, as float sixty four.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Inputs are radians, not degrees. Cos of one hundred eighty is about minus zero point six. Convert with deg to rad first, and you get minus one.",
+      "caption": "Radians, not degrees",
+      "code": [
+        {
+          "code": "np.cos(180)",
+          "note": "-0.598: 180 radians",
+          "ok": false
+        },
+        {
+          "code": "np.cos(np.deg2rad(180))",
+          "note": "-1.0",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: about minus zero point six. One hundred eighty is read as radians.",
+      "caption": "Answer: D",
+      "why": "180 is read as radians, not degrees"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.cos(180) is not -1? NumPy cosine in 60 seconds #Shorts",
+      "numpy.cos visualized: every angle rides the wave #Shorts",
+      "Radians vs degrees: the np.cos trap #Shorts"
+    ],
+    "summary": "How np.cos works: every element is read as an angle in radians and mapped onto the cosine wave, so a (2, 4) array stays (2, 4) and every output lies between -1 and 1. Pass degrees by mistake and np.cos(180) gives about -0.598; convert with np.deg2rad to get -1.",
+    "tags": [
+      "np.cos",
+      "numpy cos",
+      "numpy.cos",
+      "cosine",
+      "radians",
+      "deg2rad",
+      "elementwise",
+      "trigonometry",
+      "array shapes"
+    ]
+  }
+}

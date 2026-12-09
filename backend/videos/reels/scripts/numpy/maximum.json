@@ -1,0 +1,79 @@
+{
+  "op": "maximum",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is three by four. Which call keeps that shape?",
+      "caption": "Watch to find out",
+      "question": "`x` has shape `(3, 4)`. Which call returns shape `(3, 4)`?",
+      "choices": [
+        "`np.max(x)`",
+        "`np.max(x, axis=1)`",
+        "`np.maximum(x, 0)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot maximum, of x and y. x is three by four. y is a row of four zeros.",
+      "caption": "`np.maximum(x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each cell of x meets its partner in y, and the larger one wins. Minus five against zero: zero wins. Two against zero: two wins. y is one row, so it's reused for every row of x. Negatives become zero, and positives pass through. That's ReLU, in one call.",
+      "caption": "The larger of each pair wins"
+    },
+    {
+      "id": "shape",
+      "text": "The shapes line up from the right. Three by four, against four. The row stretches down, so the output is three by four. Nothing is collapsed.",
+      "caption": "(3, 4), (4,) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The trap: num pie dot max reduces instead. Its second argument is axis, so max of x and y is a type error.",
+      "caption": "np.max is not np.maximum",
+      "code": [
+        {
+          "code": "np.max(x, y)",
+          "note": "TypeError: y is the axis",
+          "ok": false
+        },
+        {
+          "code": "np.maximum(x, y)",
+          "note": "elementwise, shape (3, 4)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: num pie dot maximum. It compares element by element, so nothing collapses.",
+      "caption": "Answer: C",
+      "why": "Elementwise, so nothing collapses"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.maximum in 60 seconds: ReLU in one call #Shorts",
+      "np.maximum vs np.max: compare vs reduce #Shorts",
+      "np.max(x, y) is a TypeError! Use np.maximum #Shorts"
+    ],
+    "summary": "How np.maximum works: it compares two arrays element by element and keeps the larger value, broadcasting like +. A (3, 4) array against a (4,) row of zeros gives a (3, 4) result: negatives become 0, which is ReLU. Don't confuse it with np.max, which reduces and takes axis as its second argument.",
+    "tags": [
+      "np.maximum",
+      "numpy maximum",
+      "np.max",
+      "elementwise maximum",
+      "ReLU",
+      "broadcasting",
+      "numpy ufunc",
+      "array shapes"
+    ]
+  }
+}

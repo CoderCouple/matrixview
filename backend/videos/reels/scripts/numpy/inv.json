@@ -1,0 +1,81 @@
+{
+  "op": "inv",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: invert four seven, two six. What is the top right entry?",
+      "caption": "Watch to find out",
+      "question": "What is `np.linalg.inv([[4, 7], [2, 6]])[0, 1]`?",
+      "choices": [
+        "`0.143`",
+        "`-0.7`",
+        "`0.7`",
+        "`-7.0`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot lin alg dot inv, of x. x is the two by two matrix, four seven, two six.",
+      "caption": "`np.linalg.inv(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every output depends on all of x. The determinant is four times six, minus seven times two. That's ten. Swap the diagonal, negate the rest, and divide by ten. You get zero point six, minus zero point seven, minus zero point two, zero point four. Multiply back, and you get the identity.",
+      "caption": "Swap, negate, divide by the determinant"
+    },
+    {
+      "id": "shape",
+      "text": "The input must be square. Two by two in, two by two out. The result is always float.",
+      "caption": "(2, 2) → (2, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. If the determinant is zero, there is no inverse. One two, two four is singular, so Num Pie raises a lin alg error.",
+      "caption": "Determinant zero? No inverse",
+      "code": [
+        {
+          "code": "inv([[4, 7], [2, 6]])",
+          "note": "[[0.6, -0.7], [-0.2, 0.4]]",
+          "ok": true
+        },
+        {
+          "code": "inv([[1, 2], [2, 4]])",
+          "note": "LinAlgError: Singular matrix",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: minus zero point seven. Minus seven, divided by the determinant, ten.",
+      "caption": "Answer: B",
+      "why": "-7 divided by the determinant, 10"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.linalg.inv in 60 seconds: invert a 2x2 by hand #Shorts",
+      "Matrix inverse visualized: swap, negate, divide by det #Shorts",
+      "When np.linalg.inv fails: singular matrices #Shorts"
+    ],
+    "summary": "How np.linalg.inv works: for [[4, 7], [2, 6]] the determinant is 10, so swapping the diagonal, negating the rest and dividing by 10 gives [[0.6, -0.7], [-0.2, 0.4]], and multiplying back gives the identity. The input must be square, the shape is unchanged, and a matrix with determinant 0 raises LinAlgError.",
+    "tags": [
+      "np.linalg.inv",
+      "numpy inverse",
+      "matrix inverse",
+      "determinant",
+      "linear algebra",
+      "singular matrix",
+      "LinAlgError",
+      "identity matrix",
+      "array shapes"
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "op": "abs",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot abs, of three plus four j. What comes out?",
+      "caption": "Watch to find out",
+      "question": "What is `np.abs(3 + 4j)`?",
+      "choices": [
+        "`7.0`",
+        "`(3-4j)`",
+        "`5.0`",
+        "`(3+4j)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot abs, of x. x is two by four, with values from minus three up to four.",
+      "caption": "`np.abs(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Abs is a V, with its point at zero. Follow one value. Minus one point five goes up to the curve, and lands on one point five. The sign is gone. Two stays two. Minus two becomes two. Every other value takes the same path, on its own.",
+      "caption": "Negatives flip, positives stay"
+    },
+    {
+      "id": "shape",
+      "text": "One value in, one value out. So the shape never changes. Two by four in, two by four out, and floats stay floats.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One surprise. For complex numbers, abs isn't a sign flip. It's the length: the square root of three squared plus four squared.",
+      "caption": "Complex? You get the magnitude",
+      "code": [
+        {
+          "code": "np.abs(-3.0)",
+          "note": "3.0, the sign is dropped",
+          "ok": true
+        },
+        {
+          "code": "np.abs(3 + 4j)",
+          "note": "5.0, the magnitude",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: five point oh. Three, four, five, the length of the complex number.",
+      "caption": "Answer: C",
+      "why": "Its length: sqrt(9 + 16) = 5"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.abs in 60 seconds: negatives flip, positives stay #Shorts",
+      "numpy abs visualized: the V-shaped function #Shorts",
+      "np.abs(3 + 4j) is 5.0? numpy abs on complex numbers #Shorts"
+    ],
+    "summary": "How np.abs works: every element is replaced by its distance from zero, so negatives flip to positive and everything else is unchanged. It is elementwise, so a (2, 4) array gives a (2, 4) result. For complex numbers it returns the magnitude, so np.abs(3 + 4j) is 5.0.",
+    "tags": [
+      "np.abs",
+      "numpy abs",
+      "np.absolute",
+      "absolute value",
+      "elementwise",
+      "complex magnitude",
+      "array shapes",
+      "numpy tutorial"
+    ]
+  }
+}

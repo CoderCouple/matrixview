@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.exp in 60 seconds: can e^x ever be negative? #Shorts",
+    "torch.exp visualized: negatives in, small positives out #Shorts",
+    "Why torch.exp(89.) is inf: the softmax overflow trap #Shorts"
+  ],
+  "description": "How torch.exp works: every element goes through the curve e^x on its own, so a (2, 3) tensor stays (2, 3). Negative inputs become small positives, 0 becomes exactly 1, and large inputs explode, overflowing to inf at about 89 in float32.\n\nQuiz: Can torch.exp(x) ever be negative?\nA) Yes, for negative x  B) Only for x ‹ −1  C) No, never  D) Only for integers\n(answer in the video)\n\nGotcha: Big inputs overflow to inf. torch.exp(torch.tensor([88.])) → tensor([1.6516e+38]); torch.exp(torch.tensor([89.])) → tensor([inf]).\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/exp?tab=animate\n\ntorch.exp(x)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "torch.exp, exp, exponential, elementwise, softmax, overflow, float32, tensor shapes, pytorch, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: Can torch.exp(x) ever be negative? A) Yes, for negative x  B) Only for x ‹ −1  C) No, never  D) Only for integers Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

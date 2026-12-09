@@ -1,0 +1,80 @@
+{
+  "op": "triu",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: tri U of a four by four, diagonal one. How many values survive?",
+      "caption": "Watch to find out",
+      "question": "How many cells does `torch.triu(x, diagonal=1)` keep for a `(4, 4)` x?",
+      "choices": [
+        "4",
+        "6",
+        "10",
+        "16"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot tri U, of x, with diagonal one. Tri U means triangle, upper. x is four by four.",
+      "caption": "`torch.triu(x, diagonal=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "A cell stays only if its column, minus its row, is at least one. Everything else becomes zero. Row zero keeps one, two, three. Row one keeps six and seven. Row two keeps just eleven. The diagonal setting slides that line up or down.",
+      "caption": "Keep where j minus i ≥ 1"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. Four by four in, four by four out. Cells are zeroed, not removed.",
+      "caption": "(4, 4) → (4, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The gotcha: for tri U, a bigger diagonal keeps less. Diagonal zero keeps the main diagonal. Diagonal one drops it, and that's the look-ahead mask.",
+      "caption": "Positive diagonal keeps less",
+      "code": [
+        {
+          "code": "torch.triu(x)",
+          "note": "keeps the diagonal: 10 cells",
+          "ok": false
+        },
+        {
+          "code": "torch.triu(x, diagonal=1)",
+          "note": "strictly above: look-ahead mask",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: six. Three, plus two, plus one cells sit strictly above the diagonal.",
+      "caption": "Answer: B",
+      "why": "3 + 2 + 1 cells above the diagonal"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.triu in 60 seconds: keep the upper triangle #Shorts",
+      "torch.triu visualized: the look-ahead mask, cell by cell #Shorts",
+      "How many cells does triu(x, diagonal=1) keep? #Shorts"
+    ],
+    "summary": "How torch.triu works: a cell keeps its value when its column minus its row is at least diagonal, and every other cell becomes 0. The shape never changes, and on a (4, 4) matrix diagonal=1 keeps 3 + 2 + 1 = 6 cells, the classic look-ahead mask.",
+    "tags": [
+      "torch.triu",
+      "triu",
+      "upper triangular",
+      "look-ahead mask",
+      "causal mask",
+      "transformer",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

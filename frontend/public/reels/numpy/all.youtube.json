@@ -1,0 +1,17 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.all in 60 seconds: one False makes the row False #Shorts",
+    "numpy.all with axis=1 visualized: which axis disappears? #Shorts",
+    "Stop writing if a == b on NumPy arrays: use np.all #Shorts"
+  ],
+  "description": "How np.all works: along the chosen axis it asks whether every element is True, and a single False makes the answer False. np.all(x, axis=1) on a (3, 4) array gives one verdict per row, shape (3,). Use np.all(a == b) instead of if a == b, which raises an ambiguous truth value error.\n\nQuiz: x is (3, 4). What shape is np.all(x, axis=1)?\nA) (4,)  B) (3,)  C) (3, 1)  D) ()\n(answer in the video)\n\nGotcha: Use np.all to compare arrays. if a == b: → ValueError: ambiguous truth value; if np.all(a == b): → one True or False.\n\nTry it yourself: https://matrixview-puce.vercel.app/numpy/reduction/all?tab=animate\n\nnp.all(x, axis=1)\n\n#Shorts #NumPy #Python #DataScience #MachineLearning",
+  "tags": "np.all, numpy all, numpy.all, logical and, reduction, axis, boolean array, array comparison, array shapes, NumPy, Python, machine learning, MatrixView, visualization, NumPy tutorial",
+  "pinned": "Quiz time: x is (3, 4). What shape is np.all(x, axis=1)? A) (4,)  B) (3,)  C) (3, 1)  D) () Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

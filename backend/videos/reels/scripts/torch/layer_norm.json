@@ -1,0 +1,80 @@
+{
+  "op": "layer_norm",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quiz: layer norm one two three four, and two four six eight. What comes out?",
+      "caption": "Watch to find out",
+      "question": "Rows `[1, 2, 3, 4]` and `[2, 4, 6, 8]` go through layer norm. Then…",
+      "choices": [
+        "Row 2 is twice row 1",
+        "Both rows are the same",
+        "Both rows are all zeros"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: F dot layer norm, over the last dimension. x is two by four.",
+      "caption": "`F.layer_norm(x, (4,))`"
+    },
+    {
+      "id": "demo",
+      "text": "Row zero as bars: one, two, three, four. The mean is ten over four, two point five. Subtract it, and the bars centre on zero. Divide by the standard deviation, about one point one two. Row zero becomes minus one point three four, up to plus one point three four.",
+      "caption": "Subtract the mean, divide by std"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes: two by four in, two by four out. Every row ends with mean zero and standard deviation one.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The trap: layer norm divides the variance by n, not n minus one. So torch dot std gives one point two nine, not one point one two.",
+      "caption": "Variance divides by n, not n − 1",
+      "code": [
+        {
+          "code": "x[0].std()",
+          "note": "1.29: divides by n − 1",
+          "ok": false
+        },
+        {
+          "code": "x[0].std(unbiased=False)",
+          "note": "1.12: what layer norm uses",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: both rows match. Doubling a row doubles its mean and spread.",
+      "caption": "Answer: B",
+      "why": "Layer norm removes the scale"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "Layer norm in 60 seconds: why [1,2,3,4] and [2,4,6,8] match #Shorts",
+      "F.layer_norm visualized: subtract the mean, divide by std #Shorts",
+      "Layer norm uses biased variance! torch layer_norm explained #Shorts"
+    ],
+    "summary": "How layer norm works: each row gets its own mean and standard deviation, is centred on zero and divided by its spread, so every row ends with mean 0 and std 1 and the shape stays (2, 4). Because it removes scale, [1, 2, 3, 4] and [2, 4, 6, 8] normalize to the same values; note the variance divides by n, not n - 1.",
+    "tags": [
+      "layer norm",
+      "F.layer_norm",
+      "torch.nn.functional",
+      "LayerNorm",
+      "normalization",
+      "transformers",
+      "mean and std",
+      "biased variance",
+      "tensor shapes"
+    ]
+  }
+}

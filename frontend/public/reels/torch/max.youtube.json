@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.max with dim returns TWO tensors: values and indices #Shorts",
+    "torch.max in 60 seconds: a knock-out along each row #Shorts",
+    "Why torch.max(x, dim=1) + 1 fails #Shorts"
+  ],
+  "description": "How torch.max works with a dim: each row runs a knock-out and returns both the winning values and their indices. A (2, 4) tensor with dim=1 gives values of shape (2,) and int64 indices of shape (2,). Because the result is a pair, unpack it or use .values.\n\nQuiz: What does torch.max(x, dim=1) return?\nA) just the max values  B) a pair: values and indices  C) one flat index\n(answer in the video)\n\nGotcha: With a dim, it's a pair. torch.max(x, dim=1) + 1 → TypeError: it's a tuple; torch.max(x, dim=1).values + 1 → tensor([8., 9.]).\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/max?tab=animate\n\ntorch.max(x, dim=1)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "torch.max, max, argmax, values and indices, reduction, pytorch, tensor shapes, keepdim, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: What does torch.max(x, dim=1) return? A) just the max values  B) a pair: values and indices  C) one flat index Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

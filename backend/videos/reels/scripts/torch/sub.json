@@ -1,0 +1,78 @@
+{
+  "op": "sub",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is five by three. Which y subtracts one value from each column?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(5, 3)`. Which `y` subtracts one value per column?",
+      "choices": [
+        "`(5,)`",
+        "`(3,)`",
+        "`(5, 1)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot sub, of x and y. x is three by four. y is a vector of four numbers: one, two, three, four.",
+      "caption": "`torch.sub(x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "y has only one row, so it's broadcast down to every row of x. Then each cell takes x minus y. Ten minus one is nine. Seventy minus three is sixty seven. The same vector is taken away from every row.",
+      "caption": "y is taken from every row"
+    },
+    {
+      "id": "shape",
+      "text": "Shapes line up from the right. x has twelve values, y has four. Four matches four, and y is reused for all three rows. So the result is three by four.",
+      "caption": "(3, 4) - (4,) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Watch your dtype. Unsigned eight bit integers can't go negative. Zero minus one wraps around to two fifty five.",
+      "caption": "uint8 wraps around",
+      "code": [
+        {
+          "code": "x.to(torch.uint8) - 1",
+          "note": "0 wraps to 255",
+          "ok": false
+        },
+        {
+          "code": "x - 1",
+          "note": "int64: 0 gives -1",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: shape three. From the right, it lines up with the three columns.",
+      "caption": "Answer: B",
+      "why": "From the right, 3 matches the columns"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.sub in 60 seconds: broadcasting (3,4) - (4,) #Shorts",
+      "Subtract a vector from every row: torch.sub visualized #Shorts",
+      "Why uint8 0 - 1 = 255 in PyTorch #Shorts"
+    ],
+    "summary": "How torch.sub works: each output cell is x minus y at the same position, with shapes broadcast from the right. A (3, 4) matrix minus a (4,) vector takes the same vector away from every row and gives (3, 4). Watch out: unsigned 8-bit integers wrap around instead of going negative.",
+    "tags": [
+      "torch.sub",
+      "subtraction",
+      "broadcasting",
+      "tensor shapes",
+      "uint8 overflow",
+      "pytorch",
+      "centering data"
+    ]
+  }
+}

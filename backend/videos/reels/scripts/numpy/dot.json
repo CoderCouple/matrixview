@@ -1,0 +1,79 @@
+{
+  "op": "dot",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot dot, of zero to three, and four ones. Result?",
+      "caption": "Watch to find out",
+      "question": "What does `np.dot([0, 1, 2, 3], [1, 1, 1, 1])` return?",
+      "choices": [
+        "`[0, 1, 2, 3]`",
+        "`6.0`, a scalar",
+        "`[6.0]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot dot, of a and b. a is zero, one, two, three. b is four ones.",
+      "caption": "`np.dot(a, b)`"
+    },
+    {
+      "id": "demo",
+      "text": "Line the two vectors up. Multiply each pair: zero times one, one times one, two times one, three times one. Then add all four products. Zero plus one plus two plus three is six. Four pairs in, one number out.",
+      "caption": "Multiply pairwise, then add"
+    },
+    {
+      "id": "shape",
+      "text": "Both vectors share their only axis, of size four. That shared axis is summed away, so no axis survives. Four, dot four, gives a single scalar.",
+      "caption": "(4,) · (4,) → ()"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. For stacks of matrices, num pie dot dot is not batched mat mul. It pairs every matrix with every other one. Use the at sign instead.",
+      "caption": "np.dot is not batched matmul",
+      "code": [
+        {
+          "code": "np.dot(A, B)",
+          "note": "(2,3,4), (2,4,3) → (2,3,2,3)",
+          "ok": false
+        },
+        {
+          "code": "A @ B",
+          "note": "(2, 3, 3): batched",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: six, a single scalar. The four products add into one number.",
+      "caption": "Answer: B",
+      "why": "0 + 1 + 2 + 3 = 6, one number"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.dot in 60 seconds: multiply pairwise, then add #Shorts",
+      "np.dot is not batched matmul: (2,3,4) dot (2,4,3) is 4-D #Shorts",
+      "What does np.dot return for two vectors? #Shorts"
+    ],
+    "summary": "How np.dot works on two vectors: it multiplies them pair by pair and adds the products into a single scalar, so [0, 1, 2, 3] dot four ones is 6.0 with shape (). For stacks of matrices np.dot pairs every matrix with every other, giving (2, 3, 2, 3); use @ for batched matmul.",
+    "tags": [
+      "np.dot",
+      "numpy dot",
+      "dot product",
+      "numpy",
+      "matmul",
+      "@ operator",
+      "linear algebra",
+      "array shapes"
+    ]
+  }
+}

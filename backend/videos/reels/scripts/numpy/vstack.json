@@ -1,0 +1,79 @@
+{
+  "op": "vstack",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: v stack two vectors of length three. What shape do you get?",
+      "caption": "Watch to find out",
+      "question": "Shape of `np.vstack([a, b])` for two length-3 vectors?",
+      "choices": [
+        "`(6,)`",
+        "`(2, 3)`",
+        "`(3, 2)`",
+        "`(1, 6)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot v stack, of a list of a and b. Both are two by three.",
+      "caption": "`np.vstack([a, b])`"
+    },
+    {
+      "id": "demo",
+      "text": "V stack means vertical. a's rows go in first: zero, one, two, then three, four, five. Then b's rows land right underneath: all ones. Every value is copied, unchanged. Nothing is added or mixed. The result is one taller array, a on top, b below.",
+      "caption": "b goes right under a"
+    },
+    {
+      "id": "shape",
+      "text": "The row counts add: two plus two is four. The column counts must match, here three. So the result is four by three.",
+      "caption": "(2, 3) + (2, 3) → (4, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One D arrays are the trap. V stack turns each vector into a row, so two vectors give two by three. Num Pie concatenate gives a flat six instead.",
+      "caption": "1-D? vstack makes rows",
+      "code": [
+        {
+          "code": "np.vstack([a, b])",
+          "note": "1-D a, b: shape (2, 3)",
+          "ok": null
+        },
+        {
+          "code": "np.concatenate([a, b])",
+          "note": "1-D a, b: shape (6,)",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two by three. Each vector becomes one row.",
+      "caption": "Answer: B",
+      "why": "Each vector becomes one row"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.vstack in 60 seconds: stack arrays on top of each other #Shorts",
+      "np.vstack vs np.concatenate: (2, 3) or (6,)? #Shorts",
+      "np.vstack visualized: rows add up #Shorts"
+    ],
+    "summary": "How np.vstack works: the rows of b go right under the rows of a, so two (2, 3) arrays give (4, 3) and the column counts must match. With 1-D inputs each vector becomes one row, so two length-3 vectors give (2, 3), while np.concatenate gives a flat (6,).",
+    "tags": [
+      "np.vstack",
+      "numpy vstack",
+      "vertical stack",
+      "np.concatenate",
+      "stack arrays",
+      "numpy",
+      "array shapes"
+    ]
+  }
+}

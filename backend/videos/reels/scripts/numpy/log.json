@@ -1,0 +1,80 @@
+{
+  "op": "log",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what does num pie dot log, of zero and minus one, give?",
+      "caption": "Watch to find out",
+      "question": "What does `np.log(np.array([0., -1.]))` return?",
+      "choices": [
+        "a `ValueError`",
+        "`[-inf, nan]` with warnings",
+        "`[0., 0.]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot log, of x. x is two by four, from a quarter to five.",
+      "caption": "`np.log(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "This is the natural log, base e. For each cell it asks: e to what power gives this number? Log of one is exactly zero. Log of four is about one point three nine. Log of a half is minus zero point six nine. Below one, the result goes negative.",
+      "caption": "log(1) = 0, below 1 is negative"
+    },
+    {
+      "id": "shape",
+      "text": "It works element by element, so the shape never changes. Two by four in, two by four out, as float sixty four.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Num Pie doesn't raise here. Log of zero is minus infinity, and log of a negative is not a number, with just a warning. Add a tiny epsilon inside.",
+      "caption": "No error, just -inf and nan",
+      "code": [
+        {
+          "code": "np.log(p)",
+          "note": "-inf where p == 0",
+          "ok": false
+        },
+        {
+          "code": "np.log(p + 1e-12)",
+          "note": "finite everywhere",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: minus infinity and not a number. Num Pie warns, but never raises.",
+      "caption": "Answer: B",
+      "why": "NumPy warns, it doesn't raise"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.log(0) doesn't crash: it's -inf! np.log in 60 seconds #Shorts",
+      "numpy.log visualized: the natural log, element by element #Shorts",
+      "Why np.log gives -inf and nan instead of an error #Shorts"
+    ],
+    "summary": "How np.log works: it takes the natural logarithm of every element, so log(1) = 0 and inputs below 1 go negative. The shape never changes, (2, 4) in and (2, 4) out. np.log(0) is -inf and the log of a negative is nan, with a RuntimeWarning instead of an error, so add a small epsilon inside the log.",
+    "tags": [
+      "np.log",
+      "numpy log",
+      "natural logarithm",
+      "numpy.log",
+      "log of zero",
+      "nan",
+      "inf",
+      "elementwise",
+      "array shapes"
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "op": "matmul",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what shape does a two by three, at a three by two, give?",
+      "caption": "Watch to find out",
+      "question": "What shape does `(2, 3) @ (3, 2)` give?",
+      "choices": [
+        "`(3, 3)`",
+        "`(2, 2)`",
+        "`(3, 2)`",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot mat mul, of A and B. A is two by three, and B is three by two.",
+      "caption": "`torch.matmul(a, b)`"
+    },
+    {
+      "id": "demo",
+      "text": "Take row zero of A, and tip it on its side, next to column zero of B. Multiply the pairs: zero times zero, one times two, two times four. Add them up, and you get ten. The next entry uses the same row, with the next column. Every cell is one row of A, meeting one column of B.",
+      "caption": "Row of a times column of b"
+    },
+    {
+      "id": "shape",
+      "text": "Now the shapes. Two by three, times three by two. The inner threes must match, and they're summed away. The outer sizes survive, so the result is two by two.",
+      "caption": "(2, 3) @ (3, 2) → (2, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A star B is not matrix multiplication. It multiplies element by element. For a matrix product, use the at sign.",
+      "caption": "`a * b` is not matmul",
+      "code": [
+        {
+          "code": "a * b",
+          "note": "elementwise, not matmul",
+          "ok": false
+        },
+        {
+          "code": "a @ b",
+          "note": "matrix product",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two by two. The inner threes are summed away.",
+      "caption": "Answer: B",
+      "why": "The inner 3s are summed away"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.matmul in 60 seconds: why (2,3) @ (3,2) = (2,2) #Shorts",
+      "Matrix multiplication, visualized: row times column #Shorts",
+      "What shape does (2,3) @ (3,2) give? torch.matmul explained #Shorts"
+    ],
+    "summary": "How torch.matmul works: every output cell is one row of a times one column of b, multiplied pairwise and added up. The inner sizes must match and are summed away, so (2, 3) @ (3, 2) gives (2, 2).",
+    "tags": [
+      "torch.matmul",
+      "matmul",
+      "matrix multiplication",
+      "@ operator",
+      "dot product",
+      "tensor shapes",
+      "linear algebra"
+    ]
+  }
+}

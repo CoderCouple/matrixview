@@ -1,0 +1,79 @@
+{
+  "op": "floor",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what is num pie dot floor, of minus two point seven?",
+      "caption": "Watch to find out",
+      "question": "What is `np.floor(-2.7)`?",
+      "choices": [
+        "`-2.0`",
+        "`-3.0`",
+        "`-2`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot floor, of x. x is two by four, a mix of positive and negative fractions.",
+      "caption": "`np.floor(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each value rounds down, to the next whole number below it. One point five becomes one. But minus one point five becomes minus two, because down means more negative. Minus point two becomes minus one. And three stays three. It's a staircase.",
+      "caption": "Round down, towards minus infinity"
+    },
+    {
+      "id": "shape",
+      "text": "Floor works element by element, so the shape never changes. Two by four in, two by four out. And the result stays float.",
+      "caption": "(2, 4) → (2, 4), still float64"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Floor is not truncation. Num pie dot trunc, or as type int, chops toward zero, so minus two point seven gives minus two.",
+      "caption": "floor is not trunc",
+      "code": [
+        {
+          "code": "np.trunc(-2.7)",
+          "note": "-2.0, towards zero",
+          "ok": false
+        },
+        {
+          "code": "np.floor(-2.7)",
+          "note": "-3.0, always down",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: minus three point oh. Floor goes down the number line, and stays a float.",
+      "caption": "Answer: B",
+      "why": "Down means more negative"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.floor in 60 seconds: why floor(-2.7) is -3 #Shorts",
+      "np.floor vs np.trunc: negative numbers explained #Shorts",
+      "numpy floor visualized: rounding down, elementwise #Shorts"
+    ],
+    "summary": "How np.floor works: every element rounds down to the nearest whole number below it, so -1.5 becomes -2 and 1.5 becomes 1. The shape is unchanged, (2, 4) to (2, 4), and float input stays float64. Unlike np.trunc or astype(int), floor moves negatives away from zero.",
+    "tags": [
+      "np.floor",
+      "numpy floor",
+      "floor vs trunc",
+      "rounding",
+      "elementwise",
+      "negative numbers",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

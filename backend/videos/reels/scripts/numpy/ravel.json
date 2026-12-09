@@ -1,0 +1,79 @@
+{
+  "op": "ravel",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: you ravel a two by three by two array. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "`x` has shape `(2, 3, 2)`. What is `np.ravel(x).shape`?",
+      "choices": [
+        "`(2, 6)`",
+        "`(12,)`",
+        "`(1, 12)`",
+        "`(6, 2)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot ravel, of x. x is two by three by two, holding zero to eleven.",
+      "caption": "`np.ravel(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Ravel reads x the way you read a page. Across the first row, then the next, block by block. Each number gets a position: zero, one, two, and so on. Then they're written into one long line, in that same order. No arithmetic. The values only move.",
+      "caption": "Read row by row, into one line"
+    },
+    {
+      "id": "shape",
+      "text": "Every axis merges into one. Two times three times two is twelve. So the result is always one dimensional, with shape twelve. It's the same as reshape, minus one.",
+      "caption": "(2, 3, 2) → (12,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Careful. Ravel returns a view when it can. Change the flat array, and x changes too. For a safe, independent copy, use flatten.",
+      "caption": "Ravel can be a view",
+      "code": [
+        {
+          "code": "np.ravel(x)[0] = 99",
+          "note": "a view: x changes too",
+          "ok": false
+        },
+        {
+          "code": "x.flatten()[0] = 99",
+          "note": "a copy: x is safe",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: twelve. Ravel always gives one flat, one dimensional array.",
+      "caption": "Answer: B",
+      "why": "Always 1-D: 2 × 3 × 2 = 12"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.ravel in 60 seconds: any shape into one flat line #Shorts",
+      "np.ravel vs flatten: view or copy? #Shorts",
+      "What shape does np.ravel give for (2, 3, 2)? #Shorts"
+    ],
+    "summary": "How np.ravel works: it reads the array row by row, block by block, and lays every element out in one 1-D line, so (2, 3, 2) becomes (12,). It returns a view when it can, so edits can reach the original; x.flatten() always copies.",
+    "tags": [
+      "np.ravel",
+      "numpy ravel",
+      "flatten",
+      "view vs copy",
+      "row-major order",
+      "reshape",
+      "array shapes"
+    ]
+  }
+}

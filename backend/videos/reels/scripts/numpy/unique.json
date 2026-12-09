@@ -1,0 +1,80 @@
+{
+  "op": "unique",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot unique, of three, one, three, two, one. What comes out?",
+      "caption": "Watch to find out",
+      "question": "What is `np.unique(np.array([3, 1, 3, 2, 1]))`?",
+      "choices": [
+        "`[3, 1, 2]`",
+        "`[1, 2, 3]`",
+        "`[1, 1, 2, 3, 3]`",
+        "`[2, 1, 2]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot unique, of x. x holds five values: three, one, three, two, one.",
+      "caption": "`np.unique(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Unique throws every value into one pile and drops the duplicates. The second three and the second one are gone. What's left is three, one and two. Then it sorts them, smallest first. So the result is one, two, three.",
+      "caption": "Drop duplicates, then sort"
+    },
+    {
+      "id": "shape",
+      "text": "The output is always one dimensional. Its length is the number of distinct values. Five elements in, three distinct, so the shape is three. Even a two D array is flattened first.",
+      "caption": "(5,) → (3,): one per distinct value"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. On a matrix of points, plain unique flattens the coordinates into loose numbers. To find the distinct rows, pass axis equals zero.",
+      "caption": "Unique rows? Pass axis=0",
+      "code": [
+        {
+          "code": "np.unique(pts)",
+          "note": "flattened: loose numbers, 1-D",
+          "ok": false
+        },
+        {
+          "code": "np.unique(pts, axis=0)",
+          "note": "distinct rows, shape (M, 2)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: one, two, three. Duplicates are dropped, and the rest is sorted.",
+      "caption": "Answer: B",
+      "why": "Duplicates dropped, then sorted"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.unique in 60 seconds: drop duplicates, then sort #Shorts",
+      "numpy unique visualized: why the result is always 1-D #Shorts",
+      "np.unique is sorted, not first-appearance order! #Shorts"
+    ],
+    "summary": "How np.unique works: it pools every element, drops the duplicates and sorts what is left, so [3, 1, 3, 2, 1] gives [1, 2, 3] with shape (3,). The result is always 1-D, even for a 2-D input, unless you pass axis=0 to get the distinct rows.",
+    "tags": [
+      "np.unique",
+      "numpy unique",
+      "distinct values",
+      "remove duplicates",
+      "sorting",
+      "axis=0",
+      "array shapes",
+      "numpy tutorial"
+    ]
+  }
+}

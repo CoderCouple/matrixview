@@ -1,0 +1,80 @@
+{
+  "op": "stack",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: stack two arrays, each two by three. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "`a` and `b` are both `(2, 3)`. What is `np.stack([a, b]).shape`?",
+      "choices": [
+        "`(4, 3)`",
+        "`(2, 6)`",
+        "`(2, 2, 3)`",
+        "`(2, 3, 2)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot stack, of a and b, axis zero. a holds zero to five, and b is all ones.",
+      "caption": "`np.stack([a, b], axis=0)`"
+    },
+    {
+      "id": "demo",
+      "text": "Stack piles the arrays up, like sheets in a tray. The pile itself becomes a brand new axis. Out zero is a: zero, one, two, three, four, five. Out one is b: six ones. Nothing is added or mixed, the values just sit in layers.",
+      "caption": "The pile becomes a new axis"
+    },
+    {
+      "id": "shape",
+      "text": "A new axis of size two, one per array, is slotted in at position zero. So two by three becomes two by two by three.",
+      "caption": "2 × (2, 3) → (2, 2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Don't mix it up with concatenate. Concatenate glues along an existing axis, giving four by three. Stack adds an axis, and needs identical shapes.",
+      "caption": "stack adds an axis, concatenate doesn't",
+      "code": [
+        {
+          "code": "np.concatenate([a, b])",
+          "note": "shape (4, 3): no new axis",
+          "ok": null
+        },
+        {
+          "code": "np.stack([a, b])",
+          "note": "shape (2, 2, 3): a new axis",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: two by two by three. Stack inserts a new axis of size two.",
+      "caption": "Answer: C",
+      "why": "A new axis of size 2 is inserted"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.stack in 60 seconds: why two (2,3) arrays give (2,2,3) #Shorts",
+      "np.stack vs np.concatenate: new axis or old one? #Shorts",
+      "numpy.stack visualized: arrays piled along a new axis #Shorts"
+    ],
+    "summary": "How np.stack works: it piles same-shaped arrays along a brand new axis, so out[0] is a and out[1] is b. Two (2, 3) arrays become (2, 2, 3), while np.concatenate would glue them into (4, 3).",
+    "tags": [
+      "np.stack",
+      "numpy stack",
+      "numpy.stack",
+      "np.concatenate",
+      "new axis",
+      "array shapes",
+      "numpy",
+      "batching"
+    ]
+  }
+}

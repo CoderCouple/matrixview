@@ -1,0 +1,80 @@
+{
+  "op": "relu",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what does ReLU do to minus zero point five?",
+      "caption": "Watch to find out",
+      "question": "What does `F.relu` do to a value of `-0.5`?",
+      "choices": [
+        "Returns `0.5`",
+        "Returns `0`",
+        "Returns `-0.5`",
+        "Squashes it to `0.38`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: F dot relu, of x. x is two by four, a mix of negatives and positives.",
+      "caption": "`F.relu(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "ReLU is a gate. It returns the max of zero and x. Minus two hits the flat part, so it becomes zero. One is positive, so it passes straight through, still one. Four stays four. Every negative is switched off, and every positive is kept as is.",
+      "caption": "Negatives become 0, positives pass"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. ReLU works element by element, so two by four in gives two by four out. Negatives become zero. They are not removed.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. In place ReLU overwrites x. If you still need the original values, use the version that returns a new tensor.",
+      "caption": "In place ReLU overwrites x",
+      "code": [
+        {
+          "code": "F.relu(x, inplace=True)",
+          "note": "x itself is changed",
+          "ok": false
+        },
+        {
+          "code": "y = F.relu(x)",
+          "note": "a new tensor, x is kept",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: zero. ReLU is the max of zero and x, so every negative becomes zero.",
+      "caption": "Answer: B",
+      "why": "max(0, x): negatives become 0"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "ReLU in 60 seconds: what happens to negative numbers? #Shorts",
+      "F.relu visualized: max(0, x) element by element #Shorts",
+      "torch ReLU explained: the gate behind every neural net #Shorts"
+    ],
+    "summary": "How F.relu works: it returns max(0, x) for every element, so negatives become 0 and positives pass through unchanged. It is elementwise, so a (2, 4) input gives a (2, 4) output. Beware inplace=True, which overwrites x.",
+    "tags": [
+      "relu",
+      "F.relu",
+      "torch.relu",
+      "activation function",
+      "pytorch",
+      "neural networks",
+      "deep learning",
+      "tensor shapes"
+    ]
+  }
+}

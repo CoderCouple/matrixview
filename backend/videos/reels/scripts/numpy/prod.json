@@ -1,0 +1,81 @@
+{
+  "op": "prod",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is two by four. Num pie dot prod, axis one. What shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 4)`. What shape is `np.prod(x, axis=1)`?",
+      "choices": [
+        "`(4,)`",
+        "`(2,)`",
+        "`(2, 1)`",
+        "`()`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot prod, of x, with axis equals one. x is two by four: one, two, three, four, then four twos.",
+      "caption": "`np.prod(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Axis one runs along each row. Each row multiplies down to a single number. Row zero: one times two times three times four is twenty four. Row one: two times two times two times two is sixteen. One product per row.",
+      "caption": "Each row multiplies to one number"
+    },
+    {
+      "id": "shape",
+      "text": "The shape rule: the multiplied axis disappears. Two by four, over axis one, becomes just two. Pass keep dims equals true, and it stays two by one.",
+      "caption": "(2, 4) → (2,), keepdims: (2, 1)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Integer products overflow silently. The product of one to twenty five should be twenty five factorial, but it wraps around to garbage. Use a float d type.",
+      "caption": "Integer products overflow silently",
+      "code": [
+        {
+          "code": "np.prod(np.arange(1, 26))",
+          "note": "7034535277573963776, wrapped",
+          "ok": false
+        },
+        {
+          "code": "np.prod(np.arange(1, 26), dtype=float)",
+          "note": "1.55e+25, correct",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: just two. The multiplied axis disappears.",
+      "caption": "Answer: B",
+      "why": "axis=1 is multiplied away"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.prod in 60 seconds: multiply along an axis #Shorts",
+      "numpy.prod visualized: why (2, 4) with axis=1 gives (2,) #Shorts",
+      "np.prod overflows silently! 25! comes out wrong #Shorts"
+    ],
+    "summary": "How np.prod works: with axis=1 each row of a (2, 4) array multiplies into one number, so [[1, 2, 3, 4], [2, 2, 2, 2]] gives [24, 16] with shape (2,). The multiplied axis disappears unless you pass keepdims=True, and integer products overflow silently, so use a float dtype for big products.",
+    "tags": [
+      "np.prod",
+      "numpy prod",
+      "numpy.prod",
+      "product",
+      "reduction",
+      "keepdims",
+      "integer overflow",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

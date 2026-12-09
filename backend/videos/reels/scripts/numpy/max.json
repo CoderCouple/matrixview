@@ -1,0 +1,80 @@
+{
+  "op": "max",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot max of a two by four, axis one. What shape?",
+      "caption": "Watch to find out",
+      "question": "What shape is `np.max(x, axis=1)` for a `(2, 4)` x?",
+      "choices": [
+        "shape `(2,)`",
+        "shape `(4,)`",
+        "a `(values, indices)` pair"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot max, of x, with axis equals one. x is two by four.",
+      "caption": "`np.max(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Axis one runs along each row, so every row holds a knock-out. Three meets seven: seven goes through. Two meets five: five goes through. Seven beats five, so row zero's max is seven. In row one, eight wins. The result is seven, eight.",
+      "caption": "A knock-out along each row"
+    },
+    {
+      "id": "shape",
+      "text": "Axis one, of size four, is reduced away. Two by four becomes just two. With keep dims true, it would be two by one.",
+      "caption": "(2, 4), axis=1 → (2,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Coming from PyTorch? Unpacking values and indices doesn't fail. It silently gives seven and eight. Num Pie's max returns values only. For positions, use num pie dot arg max.",
+      "caption": "Values only, no indices",
+      "code": [
+        {
+          "code": "vals, idx = np.max(x, axis=1)",
+          "note": "silently 7 and 8",
+          "ok": false
+        },
+        {
+          "code": "np.argmax(x, axis=1)",
+          "note": "positions [1 2]",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: shape two. Axis one is reduced away, leaving one max per row.",
+      "caption": "Answer: A",
+      "why": "Axis 1 is reduced: one max per row"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.max in 60 seconds: why (2, 4) with axis=1 gives (2,) #Shorts",
+      "numpy max visualized: a knock-out along each row #Shorts",
+      "np.max returns values only, not indices! #Shorts"
+    ],
+    "summary": "How np.max works: along the chosen axis every row (or column) holds a knock-out and only the winning value is kept. Reducing axis 1 of a (2, 4) array removes that axis, giving shape (2,), or (2, 1) with keepdims=True. Unlike torch.max with a dim, it returns values only; use np.argmax for positions.",
+    "tags": [
+      "np.max",
+      "numpy max",
+      "numpy.max",
+      "np.argmax",
+      "axis",
+      "keepdims",
+      "reduction",
+      "array shapes",
+      "torch.max vs np.max"
+    ]
+  }
+}

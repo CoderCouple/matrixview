@@ -1,0 +1,81 @@
+{
+  "op": "softmax",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: softmax of a three by five tensor, along dim zero. Output shape?",
+      "caption": "Watch to find out",
+      "question": "What shape is `F.softmax(torch.zeros(3, 5), dim=0)`?",
+      "choices": [
+        "`(3, 5)`",
+        "`(1, 5)`",
+        "`(3, 1)`",
+        "`(5,)`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: F dot softmax, of x, dim one. x is two by four. Row one is all zeros.",
+      "caption": "`F.softmax(x, dim=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Row zero: one, two, three, zero. Step one, exponentiate. Every bar turns positive, and big scores grow fast. Step two, add them up: about thirty one point two. Step three, divide each by that total. Three wins with zero point six four. Row one is a four way tie, so each gets a quarter.",
+      "caption": "Exponentiate, sum, divide"
+    },
+    {
+      "id": "shape",
+      "text": "Softmax never changes the shape. Two by four in, two by four out. Dim one just decides that every row sums to one.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Don't softmax before cross entropy loss. It wants raw logits, and applies log softmax itself.",
+      "caption": "CrossEntropyLoss wants raw logits",
+      "code": [
+        {
+          "code": "loss_fn(F.softmax(z, 1), y)",
+          "note": "softmax applied twice",
+          "ok": false
+        },
+        {
+          "code": "loss_fn(z, y)",
+          "note": "raw logits",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: three by five. Softmax keeps the shape. Dim zero makes each column sum to one.",
+      "caption": "Answer: A",
+      "why": "Softmax never changes the shape"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "F.softmax in 60 seconds: scores to probabilities, visualized #Shorts",
+      "Softmax step by step: exponentiate, sum, divide #Shorts",
+      "Don't softmax before CrossEntropyLoss! PyTorch softmax explained #Shorts"
+    ],
+    "summary": "How F.softmax works: each row is exponentiated, summed and divided by its total, so every row becomes positive probabilities that sum to 1. The shape never changes; dim only picks which slices are normalised. CrossEntropyLoss expects raw logits, so don't apply softmax first.",
+    "tags": [
+      "torch.softmax",
+      "F.softmax",
+      "softmax",
+      "probabilities",
+      "logits",
+      "CrossEntropyLoss",
+      "dim",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "op": "ones",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what does printing num pie dot ones of three show?",
+      "caption": "Watch to find out",
+      "question": "What does `print(np.ones(3))` show?",
+      "choices": [
+        "`[1 1 1]`",
+        "`[1. 1. 1.]`",
+        "`[[1.] [1.] [1.]]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot ones, of the shape two comma three. There's no input array at all. Just a shape.",
+      "caption": "`np.ones((2, 3))`"
+    },
+    {
+      "id": "demo",
+      "text": "Num Pie builds a fresh grid of that shape, and puts a one in every cell. Two rows, three columns, six ones. Add them up and you get six. And the default dtype is float sixty four, so each one prints with a dot.",
+      "caption": "Every cell is one"
+    },
+    {
+      "id": "shape",
+      "text": "The output shape is exactly the tuple you pass. Two comma three gives two by three. Three alone gives a flat vector of three.",
+      "caption": "(2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Pass the shape as one tuple. Num pie dot ones of two comma three, without the inner brackets, is a type error. The second argument is the dtype.",
+      "caption": "One tuple, not two numbers",
+      "code": [
+        {
+          "code": "np.ones(2, 3)",
+          "note": "TypeError: 3 is read as dtype",
+          "ok": false
+        },
+        {
+          "code": "np.ones((2, 3))",
+          "note": "shape (2, 3)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: one dot, three times. The default dtype is float sixty four.",
+      "caption": "Answer: B",
+      "why": "float64 by default prints dots"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.ones in 60 seconds: shape in, ones out #Shorts",
+      "Why np.ones(2, 3) raises a TypeError #Shorts",
+      "What does print(np.ones(3)) show? NumPy quiz #Shorts"
+    ],
+    "summary": "How np.ones works: you pass a shape and get a new array of exactly that shape with every cell set to 1. The default dtype is float64, so values print as 1. — and the shape must be one tuple, because np.ones(2, 3) reads 3 as the dtype.",
+    "tags": [
+      "np.ones",
+      "numpy ones",
+      "numpy.ones",
+      "array creation",
+      "float64",
+      "dtype",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

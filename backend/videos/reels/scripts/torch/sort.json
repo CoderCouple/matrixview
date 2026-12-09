@@ -1,0 +1,79 @@
+{
+  "op": "sort",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: sort three, seven, two, five. Which index comes first?",
+      "caption": "Watch to find out",
+      "question": "With `t = [3., 7., 2., 5.]` what is `torch.sort(t).indices[0]`?",
+      "choices": [
+        "`0`",
+        "`2`",
+        "`3`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot sort, of x, dim equals one. x is two by four.",
+      "caption": "`torch.sort(x, dim=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Draw row zero as bars: three, seven, two, five. The grey number under each bar is its column. The bars glide into ascending order: two, three, five, seven. The values drop into values, and the column labels travel to indices: two, zero, three, one. Row one gives one, four, six, eight, from columns one, three, zero, two.",
+      "caption": "Values, plus where each came from"
+    },
+    {
+      "id": "shape",
+      "text": "Nothing is added or removed. Two by four goes in, and two outputs come out, both two by four. The indices are int sixty four.",
+      "caption": "(2, 4) → (2, 4) and (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Sort returns a pair, not a tensor. So adding one to it fails with a type error. Unpack values and indices first.",
+      "caption": "sort returns a pair",
+      "code": [
+        {
+          "code": "torch.sort(x) + 1",
+          "note": "TypeError: it's a pair",
+          "ok": false
+        },
+        {
+          "code": "v, i = torch.sort(x)",
+          "note": "values and indices",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two. The smallest value, two, sat at index two.",
+      "caption": "Answer: B",
+      "why": "The smallest value came from index 2"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.sort in 60 seconds: sorted values AND where they came from #Shorts",
+      "torch.sort visualized: bars glide into order #Shorts",
+      "torch.sort returns a pair! values and indices explained #Shorts"
+    ],
+    "summary": "How torch.sort works: each row along dim=1 is sorted ascending, and you get two tensors back, the sorted values and the original index of each one. Nothing is added or removed, so a (2, 4) input gives (2, 4) values and (2, 4) int64 indices.",
+    "tags": [
+      "torch.sort",
+      "sort",
+      "pytorch sort",
+      "sorting tensors",
+      "indices",
+      "argsort",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

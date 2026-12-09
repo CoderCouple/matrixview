@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.sum in 60 seconds: does dim=1 sum rows or columns? #Shorts",
+    "x.sum(dim=1) visualized: which dimension disappears? #Shorts",
+    "keepdim=True explained with torch.sum #Shorts"
+  ],
+  "description": "How torch.sum works along a dimension: with dim=1 each row of a (2, 3) tensor collapses into one number, so the result has shape (2,). The summed dimension disappears unless you pass keepdim=True, which keeps it as size 1: (2, 1).\n\nQuiz: x is (2, 3). What shape is x.sum(dim=1)?\nA) (3,)  B) (2,)  C) (2, 1)  D) ()\n(answer in the video)\n\nGotcha: Normalising rows? Use keepdim=True. x / x.sum(1) → (2, 3) / (2,): error; x / x.sum(1, keepdim=True) → (2, 3) / (2, 1): every row normalised.\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/sum?tab=animate\n\ntorch.sum(x, dim=1, keepdim=False)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "torch.sum, sum dim, keepdim, reduction, tensor shapes, normalize rows, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: x is (2, 3). What shape is x.sum(dim=1)? A) (3,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

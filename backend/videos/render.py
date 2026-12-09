@@ -1020,12 +1020,21 @@ class OpVideo(Scene):
 
     # ---- op bodies ----------------------------------------------------------------------
 
-    def construct(self):
+    def setup_fn(self):
+        """The op's function graph spec (elementwise functions), or None."""
         self.fn = function_spec(self.op, self.params(), self.lib)
         if self.fn is not None and self.np:
             self.fn = fit_window(self.fn, [float(v) for v in self.inputs[0]["data"]],
                                  [float(v) for v in self.out["data"] if isinstance(v, (int, float)) and not isinstance(v, bool)])
+
+    def construct(self):
+        self.setup_fn()
         self.intro()
+        self.body()
+        self.outro()
+
+    def body(self):
+        """The op's animation (everything between intro and outro)."""
         if self.fn is not None:
             self.body_function()
         elif self.op in BROADCAST_OPS:
@@ -1050,7 +1059,6 @@ class OpVideo(Scene):
             self.body_whole()
         else:
             getattr(self, f"body_{self.op}", self.body_generic)()
-        self.outro()
 
     def params(self) -> dict:
         """Op params parsed back from the code string (`name=value`); NumPy's come from its call arguments."""
@@ -4132,7 +4140,8 @@ def snap_tiny(result: dict) -> dict:
     return result
 
 
-def render(op: str, quality: str, lib: str = "torch") -> Path:
+def prepare(op: str, lib: str = "torch") -> tuple[dict, str, str, dict]:
+    """(result, note, summary, kw): the run a video is built from, set up exactly as the videos do."""
     backend = get_backends()[lib]
     if op not in backend.ops:
         raise SystemExit(f"unknown {lib} op '{op}'")
@@ -4153,6 +4162,11 @@ def render(op: str, quality: str, lib: str = "torch") -> Path:
     kw = {p.name: p.coerce(params.get(p.name, p.default)) for p in spec.params}  # exactly what the call received
     if lib == "numpy":
         result = snap_tiny(result)
+    return result, note, summary, kw
+
+
+def render(op: str, quality: str, lib: str = "torch") -> Path:
+    result, note, summary, kw = prepare(op, lib)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     dest = OUT_DIR / f"{op}.mp4"
     w, h, fps = (1280, 720, 30) if quality == "high" else (854, 480, 15)

@@ -1,0 +1,78 @@
+{
+  "op": "zeros",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what data type does num pie dot zeros give by default?",
+      "caption": "Watch to find out",
+      "question": "What dtype does `np.zeros((2, 3))` give?",
+      "choices": [
+        "`int64`",
+        "`float32`",
+        "`float64`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot zeros, of the shape two, three. There's no input array. Only a shape.",
+      "caption": "`np.zeros((2, 3))`"
+    },
+    {
+      "id": "demo",
+      "text": "Num Pie reads the shape, two by three, and sets out six empty cells. Then every cell gets the same value: zero. Nothing else is read. The shape alone decides everything. And these zeros are floats, float sixty four, so they print with a dot.",
+      "caption": "Every cell gets zero"
+    },
+    {
+      "id": "shape",
+      "text": "The output shape is exactly the tuple you pass. Two by three gives six zeros. A single five gives a flat vector of five, not a five by five grid.",
+      "caption": "(2, 3) → (2, 3), six zeros"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Pass the shape as one tuple. Num pie dot zeros, of two and three, treats the three as a data type, and raises a type error.",
+      "caption": "The shape is one tuple",
+      "code": [
+        {
+          "code": "np.zeros(2, 3)",
+          "note": "TypeError: 3 is not a dtype",
+          "ok": false
+        },
+        {
+          "code": "np.zeros((2, 3))",
+          "note": "shape (2, 3)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: float sixty four. Torch's zeros would give float thirty two instead.",
+      "caption": "Answer: C",
+      "why": "Num Pie's default float is float64"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.zeros in 60 seconds: shape in, zeros out #Shorts",
+      "Why np.zeros(2, 3) raises a TypeError #Shorts",
+      "np.zeros default dtype: float64, not float32 #Shorts"
+    ],
+    "summary": "How np.zeros works: you pass only a shape, and every cell of the new array is 0. The default dtype is float64 (torch.zeros gives float32). Pass the shape as one tuple: np.zeros(2, 3) treats 3 as a dtype and raises a TypeError.",
+    "tags": [
+      "np.zeros",
+      "numpy zeros",
+      "numpy.zeros",
+      "float64",
+      "dtype",
+      "array creation",
+      "array shapes"
+    ]
+  }
+}

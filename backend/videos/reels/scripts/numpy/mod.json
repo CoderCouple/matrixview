@@ -1,0 +1,81 @@
+{
+  "op": "mod",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot mod, of minus seven and three. What comes out?",
+      "caption": "Watch to find out",
+      "question": "What is `np.mod(-7, 3)`?",
+      "choices": [
+        "`-1`",
+        "`1`",
+        "`2`",
+        "`-2`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot mod, of x and y. x is three by four, holding zero to eleven. y is one row of divisors: two, three, four, five.",
+      "caption": "`np.mod(x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each cell is divided by its column's divisor, and we keep the remainder. Five mod three is two. Ten mod four is two. Eleven mod five is one. Column zero is divided by two, so it's all zeros.",
+      "caption": "What's left after dividing"
+    },
+    {
+      "id": "shape",
+      "text": "The shapes broadcast, lined up from the right. Three by four, and four. The divisor row stretches down every row, so the result is three by four.",
+      "caption": "(3, 4) % (4,) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Watch the signs. Num Pie's mod takes the sign of the divisor, like Python. For the C style remainder, use num pie dot f mod.",
+      "caption": "Sign follows the divisor",
+      "code": [
+        {
+          "code": "np.mod(-7, 3)",
+          "note": "2, sign of the divisor",
+          "ok": null
+        },
+        {
+          "code": "np.fmod(-7, 3)",
+          "note": "-1, sign of the dividend",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: two. Minus seven is three times minus three, plus two.",
+      "caption": "Answer: C",
+      "why": "-7 = 3 × (-3) + 2, sign of 3"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.mod in 60 seconds: why -7 % 3 is 2 #Shorts",
+      "numpy.mod visualized: remainders with broadcasting #Shorts",
+      "np.mod vs np.fmod: the sign trap #Shorts"
+    ],
+    "summary": "How np.mod works: every element of x is divided by y and the remainder is kept, with y broadcast from the right, so a (3, 4) array mod a (4,) row of divisors gives (3, 4). The result takes the sign of the divisor, so np.mod(-7, 3) is 2, while np.fmod(-7, 3) gives the C-style -1.",
+    "tags": [
+      "np.mod",
+      "numpy mod",
+      "numpy remainder",
+      "modulo",
+      "np.fmod",
+      "negative modulo",
+      "broadcasting",
+      "array shapes",
+      "python"
+    ]
+  }
+}

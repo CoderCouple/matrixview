@@ -1,0 +1,80 @@
+{
+  "op": "det",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: take the determinant of a two by two matrix. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 2)`. What is `np.linalg.det(x).shape`?",
+      "choices": [
+        "`(2, 2)`",
+        "`(2,)`",
+        "`()`",
+        "`(1, 1)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot lin alg dot det, of x. x is four, seven, two, six.",
+      "caption": "`np.linalg.det(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "There is no per entry formula. The whole matrix feeds one number. For two by two, it's a d minus b c. Four times six is twenty four. Seven times two is fourteen. Twenty four minus fourteen is ten. So the unit square's area grows ten times.",
+      "caption": "det = ad − bc"
+    },
+    {
+      "id": "shape",
+      "text": "One square matrix gives one scalar, with empty shape. A stack of matrices gives one determinant each. Non square input raises a lin alg error.",
+      "caption": "(2, 2) → ()"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Det runs in floating point. Here it prints ten point zero zero zero, zero zero two. Never test det equals zero exactly. Use is close, or matrix rank.",
+      "caption": "Float noise: not exactly 10",
+      "code": [
+        {
+          "code": "np.linalg.det(x)",
+          "note": "10.000000000000002",
+          "ok": null
+        },
+        {
+          "code": "np.linalg.det(x) == 0",
+          "note": "fragile singularity test",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: an empty shape. One matrix gives one scalar.",
+      "caption": "Answer: C",
+      "why": "One matrix in, one scalar out"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.linalg.det in 60 seconds: ad minus bc, visualized #Shorts",
+      "Why np.linalg.det prints 10.000000000000002 #Shorts",
+      "What shape does a determinant have? NumPy det explained #Shorts"
+    ],
+    "summary": "How np.linalg.det works: the whole square matrix feeds one number, and for a 2 x 2 it is ad - bc, so [[4, 7], [2, 6]] gives 10, the factor by which the unit square's area grows. One (2, 2) matrix gives a scalar of shape (), and because the result is computed in floating point you should compare it with np.isclose, not == 0.",
+    "tags": [
+      "np.linalg.det",
+      "numpy determinant",
+      "determinant",
+      "linear algebra",
+      "singular matrix",
+      "floating point",
+      "numpy",
+      "array shapes"
+    ]
+  }
+}

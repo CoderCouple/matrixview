@@ -1,0 +1,80 @@
+{
+  "op": "tril",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: tril of a four by four, k minus one. How many cells survive?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(4, 4)`. How many cells does `np.tril(x, k=-1)` keep?",
+      "choices": [
+        "4",
+        "6",
+        "10",
+        "16"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot tril, of x, k equals minus one. x is four by four, holding zero to fifteen.",
+      "caption": "`np.tril(x, k=-1)`"
+    },
+    {
+      "id": "demo",
+      "text": "The gold line is the diagonal, one below the main one. Keep a cell when its column minus its row is at most minus one. Row three, column zero: minus three. Keep twelve. Row one, column two: plus one. Too big, so it becomes zero.",
+      "caption": "Keep cells where j − i ≤ k"
+    },
+    {
+      "id": "shape",
+      "text": "Cells are only kept or zeroed, so the shape stays. Four by four in, four by four out. Only six cells survive.",
+      "caption": "(4, 4) → (4, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Pass a one D vector, and Num Pie doesn't complain. It copies the vector into every row first. So length four becomes four by four.",
+      "caption": "A 1-D input becomes a matrix",
+      "code": [
+        {
+          "code": "np.tril(np.arange(4.))",
+          "note": "shape (4, 4), not (4,)",
+          "ok": null
+        },
+        {
+          "code": "torch.tril(torch.arange(4.))",
+          "note": "an error in torch",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: six. Minus one cuts the main diagonal too.",
+      "caption": "Answer: B",
+      "why": "Rows keep 0, 1, 2, 3 cells: 6 in all"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.tril in 60 seconds: keep the lower triangle #Shorts",
+      "np.tril with k=-1 visualized: how many cells survive? #Shorts",
+      "np.tril on a 1-D array returns a matrix?! #Shorts"
+    ],
+    "summary": "How np.tril works: it keeps every cell whose column minus row is at most k and sets the rest to 0, so the shape never changes. With k=-1 on a (4, 4) matrix the main diagonal is cut too, leaving 6 cells. A 1-D input of length n is first copied into every row of an (n, n) matrix.",
+    "tags": [
+      "np.tril",
+      "numpy tril",
+      "lower triangular",
+      "causal mask",
+      "np.triu",
+      "numpy",
+      "array shapes",
+      "diagonal offset"
+    ]
+  }
+}

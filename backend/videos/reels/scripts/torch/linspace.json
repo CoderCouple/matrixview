@@ -1,0 +1,80 @@
+{
+  "op": "linspace",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: torch dot lin space, zero, one, five. What's the gap between points?",
+      "caption": "Watch to find out",
+      "question": "What is the gap between points in `torch.linspace(0, 1, 5)`?",
+      "choices": [
+        "`0.2`",
+        "`0.25`",
+        "`0.5`",
+        "`5`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot lin space, start zero, end two, steps five. No input tensor, just three numbers.",
+      "caption": "`torch.linspace(0, 2, 5)`"
+    },
+    {
+      "id": "demo",
+      "text": "Five points, spread evenly from zero to two. Five points leave four gaps, so each gap is two over four: zero point five. The values are zero, zero point five, one, one point five, and two. Both ends are included.",
+      "caption": "Both ends included"
+    },
+    {
+      "id": "shape",
+      "text": "The shape is always one dimensional, with exactly steps values: here, five. And the values are floats.",
+      "caption": "linspace(0, 2, 5) → (5,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Steps is the number of points, not the step size. And divide by steps minus one, not steps. Lin space zero, ten, ten does not give zero to nine.",
+      "caption": "steps counts points, not gaps",
+      "code": [
+        {
+          "code": "torch.linspace(0, 10, 10)",
+          "note": "0, 1.11, 2.22, ..., 10",
+          "ok": false
+        },
+        {
+          "code": "torch.linspace(0, 10, 11)",
+          "note": "0, 1, 2, ..., 10",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: zero point two five. Five points have four gaps, and one over four is a quarter.",
+      "caption": "Answer: B",
+      "why": "5 points have 4 gaps: 1 / 4"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.linspace in 60 seconds: steps counts points, not gaps #Shorts",
+      "torch.linspace(0, 1, 5): why the gap is 0.25, not 0.2 #Shorts",
+      "linspace vs arange: both ends included, visualized #Shorts"
+    ],
+    "summary": "How torch.linspace works: it returns exactly steps evenly spaced values from start to end, both ends included. With 5 points there are only 4 gaps, so torch.linspace(0, 2, 5) is [0, 0.5, 1, 1.5, 2] with shape (5,).",
+    "tags": [
+      "torch.linspace",
+      "linspace",
+      "pytorch",
+      "evenly spaced",
+      "arange vs linspace",
+      "tensor creation",
+      "tensor shapes",
+      "off by one"
+    ]
+  }
+}

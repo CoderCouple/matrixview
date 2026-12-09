@@ -1,0 +1,80 @@
+{
+  "op": "chunk",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: torch dot arange of five, chunk two. What sizes come out?",
+      "caption": "Watch to find out",
+      "question": "What does `torch.arange(5).chunk(2)` return?",
+      "choices": [
+        "two pieces of 2.5",
+        "sizes 3 and 2",
+        "sizes 2 and 3",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot chunk, of x, two, dim one. x is two by four, zero to seven.",
+      "caption": "`torch.chunk(x, 2, dim=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Chunk cuts x into a number of pieces, along one dimension. Dim one means we cut across the columns. The left two columns become the first piece: zero, one, four, five. The right two columns become the second piece: two, three, six, seven. Each piece is a view of x.",
+      "caption": "Cut into a number of pieces"
+    },
+    {
+      "id": "shape",
+      "text": "Only dim one changes. Four columns into two pieces gives two each. The two rows stay. So you get two pieces, each two by two.",
+      "caption": "(2, 4) → 2 × (2, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Chunk rounds the piece size up. Five into two gives three, then two. And six into four gives only three pieces.",
+      "caption": "The piece size rounds up",
+      "code": [
+        {
+          "code": "torch.arange(5).chunk(2)",
+          "note": "sizes 3 and 2",
+          "ok": null
+        },
+        {
+          "code": "torch.arange(6).chunk(4)",
+          "note": "only 3 pieces: 2, 2, 2",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: three and two. The piece size rounds up, so the last piece is smaller.",
+      "caption": "Answer: B",
+      "why": "Piece size rounds up: 5 / 2 → 3"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.chunk in 60 seconds: why 5 into 2 gives sizes 3 and 2 #Shorts",
+      "torch.chunk visualized: cut a tensor into pieces #Shorts",
+      "torch.chunk(4) on 6 elements gives only 3 pieces! #Shorts"
+    ],
+    "summary": "How torch.chunk works: it cuts a tensor into a number of pieces along one dimension, and each piece is a view, not a copy. chunk(x, 2, dim=1) turns a (2, 4) tensor into two (2, 2) pieces. The piece size rounds up, so 5 elements give sizes 3 and 2, and 6 elements into 4 give only 3 pieces.",
+    "tags": [
+      "torch.chunk",
+      "chunk",
+      "pytorch",
+      "split tensor",
+      "tensor shapes",
+      "views",
+      "torch.split",
+      "deep learning"
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "op": "flip",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: flip a matrix along both axes. What do you get?",
+      "caption": "Watch to find out",
+      "question": "What does `torch.flip(x, dims=[0, 1])` give for a matrix?",
+      "choices": [
+        "Its transpose",
+        "A 180° rotation",
+        "The original matrix",
+        "A 90° rotation"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot flip, of x, dims equals a list holding one. x is two by four, holding zero to seven.",
+      "caption": "`torch.flip(x, dims=[1])`"
+    },
+    {
+      "id": "demo",
+      "text": "Dim one runs along each row, so every row is read right to left. Row zero, zero one two three, becomes three two one zero. Row one becomes seven six five four. Each value moves to its mirror position. The values themselves never change.",
+      "caption": "Each row read right to left"
+    },
+    {
+      "id": "shape",
+      "text": "Flipping changes the order, never the shape. Two by four in, two by four out. And unlike Num Pie, torch makes a copy, not a view.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Coming from Num Pie? Slicing with a step of minus one fails in torch. It raises a value error. Use x dot flip instead.",
+      "caption": "No negative steps in torch",
+      "code": [
+        {
+          "code": "x[::-1]",
+          "note": "ValueError: step must be > 0",
+          "ok": false
+        },
+        {
+          "code": "x.flip(0)",
+          "note": "reverses dim 0",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: a one eighty degree rotation. Rows and columns both reverse.",
+      "caption": "Answer: B",
+      "why": "Rows and columns both reverse"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.flip in 60 seconds: mirror a tensor along any dim #Shorts",
+      "torch.flip visualized: dims=[1] reverses every row #Shorts",
+      "Why x[::-1] fails in PyTorch (use torch.flip) #Shorts"
+    ],
+    "summary": "How torch.flip works: it reverses the order of elements along each dim you list, so dims=[1] reads every row of a (2, 4) tensor right to left. The shape never changes, and unlike NumPy, PyTorch returns a copy. Flipping both axes is a 180 degree rotation, and negative-step slicing like x[::-1] raises a ValueError.",
+    "tags": [
+      "torch.flip",
+      "pytorch flip",
+      "reverse tensor",
+      "flip tensor",
+      "dims",
+      "negative stride",
+      "tensor shapes",
+      "pytorch",
+      "deep learning"
+    ]
+  }
+}

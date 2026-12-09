@@ -1,0 +1,82 @@
+{
+  "op": "mean",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quiz: num pie dot mean of a two by three array, axis one. What shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 3)`. Shape of `np.mean(x, axis=1)`?",
+      "choices": [
+        "`(3,)`",
+        "`(2,)`",
+        "`(2, 3)`",
+        "`()`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot mean, of x, axis equals one. x is two by three, holding zero to five.",
+      "caption": "`np.mean(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Axis one runs across each row. Add the row, then divide by three, the size of axis one. Row zero: zero plus one plus two is three, over three is one. Row one: three plus four plus five is twelve, over three is four.",
+      "caption": "Add each row, divide by 3"
+    },
+    {
+      "id": "shape",
+      "text": "The averaged axis disappears. Two by three, averaged over axis one, becomes just two. With keep dims equals true, it stays as two by one.",
+      "caption": "(2, 3) → (2,), keepdims: (2, 1)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. To center each row, subtract the mean with keep dims. Without it, a three by four minus a three fails to broadcast.",
+      "caption": "Centering rows? Use keepdims",
+      "code": [
+        {
+          "code": "x - x.mean(axis=1)",
+          "note": "(3, 4) - (3,): broadcast error",
+          "ok": false
+        },
+        {
+          "code": "x - x.mean(axis=1, keepdims=True)",
+          "note": "(3, 4) - (3, 1): works",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: just two. Axis one is averaged away, one per row.",
+      "caption": "Answer: B",
+      "why": "Axis 1 is averaged away: one mean per row"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.mean in 60 seconds: what does axis=1 average? #Shorts",
+      "numpy.mean visualized: add each row, divide by n #Shorts",
+      "Why x - x.mean(axis=1) fails: use keepdims=True #Shorts"
+    ],
+    "summary": "How np.mean works along an axis: with axis=1 each row of a (2, 3) array is added up and divided by 3, so [[0, 1, 2], [3, 4, 5]] gives [1., 4.]. The averaged axis disappears unless you pass keepdims=True, which you need to center rows with x - x.mean(axis=1, keepdims=True).",
+    "tags": [
+      "np.mean",
+      "numpy mean",
+      "numpy.mean",
+      "average",
+      "axis",
+      "keepdims",
+      "reduction",
+      "broadcasting",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "op": "exp",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what is num pie dot exp, of minus one?",
+      "caption": "Watch to find out",
+      "question": "What is `np.exp(-1)`?",
+      "choices": [
+        "`-2.718`",
+        "`0.368`",
+        "`-0.368`",
+        "`0.0`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot exp, of x. x is a two by three array.",
+      "caption": "`np.exp(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value goes through the same curve: e to the x. Zero becomes exactly one. One becomes two point seven one eight. Two becomes seven point three nine. Minus one becomes zero point three six eight. Negatives land between zero and one.",
+      "caption": "Each value becomes e to the x"
+    },
+    {
+      "id": "shape",
+      "text": "Exp works element by element, so the shape never changes. Two by three in, two by three out. Integer inputs come back as float sixty four.",
+      "caption": "(2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Exp overflows. In float sixty four, e to the seven oh nine is fine, but e to the seven ten is infinity. Subtract the max first.",
+      "caption": "Big inputs overflow to inf",
+      "code": [
+        {
+          "code": "np.exp(709.)",
+          "note": "8.218e+307",
+          "ok": true
+        },
+        {
+          "code": "np.exp(710.)",
+          "note": "inf, RuntimeWarning",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: zero point three six eight. Negative inputs land between zero and one.",
+      "caption": "Answer: B",
+      "why": "Negatives land between 0 and 1"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.exp in 60 seconds: what is e to the minus one? #Shorts",
+      "numpy.exp visualized: negatives in, small positives out #Shorts",
+      "Why np.exp(710.) is inf: the softmax overflow trap #Shorts"
+    ],
+    "summary": "How np.exp works: every element goes through the curve e^x on its own, so a (2, 3) array stays (2, 3). Zero becomes exactly 1, negative inputs land between 0 and 1, and in float64 the output overflows to inf just past 709.",
+    "tags": [
+      "np.exp",
+      "numpy exp",
+      "numpy.exp",
+      "exponential",
+      "elementwise",
+      "softmax",
+      "overflow",
+      "float64",
+      "array shapes"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.transpose in 60 seconds: rows become columns #Shorts",
+    "numpy.transpose visualized: what the axes list really means #Shorts",
+    "Why .T does nothing on a 1-D NumPy array #Shorts"
+  ],
+  "description": "How np.transpose works: the axes list says which input axis each output axis comes from, so axes=(1, 0) turns a (2, 3) matrix into (3, 2) and x[i, j] moves to out[j, i]. With no axes, NumPy reverses every axis, so (2, 3, 4) becomes (4, 3, 2); on a 1-D array .T changes nothing.\n\nQuiz: x has shape (2, 3, 4). What is the shape of x.T?\nA) (3, 2, 4)  B) (2, 4, 3)  C) (4, 3, 2)  D) (4, 2, 3)\n(answer in the video)\n\nGotcha: .T on 1-D does nothing. v.T → still shape (3,); v[:, np.newaxis] → a column, shape (3, 1).\n\nTry it yourself: https://matrixview-puce.vercel.app/numpy/shape/transpose?tab=animate\n\nnp.transpose(x, (1, 0))\n\n#Shorts #NumPy #Python #DataScience #MachineLearning",
+  "tags": "np.transpose, numpy transpose, .T, axes, permute, newaxis, array shapes, numpy, NumPy, Python, machine learning, MatrixView, visualization, NumPy tutorial",
+  "pinned": "Quiz time: x has shape (2, 3, 4). What is the shape of x.T? A) (3, 2, 4)  B) (2, 4, 3)  C) (4, 3, 2)  D) (4, 2, 3) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

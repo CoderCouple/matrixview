@@ -1,0 +1,80 @@
+{
+  "op": "greater",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is zero to eleven. How many values are greater than five?",
+      "caption": "Watch to find out",
+      "question": "`x = np.arange(12).reshape(3, 4)`. What is `np.sum(x > 5)`?",
+      "choices": [
+        "`5`",
+        "`6`",
+        "`7`",
+        "`51`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot greater, of x and five. x is three by four, zero to eleven.",
+      "caption": "`np.greater(x, 5)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each value answers one question: is it strictly greater than five? Zero to four, no. Five itself, also no. Equal is not greater. Six and up, yes. The answers form a step: false up to five, and true right after it.",
+      "caption": "Strictly greater? True or False"
+    },
+    {
+      "id": "shape",
+      "text": "The shape stays the same: three by four in, three by four out. But the dtype changes to bool. Six cells are true, and each true counts as one.",
+      "caption": "(3, 4) float → (3, 4) bool"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Two less than x less than eight raises a value error on arrays. Wrap each comparison in brackets, and join them with an ampersand.",
+      "caption": "No chained comparisons on arrays",
+      "code": [
+        {
+          "code": "2 < x < 8",
+          "note": "ValueError: ambiguous",
+          "ok": false
+        },
+        {
+          "code": "(x > 2) & (x < 8)",
+          "note": "a mask with 5 Trues",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: six. Six through eleven are true, and each true counts as one.",
+      "caption": "Answer: B",
+      "why": "6 to 11 are True; each True counts as 1"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.greater in 60 seconds: how many values are > 5? #Shorts",
+      "NumPy boolean masks visualized: x > 5 #Shorts",
+      "Why 2 < x < 8 fails on NumPy arrays #Shorts"
+    ],
+    "summary": "How np.greater works: every element is compared with the threshold and the result is a boolean mask of the same shape. The comparison is strict, so 5 > 5 is False, and np.sum of the mask counts the Trues. Chained comparisons like 2 < x < 8 raise a ValueError; write (x > 2) & (x < 8).",
+    "tags": [
+      "np.greater",
+      "numpy greater",
+      "boolean mask",
+      "comparison",
+      "numpy",
+      "bool dtype",
+      "array shapes",
+      "ValueError"
+    ]
+  }
+}

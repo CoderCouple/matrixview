@@ -1,0 +1,80 @@
+{
+  "op": "index_select",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is ten by six. Select rows four, four, and one. What shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(10, 6)`, `idx = [4, 4, 1]`. Shape of `torch.index_select(x, 0, idx)`?",
+      "choices": [
+        "`(3,)`",
+        "`(3, 6)`",
+        "`(10, 3)`",
+        "`(2, 6)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot index select, of x, dim zero, and an index. x is three by four, holding zero to eleven. The index is two, zero, two.",
+      "caption": "`torch.index_select(x, 0, index)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each index entry picks one whole row, and copies it. Index two copies row two: eight, nine, ten, eleven. Index zero copies row zero: zero, one, two, three. Then two again, so row two is copied a second time.",
+      "caption": "Each index copies a whole row"
+    },
+    {
+      "id": "shape",
+      "text": "Only dim zero changes. It becomes the length of the index: three. The four columns stay. So the result is three by four.",
+      "caption": "(3, 4), 3 indices → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The index must be one dimensional. Pass a two D index, and torch raises an error.",
+      "caption": "The index must be 1-D",
+      "code": [
+        {
+          "code": "idx = torch.tensor([[2, 0]])",
+          "note": "2-D: index_select raises an error",
+          "ok": false
+        },
+        {
+          "code": "idx = torch.tensor([2, 0])",
+          "note": "1-D: rows 2 and 0, shape (2, 4)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: three by six. Dim zero becomes three, and repeats count.",
+      "caption": "Answer: B",
+      "why": "Dim 0 becomes len(index) = 3; repeats count"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.index_select in 60 seconds: pick whole rows by index #Shorts",
+      "index_select visualized: why repeated indices copy rows twice #Shorts",
+      "What shape does index_select give? (10, 6) to (3, 6) #Shorts"
+    ],
+    "summary": "How torch.index_select works: each entry of a 1-D index copies one whole slice along dim, in the order listed, and repeats are allowed. Only the selected dimension changes, to len(index), so selecting rows [2, 0, 2] of a (3, 4) tensor gives (3, 4).",
+    "tags": [
+      "torch.index_select",
+      "index_select",
+      "pytorch indexing",
+      "select rows",
+      "tensor shapes",
+      "dim",
+      "gather vs index_select",
+      "pytorch"
+    ]
+  }
+}

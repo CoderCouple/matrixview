@@ -1,0 +1,78 @@
+{
+  "op": "expand_dims",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x has shape four. What shape does expand dims with axis one give?",
+      "caption": "Watch to find out",
+      "question": "`x` has shape `(4,)`. What is `np.expand_dims(x, 1).shape`?",
+      "choices": [
+        "`(1, 4)`",
+        "`(4, 1)`",
+        "`(4,)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot expand dims, of x, axis zero. x is a vector of four numbers: zero, one, two, three.",
+      "caption": "`np.expand_dims(x, 0)`"
+    },
+    {
+      "id": "demo",
+      "text": "No value changes. Expand dims just wraps the data in one more pair of brackets. Zero, one, two, three now sit in a single row. Same four values. One more axis.",
+      "caption": "Same values, one more axis"
+    },
+    {
+      "id": "shape",
+      "text": "A one is inserted at position axis. With axis zero, four becomes one by four: a row. With axis one, you get four by one: a column. And the result is a view, so nothing is copied.",
+      "caption": "(4,) → (1, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Indexing works too. Num pie dot new axis in front gives a row. New axis after the colon gives a column. And new axis is just None.",
+      "caption": "np.newaxis does the same",
+      "code": [
+        {
+          "code": "x[np.newaxis, :]",
+          "note": "shape (1, 4), like axis 0",
+          "ok": null
+        },
+        {
+          "code": "x[:, np.newaxis]",
+          "note": "shape (4, 1), like axis 1",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four by one. Axis one puts the new one after the four.",
+      "caption": "Answer: B",
+      "why": "axis 1 makes a column"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.expand_dims in 60 seconds: (4,) to (1, 4) #Shorts",
+      "expand_dims axis 0 vs axis 1: row or column? #Shorts",
+      "np.newaxis vs np.expand_dims explained #Shorts"
+    ],
+    "summary": "How np.expand_dims works: it inserts a new axis of size one at position axis without changing any values. A (4,) vector becomes a (1, 4) row with axis=0 or a (4, 1) column with axis=1, the same as x[np.newaxis, :] and x[:, np.newaxis], and the result is a view.",
+    "tags": [
+      "np.expand_dims",
+      "expand_dims",
+      "np.newaxis",
+      "numpy",
+      "add dimension",
+      "broadcasting",
+      "array shapes"
+    ]
+  }
+}

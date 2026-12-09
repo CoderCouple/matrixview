@@ -1,0 +1,81 @@
+{
+  "op": "min",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is three by four. What shape is num pie dot min of x?",
+      "caption": "Watch to find out",
+      "question": "`x` has shape `(3, 4)`. What is `np.min(x).shape`?",
+      "choices": [
+        "`(3,)`",
+        "`(4,)`",
+        "`()`",
+        "`(1, 1)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot min, of x, axis one. x is two by four: five, two, nine, four, and seven, three, six, one.",
+      "caption": "`np.min(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Axis one runs across each row, so every row shrinks to its smallest value. It's a knock out: compare in pairs, and the smaller goes through. Row zero's winner is two. Row one's winner is one. Values only, not positions.",
+      "caption": "Each row keeps its smallest value"
+    },
+    {
+      "id": "shape",
+      "text": "The reduced axis disappears. Two by four, over axis one, becomes just two. With keep dims equals true, it stays as size one: two by one.",
+      "caption": "(2, 4) → (2,), keepdims: (2, 1)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Num pie dot min does not compare two arrays. Its second argument is the axis. For the elementwise smaller, use num pie dot minimum.",
+      "caption": "np.min(x, y) is not minimum",
+      "code": [
+        {
+          "code": "np.min(x, y)",
+          "note": "y is taken as the axis",
+          "ok": false
+        },
+        {
+          "code": "np.minimum(x, y)",
+          "note": "elementwise smaller",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: an empty shape. With no axis, the whole array becomes one scalar.",
+      "caption": "Answer: C",
+      "why": "No axis: the whole array becomes one scalar"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.min in 60 seconds: values only, and which axis disappears #Shorts",
+      "numpy min visualized: a knock-out for the smallest value #Shorts",
+      "np.min vs np.minimum: don't mix them up #Shorts"
+    ],
+    "summary": "How np.min works: along axis=1 each row of a (2, 4) array shrinks to its smallest value, so [[5, 2, 9, 4], [7, 3, 6, 1]] gives [2, 1] with shape (2,). It returns values only (np.argmin gives positions), with no axis it returns a single scalar of shape (), and np.minimum is the elementwise comparison of two arrays.",
+    "tags": [
+      "np.min",
+      "numpy min",
+      "numpy.min",
+      "np.minimum",
+      "np.argmin",
+      "axis",
+      "keepdims",
+      "reduction",
+      "array shapes"
+    ]
+  }
+}

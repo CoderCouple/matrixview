@@ -1,0 +1,80 @@
+{
+  "op": "sum",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is zero to five, two by three. Summing axis one gives what?",
+      "caption": "Watch to find out",
+      "question": "`x = np.arange(6.).reshape(2, 3)`. What is `np.sum(x, axis=1)`?",
+      "choices": [
+        "`[3, 5, 7]`",
+        "`[3, 12]`",
+        "`15`",
+        "`[[3], [12]]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot sum, of x, axis one. x is a two by three array, zero to five.",
+      "caption": "`np.sum(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Axis one runs across the columns. So each row collapses into a single number. Row zero: zero plus one plus two is three. Row one: three plus four plus five is twelve. One total for each row.",
+      "caption": "Each row collapses to one number"
+    },
+    {
+      "id": "shape",
+      "text": "The axis you sum over disappears. Two by three, summed over axis one, becomes just two. Pass keep dims equals true, and it stays as size one, giving two by one.",
+      "caption": "(2, 3) → (2,), keepdims: (2, 1)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Python's built in sum, on a two D array, adds the rows together. You get three, five, seven, not fifteen. Use num pie dot sum.",
+      "caption": "Built-in sum adds rows",
+      "code": [
+        {
+          "code": "sum(x)",
+          "note": "[3. 5. 7.]: rows added",
+          "ok": false
+        },
+        {
+          "code": "np.sum(x)",
+          "note": "np.float64(15.0): everything",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: three and twelve. Axis one collapses each row into its total.",
+      "caption": "Answer: B",
+      "why": "axis=1 gives one total per row"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.sum in 60 seconds: does axis=1 sum rows or columns? #Shorts",
+      "numpy sum visualized: which axis disappears? #Shorts",
+      "Python sum() vs np.sum() on a 2-D array #Shorts"
+    ],
+    "summary": "How np.sum works along an axis: with axis=1 each row of a (2, 3) array collapses into one total, so the result is [3, 12] with shape (2,). The summed axis disappears unless you pass keepdims=True, and Python's built-in sum only adds the rows together.",
+    "tags": [
+      "np.sum",
+      "numpy sum",
+      "numpy.sum",
+      "axis",
+      "keepdims",
+      "reduction",
+      "array shapes",
+      "python sum"
+    ]
+  }
+}

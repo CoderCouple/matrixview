@@ -1,0 +1,80 @@
+{
+  "op": "full",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot full, two by two, of seven. What's the d type?",
+      "caption": "Watch to find out",
+      "question": "What is the dtype of `np.full((2, 2), 7)`?",
+      "choices": [
+        "`float64`",
+        "`int64`",
+        "`float32`",
+        "`object`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot full, of a shape, and a fill value. Here the shape is two by three, and the value is seven point oh.",
+      "caption": "`np.full((2, 3), 7.0)`"
+    },
+    {
+      "id": "demo",
+      "text": "There are no inputs to read. Num Pie builds a fresh grid of two rows and three columns, and drops seven into every cell. Six cells, all holding the same seven.",
+      "caption": "Every cell holds the fill value"
+    },
+    {
+      "id": "shape",
+      "text": "The output shape is exactly the shape you pass. Two by three in, two by three out. The fill value never changes it.",
+      "caption": "shape (2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Order matters. Shape comes first, then the value. Swap them, and num pie dot full raises a type error.",
+      "caption": "Shape first, value second",
+      "code": [
+        {
+          "code": "np.full(-np.inf, (2, 2))",
+          "note": "TypeError",
+          "ok": false
+        },
+        {
+          "code": "np.full((2, 2), -np.inf)",
+          "note": "a (2, 2) mask of -inf",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: int sixty four. The d type follows the fill value, and seven is an integer.",
+      "caption": "Answer: B",
+      "why": "The dtype follows the fill value"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.full in 60 seconds: fill any shape with one value #Shorts",
+      "np.full((2, 2), 7) is int64, not float! #Shorts",
+      "numpy.full visualized: shape first, value second #Shorts"
+    ],
+    "summary": "How np.full works: it builds a new array of exactly the shape you pass, with every cell set to the fill value, so np.full((2, 3), 7.0) is six sevens. The dtype follows the fill value, so an integer 7 gives int64, and the shape must come before the value.",
+    "tags": [
+      "np.full",
+      "numpy full",
+      "numpy.full",
+      "array creation",
+      "fill value",
+      "dtype",
+      "int64",
+      "array shapes"
+    ]
+  }
+}

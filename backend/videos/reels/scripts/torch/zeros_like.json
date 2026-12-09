@@ -1,0 +1,79 @@
+{
+  "op": "zeros_like",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x holds integers. What dtype does torch dot zeros like, of x, give?",
+      "caption": "Watch to find out",
+      "question": "`x = torch.arange(6)` (int64). What is the dtype of `torch.zeros_like(x)`?",
+      "choices": [
+        "`torch.float32`",
+        "`torch.int64`",
+        "`torch.float64`",
+        "`torch.bool`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot zeros like, of x. Here x is two by three, holding zero to five, as int sixty four.",
+      "caption": "`torch.zeros_like(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Zeros like only reads x's shape and dtype. The values are ignored. The shape label is copied straight across. Then every cell is filled with zero. Even where x holds five, the output holds zero. It also lands on the same device as x.",
+      "caption": "Only the shape and dtype are read"
+    },
+    {
+      "id": "shape",
+      "text": "The shape rule is simple: the output always matches x. Two by three gives two by three. A four long vector gives four.",
+      "caption": "(2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The trap: zeros like an integer tensor are integers. Write zero point seven into one, and it stores zero. Need floats? Call dot float, or pass a float dtype.",
+      "caption": "Integer in, integer zeros out",
+      "code": [
+        {
+          "code": "z[0, 0] = 0.7",
+          "note": "z is int64: stores 0",
+          "ok": false
+        },
+        {
+          "code": "z = z.float()",
+          "note": "float32 zeros: 0.7 sticks",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: int sixty four. Zeros like copies the dtype, not just the shape.",
+      "caption": "Answer: B",
+      "why": "zeros_like copies x's dtype"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.zeros_like in 60 seconds: it copies more than the shape #Shorts",
+      "zeros_like vs zeros: why your zeros are int64 #Shorts",
+      "What dtype does torch.zeros_like give? #Shorts"
+    ],
+    "summary": "How torch.zeros_like works: it reads only x's shape, dtype and device and ignores its values, so a (2, 3) int64 tensor gives (2, 3) int64 zeros. Writing 0.7 into those zeros stores 0; pass dtype=torch.float32 when you need floats.",
+    "tags": [
+      "torch.zeros_like",
+      "zeros_like",
+      "torch.zeros",
+      "dtype",
+      "tensor creation",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

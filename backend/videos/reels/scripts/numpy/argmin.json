@@ -1,0 +1,80 @@
+{
+  "op": "argmin",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: arg min of four, one, seven, one. What comes out?",
+      "caption": "Watch to find out",
+      "question": "What does `np.argmin([4., 1., 7., 1.])` return?",
+      "choices": [
+        "`1.0`",
+        "`1`",
+        "`3`",
+        "`[1, 3]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot arg min, of x, axis one. x is two by four: five, two, nine, four, and seven, three, six, one.",
+      "caption": "`np.argmin(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Axis one runs across each row. Compare in pairs, and the smaller goes through. In row zero, two wins, and it sits at column one. In row one, one wins, at column three. So the output is one and three. Positions, not values.",
+      "caption": "Keep the column of the smallest"
+    },
+    {
+      "id": "shape",
+      "text": "The reduced axis disappears. Two by four, over axis one, becomes just two. And the positions are integers, int sixty four.",
+      "caption": "(2, 4) → (2,), int64"
+    },
+    {
+      "id": "gotcha",
+      "text": "Without an axis, Num Pie flattens the array first. You get one flat index, here seven. Num pie dot unravel index turns it into row one, column three.",
+      "caption": "No axis? One flat index",
+      "code": [
+        {
+          "code": "np.argmin(x)",
+          "note": "7: an index into the flat array",
+          "ok": false
+        },
+        {
+          "code": "np.argmin(x, axis=1)",
+          "note": "[1, 3]: one per row",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: one. On a tie, the first position wins.",
+      "caption": "Answer: B",
+      "why": "Ties go to the first index"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.argmin in 60 seconds: the position of the smallest value #Shorts",
+      "numpy.argmin visualized: positions, not values #Shorts",
+      "np.argmin with no axis returns a flat index! #Shorts"
+    ],
+    "summary": "How np.argmin works: along axis=1 each row gives the column of its smallest value, so a (2, 4) array becomes (2,) int64 positions. Without an axis it returns one index into the flattened array, which np.unravel_index turns back into (row, col); ties go to the first occurrence.",
+    "tags": [
+      "np.argmin",
+      "numpy argmin",
+      "numpy.argmin",
+      "argmin vs min",
+      "unravel_index",
+      "reduction",
+      "indices",
+      "array shapes"
+    ]
+  }
+}

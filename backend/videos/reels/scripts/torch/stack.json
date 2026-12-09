@@ -1,0 +1,80 @@
+{
+  "op": "stack",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: stack two tensors of two by three, with dim equals two. What shape?",
+      "caption": "Watch to find out",
+      "question": "`a` and `b` are `(2, 3)`. Shape of `torch.stack([a, b], dim=2)`?",
+      "choices": [
+        "`(4, 3)`",
+        "`(2, 2, 3)`",
+        "`(2, 3, 2)`",
+        "`(2, 6)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot stack, of A and B, with dim equals zero. A holds zero to five, and B is all ones.",
+      "caption": "`torch.stack([a, b], dim=0)`"
+    },
+    {
+      "id": "demo",
+      "text": "Stack lays the tensors on top of each other, like sheets of paper. The pile becomes a brand new dimension. Out zero is A: zero through five. Out one is B: six ones. Nothing is added or mixed.",
+      "caption": "Sheets piled on a new axis"
+    },
+    {
+      "id": "shape",
+      "text": "A new axis of size two, one per tensor, is inserted at position dim. Dim zero gives two by two by three. Dim two puts it last: two by three by two.",
+      "caption": "2 × (2, 3) → (2, 2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Every tensor must have exactly the same shape. Two by three and three by three can't be stacked. Torch raises a runtime error.",
+      "caption": "Shapes must match exactly",
+      "code": [
+        {
+          "code": "torch.stack([a, b])",
+          "note": "(2, 3) and (2, 3): fine",
+          "ok": true
+        },
+        {
+          "code": "torch.stack([a, torch.ones(3, 3)])",
+          "note": "RuntimeError: sizes differ",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: two by three by two. Dim two puts the new axis last.",
+      "caption": "Answer: C",
+      "why": "The new axis of size 2 goes last"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.stack in 60 seconds: where does the new axis go? #Shorts",
+      "torch.stack vs torch.cat: a new dim, not a longer one #Shorts",
+      "Why torch.stack(dim=2) gives (2, 3, 2) #Shorts"
+    ],
+    "summary": "How torch.stack works: it piles same-shaped tensors along a brand new dimension, so out[0] is a and out[1] is b. The new axis has one slot per tensor and sits at position dim: two (2, 3) tensors give (2, 2, 3) with dim=0 and (2, 3, 2) with dim=2.",
+    "tags": [
+      "torch.stack",
+      "pytorch stack",
+      "torch.cat",
+      "new dimension",
+      "tensor shapes",
+      "batching",
+      "pytorch",
+      "dim argument"
+    ]
+  }
+}

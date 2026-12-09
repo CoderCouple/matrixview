@@ -1,0 +1,79 @@
+{
+  "op": "expand",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: which of these expand calls raises an error?",
+      "caption": "Watch to find out",
+      "question": "Which call fails?",
+      "choices": [
+        "`zeros(3, 1).expand(3, 5)`",
+        "`zeros(1, 5).expand(4, 5)`",
+        "`zeros(3, 2).expand(3, 4)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: x dot expand, of three, four. x is a three by one column: zero, one, two.",
+      "caption": "`x.expand(3, 4)`"
+    },
+    {
+      "id": "demo",
+      "text": "The size one axis stretches to four. Every cell in a row points at the same stored value. So row zero is all zeros, row one is all ones, row two is all twos. Twelve entries, read from just three numbers. Nothing is copied.",
+      "caption": "Size-1 axis stretches, no copy"
+    },
+    {
+      "id": "shape",
+      "text": "Three by one becomes three by four. Each target size must match, or the original must be one. The stretched axis gets stride zero.",
+      "caption": "(3, 1) → (3, 4), stride (1, 0)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Only size one axes can grow. Three by two can't expand to three by four. For real copies, use repeat.",
+      "caption": "Only size-1 axes can expand",
+      "code": [
+        {
+          "code": "zeros(3, 2).expand(3, 4)",
+          "note": "RuntimeError: size 2 can't grow",
+          "ok": false
+        },
+        {
+          "code": "zeros(3, 2).repeat(1, 2)",
+          "note": "a real (3, 4) copy",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C. Its last axis has size two, not one, so it can't stretch.",
+      "caption": "Answer: C",
+      "why": "Size 2 is not 1, so it can't stretch"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch expand in 60 seconds: (3, 1) to (3, 4) with zero copies #Shorts",
+      "PyTorch expand vs repeat: view or copy? #Shorts",
+      "Why does expand(3, 4) fail on a (3, 2) tensor? #Shorts"
+    ],
+    "summary": "How Tensor.expand works: every size-1 axis stretches to the target size by reusing the same memory with stride 0, so a (3, 1) column becomes a (3, 4) view with nothing copied. Only size-1 axes can grow; use repeat when you need real copies.",
+    "tags": [
+      "torch.expand",
+      "pytorch expand",
+      "expand vs repeat",
+      "broadcasting",
+      "stride",
+      "tensor view",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "op": "arange",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what does torch dot a range, of zero, ten, two, give?",
+      "caption": "Watch to find out",
+      "question": "What does `torch.arange(0, 10, 2)` return?",
+      "choices": [
+        "`[0, 2, 4, 6, 8, 10]`",
+        "`[0, 2, 4, 6, 8]`",
+        "`[2, 4, 6, 8, 10]`",
+        "`[0, 1, 2, 3, 4]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot a range, with start zero, end ten, and step two.",
+      "caption": "`torch.arange(0, 10, 2)`"
+    },
+    {
+      "id": "demo",
+      "text": "Start at zero, and keep adding two. Zero, two, four, six, eight. The next value would be ten. But ten is the end, and the end is never included. So the counting stops at eight. Every value is start, plus its index times the step.",
+      "caption": "Keep adding step, stop before end"
+    },
+    {
+      "id": "shape",
+      "text": "The result is always one dimensional. The count is end minus start, divided by step, rounded up. Ten over two is five, so the shape is five.",
+      "caption": "(10 - 0) / 2 → shape (5,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap: a fractional step. A range from one to one point three, stepping by point one, gives four values. Rounding sneaks the end back in. For an exact count, use lin space.",
+      "caption": "Fractional step? Use linspace",
+      "code": [
+        {
+          "code": "torch.arange(1, 1.3, 0.1)",
+          "note": "4 values: 1.3 sneaks in",
+          "ok": false
+        },
+        {
+          "code": "torch.linspace(1, 1.3, 4)",
+          "note": "exactly 4 values, by design",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: zero to eight. The end, ten, is never included.",
+      "caption": "Answer: B",
+      "why": "The end is excluded"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.arange in 60 seconds: why 10 is NOT included #Shorts",
+      "torch.arange(0, 10, 2) visualized: counting up, end excluded #Shorts",
+      "torch.arange vs linspace: the fractional step trap #Shorts"
+    ],
+    "summary": "How torch.arange works: start at start, keep adding step, and stop before end. torch.arange(0, 10, 2) gives [0, 2, 4, 6, 8], always 1-D, with ceil((end - start) / step) values. With a fractional step, rounding can sneak the end back in, so use torch.linspace when you need an exact count.",
+    "tags": [
+      "torch.arange",
+      "arange",
+      "pytorch",
+      "torch.linspace",
+      "range",
+      "tensor shapes",
+      "floating point",
+      "deep learning"
+    ]
+  }
+}

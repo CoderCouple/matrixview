@@ -1,0 +1,322 @@
+"""Upload the voiced reels to YouTube, scheduled two a day.
+
+Each reel is uploaded as *private* with a `publishAt` time, so YouTube itself
+publishes it at the slot — nothing needs to keep running. Slots are 09:00 and
+18:00 local time by default, popular ops first, alternating PyTorch / NumPy.
+
+A ledger (videos/reels/youtube/schedule.json) remembers every reel's slot and
+video id, so re-running never uploads twice and slots never shift. YouTube's
+default API quota allows about 6 uploads a day (1,600 units each of 10,000), so
+run this every few days: each run uploads the next `--max` reels ahead of time.
+
+One-time setup (you, in a browser):
+  1. console.cloud.google.com → new project → enable "YouTube Data API v3".
+  2. OAuth consent screen: External, add yourself as a test user.
+  3. Credentials → OAuth client ID → Desktop app → download JSON to
+     backend/videos/reels/youtube/client_secret.json (gitignored).
+  4. First run opens a browser to sign in to the YouTube channel; the token is
+     kept in backend/videos/reels/youtube/youtube_token.json (gitignored).
+
+Usage (from backend/):
+  uv run --group video python videos/youtube_upload.py --dry-run     # show the plan, no sign-in
+  uv run --group video python videos/youtube_upload.py --max 6       # upload the next 6
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from datetime import date, datetime, time, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+HERE = Path(__file__).resolve().parent
+YT_DIR = HERE / "reels" / "youtube"
+LEDGER = YT_DIR / "schedule.json"
+CLIENT_SECRET = YT_DIR / "client_secret.json"
+TOKEN = YT_DIR / "youtube_token.json"
+REELS = HERE.parent.parent / "frontend" / "public" / "reels"
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.readonly",  # to confirm which channel we signed in to
+]
+EDUCATION = "27"  # YouTube category id
+
+# Most-searched ops go out first; after these, the rest alternate PyTorch / NumPy in catalog order.
+PRIORITY = [
+    "torch/matmul", "numpy/where", "torch/reshape", "numpy/sum", "torch/softmax", "numpy/reshape",
+    "torch/sum", "numpy/matmul", "torch/transpose", "numpy/arange", "torch/cat", "numpy/concatenate",
+    "torch/argmax", "numpy/argmax", "torch/unsqueeze", "numpy/mean", "torch/add", "numpy/repeat",
+    "numpy/transpose", "torch/permute", "numpy/stack", "torch/stack", "numpy/linspace",
+    "torch/einsum", "numpy/einsum", "torch/gather", "numpy/unique", "torch/relu", "numpy/clip",
+    "torch/mean", "numpy/dot", "torch/squeeze", "numpy/squeeze", "torch/max", "numpy/sort",
+]
+
+
+def local_zone() -> ZoneInfo:
+    real = os.path.realpath("/etc/localtime")
+    if "zoneinfo/" in real:
+        try:
+            return ZoneInfo(real.split("zoneinfo/", 1)[1])
+        except Exception:  # noqa: BLE001
+            pass
+    return ZoneInfo("America/Los_Angeles")
+
+
+def is_final(mp4: Path) -> bool:
+    """Only voiced, full-resolution reels go to YouTube (not the silent previews)."""
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height", "-of", "json", str(mp4)],
+        capture_output=True, text=True, check=False,
+    )
+    try:
+        streams = json.loads(out.stdout)["streams"]
+    except (json.JSONDecodeError, KeyError):
+        return False
+    video = [s for s in streams if s.get("codec_type") == "video"]
+    return any(s.get("codec_type") == "audio" for s in streams) and bool(video) and video[0].get("height") == 1920
+
+
+def all_ops() -> set[str]:
+    sys.path.insert(0, str(HERE.parent))
+    from flowviz.backends import get_backends
+
+    b = get_backends()
+    return {f"{n}/{o}" for n in ("torch", "numpy") for o in b[n].ops}
+
+
+def ready_reels(everything: bool = False) -> list[str]:
+    found = all_ops() if everything else {
+        f"{p.parent.name}/{p.stem}" for p in REELS.glob("*/*.mp4")
+        if (p.with_suffix("").with_name(p.stem + ".youtube.json")).exists() and is_final(p)}
+    ordered = [k for k in PRIORITY if k in found]
+    rest = sorted(found - set(ordered))
+    torch_rest = [k for k in rest if k.startswith("torch/")]
+    numpy_rest = [k for k in rest if k.startswith("numpy/")]
+    while torch_rest or numpy_rest:  # alternate tracks
+        for pool in (torch_rest, numpy_rest):
+            if pool:
+                ordered.append(pool.pop(0))
+    return ordered
+
+
+def _nth_weekday(year: int, month: int, weekday: int, n: int) -> date:
+    """n-th (1-based; -1 = last) given weekday of a month."""
+    if n > 0:
+        d = date(year, month, 1)
+        d += timedelta(days=(weekday - d.weekday()) % 7 + 7 * (n - 1))
+        return d
+    d = date(year + month // 12, month % 12 + 1, 1) - timedelta(days=1)
+    return d - timedelta(days=(d.weekday() - weekday) % 7)
+
+
+def us_holidays(year: int) -> set[date]:
+    """US federal holidays plus Christmas Eve and New Year's Eve (no publishing on these)."""
+    return {
+        date(year, 1, 1), _nth_weekday(year, 1, 0, 3), _nth_weekday(year, 2, 0, 3), _nth_weekday(year, 5, 0, -1),
+        date(year, 6, 19), date(year, 7, 4), _nth_weekday(year, 9, 0, 1), _nth_weekday(year, 10, 0, 2),
+        date(year, 11, 11), _nth_weekday(year, 11, 3, 4), date(year, 12, 24), date(year, 12, 25), date(year, 12, 31),
+    }
+
+
+def is_holiday(d: date) -> bool:
+    return d in us_holidays(d.year)
+
+
+def slots(start: date, times: list[time], tz: ZoneInfo, weekends: bool = False):
+    d = start
+    while True:
+        if (weekends or d.weekday() < 5) and not is_holiday(d):  # Mon-Fri, no holidays
+            for t in times:
+                yield datetime.combine(d, t, tz)
+        d += timedelta(days=1)
+
+
+def load_ledger() -> dict:
+    return json.loads(LEDGER.read_text()) if LEDGER.exists() else {}
+
+
+def save_ledger(ledger: dict) -> None:
+    LEDGER.parent.mkdir(parents=True, exist_ok=True)
+    LEDGER.write_text(json.dumps(ledger, indent=2) + "\n")
+
+
+def plan(ledger: dict, start: date, times: list[time], tz: ZoneInfo, now: datetime,
+         weekends: bool = False, everything: bool = False) -> list[tuple[str, datetime]]:
+    """Give every ready reel without a slot the next free future slot (existing slots never move)."""
+    taken = {datetime.fromisoformat(v["publish_at"]) for v in ledger.values()}
+    gen = slots(start, times, tz, weekends)
+    out = []
+    for key in ready_reels(everything):
+        if key in ledger:
+            continue
+        slot = next(gen)
+        while slot in taken or slot <= now + timedelta(hours=1):
+            slot = next(gen)
+        taken.add(slot)
+        out.append((key, slot))
+    return out
+
+
+def youtube_client(interactive: bool = True):
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+    from google_auth_oauthlib.flow import InstalledAppFlow
+    from googleapiclient.discovery import build
+
+    creds = Credentials.from_authorized_user_file(str(TOKEN), SCOPES) if TOKEN.exists() else None
+    if creds and creds.expired and creds.refresh_token:
+        try:
+            creds.refresh(Request())
+        except Exception:  # noqa: BLE001 — refresh token expired or revoked: sign in again
+            creds = None
+    if not creds or not creds.valid:
+        if not interactive:
+            sys.exit("Sign-in expired or missing — run `uv run --group video python videos/youtube_upload.py --whoami` "
+                     "once to sign in again (unattended runs never open a browser).")
+        if not CLIENT_SECRET.exists():
+            sys.exit(f"Missing {CLIENT_SECRET} — see the setup steps at the top of this file.")
+        creds = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET), SCOPES).run_local_server(port=0)
+        TOKEN.write_text(creds.to_json())
+    return build("youtube", "v3", credentials=creds)
+
+
+def channel_title(yt) -> str:
+    items = yt.channels().list(part="snippet", mine=True).execute().get("items", [])
+    return items[0]["snippet"]["title"] if items else ""
+
+
+def yt_safe(text: str) -> str:
+    """YouTube rejects '<' and '>' in titles and descriptions."""
+    return text.replace("->", "→").replace("<-", "←").replace("<", "‹").replace(">", "›")
+
+
+def upload(yt, key: str, publish_at: datetime) -> str:
+    from googleapiclient.http import MediaFileUpload
+
+    backend, op = key.split("/")
+    meta = json.loads((REELS / backend / f"{op}.youtube.json").read_text())
+    tags, total = [], 0
+    for t in [yt_safe(t.strip()) for t in meta["tags"].split(",") if t.strip()]:
+        if total + len(t) + 2 > 480:
+            break
+        tags.append(t)
+        total += len(t) + 2
+    body = {
+        "snippet": {
+            "title": yt_safe(meta["titles"][0])[:100],
+            "description": yt_safe(meta["description"])[:4900],
+            "tags": tags,
+            "categoryId": EDUCATION,
+            "defaultLanguage": "en",
+            "defaultAudioLanguage": "en",
+        },
+        "status": {
+            "privacyStatus": "private",  # YouTube flips it to public at publishAt
+            "publishAt": publish_at.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+            "selfDeclaredMadeForKids": False,
+            "containsSyntheticMedia": True,  # AI voiceover (ElevenLabs)
+        },
+    }
+    media = MediaFileUpload(str(REELS / backend / f"{op}.mp4"), mimetype="video/mp4", chunksize=-1, resumable=True)
+    request = yt.videos().insert(part="snippet,status", body=body, media_body=media)
+    response = None
+    while response is None:
+        _, response = request.next_chunk()
+    return response["id"]
+
+
+def write_plan_md(path: Path, todo: list[tuple[str, datetime]], tz: ZoneInfo, ledger: dict | None = None) -> None:
+    ledger = ledger or {}
+    rows, week = [], None
+    for i, (key, slot) in enumerate(todo, 1):
+        backend, op = key.split("/")
+        meta = REELS / backend / f"{op}.youtube.json"
+        title = json.loads(meta.read_text())["titles"][0] if meta.exists() else "(title written when the reel is generated)"
+        wk = slot.isocalendar()[1]
+        if wk != week:
+            rows.append(f"| | **Week of {slot - timedelta(days=slot.weekday()):%d %b %Y}** | | | |")
+            week = wk
+        lib = "PyTorch" if backend == "torch" else "NumPy"
+        call = f"torch.{op}" if backend == "torch" else f"np.{op}"
+        vid = ledger.get(key, {}).get("video_id")
+        status = f"[uploaded](https://youtu.be/{vid})" if vid else "—"
+        rows.append(f"| {i} | {slot:%a %d %b, %H:%M} | {lib} · `{call}` | {title} | {status} |")
+    last = todo[-1][1] if todo else None
+    head = [f"# Reel upload schedule ({tz.key})", "",
+            f"{len(todo)} reels · 2 per weekday (Mon–Fri) · weekends and US holidays skipped"
+            + (f" · last one {last:%a %d %b %Y}" if last else ""), "",
+            "Channel: **ContextZeroAI** · started " + (f"{todo[0][1]:%a %d %b %Y}" if todo else "—")
+            + ". Reels not yet uploaded keep their planned slot.", "",
+            "| # | Publishes | Reel | Title | YouTube |", "|---|---|---|---|---|"]
+    path.write_text("\n".join(head + rows) + "\n")
+    print(f"Plan written to {path}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--max", type=int, default=6, help="uploads this run (default quota allows ~6/day)")
+    ap.add_argument("--times", default="09:00,18:00", help="daily publish times, local, comma-separated")
+    ap.add_argument("--start", help="first publish date YYYY-MM-DD (default: tomorrow)")
+    ap.add_argument("--dry-run", action="store_true", help="print the plan; no sign-in, no uploads")
+    ap.add_argument("--unattended", action="store_true", help="never open a browser (for the daily background job)")
+    ap.add_argument("--whoami", action="store_true", help="sign in and print the channel name; upload nothing")
+    ap.add_argument("--weekends", action="store_true", help="also publish on Saturday/Sunday (default: weekdays only)")
+    ap.add_argument("--all-ops", action="store_true", help="with --dry-run: plan every op, voiced or not")
+    ap.add_argument("--plan-md", help="with --dry-run: also write the plan as a markdown table to this path")
+    ap.add_argument("--min-ready", type=int, default=30,
+                    help="don't start the schedule until this many voiced reels exist (first run only)")
+    ap.add_argument("--channel", default="ContextZeroAI",
+                    help="exact channel name to upload to; refuse if the signed-in channel differs (default: ContextZeroAI)")
+    args = ap.parse_args()
+
+    if args.whoami:
+        print(f"Signed in to channel: {channel_title(youtube_client())!r}")
+        return
+
+    tz = local_zone()
+    now = datetime.now(tz)
+    start = date.fromisoformat(args.start) if args.start else now.date() + timedelta(days=1)
+    times = [time.fromisoformat(t.strip()) for t in args.times.split(",")]
+    ledger = load_ledger()
+
+    todo = plan(ledger, start, times, tz, now, args.weekends, args.all_ops and args.dry_run)
+    print(f"Time zone {tz.key}; {len(ledger)} already scheduled; {len(todo)} ready reels without a slot.")
+    for key, slot in todo[: args.max] if not args.dry_run else todo:
+        print(f"  {slot:%a %d %b %H:%M}  {key}")
+    if args.dry_run and args.plan_md:
+        done = [(k, datetime.fromisoformat(v["publish_at"]).astimezone(tz)) for k, v in ledger.items()]
+        write_plan_md(Path(args.plan_md), sorted(done + todo, key=lambda kv: kv[1]), tz, ledger)
+    if args.dry_run or not todo:
+        return
+    if not ledger and len(todo) < args.min_ready:
+        sys.exit(f"Only {len(todo)} voiced reels are ready; the schedule starts once {args.min_ready} are (--min-ready).")
+    if not args.channel:
+        sys.exit("Pass --channel \"<your channel name>\" so uploads can't go to the wrong account.")
+
+    yt = youtube_client(interactive=not args.unattended)
+    signed_in = channel_title(yt)
+    if signed_in != args.channel:
+        sys.exit(f"Signed in to channel {signed_in!r}, not {args.channel!r}. Delete {TOKEN.name} and sign in again.")
+    print(f"Uploading to channel {signed_in!r}.")
+    for key, slot in todo[: args.max]:
+        try:
+            vid = upload(yt, key, slot)
+        except Exception as e:  # noqa: BLE001 — stop on the first failure (often quota); the ledger keeps what worked
+            if "RefreshError" in type(e).__name__:
+                sys.exit(f"Sign-in expired: {e}")
+            print(f"Stopped at {key}: {e}")
+            break
+        ledger[key] = {"video_id": vid, "publish_at": slot.isoformat(), "uploaded_at": datetime.now(tz).isoformat()}
+        save_ledger(ledger)
+        print(f"  uploaded {key} → https://youtu.be/{vid}  (publishes {slot:%a %d %b %H:%M})")
+    left = len(todo) - min(len(todo), args.max)
+    if left:
+        print(f"{left} more ready — run again tomorrow (API quota) to schedule them.")
+
+
+if __name__ == "__main__":
+    main()

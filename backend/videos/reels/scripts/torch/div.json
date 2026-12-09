@@ -1,0 +1,80 @@
+{
+  "op": "div",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a tensor holding seven, divided by a tensor holding two. What comes out?",
+      "caption": "Watch to find out",
+      "question": "What is `torch.tensor([7]) / torch.tensor([2])`?",
+      "choices": [
+        "`tensor([3])`",
+        "`tensor([3.5000])`",
+        "`tensor([4])`",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot div, of x and y. x is two by three. y holds three numbers: two, three and four.",
+      "caption": "`torch.div(x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "y is broadcast down, so every row meets the same three divisors. Each column is divided by its own number. Two over two is one. Six over three is two. Twelve over four is three. The result is always a float.",
+      "caption": "Each column ÷ its own number"
+    },
+    {
+      "id": "shape",
+      "text": "Shapes line up from the right. Three matches three, and the missing dimension stretches to two. So the result is two by three.",
+      "caption": "(2, 3) / (3,) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Careful. Dividing by zero never raises an error. One over zero is infinity, and zero over zero is not a number. Add a small epsilon.",
+      "caption": "Divide by zero? No error",
+      "code": [
+        {
+          "code": "x / 0",
+          "note": "inf, or nan for 0 / 0",
+          "ok": false
+        },
+        {
+          "code": "x / (y + 1e-8)",
+          "note": "safe with an epsilon",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: three point five. Slash is true division. For floor division, use double slash.",
+      "caption": "Answer: B",
+      "why": "/ is true division; // floors"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.div in 60 seconds: why 7 / 2 is 3.5, not 3 #Shorts",
+      "Tensor division with broadcasting, visualized #Shorts",
+      "Divide by zero in PyTorch? No error, just inf and nan #Shorts"
+    ],
+    "summary": "How torch.div works: matching cells are divided element by element, with broadcasting, so a (2, 3) matrix divided by a (3,) vector divides each column by its own number. Slash is true division and always returns floats, and dividing by zero silently gives inf or nan.",
+    "tags": [
+      "torch.div",
+      "division",
+      "true division",
+      "floor division",
+      "broadcasting",
+      "divide by zero",
+      "inf nan",
+      "tensor shapes"
+    ]
+  }
+}

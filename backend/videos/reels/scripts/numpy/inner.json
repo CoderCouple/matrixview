@@ -1,0 +1,79 @@
+{
+  "op": "inner",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: two by three, inner four by three. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "`a` is `(2, 3)`, `b` is `(4, 3)`. What shape is `np.inner(a, b)`?",
+      "choices": [
+        "`(3, 3)`",
+        "`(2, 4)`",
+        "a `ValueError`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot inner, of a and b. a is two by three, and b is four by three.",
+      "caption": "`np.inner(a, b)`"
+    },
+    {
+      "id": "demo",
+      "text": "Inner pairs the last axis of a with the last axis of b. So it's rows with rows. Row zero of a, dotted with row one of b: zero times three, one times four, two times five. That's fourteen. Every cell is a row of a, meeting a row of b.",
+      "caption": "Row of a times row of b"
+    },
+    {
+      "id": "shape",
+      "text": "The last axes, three and three, must match, and they're summed away. The other axes remain. So the result is two by four.",
+      "caption": "(2, 3), (4, 3) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. For matrices, inner is a at b transpose, not a at b. Pass b transposed, and the last axes, three and four, clash. Value error.",
+      "caption": "Not a @ b: it's a @ b.T",
+      "code": [
+        {
+          "code": "np.inner(a, b.T)",
+          "note": "ValueError: 3 vs 4",
+          "ok": false
+        },
+        {
+          "code": "np.inner(a, b)",
+          "note": "same as a @ b.T",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two by four. The shared threes are summed away.",
+      "caption": "Answer: B",
+      "why": "The last axes meet and vanish"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.inner in 60 seconds: rows dotted with rows #Shorts",
+      "np.inner vs @: why inner is a @ b.T #Shorts",
+      "What shape is np.inner of (2, 3) and (4, 3)? #Shorts"
+    ],
+    "summary": "How np.inner works: it sums products over the last axis of both arrays, so for matrices every row of a is dotted with every row of b. The last axes must match and are summed away, so (2, 3) inner (4, 3) gives (2, 4), the same as a @ b.T.",
+    "tags": [
+      "np.inner",
+      "numpy inner",
+      "inner product",
+      "dot product",
+      "gram matrix",
+      "matrix multiplication",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

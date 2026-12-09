@@ -1,0 +1,17 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.argmax in 60 seconds: the position, not the value #Shorts",
+    "numpy argmax visualized: what shape does axis=1 give? #Shorts",
+    "np.argmax ties: the first one wins #Shorts"
+  ],
+  "description": "How np.argmax works: along axis=1 each row keeps the index of its largest value, so a (2, 4) array gives (2,) integer positions. With no axis you get one flat index, and on a tie the first occurrence wins.\n\nQuiz: For a (2, 4) x, what shape is np.argmax(x, axis=1)?\nA) (2,)  B) (4,)  C) (2, 1)  D) ()\n(answer in the video)\n\nGotcha: Ties: the first one wins. np.argmax([4, 9, 9, 1]) → 1: the first 9 wins.\n\nTry it yourself: https://matrixview-puce.vercel.app/numpy/reduction/argmax?tab=animate\n\nnp.argmax(x, axis=1)\n\n#Shorts #NumPy #Python #DataScience #MachineLearning",
+  "tags": "np.argmax, numpy argmax, numpy.argmax, argmax, max vs argmax, reduction, array shapes, numpy, NumPy, Python, machine learning, MatrixView, visualization, NumPy tutorial",
+  "pinned": "Quiz time: For a (2, 4) x, what shape is np.argmax(x, axis=1)? A) (2,)  B) (4,)  C) (2, 1)  D) () Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

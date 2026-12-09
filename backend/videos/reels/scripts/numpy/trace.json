@@ -1,0 +1,80 @@
+{
+  "op": "trace",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot trace of a three by three matrix. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "What is the shape of `np.trace(x)` for a `(3, 3)` array?",
+      "choices": [
+        "`(3,)`",
+        "`(3, 3)`",
+        "`()`",
+        "`(1,)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot trace, of x. x is three by three, holding zero to eight.",
+      "caption": "`np.trace(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Start at the top left corner, and walk down the diagonal, one row and one column at a time. You land on zero, four, and eight. Add them up: zero plus four plus eight is twelve. Everything off the diagonal is ignored.",
+      "caption": "Add up the main diagonal"
+    },
+    {
+      "id": "shape",
+      "text": "Both axes walk together, and both are summed away. Three by three in, a single number out. Its shape is empty: a scalar.",
+      "caption": "(3, 3) → ()"
+    },
+    {
+      "id": "gotcha",
+      "text": "For a batch of matrices, the default traces axes zero and one, the batch and the rows. Point it at axes one and two instead.",
+      "caption": "Batches need axis1 and axis2",
+      "code": [
+        {
+          "code": "np.trace(X)",
+          "note": "X is (10, 4, 4): gives (4,)",
+          "ok": false
+        },
+        {
+          "code": "np.trace(X, axis1=1, axis2=2)",
+          "note": "one trace per matrix, (10,)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: an empty shape. The diagonal adds up to one scalar.",
+      "caption": "Answer: C",
+      "why": "The diagonal sums to one scalar"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.trace in 60 seconds: sum the diagonal #Shorts",
+      "numpy.trace visualized: 0 + 4 + 8 = 12 #Shorts",
+      "np.trace on a batch of matrices: the axis trap #Shorts"
+    ],
+    "summary": "How np.trace works: it walks the main diagonal from the top-left corner and adds up what it lands on, so a 3 by 3 arange gives 0 + 4 + 8 = 12. Both axes are summed away and the result is a scalar of shape (). For a batch of matrices, pass axis1=1, axis2=2, since the default traces axes 0 and 1.",
+    "tags": [
+      "np.trace",
+      "numpy trace",
+      "matrix trace",
+      "diagonal sum",
+      "linear algebra",
+      "numpy",
+      "array shapes",
+      "scalar"
+    ]
+  }
+}

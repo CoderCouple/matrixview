@@ -1,0 +1,80 @@
+{
+  "op": "clamp",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: clamp with min minus one, and max two. What does five become?",
+      "caption": "Watch to find out",
+      "question": "`torch.clamp(x, min=-1, max=2)`. What does `5` become?",
+      "choices": [
+        "`-1`",
+        "`2`",
+        "`5`",
+        "`0`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot clamp, of x, min minus one, max two. x is two by four.",
+      "caption": "`torch.clamp(x, min=-1, max=2)`"
+    },
+    {
+      "id": "demo",
+      "text": "Clamp puts a floor and a ceiling on every value. Minus three is below the floor, so it's raised to minus one. Zero and one sit inside the range, so they pass through. Three, four and five are above the ceiling, so they all drop to two. On the graph, both ends go flat.",
+      "caption": "Floor at -1, ceiling at 2"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. Two by four in, two by four out. Only the values move.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The gotcha: clipped values get zero gradient, so they stop learning. And clamp with only min zero is exactly relu.",
+      "caption": "Clipped values get zero gradient",
+      "code": [
+        {
+          "code": "x.clamp(-1, 2)",
+          "note": "grad of clipped values: 0",
+          "ok": false
+        },
+        {
+          "code": "x.clamp(min=0)",
+          "note": "same as torch.relu(x)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two. Five is above the ceiling, so it's lowered to two.",
+      "caption": "Answer: B",
+      "why": "5 is above the ceiling, so it becomes 2"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.clamp in 60 seconds: a floor and a ceiling for every value #Shorts",
+      "torch.clamp visualized: why clamp(x, min=0) is relu #Shorts",
+      "What does 5 become in clamp(x, -1, 2)? #Shorts"
+    ],
+    "summary": "How torch.clamp works: values below min are raised to min, values above max are lowered to max, and everything in between passes through. The shape never changes, (2, 4) stays (2, 4), but clipped values get zero gradient.",
+    "tags": [
+      "torch.clamp",
+      "clamp",
+      "clip",
+      "relu",
+      "gradient",
+      "pytorch",
+      "tensor shapes",
+      "deep learning"
+    ]
+  }
+}

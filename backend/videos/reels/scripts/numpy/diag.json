@@ -1,0 +1,78 @@
+{
+  "op": "diag",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot diag of one, two, three. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "What is the shape of `np.diag([1, 2, 3])`?",
+      "choices": [
+        "`(3,)`",
+        "`(1, 3)`",
+        "`(3, 3)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot diag, of x. x is a one D array of length three: one, two, three.",
+      "caption": "`np.diag(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "A one D input builds a matrix. Each value goes on the main diagonal. One lands at row zero, column zero. Two at row one, column one. Three at row two, column two. Every other cell is zero. The values only move.",
+      "caption": "x lands on the diagonal"
+    },
+    {
+      "id": "shape",
+      "text": "Length three in, so the matrix is three by three. Shift the diagonal with k equals one, and it grows to four by four, to fit.",
+      "caption": "(3,) → (3, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The same name works in reverse. Give it a two D matrix, and it reads the diagonal out, as a one D array. So diag of diag won't give back your matrix.",
+      "caption": "2-D in? It reads the diagonal",
+      "code": [
+        {
+          "code": "np.diag([1, 2, 3])",
+          "note": "builds a (3, 3) matrix",
+          "ok": null
+        },
+        {
+          "code": "np.diag(A)",
+          "note": "reads A's diagonal, (3,)",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: three by three. A one D input builds a square matrix.",
+      "caption": "Answer: C",
+      "why": "1-D in builds a square matrix"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.diag in 60 seconds: build or read a diagonal #Shorts",
+      "np.diag visualized: (3,) in, (3, 3) out #Shorts",
+      "np.diag does two opposite things! #Shorts"
+    ],
+    "summary": "How np.diag works: a 1-D input of length n is laid down the diagonal of an n by n zero matrix, so [1, 2, 3] gives a (3, 3) matrix. A 2-D input goes the other way and reads its diagonal out as a 1-D array, so np.diag(np.diag(A)) does not give back A.",
+    "tags": [
+      "np.diag",
+      "numpy diag",
+      "diagonal matrix",
+      "matrix diagonal",
+      "numpy",
+      "array shapes",
+      "linear algebra"
+    ]
+  }
+}

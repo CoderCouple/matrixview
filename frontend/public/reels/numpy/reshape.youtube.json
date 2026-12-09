@@ -1,0 +1,17 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.reshape in 60 seconds: which reshape fails? #Shorts",
+    "numpy reshape visualized: read in order, cut into new rows #Shorts",
+    "np.reshape returns a view! Writes reach the original #Shorts"
+  ],
+  "description": "How np.reshape works: it reads the array in row-major order and cuts that strip into the new shape, so a (3, 4) array of 0..11 becomes (2, 6) with rows 0-5 and 6-11. The element count must match, so (5, 2) raises a ValueError, and the result is usually a view that shares memory with the original.\n\nQuiz: x is (3, 4). Which np.reshape(x, shape) fails?\nA) (2, 6)  B) (4, -1)  C) (5, 2)  D) (2, 2, 3)\n(answer in the video)\n\nGotcha: It's a view: writes reach x. y = x.reshape(2, 6) → a view: shares x's memory; y[0, 0] = 99 → x[0, 0] is now 99 too; y = x.reshape(2, 6).copy() → independent data.\n\nTry it yourself: https://matrixview-puce.vercel.app/numpy/shape/reshape?tab=animate\n\nnp.reshape(x, (2, 6))\n\n#Shorts #NumPy #Python #DataScience #MachineLearning",
+  "tags": "np.reshape, numpy reshape, numpy, row-major order, view vs copy, array shapes, -1 in reshape, ValueError, NumPy, Python, machine learning, MatrixView, visualization, NumPy tutorial",
+  "pinned": "Quiz time: x is (3, 4). Which np.reshape(x, shape) fails? A) (2, 6)  B) (4, -1)  C) (5, 2)  D) (2, 2, 3) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

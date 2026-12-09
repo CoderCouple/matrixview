@@ -1,0 +1,81 @@
+{
+  "op": "linear",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: n n dot linear, three in, four out. What shape is its weight?",
+      "caption": "Watch to find out",
+      "question": "`nn.Linear(3, 4)` stores a weight of which shape?",
+      "choices": [
+        "`(3, 4)`",
+        "`(4, 3)`",
+        "`(4,)`",
+        "`(3,)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: F dot linear, of x, weight, and bias. x and weight are both two by three.",
+      "caption": "`F.linear(x, weight, bias)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each row of weight is one output feature. Row zero of x meets weight row zero: zero plus one plus two is three. Add bias ten: thirteen. With weight row one, plus twenty, it's twenty three.",
+      "caption": "Row of x times row of weight"
+    },
+    {
+      "id": "shape",
+      "text": "The weight is transposed, so the threes meet, and are summed away. The batch of two survives, and weight's first size sets the width. Two by two.",
+      "caption": "(2, 3), (2, 3), (2,) → (2, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The weight is stored as out by in. So x at weight fails here. Linear really computes x at weight transposed, plus bias.",
+      "caption": "weight is (out, in)",
+      "code": [
+        {
+          "code": "x @ weight + bias",
+          "note": "(2, 3) @ (2, 3): error",
+          "ok": false
+        },
+        {
+          "code": "x @ weight.T + bias",
+          "note": "same as F.linear: (2, 2)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four by three. Weights are stored as out by in.",
+      "caption": "Answer: B",
+      "why": "weight is stored (out, in)"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "nn.Linear in 60 seconds: why the weight is (out, in) #Shorts",
+      "F.linear visualized: x @ weight.T + bias #Shorts",
+      "nn.Linear(3, 4) weight shape? It's (4, 3) #Shorts"
+    ],
+    "summary": "How a linear layer works: each output feature is a row of the weight dotted with a row of x, plus that feature's bias. The weight is stored as (out, in), so F.linear computes x @ weight.T + bias, and (2, 3) with a (2, 3) weight gives (2, 2).",
+    "tags": [
+      "F.linear",
+      "nn.Linear",
+      "linear layer",
+      "fully connected",
+      "weight transpose",
+      "bias",
+      "pytorch",
+      "tensor shapes",
+      "neural networks"
+    ]
+  }
+}

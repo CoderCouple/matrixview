@@ -1,0 +1,82 @@
+{
+  "op": "dropout",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: dropout with p one half. What happens to an element that survives?",
+      "caption": "Watch to find out",
+      "question": "With `p = 0.5`, what happens to an element that is **not** dropped?",
+      "choices": [
+        "It stays the same",
+        "It is doubled",
+        "It is halved",
+        "It becomes 1"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: F dot dropout, of x, with p one half. x is a three by four tensor of ones.",
+      "caption": "`F.dropout(x, p=0.5)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each element flips a coin, and survives half the time. Dropped entries become zero. Row zero keeps just one cell. Every survivor is scaled by one over one minus p. That's two. So the output holds only zeros and twos, and its average is still one.",
+      "caption": "Drop to zero, scale survivors by 2"
+    },
+    {
+      "id": "shape",
+      "text": "Dropout is element wise, so the shape never changes. Three by four in, three by four out. Dropped cells are set to zero, not removed.",
+      "caption": "(3, 4) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. F dot dropout defaults to training true, so it keeps dropping at test time. Pass self dot training.",
+      "caption": "F.dropout defaults to training=True",
+      "code": [
+        {
+          "code": "F.dropout(h, 0.5)",
+          "note": "still drops in eval mode",
+          "ok": false
+        },
+        {
+          "code": "F.dropout(h, 0.5, training=self.training)",
+          "note": "off after model.eval()",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: doubled. Survivors are scaled by one over one minus p, which is two.",
+      "caption": "Answer: B",
+      "why": "Survivors are scaled by 1/(1−p) = 2"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "Dropout in 60 seconds: why survivors get doubled #Shorts",
+      "torch dropout visualized: zeros, twos and the same average #Shorts",
+      "F.dropout keeps dropping at test time?! The training=True trap #Shorts"
+    ],
+    "summary": "How dropout works: each element is zeroed with probability p, and every survivor is scaled by 1/(1−p), so with p = 0.5 a tensor of ones becomes zeros and twos with the same average. The shape never changes, and F.dropout defaults to training=True, so pass training=self.training.",
+    "tags": [
+      "torch dropout",
+      "F.dropout",
+      "nn.Dropout",
+      "dropout",
+      "regularization",
+      "inverted dropout",
+      "model.eval",
+      "pytorch",
+      "deep learning",
+      "tensor shapes"
+    ]
+  }
+}

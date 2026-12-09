@@ -1,0 +1,79 @@
+{
+  "op": "sqrt",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what is torch dot sqrt, of minus nine?",
+      "caption": "Watch to find out",
+      "question": "What is `torch.sqrt(torch.tensor([-9.]))`?",
+      "choices": [
+        "`-3`",
+        "`3`",
+        "`nan`",
+        "an error"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot sqrt, of x. x is two by three: zero, one, four, then nine, sixteen, twenty five.",
+      "caption": "`torch.sqrt(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value goes through the same curve: the square root. Zero stays zero. One stays one. Four becomes two. The second row gives three, four, five. The curve climbs fast near zero, then flattens out as x grows.",
+      "caption": "Each value, rooted on its own"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. Square root works element by element, so two by three in gives two by three out.",
+      "caption": "(2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A negative number has no real square root. Torch doesn't raise an error. It quietly returns not a number. Clamp to zero first.",
+      "caption": "Negative input: nan, no error",
+      "code": [
+        {
+          "code": "torch.sqrt(torch.tensor([9.]))",
+          "note": "tensor([3.])",
+          "ok": true
+        },
+        {
+          "code": "torch.sqrt(torch.tensor([-9.]))",
+          "note": "tensor([nan]), no error",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: not a number. Minus nine has no real square root.",
+      "caption": "Answer: C",
+      "why": "−9 has no real square root"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.sqrt in 60 seconds: why sqrt(-9) is nan #Shorts",
+      "Square roots of a tensor, visualized: torch.sqrt #Shorts",
+      "torch.sqrt explained: elementwise roots, same shape #Shorts"
+    ],
+    "summary": "How torch.sqrt works: every element goes through the square-root curve on its own, so a (2, 3) tensor of 0, 1, 4, 9, 16, 25 becomes 0, 1, 2, 3, 4, 5 and stays (2, 3). A negative input has no real root, and torch quietly returns nan instead of raising an error.",
+    "tags": [
+      "torch.sqrt",
+      "sqrt",
+      "square root",
+      "elementwise",
+      "nan",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

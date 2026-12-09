@@ -1,0 +1,79 @@
+{
+  "op": "roll",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: torch dot roll, of one two three four, by minus one?",
+      "caption": "Watch to find out",
+      "question": "What is `torch.roll(torch.tensor([1, 2, 3, 4]), -1)`?",
+      "choices": [
+        "`[4, 1, 2, 3]`",
+        "`[2, 3, 4, 1]`",
+        "`[2, 3, 4, 0]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot roll, of x, shifts one, dims one. x is two by four, holding zero to seven.",
+      "caption": "`torch.roll(x, 1, 1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every row slides one step to the right. The last value falls off the end, and wraps around to the front. Row zero, zero one two three, becomes three, zero, one, two. Row one becomes seven, four, five, six. Nothing is lost.",
+      "caption": "Shift right, the end wraps around"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. Two by four in, two by four out. Shifts wrap around too, so a shift of five on length four acts like one.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Leave out dims, and torch dot roll flattens first. Seven leaks into row zero, and three drops into row one.",
+      "caption": "No dims? It flattens first",
+      "code": [
+        {
+          "code": "torch.roll(x, 1, 1)",
+          "note": "row 0: [3, 0, 1, 2]",
+          "ok": true
+        },
+        {
+          "code": "torch.roll(x, 1)",
+          "note": "row 0: [7, 0, 1, 2]",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two, three, four, one. A negative shift moves left, so the one wraps to the end.",
+      "caption": "Answer: B",
+      "why": "A negative shift moves left; the 1 wraps to the end"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.roll in 60 seconds: a circular shift, visualized #Shorts",
+      "What is torch.roll([1, 2, 3, 4], -1)? #Shorts",
+      "torch.roll without dims flattens first! #Shorts"
+    ],
+    "summary": "How torch.roll works: every element shifts along a dimension and whatever falls off the end wraps around to the other side, so the shape never changes. Without dims, torch.roll flattens the tensor first, so values leak from one row into the next.",
+    "tags": [
+      "torch.roll",
+      "pytorch roll",
+      "circular shift",
+      "wrap around",
+      "pytorch",
+      "tensor shapes",
+      "dims",
+      "deep learning"
+    ]
+  }
+}

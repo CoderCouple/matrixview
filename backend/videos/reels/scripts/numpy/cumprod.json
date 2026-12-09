@@ -1,0 +1,80 @@
+{
+  "op": "cumprod",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is two by four. Cum prod along axis one. What shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 4)`. What shape is `np.cumprod(x, axis=1)`?",
+      "choices": [
+        "`(2,)`",
+        "`(2, 4)`",
+        "`(8,)`",
+        "`(4,)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot cum prod, of x, with axis equals one. Row zero is one, two, three, four. Row one is all twos.",
+      "caption": "`np.cumprod(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "A cursor walks along each row, carrying a running product. Row zero: one, then one times two is two, times three is six, times four is twenty four. Factorials. Row one gives two, four, eight, sixteen. Powers of two.",
+      "caption": "A running product along each row"
+    },
+    {
+      "id": "shape",
+      "text": "Nothing collapses. Two by four in, two by four out. The last column, twenty four and sixteen, equals num pie dot prod of each row.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Leave out axis, and num pie flattens the array first. You get eight values in one flat line.",
+      "caption": "No axis? It flattens first",
+      "code": [
+        {
+          "code": "np.cumprod(x)",
+          "note": "flattened, shape (8,)",
+          "ok": false
+        },
+        {
+          "code": "np.cumprod(x, axis=1)",
+          "note": "per row, shape (2, 4)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two by four. Cum prod accumulates, it never reduces.",
+      "caption": "Answer: B",
+      "why": "It accumulates, it doesn't reduce"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.cumprod in 60 seconds: a running product, visualized #Shorts",
+      "numpy cumprod: factorials and powers of two in one call #Shorts",
+      "np.cumprod without axis flattens your array! #Shorts"
+    ],
+    "summary": "How np.cumprod works: it walks along an axis keeping a running product, so each output is the product of everything up to that position. The output keeps the input's shape, (2, 4) in, (2, 4) out, unless you omit axis, which flattens the array first.",
+    "tags": [
+      "np.cumprod",
+      "numpy cumprod",
+      "cumulative product",
+      "running product",
+      "factorial",
+      "numpy axis",
+      "array shapes",
+      "numpy tutorial"
+    ]
+  }
+}

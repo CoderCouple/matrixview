@@ -1,0 +1,80 @@
+{
+  "op": "prod",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is two by three. Torch dot prod, dim one. What shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 3)`. What shape is `torch.prod(x, dim=1)`?",
+      "choices": [
+        "`(3,)`",
+        "`(2,)`",
+        "`(2, 1)`",
+        "`()`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot prod, of x, with dim equals one. x is two by three: one, two, three, then two, two, five.",
+      "caption": "`torch.prod(x, dim=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Dim one runs along each row. Each row multiplies together into a single number. Row zero: one times two times three is six. Row one: two times two times five is twenty. So the result is six and twenty. One product per row.",
+      "caption": "Each row multiplies to one number"
+    },
+    {
+      "id": "shape",
+      "text": "The shape rule: the dimension you multiply over disappears. Two by three, over dim one, becomes just two. Pass keep dim equals true, and it stays as two by one.",
+      "caption": "(2, 3) → (2,), keepdim: (2, 1)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A single zero makes the whole product zero. And a long product of small numbers underflows to zero too. Sum the logs instead.",
+      "caption": "Tiny products underflow to 0",
+      "code": [
+        {
+          "code": "p.prod(dim=1)",
+          "note": "200 × 0.01 → 0.0, underflow",
+          "ok": false
+        },
+        {
+          "code": "p.log().sum(dim=1)",
+          "note": "-921.03, stable in log space",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: just two. The multiplied dimension disappears.",
+      "caption": "Answer: B",
+      "why": "dim=1 is multiplied away"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.prod in 60 seconds: multiply along a dimension #Shorts",
+      "torch.prod visualized: why (2, 3) with dim=1 gives (2,) #Shorts",
+      "torch.prod underflows to 0! Sum the logs instead #Shorts"
+    ],
+    "summary": "How torch.prod works: with dim=1 each row of a (2, 3) tensor multiplies into one number, so [[1, 2, 3], [2, 2, 5]] gives [6, 20] with shape (2,). The multiplied dimension disappears unless you pass keepdim=True, and long products of small numbers underflow to 0, so sum logs instead.",
+    "tags": [
+      "torch.prod",
+      "product",
+      "reduction",
+      "keepdim",
+      "underflow",
+      "log space",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

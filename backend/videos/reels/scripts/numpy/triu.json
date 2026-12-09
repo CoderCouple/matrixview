@@ -1,0 +1,80 @@
+{
+  "op": "triu",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot tri U of a length four vector. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "What is the shape of `np.triu(np.arange(4.))`?",
+      "choices": [
+        "`(4,)`",
+        "`(4, 4)`",
+        "`(1, 4)`",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot tri U, of x, with k equals one. Tri U means triangle, upper. x is four by four, holding zero to fifteen.",
+      "caption": "`np.triu(x, k=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "A cell keeps its value only if its column is at least its row, plus k. Everything else becomes zero. Row zero keeps one, two, three. Row one keeps six and seven. Row two keeps just eleven. Row three keeps nothing.",
+      "caption": "Keep where j ≥ i + k"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. Four by four in, four by four out. Cells are zeroed, not removed.",
+      "caption": "(4, 4) → (4, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The Num Pie twist: a one D input doesn't raise an error. It becomes a square matrix first, so length four gives four by four.",
+      "caption": "1-D input becomes a square",
+      "code": [
+        {
+          "code": "np.triu(np.arange(4.))",
+          "note": "shape (4, 4), not an error",
+          "ok": null
+        },
+        {
+          "code": "torch.triu(torch.arange(4.))",
+          "note": "error: needs 2 dimensions",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four by four. A one D input becomes a square matrix first.",
+      "caption": "Answer: B",
+      "why": "1-D input becomes an (n, n) matrix"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.triu in 60 seconds: keep the upper triangle #Shorts",
+      "np.triu on a 1-D array gives a 4x4 matrix?! #Shorts",
+      "numpy.triu with k=1 visualized, cell by cell #Shorts"
+    ],
+    "summary": "How np.triu works: a cell keeps its value when its column is at least its row plus k, and every other cell becomes 0. The shape never changes, (4, 4) stays (4, 4), but a 1-D input of length n is first turned into an (n, n) matrix.",
+    "tags": [
+      "np.triu",
+      "numpy triu",
+      "numpy.triu",
+      "upper triangular",
+      "causal mask",
+      "array shapes",
+      "numpy",
+      "linear algebra"
+    ]
+  }
+}

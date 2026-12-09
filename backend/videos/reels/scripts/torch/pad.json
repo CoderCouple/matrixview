@@ -1,0 +1,78 @@
+{
+  "op": "pad",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: you pad with one, two, zero, zero. Which sides grow?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(1, 4, 4)`. What does `F.pad(x, (1, 2, 0, 0))` pad?",
+      "choices": [
+        "1 row on top, 2 at the bottom",
+        "1 column left, 2 right",
+        "1 on every side"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: F dot pad, of x, with one on every side, in constant mode. x is one by three by three, holding zero to eight.",
+      "caption": "`F.pad(x, (1, 1, 1, 1))`"
+    },
+    {
+      "id": "demo",
+      "text": "Pad puts a frame around the data. Constant mode fills it with zeros. Every value shifts one step down, and one step right. So five lands at row two, column three. A three by three block, in a ring of zeros.",
+      "caption": "A ring of zeros around x"
+    },
+    {
+      "id": "shape",
+      "text": "Each padded axis grows by both of its pads. One plus three plus one is five, on both axes. So one by three by three becomes one by five by five.",
+      "caption": "(1, 3, 3) → (1, 5, 5)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The pad list starts from the last axis. The first pair is left and right. The second pair is top and bottom.",
+      "caption": "Pads start from the last axis",
+      "code": [
+        {
+          "code": "F.pad(x, (1, 2, 0, 0))",
+          "note": "left 1, right 2: (1, 3, 6)",
+          "ok": null
+        },
+        {
+          "code": "F.pad(x, (0, 0, 1, 2))",
+          "note": "top 1, bottom 2: (1, 6, 3)",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: one column left, two right. The first pair pads the last axis.",
+      "caption": "Answer: B",
+      "why": "The first pair pads the last axis"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "F.pad in 60 seconds: a ring of zeros, (1, 3, 3) to (1, 5, 5) #Shorts",
+      "PyTorch F.pad order: why (1, 2, 0, 0) pads left and right #Shorts",
+      "torch.nn.functional.pad visualized #Shorts"
+    ],
+    "summary": "How F.pad works: it frames the last axes of a tensor, and constant mode fills the frame with zeros, so (1, 3, 3) padded by (1, 1, 1, 1) becomes (1, 5, 5). The pad list starts from the last axis: the first pair is left and right, the second pair is top and bottom.",
+    "tags": [
+      "F.pad",
+      "torch.nn.functional.pad",
+      "padding",
+      "zero padding",
+      "pytorch",
+      "convolution",
+      "tensor shapes"
+    ]
+  }
+}

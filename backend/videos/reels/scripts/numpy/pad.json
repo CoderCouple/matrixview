@@ -1,0 +1,79 @@
+{
+  "op": "pad",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: eight by twenty eight by twenty eight, padded by two. What shape?",
+      "caption": "Watch to find out",
+      "question": "`imgs` is `(8, 28, 28)`. What shape is `np.pad(imgs, 2)`?",
+      "choices": [
+        "`(8, 32, 32)`",
+        "`(12, 32, 32)`",
+        "`(8, 30, 30)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot pad, of x, pad width one, in constant mode. x is two by two, holding zero to three.",
+      "caption": "`np.pad(x, 1, mode='constant')`"
+    },
+    {
+      "id": "demo",
+      "text": "Pad puts a frame around the array. Constant mode fills it with zeros. Every value shifts one step down, and one step right. So three lands at row two, column two. A two by two block, in a ring of zeros.",
+      "caption": "A ring of zeros around x"
+    },
+    {
+      "id": "shape",
+      "text": "A single number grows every axis by twice the pad width. One plus two plus one is four. So two by two becomes four by four.",
+      "caption": "(2, 2) → (4, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. That single number pads every axis, even the batch axis. To pad only height and width, give a pair per axis, with zero zero first.",
+      "caption": "An int pads every axis",
+      "code": [
+        {
+          "code": "np.pad(imgs, 2)",
+          "note": "(12, 32, 32): batch padded too",
+          "ok": false
+        },
+        {
+          "code": "np.pad(imgs, ((0, 0), (2, 2), (2, 2)))",
+          "note": "(8, 32, 32)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: twelve by thirty two by thirty two. The batch axis grows too.",
+      "caption": "Answer: B",
+      "why": "An int pads every axis, batch included"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.pad in 60 seconds: why (8, 28, 28) becomes (12, 32, 32) #Shorts",
+      "numpy.pad visualized: a ring of zeros, (2, 2) to (4, 4) #Shorts",
+      "np.pad pads the batch axis too! #Shorts"
+    ],
+    "summary": "How np.pad works: it frames an array, and constant mode fills the frame with zeros, so a (2, 2) array padded by 1 becomes (4, 4). A single int pads every axis, including a batch axis; pass ((0, 0), (p, p), (p, p)) to pad only height and width.",
+    "tags": [
+      "np.pad",
+      "numpy pad",
+      "numpy.pad",
+      "padding",
+      "zero padding",
+      "convolution",
+      "numpy",
+      "array shapes"
+    ]
+  }
+}

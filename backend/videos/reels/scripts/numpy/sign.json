@@ -1,0 +1,78 @@
+{
+  "op": "sign",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quiz: num pie dot sign, of minus two point five, zero, and not a number?",
+      "caption": "Watch to find out",
+      "question": "What is `np.sign(np.array([-2.5, 0., np.nan]))`?",
+      "choices": [
+        "`[-1., 0., 0.]`",
+        "`[-1., 1., nan]`",
+        "`[-1., 0., nan]`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot sign, of x. x is two by four, with negatives, positives, and two zeros.",
+      "caption": "`np.sign(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Sign is a step. Every negative goes to minus one, every positive to plus one. Follow minus zero point five: it lands on minus one. Two lands on one. Even a tiny zero point one becomes one. And zero stays exactly zero.",
+      "caption": "Only the direction survives"
+    },
+    {
+      "id": "shape",
+      "text": "One value in, one value out. So two by four in, two by four out. And floats stay floats.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Two traps. Sign of zero is zero, not one, so don't divide by it. And not a number has no sign, so it stays not a number.",
+      "caption": "Zero gives 0, NaN stays NaN",
+      "code": [
+        {
+          "code": "np.sign(0.0)",
+          "note": "0.0, not 1.0",
+          "ok": null
+        },
+        {
+          "code": "np.sign(np.nan)",
+          "note": "nan, it survives",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: minus one, zero, and not a number. Zero stays zero, and not a number survives.",
+      "caption": "Answer: C",
+      "why": "sign(0) is 0 and NaN stays NaN"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.sign in 60 seconds: -1, 0 or +1 for every element #Shorts",
+      "What is np.sign(0)? And np.sign(nan)? #Shorts",
+      "numpy.sign visualized: keep the direction, drop the size #Shorts"
+    ],
+    "summary": "How np.sign works: every negative becomes -1, every positive +1, and zero stays exactly 0. It is elementwise, so a (2, 4) array gives a (2, 4) result and floats stay floats. NaN has no sign, so it stays NaN.",
+    "tags": [
+      "np.sign",
+      "numpy sign",
+      "numpy.sign",
+      "sign function",
+      "elementwise",
+      "nan",
+      "array shapes"
+    ]
+  }
+}

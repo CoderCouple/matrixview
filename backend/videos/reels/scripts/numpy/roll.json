@@ -1,0 +1,79 @@
+{
+  "op": "roll",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot roll, of one two three four, by one. What comes out?",
+      "caption": "Watch to find out",
+      "question": "What is `np.roll(np.array([1, 2, 3, 4]), 1)`?",
+      "choices": [
+        "`[2, 3, 4, 1]`",
+        "`[4, 1, 2, 3]`",
+        "`[0, 1, 2, 3]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot roll, of x, shift one, axis one. x is three by four, holding zero to eleven.",
+      "caption": "`np.roll(x, 1, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every row slides one step to the right. The last value falls off the end, and wraps around to the front. Row zero, zero one two three, becomes three, zero, one, two. Nothing is lost, and nothing is padded.",
+      "caption": "Shift right, the end wraps around"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. Three by four in, three by four out. Shifts wrap around too, so a shift of five on length four acts like one.",
+      "caption": "(3, 4) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Leave out axis, and Num Pie flattens first. Eleven leaks into row zero, and three drops into row one.",
+      "caption": "No axis? It flattens first",
+      "code": [
+        {
+          "code": "np.roll(x, 1, axis=1)",
+          "note": "row 0: [3, 0, 1, 2]",
+          "ok": true
+        },
+        {
+          "code": "np.roll(x, 1)",
+          "note": "row 0: [11, 0, 1, 2]",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four, one, two, three. The four wraps around to the front.",
+      "caption": "Answer: B",
+      "why": "The 4 falls off the end and wraps to the front"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.roll in 60 seconds: a circular shift, visualized #Shorts",
+      "What is np.roll([1, 2, 3, 4], 1)? #Shorts",
+      "np.roll without axis flattens first! numpy.roll explained #Shorts"
+    ],
+    "summary": "How np.roll works: every element shifts along an axis and whatever falls off the end wraps around to the front, so the shape never changes. Without axis, NumPy flattens the array first, so values leak from one row into the next.",
+    "tags": [
+      "np.roll",
+      "numpy roll",
+      "numpy.roll",
+      "circular shift",
+      "wrap around",
+      "numpy",
+      "array shapes",
+      "axis"
+    ]
+  }
+}

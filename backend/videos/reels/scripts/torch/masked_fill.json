@@ -1,0 +1,79 @@
+{
+  "op": "masked_fill",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: in masked fill, what happens where the mask is true?",
+      "caption": "Watch to find out",
+      "question": "Where `mask` is True, what does `masked_fill` do?",
+      "choices": [
+        "The element is kept",
+        "It's replaced with -1",
+        "It's removed from x"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: x dot masked fill, of mask, and minus one. x is two by three, zero to five. The mask is a two by three grid of trues and falses.",
+      "caption": "`x.masked_fill(mask, -1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Where the mask is true, the fill value overwrites x. Where it's false, x is kept. Cell zero zero is true, so it becomes minus one. Cell zero one is false, so it keeps its one. Row one gives three, minus one, five.",
+      "caption": "True overwrites, False keeps x"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. Two by three in, two by three out. The mask just has to broadcast to x's shape.",
+      "caption": "(2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The mask must be boolean. An integer mask of zeros and ones raises a runtime error.",
+      "caption": "The mask must be boolean",
+      "code": [
+        {
+          "code": "x.masked_fill(mask.int(), -1)",
+          "note": "RuntimeError: needs a bool mask",
+          "ok": false
+        },
+        {
+          "code": "x.masked_fill(mask, -1)",
+          "note": "bool mask, shape (2, 3)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: it's replaced with minus one. True means replace, not keep.",
+      "caption": "Answer: B",
+      "why": "True means replace, not keep"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "masked_fill in 60 seconds: overwrite where the mask is True #Shorts",
+      "PyTorch masked_fill visualized: True replaces, False keeps #Shorts",
+      "Why your integer mask breaks masked_fill #Shorts"
+    ],
+    "summary": "How Tensor.masked_fill works: wherever the boolean mask is True the element is overwritten with the fill value, and wherever it is False x is kept. The shape never changes, so a (2, 3) tensor stays (2, 3); the mask only has to broadcast to x's shape and must be boolean.",
+    "tags": [
+      "masked_fill",
+      "torch masked_fill",
+      "pytorch",
+      "boolean mask",
+      "attention mask",
+      "broadcasting",
+      "tensor shapes",
+      "torch.where"
+    ]
+  }
+}

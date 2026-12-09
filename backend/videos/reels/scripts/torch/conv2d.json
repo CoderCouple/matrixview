@@ -1,0 +1,80 @@
+{
+  "op": "conv2d",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six by six image, three by three kernel. What size comes out?",
+      "caption": "Watch to find out",
+      "question": "A 6×6 input, a 3×3 kernel, stride 1, no padding. Output size?",
+      "choices": [
+        "6×6",
+        "4×4",
+        "3×3"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: F dot conv two d, of x and w. x is four by four, holding zero to fifteen. w is a three by three kernel of ones.",
+      "caption": "`F.conv2d(x, w)`"
+    },
+    {
+      "id": "demo",
+      "text": "Lay the kernel on the top left window. Multiply each pair, then add them up. Zero, one, two, four, five, six, eight, nine, ten. That's forty five. Slide one step right, and you get fifty four. Then down a row: eighty one, and ninety.",
+      "caption": "Multiply the window, add it up"
+    },
+    {
+      "id": "shape",
+      "text": "Now the shapes. Along each side, four minus three, plus one, is two. So the four by four input becomes a two by two output.",
+      "caption": "4×4 input, 3×3 kernel → 2×2"
+    },
+    {
+      "id": "gotcha",
+      "text": "No padding, and the image shrinks: twenty eight becomes twenty six. Padding equals one keeps twenty eight.",
+      "caption": "No padding? The image shrinks",
+      "code": [
+        {
+          "code": "F.conv2d(x, w)",
+          "note": "28×28 → 26×26",
+          "ok": false
+        },
+        {
+          "code": "F.conv2d(x, w, padding=1)",
+          "note": "28×28 → 28×28",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four by four. Six minus three, plus one, is four.",
+      "caption": "Answer: B",
+      "why": "6 − 3 + 1 = 4"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "conv2d in 60 seconds: why 4×4 becomes 2×2 #Shorts",
+      "Convolution visualized: slide, multiply, add up #Shorts",
+      "6×6 image, 3×3 kernel: what size comes out? #Shorts"
+    ],
+    "summary": "How F.conv2d works: a small kernel slides over the input, and at each stop the overlapping values are multiplied and added into one output number. Each side shrinks to H − k + 1, so a 4×4 input with a 3×3 kernel gives 2×2, unless you add padding.",
+    "tags": [
+      "conv2d",
+      "F.conv2d",
+      "convolution",
+      "CNN",
+      "kernel",
+      "padding",
+      "stride",
+      "output size",
+      "pytorch"
+    ]
+  }
+}

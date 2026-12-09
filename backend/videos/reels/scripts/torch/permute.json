@@ -1,0 +1,80 @@
+{
+  "op": "permute",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a two by three by four tensor, permuted two, zero, one. What shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 3, 4)`. What is `x.permute(2, 0, 1).shape`?",
+      "choices": [
+        "`(3, 4, 2)`",
+        "`(4, 2, 3)`",
+        "`(4, 3, 2)`",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: x dot permute, of two, zero, one. x holds zero to twenty three, in a two by three by four block.",
+      "caption": "`x.permute(2, 0, 1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each number in the list names an old axis. New axis zero is old axis two. Then old axis zero, then old axis one. So every value just gets a new address. Out at one, zero, two, reads x at zero, two, one. That's nine.",
+      "caption": "Each entry names an old axis"
+    },
+    {
+      "id": "shape",
+      "text": "The sizes travel with their axes. Four comes first, then two, then three. So the result is four by two by three.",
+      "caption": "(2, 3, 4) → (4, 2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The gotcha: the result is a view that isn't contiguous. So calling view on it fails. Use reshape, or call contiguous first.",
+      "caption": "`.view` fails after permute",
+      "code": [
+        {
+          "code": "x.permute(2, 0, 1).view(-1)",
+          "note": "RuntimeError: not contiguous",
+          "ok": false
+        },
+        {
+          "code": "x.permute(2, 0, 1).reshape(-1)",
+          "note": "works (copies)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four by two by three. Old axis two, size four, comes first.",
+      "caption": "Answer: B",
+      "why": "Sizes travel with their axes"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.permute in 60 seconds: why (2,3,4) becomes (4,2,3) #Shorts",
+      "permute visualized: each entry names an OLD axis #Shorts",
+      "Why .view() fails after permute #Shorts"
+    ],
+    "summary": "How torch.permute works: each entry in dims names the old axis that goes in that new position, so x.permute(2, 0, 1) turns a (2, 3, 4) tensor into (4, 2, 3). Nothing is computed; the result is a non-contiguous view, so use reshape instead of view afterwards.",
+    "tags": [
+      "torch.permute",
+      "permute",
+      "pytorch",
+      "tensor axes",
+      "channels first",
+      "contiguous",
+      "view vs reshape",
+      "tensor shapes"
+    ]
+  }
+}

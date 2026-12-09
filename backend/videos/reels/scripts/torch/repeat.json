@@ -1,0 +1,80 @@
+{
+  "op": "repeat",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is one, two. What does x dot repeat of two give?",
+      "caption": "Watch to find out",
+      "question": "What is `x.repeat(2)` for `x = torch.tensor([1, 2])`?",
+      "choices": [
+        "`[1, 1, 2, 2]`",
+        "`[1, 2, 1, 2]`",
+        "`[[1, 2], [1, 2]]`",
+        "`[2, 4]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: x dot repeat, of two and three. x is two by two, holding zero to three.",
+      "caption": "`x.repeat(2, 3)`"
+    },
+    {
+      "id": "demo",
+      "text": "Repeat tiles the whole block, like floor tiles. The first copy lands in the top left corner. Then the same block, again and again: three times across, and twice down. Every tile is a real copy, stored in new memory.",
+      "caption": "The whole block, tiled"
+    },
+    {
+      "id": "shape",
+      "text": "Each size is multiplied by its count. Two times two is four rows. Two times three is six columns. So two by two becomes four by six.",
+      "caption": "(2, 2) → (4, 6)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Repeat takes counts, not the target shape. A three by one, repeated three, four, gives nine by four. Expand takes the shape.",
+      "caption": "Counts, not the final shape",
+      "code": [
+        {
+          "code": "col.repeat(3, 4)",
+          "note": "(3, 1) → (9, 4)",
+          "ok": false
+        },
+        {
+          "code": "col.repeat(1, 4)",
+          "note": "(3, 1) → (3, 4)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: one, two, one, two. Repeat tiles the whole tensor, not each element.",
+      "caption": "Answer: B",
+      "why": "repeat tiles the whole tensor"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch repeat in 60 seconds: (2, 2).repeat(2, 3) = (4, 6) #Shorts",
+      "x.repeat vs repeat_interleave: [1, 2, 1, 2] or [1, 1, 2, 2]? #Shorts",
+      "PyTorch repeat takes counts, not a shape #Shorts"
+    ],
+    "summary": "How tensor.repeat works in PyTorch: it tiles the whole tensor, making real copies in new memory. Each size is multiplied by its count, so a (2, 2) tensor repeated (2, 3) becomes (4, 6). It takes counts per axis, not the target shape like expand.",
+    "tags": [
+      "torch.repeat",
+      "tensor.repeat",
+      "pytorch repeat",
+      "repeat_interleave",
+      "expand",
+      "tiling",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

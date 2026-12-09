@@ -1,0 +1,78 @@
+{
+  "op": "split",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: split a four by four array in two, along axis one. What do you get?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(4, 4)`. What is `np.split(x, 2, axis=1)`?",
+      "choices": [
+        "two `(2, 4)` arrays",
+        "two `(4, 2)` arrays",
+        "one `(4, 2)` array"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot split, of x, two, axis one. x is four by four, zero to fifteen.",
+      "caption": "`np.split(x, 2, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Split cuts x into equal pieces. Axis one means we cut across the columns. The first two columns become the first piece: zero, one, four, five. The last two columns become the second piece. Values only move. There's no arithmetic, and the pieces are views into x.",
+      "caption": "Cut into equal pieces"
+    },
+    {
+      "id": "shape",
+      "text": "Only the split axis changes. Four columns cut into two gives two each. The rows stay four. So you get two pieces, each four by two.",
+      "caption": "(4, 4) → 2 × (4, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The cut must be even. Six into four pieces raises a value error. For uneven pieces, use num pie dot array split.",
+      "caption": "The cut must be even",
+      "code": [
+        {
+          "code": "np.split(np.arange(6), 4)",
+          "note": "ValueError: not equal",
+          "ok": false
+        },
+        {
+          "code": "np.array_split(np.arange(6), 4)",
+          "note": "sizes 2, 2, 1, 1",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two four by two arrays. Axis one halves the columns.",
+      "caption": "Answer: B",
+      "why": "axis=1 halves the columns"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.split in 60 seconds: (4,4) into two (4,2) pieces #Shorts",
+      "numpy split visualized: equal pieces along an axis #Shorts",
+      "np.split vs np.array_split: why 6 into 4 fails #Shorts"
+    ],
+    "summary": "How np.split works: it cuts an array into equal pieces along an axis and returns them as a list of views. np.split(x, 2, axis=1) turns a (4, 4) array into two (4, 2) pieces. The division must be even; use np.array_split for uneven pieces.",
+    "tags": [
+      "np.split",
+      "numpy split",
+      "np.array_split",
+      "numpy",
+      "array shapes",
+      "axis",
+      "views"
+    ]
+  }
+}

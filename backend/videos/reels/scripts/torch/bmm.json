@@ -1,0 +1,80 @@
+{
+  "op": "bmm",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: in torch dot b m m, which matrices make output batch one?",
+      "caption": "Watch to find out",
+      "question": "In `torch.bmm(a, b)`, which matrices make `out[1]`?",
+      "choices": [
+        "`a[0]` and `b[1]`",
+        "`a[1]` and `b[1]`",
+        "all of `a` with all of `b`",
+        "`a[1]` and `b[0]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot b m m, of a and b. a is two by two by three. b is two by three by two, all ones.",
+      "caption": "`torch.bmm(a, b)`"
+    },
+    {
+      "id": "demo",
+      "text": "Inside batch zero, it's an ordinary mat mul. Row zero of a is zero, one, two. It meets a column of ones, so it just adds up to three. Batch one runs the same way, on its own. Batches never mix.",
+      "caption": "One matmul per batch"
+    },
+    {
+      "id": "shape",
+      "text": "The batch sizes must be equal, and they pass straight through. The inner threes match, and are summed away. So the result is two by two by two.",
+      "caption": "(2, 2, 3) @ (2, 3, 2) → (2, 2, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. b m m needs exactly three D inputs, and never broadcasts. To share one weight matrix across the batch, use mat mul.",
+      "caption": "`bmm` never broadcasts",
+      "code": [
+        {
+          "code": "torch.bmm(a, w)",
+          "note": "w is (3, 2): error, needs 3-D",
+          "ok": false
+        },
+        {
+          "code": "torch.matmul(a, w)",
+          "note": "broadcasts w → (2, 2, 2)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: a one and b one. Batches pair up by index.",
+      "caption": "Answer: B",
+      "why": "out[n] = a[n] @ b[n]"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.bmm in 60 seconds: one matmul per batch #Shorts",
+      "Batched matrix multiplication, visualized: (2,2,3) @ (2,3,2) #Shorts",
+      "torch.bmm never broadcasts! Use matmul instead #Shorts"
+    ],
+    "summary": "How torch.bmm works: batch n of a is multiplied with batch n of b, as an ordinary matmul, and batches never mix. The batch sizes must be equal and the inner sizes must match, so (2, 2, 3) with (2, 3, 2) gives (2, 2, 2). bmm needs exactly 3-D inputs and never broadcasts; use torch.matmul to share one matrix across a batch.",
+    "tags": [
+      "torch.bmm",
+      "bmm",
+      "batched matmul",
+      "matrix multiplication",
+      "torch.matmul",
+      "broadcasting",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

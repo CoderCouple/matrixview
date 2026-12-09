@@ -1,0 +1,80 @@
+{
+  "op": "clip",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot clip of one, five, nine, min eight, max two?",
+      "caption": "Watch to find out",
+      "question": "What is `np.clip([1, 5, 9], 8, 2)`?",
+      "choices": [
+        "`[8, 8, 8]`",
+        "`[2, 2, 2]`",
+        "`[1, 5, 9]`",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot clip, of x, two, and eight. x is a three by four array, zero up to eleven.",
+      "caption": "`np.clip(x, 2, 8)`"
+    },
+    {
+      "id": "demo",
+      "text": "Clip puts a floor at two, and a ceiling at eight. Zero and one are below the floor, so they rise to two. Values from two to eight pass straight through. Nine, ten and eleven are above the ceiling, so they drop to eight. On the graph, both ends go flat.",
+      "caption": "Floor at 2, ceiling at 8"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. Three by four in, three by four out. Nothing is removed, only the values move.",
+      "caption": "(3, 4) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap: Num Pie never checks that min is below max. Swap them, and everything becomes the max.",
+      "caption": "Swapped bounds? No error",
+      "code": [
+        {
+          "code": "np.clip(x, 2, 8)",
+          "note": "floor 2, ceiling 8",
+          "ok": true
+        },
+        {
+          "code": "np.clip(x, 8, 2)",
+          "note": "every value becomes 2",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two, two, two. The ceiling is applied last, so it wins.",
+      "caption": "Answer: B",
+      "why": "The ceiling is applied last, so it wins"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.clip in 60 seconds: a floor and a ceiling for every value #Shorts",
+      "numpy.clip visualized: values outside the range go flat #Shorts",
+      "What is np.clip([1, 5, 9], 8, 2)? No error! #Shorts"
+    ],
+    "summary": "How np.clip works: values below a_min are raised to a_min, values above a_max are lowered to a_max, and everything in between passes through, so the shape never changes: (3, 4) stays (3, 4). NumPy never checks the bounds are ordered, so np.clip([1, 5, 9], 8, 2) quietly gives [2, 2, 2].",
+    "tags": [
+      "np.clip",
+      "numpy clip",
+      "numpy.clip",
+      "clamp",
+      "a_min",
+      "a_max",
+      "elementwise",
+      "array shapes"
+    ]
+  }
+}

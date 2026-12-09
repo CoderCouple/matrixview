@@ -1,0 +1,78 @@
+{
+  "op": "ones_like",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is torch dot arange of four. What does ones like print?",
+      "caption": "Watch to find out",
+      "question": "`x = torch.arange(4)` (int64). What does `torch.ones_like(x)` print?",
+      "choices": [
+        "`tensor([1., 1., 1., 1.])`",
+        "`tensor([1, 1, 1, 1])`",
+        "`tensor([0, 1, 2, 3])`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot ones like, of x. x is two by three, holding zero to five.",
+      "caption": "`torch.ones_like(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Ones like reads only the shape and the data type of x. The values are ignored. x at zero, zero is zero, but the output there is one. So is every other cell. Six cells, six ones.",
+      "caption": "Values ignored, every cell is 1"
+    },
+    {
+      "id": "shape",
+      "text": "The shape rule is the simplest there is. Two by three in, two by three out. Always the same shape as x, on the same device too.",
+      "caption": "(2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "It copies the data type too. Ones like an integer tensor are integers, so writing zero point five stores zero. Ask for floats if you need them.",
+      "caption": "It keeps the dtype of x",
+      "code": [
+        {
+          "code": "out[0] = 0.5",
+          "note": "stores 0: out is int64",
+          "ok": false
+        },
+        {
+          "code": "out = out.float()",
+          "note": "converts to float32",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: ones with no decimal points. Ones like keeps the integer data type.",
+      "caption": "Answer: B",
+      "why": "It copies x's int64 dtype"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.ones_like in 60 seconds: same shape, same dtype, all ones #Shorts",
+      "torch.ones_like keeps the dtype: int in, int ones out #Shorts",
+      "What does torch.ones_like(torch.arange(4)) print? #Shorts"
+    ],
+    "summary": "How torch.ones_like works: it reads only the shape, dtype and device of x and ignores its values, so every output cell is 1. A (2, 3) input gives a (2, 3) output, and an int64 input gives int64 ones like tensor([1, 1, 1, 1]).",
+    "tags": [
+      "torch.ones_like",
+      "ones_like",
+      "pytorch",
+      "tensor creation",
+      "dtype",
+      "tensor shapes",
+      "deep learning"
+    ]
+  }
+}

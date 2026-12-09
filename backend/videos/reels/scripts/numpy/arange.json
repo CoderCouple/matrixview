@@ -1,0 +1,79 @@
+{
+  "op": "arange",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what does num pie dot arange, of zero, ten, two, give?",
+      "caption": "Watch to find out",
+      "question": "What does `np.arange(0, 10, 2)` return?",
+      "choices": [
+        "`[0 2 4 6 8 10]`",
+        "`[0 2 4 6 8]`",
+        "`[2 4 6 8 10]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot arange, of start, stop, and step. Start is zero, stop is ten, step is two.",
+      "caption": "`np.arange(0, 10, 2)`"
+    },
+    {
+      "id": "demo",
+      "text": "Start at zero, and hop by two. Zero, two, four, six, eight. The next hop would land on ten. But ten is the stop, and the stop is never included. So we halt at eight.",
+      "caption": "Hop by step, never reach stop"
+    },
+    {
+      "id": "shape",
+      "text": "The output is always one dimensional. Ten minus zero, divided by two, is five values. So the shape is five.",
+      "caption": "10 / 2 = 5 values → (5,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "With a fractional step, rounding can sneak the end in. One to one point three, step point one, gives four values, ending at one point three. Use num pie dot linspace for an exact count.",
+      "caption": "Float steps can include the end",
+      "code": [
+        {
+          "code": "np.arange(1, 1.3, 0.1)",
+          "note": "4 values, last ≈ 1.3",
+          "ok": false
+        },
+        {
+          "code": "np.linspace(1, 1.2, 3)",
+          "note": "exactly 3 values",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: zero, two, four, six, eight. The stop, ten, is excluded.",
+      "caption": "Answer: B",
+      "why": "stop is excluded"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.arange in 60 seconds: why 10 is never included #Shorts",
+      "numpy.arange visualized: hop by step, stop before stop #Shorts",
+      "np.arange(0, 10, 2): does it include 10? #Shorts"
+    ],
+    "summary": "How np.arange works: start at start, add step again and again, and stop before reaching stop, so np.arange(0, 10, 2) gives [0 2 4 6 8] with shape (5,). The result is always 1-D, and fractional steps can let rounding sneak the end point in, so use np.linspace for an exact count.",
+    "tags": [
+      "np.arange",
+      "numpy arange",
+      "numpy.arange",
+      "range",
+      "linspace",
+      "array creation",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

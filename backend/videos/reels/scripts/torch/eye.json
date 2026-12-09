@@ -1,0 +1,80 @@
+{
+  "op": "eye",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: how many ones are inside torch dot eye of four?",
+      "caption": "Watch to find out",
+      "question": "How many ones does `torch.eye(4)` contain?",
+      "choices": [
+        "16",
+        "4",
+        "8",
+        "1"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot eye, of n equals four. There is no input tensor. Just one number.",
+      "caption": "`torch.eye(4)`"
+    },
+    {
+      "id": "demo",
+      "text": "Start with a four by four grid of zeros. Wherever the row equals the column, write a one. Zero zero, one one, two two, three three. The diagonal lights up, and everything else stays zero. Multiply any matrix by this identity, and nothing changes.",
+      "caption": "Ones where row equals column"
+    },
+    {
+      "id": "shape",
+      "text": "The shape rule: eye of n is always square, n by n. Four gives four by four. That is sixteen cells, but only four of them are ones.",
+      "caption": "eye(4) → (4, 4), four ones"
+    },
+    {
+      "id": "gotcha",
+      "text": "Pass a second number, and it's not square. Torch dot eye of three comma four is three by four. And the values are floats.",
+      "caption": "`eye(3, 4)` is not square",
+      "code": [
+        {
+          "code": "torch.eye(4)",
+          "note": "(4, 4): square, float ones",
+          "ok": null
+        },
+        {
+          "code": "torch.eye(3, 4)",
+          "note": "(3, 4): ones on the leading diagonal",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four. One per row, sitting on the diagonal, among sixteen cells.",
+      "caption": "Answer: B",
+      "why": "One 1 per row, on the diagonal"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.eye in 60 seconds: the identity matrix, visualized #Shorts",
+      "How many ones are in torch.eye(4)? #Shorts",
+      "torch.eye(3, 4) is not square! Identity matrices explained #Shorts"
+    ],
+    "summary": "How torch.eye works: it builds an n by n grid of zeros and puts a one wherever the row equals the column, so torch.eye(4) has shape (4, 4) with four ones among sixteen cells. Multiplying by it changes nothing, and torch.eye(3, 4) gives a non-square (3, 4) matrix.",
+    "tags": [
+      "torch.eye",
+      "identity matrix",
+      "eye",
+      "diagonal",
+      "pytorch",
+      "tensor creation",
+      "tensor shapes",
+      "linear algebra"
+    ]
+  }
+}

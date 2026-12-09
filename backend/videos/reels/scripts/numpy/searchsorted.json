@@ -1,0 +1,80 @@
+{
+  "op": "searchsorted",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: where would eight be inserted into one, three, five, seven?",
+      "caption": "Watch to find out",
+      "question": "`a = [1, 3, 5, 7]`. What is `np.searchsorted(a, 8)`?",
+      "choices": [
+        "`3`",
+        "`4`",
+        "`-1`",
+        "an IndexError"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot search sorted, of a and v. a is sorted: one, three, five, seven. v holds four values to place.",
+      "caption": "`np.searchsorted(a, v)`"
+    },
+    {
+      "id": "demo",
+      "text": "The gold numbers are the gaps in a, slots zero to four. Four lands between three and five: slot two. Zero is smaller than everything: slot zero. Eight is bigger than everything: slot four, past the end. Three ties with three, and goes before it: slot one.",
+      "caption": "Each value finds its slot"
+    },
+    {
+      "id": "shape",
+      "text": "The output takes v's shape. Four values in, four slot numbers out. Every slot is between zero and four, the length of a.",
+      "caption": "a (4,), v (4,) → (4,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. a must already be sorted. Num Pie never checks, so an unsorted array silently gives a wrong answer.",
+      "caption": "a must be sorted",
+      "code": [
+        {
+          "code": "np.searchsorted([5, 1, 3], 2)",
+          "note": "2: meaningless, no error",
+          "ok": false
+        },
+        {
+          "code": "np.searchsorted([1, 3, 5], 2)",
+          "note": "1: a is sorted",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four. Eight is bigger than all four elements, so it goes past the end.",
+      "caption": "Answer: B",
+      "why": "Bigger than all four: past the end"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.searchsorted in 60 seconds: where would each value go? #Shorts",
+      "numpy searchsorted visualized: slots in a sorted array #Shorts",
+      "np.searchsorted silently fails on unsorted arrays! #Shorts"
+    ],
+    "summary": "How np.searchsorted works: for each value in v it finds the slot in the sorted array a where it would be inserted to keep a sorted. With a = [1, 3, 5, 7] and v = [4, 0, 8, 3] the slots are [2, 0, 4, 1]; the output has v's shape. a must already be sorted, and NumPy never checks.",
+    "tags": [
+      "np.searchsorted",
+      "numpy searchsorted",
+      "binary search",
+      "insertion index",
+      "sorted array",
+      "bucketing",
+      "numpy tutorial",
+      "array shapes"
+    ]
+  }
+}

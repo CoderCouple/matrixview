@@ -1,0 +1,79 @@
+{
+  "op": "squeeze",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot squeeze, three by four, axis zero. What happens?",
+      "caption": "Watch to find out",
+      "question": "What does `np.squeeze(np.zeros((3, 4)), axis=0)` do?",
+      "choices": [
+        "returns `(3, 4)` unchanged",
+        "raises `ValueError`",
+        "returns shape `(4,)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot squeeze, of x, axis equals zero. x is one by four, holding zero, one, two and three.",
+      "caption": "`np.squeeze(x, axis=0)`"
+    },
+    {
+      "id": "demo",
+      "text": "Axis zero has size one, so it's just an extra pair of brackets. Squeeze peels it off. The values never move: zero, one, two, three, in the same order. Only the shape changes.",
+      "caption": "Same values, one fewer axis"
+    },
+    {
+      "id": "shape",
+      "text": "The named size one axis is deleted, so one by four becomes four. With no axis, every size one axis goes. And it's a view: nothing is copied.",
+      "caption": "(1, 4) → (4,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Num Pie is strict. Squeeze an axis whose size isn't one, and it raises a value error. Torch would quietly return the tensor unchanged.",
+      "caption": "Size isn't 1? ValueError",
+      "code": [
+        {
+          "code": "np.squeeze(x, axis=0)",
+          "note": "x is (1, 4): gives (4,)",
+          "ok": true
+        },
+        {
+          "code": "np.squeeze(z, axis=0)",
+          "note": "z is (3, 4): ValueError",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: a value error. Axis zero has size three, and only size one axes can be squeezed.",
+      "caption": "Answer: B",
+      "why": "Only size-1 axes can be squeezed"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.squeeze in 60 seconds: (1, 4) to (4,) #Shorts",
+      "np.squeeze raises ValueError where torch stays silent #Shorts",
+      "numpy.squeeze visualized: drop size-1 axes #Shorts"
+    ],
+    "summary": "How np.squeeze works: it removes a size-1 axis without moving any values, so a (1, 4) row becomes a (4,) vector, and with no axis every size-1 axis goes. Unlike torch, NumPy raises ValueError if the named axis does not have size 1.",
+    "tags": [
+      "np.squeeze",
+      "numpy squeeze",
+      "numpy.squeeze",
+      "size-1 axis",
+      "remove dimension",
+      "ValueError",
+      "array shapes",
+      "view"
+    ]
+  }
+}

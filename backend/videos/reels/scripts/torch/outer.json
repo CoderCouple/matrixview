@@ -1,0 +1,81 @@
+{
+  "op": "outer",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: torch dot outer, of lengths three and four. What shape?",
+      "caption": "Watch to find out",
+      "question": "`a.shape == (3,)`, `b.shape == (4,)`. What is `torch.outer(a, b).shape`?",
+      "choices": [
+        "`()`, one number",
+        "`(4, 3)`",
+        "`(3, 4)`",
+        "an error"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot outer, of a and b. a is zero, one, two. b is zero, one, two, three.",
+      "caption": "`torch.outer(a, b)`"
+    },
+    {
+      "id": "demo",
+      "text": "a runs down the side, and b runs across the top. Each cell is its row value times its column value. Row one, column one: one times one is one. Row one, column three: one times three is three. Nothing is added up. It's a multiplication table.",
+      "caption": "Every pair gets its own cell"
+    },
+    {
+      "id": "shape",
+      "text": "Three, outer four, gives three by four. The lengths don't have to match. Rows come from a, columns come from b.",
+      "caption": "(3,), (4,) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. a star b is not the outer product. With lengths three and four, it's a size error. Give a a new axis first, and broadcasting builds the table.",
+      "caption": "`a * b` is not outer",
+      "code": [
+        {
+          "code": "a * b",
+          "note": "error: sizes 3 and 4 clash",
+          "ok": false
+        },
+        {
+          "code": "a[:, None] * b",
+          "note": "same as outer: (3, 4)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: three by four. Rows come from a, and columns from b.",
+      "caption": "Answer: C",
+      "why": "Rows from a, columns from b"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.outer in 60 seconds: (3,) and (4,) make (3, 4) #Shorts",
+      "The outer product, visualized: a multiplication table #Shorts",
+      "a * b is NOT the outer product in PyTorch #Shorts"
+    ],
+    "summary": "How torch.outer works: every element of a multiplies every element of b, filling a table with one row per element of a and one column per element of b, so (3,) and (4,) give (3, 4). Nothing is summed, the lengths don't have to match, and a[:, None] * b builds the same table by broadcasting.",
+    "tags": [
+      "torch.outer",
+      "outer product",
+      "pytorch",
+      "multiplication table",
+      "broadcasting",
+      "tensor shapes",
+      "linear algebra",
+      "vectors",
+      "pytorch tutorial"
+    ]
+  }
+}

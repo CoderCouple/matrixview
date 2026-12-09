@@ -1,0 +1,81 @@
+{
+  "op": "sqrt",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what is num pie dot sqrt, of an array holding minus four?",
+      "caption": "Watch to find out",
+      "question": "What does `np.sqrt(np.array([-4.]))` return?",
+      "choices": [
+        "`array([-2.])`",
+        "`array([2j])`",
+        "`array([nan])`",
+        "a `ValueError`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot sqrt, of x. x is two by four: the perfect squares, zero, one, four, nine, up to forty nine.",
+      "caption": "`np.sqrt(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value goes through the same curve: the square root. Zero stays zero. One stays one. Four becomes two, and nine becomes three. The second row gives four, five, six, seven. The curve climbs fast near zero, then flattens out.",
+      "caption": "Each value, rooted on its own"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. Two by four in, two by four out. But integers come back as floats, float sixty four.",
+      "caption": "(2, 4) → (2, 4), as float64"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A negative input doesn't raise an error. Num pie returns not a number, with a warning. For complex roots, use num pie dot e math dot sqrt.",
+      "caption": "Negative input: nan, not an error",
+      "code": [
+        {
+          "code": "np.sqrt(np.array([-4.]))",
+          "note": "array([nan]) + RuntimeWarning",
+          "ok": false
+        },
+        {
+          "code": "np.emath.sqrt(-4)",
+          "note": "2j, a complex root",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: not a number. A real array can't hold an imaginary root.",
+      "caption": "Answer: C",
+      "why": "A real array can't hold 2j"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.sqrt in 60 seconds: why sqrt(-4) is nan #Shorts",
+      "numpy sqrt visualized: elementwise roots, same shape #Shorts",
+      "np.sqrt vs np.emath.sqrt: negative numbers explained #Shorts"
+    ],
+    "summary": "How np.sqrt works: every element goes through the square-root curve on its own, so a (2, 4) array of perfect squares 0 to 49 becomes 0 to 7, still (2, 4) but as float64. A negative input gives nan with a RuntimeWarning instead of an error; np.emath.sqrt(-4) returns the complex root 2j.",
+    "tags": [
+      "np.sqrt",
+      "numpy sqrt",
+      "square root",
+      "elementwise",
+      "nan",
+      "np.emath.sqrt",
+      "float64",
+      "array shapes",
+      "numpy tutorial"
+    ]
+  }
+}

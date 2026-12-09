@@ -1,0 +1,77 @@
+{
+  "op": "repeat",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what does num pie dot repeat, of one, two, three, twice, give?",
+      "caption": "Watch to find out",
+      "question": "What is `np.repeat([1, 2, 3], 2)`?",
+      "choices": [
+        "`[1, 2, 3, 1, 2, 3]`",
+        "`[1, 1, 2, 2, 3, 3]`",
+        "`[[1, 2, 3], [1, 2, 3]]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot repeat, of x, two, axis equals one. x is two by three, holding zero to five.",
+      "caption": "`np.repeat(x, 2, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each element is copied twice, in place, right next to itself, along axis one. Zero becomes zero, zero. One becomes one, one. And the rest follow, element by element. So row zero reads zero, zero, one, one, two, two.",
+      "caption": "Each element copied next to itself"
+    },
+    {
+      "id": "shape",
+      "text": "Only the chosen axis grows. Three times two is six, so two by three becomes two by six. Forget the axis, and Num Pie flattens first, giving twelve.",
+      "caption": "(2, 3) → (2, 6)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Num Pie's repeat matches torch's repeat interleave. Torch's repeat tiles the whole block, and that's num pie dot tile.",
+      "caption": "`np.tile` repeats the whole block",
+      "code": [
+        {
+          "code": "np.repeat([1, 2], 2)",
+          "note": "[1, 1, 2, 2]: each element",
+          "ok": null
+        },
+        {
+          "code": "np.tile([1, 2], 2)",
+          "note": "[1, 2, 1, 2]: the whole block",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: one, one, two, two, three, three. Each element repeats in place.",
+      "caption": "Answer: B",
+      "why": "Each element repeats in place"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.repeat in 60 seconds: [a, b] becomes [a, a, b, b] #Shorts",
+      "np.repeat vs np.tile: element or whole block? #Shorts",
+      "numpy.repeat along an axis, visualized #Shorts"
+    ],
+    "summary": "How np.repeat works: each element is copied in place, right next to itself, along the chosen axis. np.repeat(x, 2, axis=1) turns a (2, 3) array into (2, 6). np.tile repeats the whole block instead.",
+    "tags": [
+      "np.repeat",
+      "numpy repeat",
+      "np.tile",
+      "repeat_interleave",
+      "array shapes",
+      "axis"
+    ]
+  }
+}

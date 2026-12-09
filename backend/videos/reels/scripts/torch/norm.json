@@ -1,0 +1,81 @@
+{
+  "op": "norm",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is two by three. What shape is its norm along dim one?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 3)`. What shape is `torch.linalg.vector_norm(x, dim=1)`?",
+      "choices": [
+        "`(3,)`",
+        "`(2,)`",
+        "`(2, 1)`",
+        "`()`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot lin alg dot vector norm, of x, with dim equals one. x is two by three.",
+      "caption": "`torch.linalg.vector_norm(x, dim=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each row is one vector. Square every entry, add them up, and take the square root. Row zero: nine, plus sixteen, plus zero, is twenty five. The root is five. Row one: one, plus four, plus four, is nine. The root is three. It's Pythagoras, in any dimension.",
+      "caption": "Square, sum, square root"
+    },
+    {
+      "id": "shape",
+      "text": "Dim one is reduced away. Two by three becomes just two: one length per row.",
+      "caption": "(2, 3) → (2,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. To scale each row to length one, divide by the norm with keep dim true. Without it, a two can't broadcast against three, and you get an error.",
+      "caption": "Normalise rows with keepdim=True",
+      "code": [
+        {
+          "code": "x / x.norm(dim=1)",
+          "note": "(2,) vs (2, 3): size error",
+          "ok": false
+        },
+        {
+          "code": "x / x.norm(dim=1, keepdim=True)",
+          "note": "(2, 1) broadcasts: unit rows",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: just two. One length per row, and dim one disappears.",
+      "caption": "Answer: B",
+      "why": "One length per row"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.linalg.vector_norm in 60 seconds: the length of every row #Shorts",
+      "PyTorch norm visualized: square, sum, square root #Shorts",
+      "Normalising rows in PyTorch? Don't forget keepdim=True #Shorts"
+    ],
+    "summary": "How torch.linalg.vector_norm works: square every entry, add them up and take the square root. With dim=1 each row of a (2, 3) tensor is one vector, so [[3, 4, 0], [1, 2, 2]] gives lengths [5, 3] and shape (2,). To normalise rows, divide by x.norm(dim=1, keepdim=True) so the (2, 1) result broadcasts.",
+    "tags": [
+      "torch.linalg.vector_norm",
+      "torch.norm",
+      "pytorch norm",
+      "L2 norm",
+      "Euclidean norm",
+      "vector length",
+      "normalize",
+      "keepdim",
+      "tensor shapes"
+    ]
+  }
+}

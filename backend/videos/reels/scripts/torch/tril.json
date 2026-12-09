@@ -1,0 +1,79 @@
+{
+  "op": "tril",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: torch dot tril, with diagonal minus one. What happens to the main diagonal?",
+      "caption": "Watch to find out",
+      "question": "What happens to the main diagonal in `torch.tril(x, diagonal=-1)`?",
+      "choices": [
+        "It is kept",
+        "It becomes 0",
+        "Only it survives"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot tril, of x, diagonal equals minus one. x is four by four, holding zero to fifteen.",
+      "caption": "`torch.tril(x, diagonal=-1)`"
+    },
+    {
+      "id": "demo",
+      "text": "The gold line is the diagonal, one below the main one. Keep a cell when its column minus its row is at most minus one. Row three, column zero: zero minus three is minus three. Keep twelve. Row one, column two: two minus one is one. Too big, so it becomes zero.",
+      "caption": "Keep cells where j − i ≤ −1"
+    },
+    {
+      "id": "shape",
+      "text": "Nothing moves, so the shape never changes. Four by four in, four by four out. Only six cells survive.",
+      "caption": "(4, 4) → (4, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The sign is easy to flip. Plus one keeps more: one extra diagonal above. Minus one keeps less, and cuts the main diagonal too.",
+      "caption": "Plus keeps more, minus keeps less",
+      "code": [
+        {
+          "code": "torch.tril(ones, diagonal=1)",
+          "note": "13 of 16 cells kept",
+          "ok": null
+        },
+        {
+          "code": "torch.tril(ones, diagonal=-1)",
+          "note": "6 of 16 cells kept",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: it becomes zero. Minus one moves the line below the diagonal.",
+      "caption": "Answer: B",
+      "why": "The line moves below the diagonal"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.tril in 60 seconds: keep the lower triangle #Shorts",
+      "torch.tril diagonal=-1 visualized: where does the line go? #Shorts",
+      "The causal mask trick: torch.tril explained #Shorts"
+    ],
+    "summary": "How torch.tril works: it keeps every cell with column minus row at most diagonal and sets the rest to 0. The shape never changes, so a (4, 4) input gives a (4, 4) output. A positive diagonal keeps more cells, a negative one keeps fewer, and diagonal=-1 removes the main diagonal too.",
+    "tags": [
+      "torch.tril",
+      "tril",
+      "lower triangular",
+      "causal mask",
+      "attention mask",
+      "triu",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

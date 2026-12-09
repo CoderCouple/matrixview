@@ -1,0 +1,81 @@
+{
+  "op": "tanh",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: torch dot tan h squashes every value into which range?",
+      "caption": "Watch to find out",
+      "question": "`torch.tanh(x)` squashes values into which range?",
+      "choices": [
+        "(0, 1)",
+        "(−1, 1)",
+        "(0, ∞)",
+        "No limit"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot tan h, of x. x is two by three, running from minus two, up to two.",
+      "caption": "`torch.tanh(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value goes through the same S shaped curve. Minus two becomes minus zero point nine six. Zero stays exactly zero. One becomes zero point seven six. Two becomes zero point nine six. Big values flatten out near one, and big negatives near minus one.",
+      "caption": "Each value rides the S curve"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. Tan h works element by element, so two by three in gives two by three out.",
+      "caption": "(2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Tan h is not sigmoid. Its outputs are not probabilities. In fact, tan h of x equals two times sigmoid of two x, minus one.",
+      "caption": "tanh is not sigmoid",
+      "code": [
+        {
+          "code": "torch.sigmoid(torch.tensor(0.))",
+          "note": "tensor(0.5000)",
+          "ok": null
+        },
+        {
+          "code": "torch.tanh(torch.tensor(0.))",
+          "note": "tensor(0.)",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: minus one to one. Tan h is centred on zero, and stays inside that range.",
+      "caption": "Answer: B",
+      "why": "Centred on 0, it stays between −1 and 1"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.tanh in 60 seconds: every value squashed into (−1, 1) #Shorts",
+      "tanh vs sigmoid: why tanh(0) is 0, not 0.5 #Shorts",
+      "torch.tanh visualized: the S curve, element by element #Shorts"
+    ],
+    "summary": "How torch.tanh works: every element goes through the S-shaped hyperbolic tangent curve on its own, so a (2, 3) tensor stays (2, 3). Outputs lie in (−1, 1) and are centred on 0, unlike sigmoid's (0, 1); in fact tanh(x) = 2·sigmoid(2x) − 1.",
+    "tags": [
+      "torch.tanh",
+      "tanh",
+      "hyperbolic tangent",
+      "activation function",
+      "sigmoid",
+      "elementwise",
+      "tensor shapes",
+      "pytorch",
+      "deep learning"
+    ]
+  }
+}

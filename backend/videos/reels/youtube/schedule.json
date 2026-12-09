@@ -1,0 +1,38 @@
+{
+  "torch/matmul": {
+    "video_id": "ifAP4fwTAxU",
+    "publish_at": "2026-12-10T09:00:00-08:00",
+    "uploaded_at": "2026-12-09T00:00:00-08:00",
+    "note": "test upload; visibility may have been changed by hand in Studio"
+  },
+  "numpy/where": {
+    "video_id": "M2cCmJml6r4",
+    "publish_at": "2026-12-10T18:00:00-08:00",
+    "uploaded_at": "2026-12-09T11:52:47.843869-08:00"
+  },
+  "torch/reshape": {
+    "video_id": "I9dISV3abGM",
+    "publish_at": "2026-12-11T09:00:00-08:00",
+    "uploaded_at": "2026-12-09T11:52:51.051481-08:00"
+  },
+  "numpy/sum": {
+    "video_id": "yjjzj4SD2kI",
+    "publish_at": "2026-12-11T18:00:00-08:00",
+    "uploaded_at": "2026-12-09T11:52:53.747313-08:00"
+  },
+  "torch/softmax": {
+    "video_id": "cU6WIczALiE",
+    "publish_at": "2026-12-14T09:00:00-08:00",
+    "uploaded_at": "2026-12-09T11:52:56.292744-08:00"
+  },
+  "numpy/reshape": {
+    "video_id": "EqKTkUcHZkA",
+    "publish_at": "2026-12-14T18:00:00-08:00",
+    "uploaded_at": "2026-12-09T11:52:58.610028-08:00"
+  },
+  "torch/sum": {
+    "video_id": "p90yU4WjU1Q",
+    "publish_at": "2026-12-15T09:00:00-08:00",
+    "uploaded_at": "2026-12-09T11:53:01.285812-08:00"
+  }
+}

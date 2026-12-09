@@ -1,0 +1,78 @@
+{
+  "op": "broadcast_to",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: v has shape three. Which target shape can it broadcast to?",
+      "caption": "Watch to find out",
+      "question": "`v.shape == (3,)`. Which `np.broadcast_to(v, shape)` works?",
+      "choices": [
+        "`(3, 1)`",
+        "`(3, 4)`",
+        "`(4, 3)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot broadcast to, of x, three by four. x is a three by one column: zero, one, two.",
+      "caption": "`np.broadcast_to(x, (3, 4))`"
+    },
+    {
+      "id": "demo",
+      "text": "Nothing is copied. The size one axis is simply reused. Stepping along a row keeps reading the same number. So row zero is zero, zero, zero, zero. Row one is all ones. Row two is all twos.",
+      "caption": "Size-1 axis reused, not copied"
+    },
+    {
+      "id": "shape",
+      "text": "Line the shapes up from the right. Each size must match the target, or be one. Three matches three, and one stretches to four. So three by one becomes three by four.",
+      "caption": "(3, 1) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The result is a read only view. Many cells share one memory slot, so assigning into it raises a value error. Call copy first.",
+      "caption": "Read-only view: copy to edit",
+      "code": [
+        {
+          "code": "b[0, 0] = 5",
+          "note": "ValueError: read-only",
+          "ok": false
+        },
+        {
+          "code": "b = b.copy()",
+          "note": "writable (3, 4) array",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: four by three. Lined up from the right, the three must stay last.",
+      "caption": "Answer: C",
+      "why": "Shapes line up from the right"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.broadcast_to in 60 seconds: (3, 1) to (3, 4) #Shorts",
+      "Broadcasting, made visible: np.broadcast_to explained #Shorts",
+      "Why can't (3,) broadcast to (3, 4)? np.broadcast_to #Shorts"
+    ],
+    "summary": "How np.broadcast_to works: shapes line up from the right, and every size-1 axis is stretched by reusing the same memory, so a (3, 1) column becomes a (3, 4) view with nothing copied. The result is read-only; call .copy() to edit it.",
+    "tags": [
+      "np.broadcast_to",
+      "numpy broadcast_to",
+      "broadcasting",
+      "read-only view",
+      "strides",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "op": "divide",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: three by four, divided by three by one. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(3, 4)`, `y` is `(3, 1)`. What shape is `np.divide(x, y)`?",
+      "choices": [
+        "`(3, 4)`",
+        "`(3, 1)`",
+        "`(3, 3)`",
+        "an error"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot divide, of x and y. x is three by four, zero to eleven. y is a column: one, two, four.",
+      "caption": "`np.divide(x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "y has one column, so it stretches across every row. Row zero is divided by one, row one by two, row two by four. Five over two is two point five. Eleven over four is two point seven five. It's true division, so the result is always float.",
+      "caption": "Each row ÷ its own number"
+    },
+    {
+      "id": "shape",
+      "text": "Line the shapes up from the right. Four meets one, so one stretches to four. Three matches three. So, three by four.",
+      "caption": "(3, 4) / (3, 1) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Careful. Dividing by zero doesn't raise in Num Pie. One over zero is infinity, zero over zero is not a number. Just a warning.",
+      "caption": "Divide by zero? Just a warning",
+      "code": [
+        {
+          "code": "np.array([1., 0.]) / 0",
+          "note": "[inf, nan] + a warning",
+          "ok": false
+        },
+        {
+          "code": "np.isfinite(out)",
+          "note": "check before you trust it",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: three by four. The column of divisors stretches across all four columns.",
+      "caption": "Answer: A",
+      "why": "The (3, 1) column stretches across 4 columns"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.divide in 60 seconds: broadcasting division, visualized #Shorts",
+      "(3, 4) / (3, 1) = ? numpy divide explained #Shorts",
+      "Divide by zero in NumPy? No error, just inf and nan #Shorts"
+    ],
+    "summary": "How np.divide works: each cell of x is divided by the matching cell of y, with broadcasting, so a (3, 1) column divides every row by its own number and gives a (3, 4) result. It is always true division returning floats, and dividing by zero gives inf or nan with only a warning.",
+    "tags": [
+      "np.divide",
+      "numpy divide",
+      "numpy.divide",
+      "true division",
+      "broadcasting",
+      "divide by zero",
+      "inf nan",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

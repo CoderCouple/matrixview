@@ -1,0 +1,80 @@
+{
+  "op": "take",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quiz: x is three by four. Num pie dot take, rows two, zero. What shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(3, 4)`. Shape of `np.take(x, [2, 0], axis=0)`?",
+      "choices": [
+        "`(2, 4)`",
+        "`(3, 2)`",
+        "`(2,)`",
+        "`(4, 2)`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot take, of x, indices, axis equals zero. x is three by four, holding zero to eleven. The indices are two, then zero.",
+      "caption": "`np.take(x, [2, 0], axis=0)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each index picks a whole row, in the order listed. Index two copies row two: eight, nine, ten, eleven. Index zero copies row zero: zero, one, two, three. So the last row comes first.",
+      "caption": "Each index copies a whole row"
+    },
+    {
+      "id": "shape",
+      "text": "Axis zero had three rows. It's replaced by the number of indices, which is two. The four columns stay. So three by four becomes two by four.",
+      "caption": "(3, 4), 2 indices → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Leave out the axis, and Num Pie flattens x first. Then five and zero are flat positions, so you get just five and zero.",
+      "caption": "No axis? x is flattened",
+      "code": [
+        {
+          "code": "np.take(x, [5, 0])",
+          "note": "[5, 0]: flat positions",
+          "ok": false
+        },
+        {
+          "code": "np.take(x, [2, 0], axis=0)",
+          "note": "rows 2 and 0, shape (2, 4)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: two by four. Two indices replace the three rows.",
+      "caption": "Answer: A",
+      "why": "2 indices replace the 3 rows"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.take in 60 seconds: pick whole rows by index #Shorts",
+      "np.take without axis flattens your array! #Shorts",
+      "numpy.take visualized: why (3, 4) becomes (2, 4) #Shorts"
+    ],
+    "summary": "How np.take works: each index copies a whole slice along the chosen axis, in the order listed, so np.take(x, [2, 0], axis=0) on a (3, 4) array gives a (2, 4) result. Leave out axis and x is flattened first, so the indices become flat positions.",
+    "tags": [
+      "np.take",
+      "numpy take",
+      "numpy.take",
+      "fancy indexing",
+      "index selection",
+      "array shapes",
+      "axis",
+      "numpy"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.squeeze in 60 seconds: (1, 3) to (3,) #Shorts",
+    "torch.squeeze on a non-size-1 axis does nothing, silently #Shorts",
+    "squeeze() with no dim can eat your batch axis #Shorts"
+  ],
+  "description": "How torch.squeeze works: it removes a size-1 axis without moving any values, so a (1, 3) row becomes a (3,) vector, and the result is a view. Squeezing an axis that isn't size 1 is a silent no-op, and squeeze() with no dim removes every size-1 axis, including a batch of one.\n\nQuiz: x.shape == (2, 3). What does x.squeeze(0) return?\nA) an error  B) shape (3,)  C) shape (2, 3), unchanged  D) shape (6,)\n(answer in the video)\n\nGotcha: No dim? Every size-1 axis goes. x.squeeze() → (1, 1, 8, 8) → (8, 8); x.squeeze(0) → (1, 1, 8, 8) → (1, 8, 8).\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/shape/squeeze?tab=animate\n\ntorch.squeeze(x, 0)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "torch.squeeze, squeeze, pytorch squeeze, size-1 axis, remove dimension, batch dimension, tensor shapes, view, pytorch, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: x.shape == (2, 3). What does x.squeeze(0) return? A) an error  B) shape (3,)  C) shape (2, 3), unchanged  D) shape (6,) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.argmax in 60 seconds: the position, not the value #Shorts",
+    "argmax vs max: what does argmax return? #Shorts",
+    "argmax with dim=1 visualized #Shorts"
+  ],
+  "description": "How torch.argmax works: along dim=1 each row picks the index of its largest value, so a (2, 4) tensor gives (2,) integer positions. Without a dim it returns one index into the flattened tensor.\n\nQuiz: What does torch.argmax(torch.tensor([10., 50., 30.])) return?\nA) tensor(50.)  B) tensor(1)  C) tensor(2)\n(answer in the video)\n\nGotcha: No dim? Index into the flat tensor. x.argmax() → 6: an index into the flat tensor; x.argmax(dim=1) → [1, 2]: one per row.\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/argmax?tab=animate\n\ntorch.argmax(x, dim=1)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "torch.argmax, argmax, max vs argmax, predicted class, reduction, tensor shapes, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: What does torch.argmax(torch.tensor([10., 50., 30.])) return? A) tensor(50.)  B) tensor(1)  C) tensor(2) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

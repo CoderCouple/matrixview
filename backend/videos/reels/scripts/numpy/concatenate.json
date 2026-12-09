@@ -1,0 +1,80 @@
+{
+  "op": "concatenate",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: glue two arrays of two by three, along axis zero. What shape?",
+      "caption": "Watch to find out",
+      "question": "Two `(2, 3)` arrays: what is the shape of `np.concatenate([a, b], axis=0)`?",
+      "choices": [
+        "`(2, 2, 3)`",
+        "`(4, 3)`",
+        "`(2, 6)`",
+        "`(4, 6)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot concatenate, with a list of a and b, and axis equals zero. Both are two by three.",
+      "caption": "`np.concatenate([a, b], axis=0)`"
+    },
+    {
+      "id": "demo",
+      "text": "Axis zero runs down the rows. So a's rows go in first: zero, one, two, then three, four, five. Then b's rows of ones land right underneath. Every value is copied into place, unchanged. The result is one taller array.",
+      "caption": "b's rows go under a's"
+    },
+    {
+      "id": "shape",
+      "text": "Along axis zero, sizes add: two plus two is four. The other size, three, must match. So, four by three. Axis one would give two by six.",
+      "caption": "2 + 2 = 4, so (4, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The arrays must go in a list. Pass a and b alone, and Num Pie reads b as the axis. Type error.",
+      "caption": "Wrap the arrays in a list",
+      "code": [
+        {
+          "code": "np.concatenate(a, b)",
+          "note": "TypeError: b is taken as axis",
+          "ok": false
+        },
+        {
+          "code": "np.concatenate([a, b])",
+          "note": "shape (4, 3)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four by three. Sizes add along axis zero.",
+      "caption": "Answer: B",
+      "why": "Sizes add along axis 0: 2 + 2 = 4"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.concatenate in 60 seconds: sizes add along the axis #Shorts",
+      "np.concatenate visualized: (2,3) + (2,3) = (4,3) #Shorts",
+      "The np.concatenate(a, b) TypeError trap #Shorts"
+    ],
+    "summary": "How np.concatenate works: arrays are joined end to end along an existing axis, so the sizes along that axis add and every other size must match. Two (2, 3) arrays joined along axis 0 give (4, 3); along axis 1 they give (2, 6). The arrays must be passed as a list or tuple.",
+    "tags": [
+      "np.concatenate",
+      "numpy concatenate",
+      "join arrays",
+      "np.stack",
+      "axis",
+      "array shapes",
+      "numpy",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "op": "exp",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: can torch dot exp ever give a negative number?",
+      "caption": "Watch to find out",
+      "question": "Can `torch.exp(x)` ever be negative?",
+      "choices": [
+        "Yes, for negative x",
+        "Only for x < −1",
+        "No, never",
+        "Only for integers"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot exp, of x. x is two by three: minus two, minus one, zero, then one, two, three.",
+      "caption": "`torch.exp(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value goes through the same curve: e to the x. Minus two becomes zero point one three five. Zero becomes exactly one. Three becomes twenty point one. Negatives turn into small positives, and positives grow fast. On the left, the curve hugs zero, but never drops below it.",
+      "caption": "Each value becomes e to the x"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. Exp works element by element, so two by three in gives two by three out. Size one dims are kept too.",
+      "caption": "(2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Exp overflows fast. In float thirty two, e to the eighty nine is already infinity. That's why softmax subtracts the max first.",
+      "caption": "Big inputs overflow to inf",
+      "code": [
+        {
+          "code": "torch.exp(torch.tensor([88.]))",
+          "note": "tensor([1.6516e+38])",
+          "ok": true
+        },
+        {
+          "code": "torch.exp(torch.tensor([89.]))",
+          "note": "tensor([inf])",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: no, never. E to the x is positive for every real x.",
+      "caption": "Answer: C",
+      "why": "e to the x is always positive"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.exp in 60 seconds: can e^x ever be negative? #Shorts",
+      "torch.exp visualized: negatives in, small positives out #Shorts",
+      "Why torch.exp(89.) is inf: the softmax overflow trap #Shorts"
+    ],
+    "summary": "How torch.exp works: every element goes through the curve e^x on its own, so a (2, 3) tensor stays (2, 3). Negative inputs become small positives, 0 becomes exactly 1, and large inputs explode, overflowing to inf at about 89 in float32.",
+    "tags": [
+      "torch.exp",
+      "exp",
+      "exponential",
+      "elementwise",
+      "softmax",
+      "overflow",
+      "float32",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

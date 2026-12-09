@@ -1,0 +1,17 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.where in 60 seconds: if/else for every element #Shorts",
+    "numpy.where visualized: True takes x, False takes y #Shorts",
+    "np.where with one argument returns indices! #Shorts"
+  ],
+  "description": "How np.where works: where cond is True the result takes the value from x, where it is False from y. cond, x and y broadcast together, lined up from the right, so (2, 4), (2, 4) and (4,) give a (2, 4) result.\n\nQuiz: c = [True, False]. What is np.where(c, [1, 2], [8, 9])?\nA) [1, 2]  B) [1, 9]  C) [8, 2]\n(answer in the video)\n\nGotcha: One argument? You get indices. np.where(cond, x, y) → values, shape (2, 4); np.where(cond) → a tuple of index arrays.\n\nTry it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/where?tab=animate\n\nnp.where(cond, x, y)\n\n#Shorts #NumPy #Python #DataScience #MachineLearning",
+  "tags": "np.where, numpy where, numpy.where, conditional selection, broadcasting, boolean mask, array shapes, NumPy, Python, machine learning, MatrixView, visualization, NumPy tutorial",
+  "pinned": "Quiz time: c = [True, False]. What is np.where(c, [1, 2], [8, 9])? A) [1, 2]  B) [1, 9]  C) [8, 2] Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

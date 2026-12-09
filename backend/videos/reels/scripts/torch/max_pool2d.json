@@ -1,0 +1,81 @@
+{
+  "op": "max_pool2d",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four by four map, two by two max pool, stride two. Output shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(1, 1, 4, 4)`. What shape is `F.max_pool2d(x, 2, 2)`?",
+      "choices": [
+        "`(1, 1, 3, 3)`",
+        "`(1, 1, 2, 2)`",
+        "`(1, 1, 4, 4)`",
+        "`(2, 2)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: F dot max pool two d, of x, kernel size two, stride two. x is a four by four map.",
+      "caption": "`F.max_pool2d(x, 2, 2)`"
+    },
+    {
+      "id": "demo",
+      "text": "A two by two window slides over the map, two steps at a time. Each window keeps only its largest value. One, five, three, four gives five. Two, zero, eight, six gives eight. Then nine, and five. No weights, just the max.",
+      "caption": "Each window keeps its max"
+    },
+    {
+      "id": "shape",
+      "text": "Batch and channels pass straight through. Each side becomes four minus two, over two, plus one. That's two. So four by four becomes two by two.",
+      "caption": "(1, 1, 4, 4) → (1, 1, 2, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Watch the stride. Leave it out, and it defaults to the kernel size. Set stride one, and the windows overlap, giving three by three.",
+      "caption": "Stride defaults to the kernel size",
+      "code": [
+        {
+          "code": "F.max_pool2d(x, 2)",
+          "note": "stride 2: (1, 1, 2, 2)",
+          "ok": null
+        },
+        {
+          "code": "F.max_pool2d(x, 2, 1)",
+          "note": "overlapping: (1, 1, 3, 3)",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: one by one by two by two. Each four halves to two.",
+      "caption": "Answer: B",
+      "why": "Stride 2 halves each spatial side"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "max_pool2d in 60 seconds: why 4x4 becomes 2x2 #Shorts",
+      "Max pooling visualized: each window keeps its max #Shorts",
+      "F.max_pool2d stride explained: 2x2 vs 3x3 output #Shorts"
+    ],
+    "summary": "How F.max_pool2d works: a window slides over each 2-D map and keeps only the largest value in each window. With a 2x2 kernel and stride 2, a (1, 1, 4, 4) map becomes (1, 1, 2, 2); batch and channels pass through. Stride defaults to the kernel size, and stride 1 gives overlapping windows and a (1, 1, 3, 3) result.",
+    "tags": [
+      "max_pool2d",
+      "max pooling",
+      "torch.nn.functional",
+      "CNN",
+      "pooling layer",
+      "stride",
+      "kernel size",
+      "tensor shapes",
+      "deep learning"
+    ]
+  }
+}

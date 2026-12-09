@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.mean in 60 seconds: what does dim=1 average? #Shorts",
+    "x.mean(dim=1) visualized: add each row, divide by n #Shorts",
+    "Why torch.arange(6).mean() fails: mean needs floats #Shorts"
+  ],
+  "description": "How torch.mean works along a dimension: with dim=1 each row of a (2, 3) tensor is added up and divided by 3, the size of that dimension, so [[1, 2, 6], [3, 5, 7]] gives [3., 5.]. The averaged dimension disappears unless you pass keepdim=True, and mean only works on floating-point tensors.\n\nQuiz: What is x.mean(dim=1) for x = [[1, 2, 6], [3, 5, 7]]?\nA) [3., 5.]  B) [2., 3.5, 6.5]  C) [[3.], [5.]]  D) 4.\n(answer in the video)\n\nGotcha: mean needs a float tensor. torch.arange(6).mean() → error: int64 has no mean; torch.arange(6.).mean() → tensor(2.5000).\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/mean?tab=animate\n\ntorch.mean(x, dim=1, keepdim=False)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "torch.mean, mean, average, dim, keepdim, reduction, tensor shapes, pytorch, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: What is x.mean(dim=1) for x = [[1, 2, 6], [3, 5, 7]]? A) [3., 5.]  B) [2., 3.5, 6.5]  C) [[3.], [5.]]  D) 4. Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

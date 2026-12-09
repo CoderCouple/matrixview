@@ -1,0 +1,78 @@
+{
+  "op": "where",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot where, of true false, one two, and eight nine. What comes out?",
+      "caption": "Watch to find out",
+      "question": "`c = [True, False]`. What is `np.where(c, [1, 2], [8, 9])`?",
+      "choices": [
+        "`[1, 2]`",
+        "`[1, 9]`",
+        "`[8, 2]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot where, of cond, x, and y. The condition, cond, is a two by four grid of trues and falses.",
+      "caption": "`np.where(cond, x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "Where cond is true, take the value from x. Where it's false, take the value from y. y is just one row, so it's broadcast down to every row. Row zero is true, false, true, false. That gives one, minus two, three, minus four. Every cell is picked from one side or the other.",
+      "caption": "True takes x, False takes y"
+    },
+    {
+      "id": "shape",
+      "text": "All three arrays broadcast together, lined up from the right. Two by four, two by four, and four. The missing dimension stretches, so the output is two by four.",
+      "caption": "(2, 4), (2, 4), (4,) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "With only one argument, num pie dot where doesn't pick values at all. It returns a tuple of index arrays, just like num pie dot nonzero.",
+      "caption": "One argument? You get indices",
+      "code": [
+        {
+          "code": "np.where(cond, x, y)",
+          "note": "values, shape (2, 4)",
+          "ok": true
+        },
+        {
+          "code": "np.where(cond)",
+          "note": "a tuple of index arrays",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: one, nine. True takes from x, and false takes from y.",
+      "caption": "Answer: B",
+      "why": "True takes x, False takes y"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.where in 60 seconds: if/else for every element #Shorts",
+      "numpy.where visualized: True takes x, False takes y #Shorts",
+      "np.where with one argument returns indices! #Shorts"
+    ],
+    "summary": "How np.where works: where cond is True the result takes the value from x, where it is False from y. cond, x and y broadcast together, lined up from the right, so (2, 4), (2, 4) and (4,) give a (2, 4) result.",
+    "tags": [
+      "np.where",
+      "numpy where",
+      "numpy.where",
+      "conditional selection",
+      "broadcasting",
+      "boolean mask",
+      "array shapes"
+    ]
+  }
+}

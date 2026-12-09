@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.permute in 60 seconds: why (2,3,4) becomes (4,2,3) #Shorts",
+    "permute visualized: each entry names an OLD axis #Shorts",
+    "Why .view() fails after permute #Shorts"
+  ],
+  "description": "How torch.permute works: each entry in dims names the old axis that goes in that new position, so x.permute(2, 0, 1) turns a (2, 3, 4) tensor into (4, 2, 3). Nothing is computed; the result is a non-contiguous view, so use reshape instead of view afterwards.\n\nQuiz: x is (2, 3, 4). What is x.permute(2, 0, 1).shape?\nA) (3, 4, 2)  B) (4, 2, 3)  C) (4, 3, 2)  D) an error\n(answer in the video)\n\nGotcha: .view fails after permute. x.permute(2, 0, 1).view(-1) → RuntimeError: not contiguous; x.permute(2, 0, 1).reshape(-1) → works (copies).\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/shape/permute?tab=animate\n\ntorch.permute(x, (2, 0, 1))\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "torch.permute, permute, pytorch, tensor axes, channels first, contiguous, view vs reshape, tensor shapes, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: x is (2, 3, 4). What is x.permute(2, 0, 1).shape? A) (3, 4, 2)  B) (4, 2, 3)  C) (4, 3, 2)  D) an error Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

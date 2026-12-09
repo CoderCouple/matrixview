@@ -1,0 +1,79 @@
+{
+  "op": "sigmoid",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: sigmoid of four logits. Do the four outputs add up to one?",
+      "caption": "Watch to find out",
+      "question": "`torch.sigmoid` on a row of 4 logits. Do the outputs sum to 1?",
+      "choices": [
+        "Yes, always",
+        "Only if the logits sum to 0",
+        "No, each value is squashed alone"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot sigmoid, of x. x is two by three, running from minus two, up to four.",
+      "caption": "`torch.sigmoid(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each value goes through one S-shaped curve: one over one plus e to the minus x. Zero lands exactly in the middle, at zero point five. Minus two becomes zero point one one nine. Four becomes zero point nine eight two. Negatives land below a half, positives above, all strictly between zero and one.",
+      "caption": "Every value squashed into (0, 1)"
+    },
+    {
+      "id": "shape",
+      "text": "The shape never changes. Sigmoid works element by element, so two by three in gives two by three out.",
+      "caption": "(2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Sigmoid is not softmax. On one, two, four, the sigmoids sum to two point five nine. Softmax sums to exactly one.",
+      "caption": "Sigmoid is not softmax",
+      "code": [
+        {
+          "code": "torch.sigmoid(x).sum()",
+          "note": "x = [1, 2, 4]: tensor(2.5939)",
+          "ok": false
+        },
+        {
+          "code": "torch.softmax(x, 0).sum()",
+          "note": "tensor(1.)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: no. Sigmoid squashes each value on its own, so nothing forces a sum of one.",
+      "caption": "Answer: C",
+      "why": "Each value is squashed on its own"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.sigmoid in 60 seconds: do the outputs sum to 1? #Shorts",
+      "Sigmoid visualized: every value squashed into (0, 1) #Shorts",
+      "Sigmoid vs softmax: the PyTorch trap #Shorts"
+    ],
+    "summary": "How torch.sigmoid works: every element goes through 1 / (1 + e^-x) on its own, so 0 becomes 0.5, negatives land below a half and positives above, and a (2, 3) tensor stays (2, 3). Because it is elementwise, sigmoid outputs do not sum to 1; use softmax for a distribution.",
+    "tags": [
+      "torch.sigmoid",
+      "sigmoid",
+      "logistic function",
+      "activation function",
+      "softmax",
+      "elementwise",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

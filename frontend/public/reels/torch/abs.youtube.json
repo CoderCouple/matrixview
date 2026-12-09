@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.abs in 60 seconds: negatives flip, positives stay #Shorts",
+    "torch.abs visualized: the V-shaped function #Shorts",
+    "The int8 trap: torch.abs(-128) is still -128 #Shorts"
+  ],
+  "description": "How torch.abs works: every element is replaced by its distance from zero, so negatives flip to positive and everything else is unchanged. It is elementwise, so a (2, 4) tensor gives a (2, 4) result. Watch out for int8: abs(-128) overflows and stays -128.\n\nQuiz: What is torch.abs(torch.tensor([-2.5, 2.5]))?\nA) [-2.5, 2.5]  B) [2.5, 2.5]  C) [2.5, -2.5]  D) [0, 5]\n(answer in the video)\n\nGotcha: int8 overflow: −128 stays −128. x.abs() → float -128 gives 128; x.to(torch.int8).abs() → int8 -128 gives -128.\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/abs?tab=animate\n\ntorch.abs(x)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "torch.abs, abs, absolute value, elementwise, int8 overflow, L1 loss, tensor shapes, pytorch, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: What is torch.abs(torch.tensor([-2.5, 2.5]))? A) [-2.5, 2.5]  B) [2.5, 2.5]  C) [2.5, -2.5]  D) [0, 5] Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

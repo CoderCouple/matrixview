@@ -1,0 +1,80 @@
+{
+  "op": "einsum",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: einsum, i j, j k, arrow i k. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "`a` is `(2, 3)`, `b` is `(3, 2)`. Shape of `np.einsum('ij,jk->ik', a, b)`?",
+      "choices": [
+        "`(2, 3)`",
+        "`(2, 2)`",
+        "`(3, 3)`",
+        "`(2, 3, 2)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot einsum, i j, j k, arrow i k. A is two by three. B is three by two.",
+      "caption": "`np.einsum('ij,jk->ik', a, b)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each letter names an axis. j is shared, and it's missing after the arrow, so it's summed away. For the first cell, j runs over three values: zero times zero, one times two, two times four. That adds to ten. Every cell works the same way. It's exactly a mat mul.",
+      "caption": "Missing letters are summed away"
+    },
+    {
+      "id": "shape",
+      "text": "Letters after the arrow survive, in order. i is two, k is two, so the result is two by two. j, size three, is gone.",
+      "caption": "(2, 3), (3, 2) → (2, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The subscripts string comes first. Put it last, and Num Pie raises a type error.",
+      "caption": "The subscripts string comes first",
+      "code": [
+        {
+          "code": "np.einsum(a, b, 'ij,jk->ik')",
+          "note": "TypeError",
+          "ok": false
+        },
+        {
+          "code": "np.einsum('ij,jk->ik', a, b)",
+          "note": "shape (2, 2)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two by two. i and k survive, and j is summed away.",
+      "caption": "Answer: B",
+      "why": "i and k survive, j is summed"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.einsum in 60 seconds: which letters get summed? #Shorts",
+      "numpy einsum 'ij,jk->ik' visualized: matmul with letters #Shorts",
+      "What shape does np.einsum('ij,jk->ik') give? #Shorts"
+    ],
+    "summary": "How np.einsum works: every letter names an axis, letters after the arrow survive in order, and letters that appear only on the left are summed away. 'ij,jk->ik' with (2, 3) and (3, 2) arrays is a matrix product with shape (2, 2). The subscripts string must come first.",
+    "tags": [
+      "np.einsum",
+      "numpy einsum",
+      "einstein summation",
+      "numpy",
+      "matrix multiplication",
+      "array shapes",
+      "subscripts",
+      "linear algebra"
+    ]
+  }
+}

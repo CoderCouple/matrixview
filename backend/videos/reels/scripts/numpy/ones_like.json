@@ -1,0 +1,80 @@
+{
+  "op": "ones_like",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ones like, of an int array. What does it print?",
+      "caption": "Watch to find out",
+      "question": "`x = np.arange(4)` (int64). What does `print(np.ones_like(x))` show?",
+      "choices": [
+        "`[1. 1. 1. 1.]`",
+        "`[1 1 1 1]`",
+        "`[0 1 2 3]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot ones like, of x. x is a two by three array, holding zero to five.",
+      "caption": "`np.ones_like(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Ones like only reads x's shape and dtype. The values inside x are ignored. A fresh array is made, and every cell is filled with one. x at one, zero is three, but out at one, zero is one. Sum them, and you get six: the number of elements.",
+      "caption": "Values ignored, every cell is 1"
+    },
+    {
+      "id": "shape",
+      "text": "The output always has x's shape. Two by three in, two by three out. It's a brand new array, so changing it never touches x.",
+      "caption": "(2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Why not x divided by x? Wherever x is zero, that gives not a number. Ones like never reads the values.",
+      "caption": "x / x is not ones",
+      "code": [
+        {
+          "code": "x / x",
+          "note": "nan where x is 0",
+          "ok": false
+        },
+        {
+          "code": "np.ones_like(x)",
+          "note": "always exactly 1",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: one, one, one, one, with no decimal points. Ones like copies x's int dtype.",
+      "caption": "Answer: B",
+      "why": "ones_like copies x's int64 dtype"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.ones_like in 60 seconds: same shape, same dtype #Shorts",
+      "np.ones_like vs x / x: the NaN trap #Shorts",
+      "numpy.ones_like visualized: values ignored, shape copied #Shorts"
+    ],
+    "summary": "How np.ones_like works: it reads only x's shape and dtype, ignores its values, and returns a fresh array of ones. A (2, 3) array gives (2, 3) ones, an int64 input gives int64 ones, and unlike x / x it never produces NaN where x is 0.",
+    "tags": [
+      "np.ones_like",
+      "numpy ones_like",
+      "np.ones",
+      "dtype",
+      "int64",
+      "nan",
+      "array creation",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

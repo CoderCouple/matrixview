@@ -1,0 +1,77 @@
+{
+  "op": "argmax",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what does arg max return for ten, fifty, thirty?",
+      "caption": "Watch to find out",
+      "question": "What does `torch.argmax(torch.tensor([10., 50., 30.]))` return?",
+      "choices": [
+        "`tensor(50.)`",
+        "`tensor(1)`",
+        "`tensor(2)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot arg max, of x, dim equals one. x is two by four.",
+      "caption": "`torch.argmax(x, dim=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Along dim one, each row holds a little tournament. In row zero, we have three, seven, two and five. Seven wins, and it sits at index one. In row one: six, one, eight and four. Eight wins, at index two. So the output is one and two. Positions, not values.",
+      "caption": "Keep the index of the winner"
+    },
+    {
+      "id": "shape",
+      "text": "Like sum, arg max removes the dimension it reduces. Two by four becomes just two, with integer positions. With keep dim equals true, it stays as two by one.",
+      "caption": "(2, 4) → (2,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Without a dim, arg max flattens the tensor first. So you get one index into all eight numbers, here six, instead of one per row.",
+      "caption": "No dim? Index into the flat tensor",
+      "code": [
+        {
+          "code": "x.argmax()",
+          "note": "6: an index into the flat tensor",
+          "ok": false
+        },
+        {
+          "code": "x.argmax(dim=1)",
+          "note": "[1, 2]: one per row",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: one. Arg max gives the position of the largest value, not the value.",
+      "caption": "Answer: B",
+      "why": "A position, not a value"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.argmax in 60 seconds: the position, not the value #Shorts",
+      "argmax vs max: what does argmax return? #Shorts",
+      "argmax with dim=1 visualized #Shorts"
+    ],
+    "summary": "How torch.argmax works: along dim=1 each row picks the index of its largest value, so a (2, 4) tensor gives (2,) integer positions. Without a dim it returns one index into the flattened tensor.",
+    "tags": [
+      "torch.argmax",
+      "argmax",
+      "max vs argmax",
+      "predicted class",
+      "reduction",
+      "tensor shapes"
+    ]
+  }
+}

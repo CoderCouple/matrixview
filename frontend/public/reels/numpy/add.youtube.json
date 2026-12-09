@@ -1,0 +1,17 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.add in 60 seconds: broadcasting (3,4) + (4,) #Shorts",
+    "Why [1, 2] + [3, 4] is not [4, 6] in Python #Shorts",
+    "numpy add visualized: the vector is reused for every row #Shorts"
+  ],
+  "description": "How np.add works: it adds two arrays element by element, broadcasting shapes lined up from the right. A (3, 4) array plus a (4,) vector reuses the vector for every row and gives (3, 4). Plain Python lists concatenate with +, so convert them to arrays first.\n\nQuiz: What is [1, 2] + [3, 4] in plain Python?\nA) [4, 6]  B) [1, 2, 3, 4]  C) array([4, 6])  D) a TypeError\n(answer in the video)\n\nGotcha: Lists concatenate, arrays add. [1, 2] + [3, 4] → [1, 2, 3, 4]: glued; np.add([1, 2], [3, 4]) → array([4, 6]).\n\nTry it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/add?tab=animate\n\nnp.add(x, y)\n\n#Shorts #NumPy #Python #DataScience #MachineLearning",
+  "tags": "np.add, numpy add, broadcasting, numpy, python lists, array addition, array shapes, NumPy, Python, machine learning, MatrixView, visualization, NumPy tutorial",
+  "pinned": "Quiz time: What is [1, 2] + [3, 4] in plain Python? A) [4, 6]  B) [1, 2, 3, 4]  C) array([4, 6])  D) a TypeError Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

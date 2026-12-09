@@ -1,0 +1,81 @@
+{
+  "op": "all",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is three by four. Num pie dot all, axis one. What shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(3, 4)`. What shape is `np.all(x, axis=1)`?",
+      "choices": [
+        "`(4,)`",
+        "`(3,)`",
+        "`(3, 1)`",
+        "`()`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot all, of x, axis equals one. x is a three by four grid of trues and falses.",
+      "caption": "`np.all(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Along axis one, each row asks: is everything true? One false is enough to say no. Row zero has falses, so false. Row one is all false, so false. Row two is all true, so true. One verdict per row.",
+      "caption": "One False makes the row False"
+    },
+    {
+      "id": "shape",
+      "text": "The reduced axis disappears. Three by four, over axis one, becomes just three, holding booleans. With no axis at all, the whole array becomes one single value.",
+      "caption": "(3, 4) → (3,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "To compare two arrays, don't write if a equals b. That raises an ambiguous truth value error. Wrap it in num pie dot all.",
+      "caption": "Use np.all to compare arrays",
+      "code": [
+        {
+          "code": "if a == b:",
+          "note": "ValueError: ambiguous truth value",
+          "ok": false
+        },
+        {
+          "code": "if np.all(a == b):",
+          "note": "one True or False",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: just three. Axis one is reduced away, leaving one verdict per row.",
+      "caption": "Answer: B",
+      "why": "axis=1 is ANDed away"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.all in 60 seconds: one False makes the row False #Shorts",
+      "numpy.all with axis=1 visualized: which axis disappears? #Shorts",
+      "Stop writing if a == b on NumPy arrays: use np.all #Shorts"
+    ],
+    "summary": "How np.all works: along the chosen axis it asks whether every element is True, and a single False makes the answer False. np.all(x, axis=1) on a (3, 4) array gives one verdict per row, shape (3,). Use np.all(a == b) instead of if a == b, which raises an ambiguous truth value error.",
+    "tags": [
+      "np.all",
+      "numpy all",
+      "numpy.all",
+      "logical and",
+      "reduction",
+      "axis",
+      "boolean array",
+      "array comparison",
+      "array shapes"
+    ]
+  }
+}

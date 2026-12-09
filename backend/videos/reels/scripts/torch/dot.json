@@ -1,0 +1,81 @@
+{
+  "op": "dot",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: torch dot dot, of two length three vectors. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "`a` and `b` are `(3,)`. What shape is `torch.dot(a, b)`?",
+      "choices": [
+        "`(3,)`",
+        "`(3, 3)`",
+        "`()`, a scalar",
+        "`(1,)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot dot, of a and b. a is one, two, three. b is four, five, six.",
+      "caption": "`torch.dot(a, b)`"
+    },
+    {
+      "id": "demo",
+      "text": "Line the two vectors up. Multiply each matching pair: one times four is four, two times five is ten, three times six is eighteen. Then add the products. Four plus ten plus eighteen is thirty two. Three pairs in, one number out.",
+      "caption": "Multiply pairwise, then add"
+    },
+    {
+      "id": "shape",
+      "text": "Both vectors share their only axis, of size three. That axis is summed away, so nothing survives. Three, dot three, gives a zero dimensional tensor, with shape empty brackets.",
+      "caption": "(3,) · (3,) → ()"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Torch dot dot only takes one dimensional tensors. Pass it a matrix and it raises an error. For matrices, use the at sign.",
+      "caption": "torch.dot is 1-D only",
+      "code": [
+        {
+          "code": "torch.dot(A, b)",
+          "note": "error: 1D tensors expected",
+          "ok": false
+        },
+        {
+          "code": "A @ B",
+          "note": "matrix product",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: empty brackets, a scalar. The three products add into one number.",
+      "caption": "Answer: C",
+      "why": "4 + 10 + 18 = 32, one number"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.dot in 60 seconds: multiply pairwise, then add #Shorts",
+      "What shape does torch.dot return? The 0-D tensor explained #Shorts",
+      "torch.dot only takes 1-D tensors: use @ for matrices #Shorts"
+    ],
+    "summary": "How torch.dot works: it multiplies two equal-length vectors pair by pair and adds the products, so [1, 2, 3] dot [4, 5, 6] is 4 + 10 + 18 = 32. The shared axis is summed away, giving a 0-D tensor of shape (). torch.dot only accepts 1-D tensors; use @ for matrices.",
+    "tags": [
+      "torch.dot",
+      "pytorch",
+      "dot product",
+      "0-D tensor",
+      "scalar",
+      "matmul",
+      "@ operator",
+      "linear algebra",
+      "tensor shapes"
+    ]
+  }
+}

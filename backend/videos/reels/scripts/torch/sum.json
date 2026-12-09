@@ -1,0 +1,78 @@
+{
+  "op": "sum",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is two by three. What shape does x dot sum, dim one, give?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 3)`. What shape is `x.sum(dim=1)`?",
+      "choices": [
+        "`(3,)`",
+        "`(2,)`",
+        "`(2, 1)`",
+        "`()`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call is torch dot sum, of x, with dim equals one. x is a two by three matrix.",
+      "caption": "`torch.sum(x, dim=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Dim one runs along each row, across the columns. So each row slides together, and collapses into a single number. Row zero: zero plus one plus two is three. Row one: three plus four plus five is twelve. So the answer is three and twelve. One total for each row.",
+      "caption": "Each row collapses to one number"
+    },
+    {
+      "id": "shape",
+      "text": "The shape rule: the dimension you sum over disappears. Two by three, summed over dim one, becomes just two. Pass keep dim equals true, and it stays as size one, giving two by one.",
+      "caption": "(2, 3) → (2,), keepdim: (2, 1)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The classic bug: dividing x by x dot sum, dim one, to normalise each row. Without keep dim, the shapes line up wrong, and it fails, or broadcasts wrongly. Use keep dim equals true.",
+      "caption": "Normalising rows? Use keepdim=True",
+      "code": [
+        {
+          "code": "x / x.sum(1)",
+          "note": "(2, 3) / (2,): error",
+          "ok": false
+        },
+        {
+          "code": "x / x.sum(1, keepdim=True)",
+          "note": "(2, 3) / (2, 1): every row normalised",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: just two. The summed dimension disappears. Keep dim would give two by one.",
+      "caption": "Answer: B",
+      "why": "dim=1 disappears"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.sum in 60 seconds: does dim=1 sum rows or columns? #Shorts",
+      "x.sum(dim=1) visualized: which dimension disappears? #Shorts",
+      "keepdim=True explained with torch.sum #Shorts"
+    ],
+    "summary": "How torch.sum works along a dimension: with dim=1 each row of a (2, 3) tensor collapses into one number, so the result has shape (2,). The summed dimension disappears unless you pass keepdim=True, which keeps it as size 1: (2, 1).",
+    "tags": [
+      "torch.sum",
+      "sum dim",
+      "keepdim",
+      "reduction",
+      "tensor shapes",
+      "normalize rows"
+    ]
+  }
+}

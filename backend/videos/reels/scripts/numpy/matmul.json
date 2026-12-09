@@ -1,0 +1,80 @@
+{
+  "op": "matmul",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: two by three, at three by two. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "What shape does `(2, 3) @ (3, 2)` give?",
+      "choices": [
+        "`(3, 3)`",
+        "`(2, 2)`",
+        "`(3, 2)`",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot mat mul, of a and b. a is two by three, and b is three by two.",
+      "caption": "`np.matmul(a, b)`"
+    },
+    {
+      "id": "demo",
+      "text": "Take row zero of a, and lay it next to column zero of b. Multiply the pairs: zero times zero, one times two, two times four. Add them up, and you get ten. The next cell uses the same row, with the next column. Every cell is one row meeting one column.",
+      "caption": "Row of a times column of b"
+    },
+    {
+      "id": "shape",
+      "text": "The inner threes must match, and they're summed away. The outer sizes survive, so the result is two by two.",
+      "caption": "(2, 3) @ (3, 2) → (2, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. In Num Pie, a star b is element by element, even for matrices. For the matrix product, use the at sign.",
+      "caption": "`a * b` is not matmul",
+      "code": [
+        {
+          "code": "a * b",
+          "note": "elementwise, not matmul",
+          "ok": false
+        },
+        {
+          "code": "a @ b",
+          "note": "matrix product",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two by two. The inner threes are summed away.",
+      "caption": "Answer: B",
+      "why": "The inner 3s are summed away"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.matmul in 60 seconds: why (2,3) @ (3,2) = (2,2) #Shorts",
+      "NumPy matrix multiplication, visualized: row times column #Shorts",
+      "In NumPy, a * b is NOT matmul #Shorts"
+    ],
+    "summary": "How np.matmul (the @ operator) works: every output cell is one row of a times one column of b, multiplied pairwise and added up. The inner sizes must match and are summed away, so (2, 3) @ (3, 2) gives (2, 2); a * b is elementwise.",
+    "tags": [
+      "np.matmul",
+      "numpy matmul",
+      "matrix multiplication",
+      "@ operator",
+      "dot product",
+      "numpy",
+      "array shapes",
+      "linear algebra"
+    ]
+  }
+}

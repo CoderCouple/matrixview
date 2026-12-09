@@ -1,0 +1,80 @@
+{
+  "op": "abs",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: torch dot abs, of minus two point five and two point five?",
+      "caption": "Watch to find out",
+      "question": "What is `torch.abs(torch.tensor([-2.5, 2.5]))`?",
+      "choices": [
+        "`[-2.5, 2.5]`",
+        "`[2.5, 2.5]`",
+        "`[2.5, -2.5]`",
+        "`[0, 5]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot abs, of x. x is two by four, from minus two up to two.",
+      "caption": "`torch.abs(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Abs is a V, with its point at zero. Follow one value. Minus one goes up to the curve, and lands on one. The sign is gone. Zero stays zero. One point five stays one point five. Every other value takes the same path, on its own.",
+      "caption": "Negatives flip, positives stay"
+    },
+    {
+      "id": "shape",
+      "text": "Each value goes in alone and comes out alone. So the shape never changes. Two by four in, two by four out.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap with integers. In int eight, minus one twenty eight has no positive partner. So abs overflows, and gives back minus one twenty eight.",
+      "caption": "int8 overflow: −128 stays −128",
+      "code": [
+        {
+          "code": "x.abs()",
+          "note": "float -128 gives 128",
+          "ok": true
+        },
+        {
+          "code": "x.to(torch.int8).abs()",
+          "note": "int8 -128 gives -128",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two point five, twice. Both are two point five away from zero.",
+      "caption": "Answer: B",
+      "why": "Both are 2.5 away from zero"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.abs in 60 seconds: negatives flip, positives stay #Shorts",
+      "torch.abs visualized: the V-shaped function #Shorts",
+      "The int8 trap: torch.abs(-128) is still -128 #Shorts"
+    ],
+    "summary": "How torch.abs works: every element is replaced by its distance from zero, so negatives flip to positive and everything else is unchanged. It is elementwise, so a (2, 4) tensor gives a (2, 4) result. Watch out for int8: abs(-128) overflows and stays -128.",
+    "tags": [
+      "torch.abs",
+      "abs",
+      "absolute value",
+      "elementwise",
+      "int8 overflow",
+      "L1 loss",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

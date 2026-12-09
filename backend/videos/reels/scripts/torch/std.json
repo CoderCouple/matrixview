@@ -1,0 +1,81 @@
+{
+  "op": "std",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: by default, what does torch dot std divide by?",
+      "caption": "Watch to find out",
+      "question": "By default, `torch.std` divides the squared distances by…",
+      "choices": [
+        "n",
+        "n − 1",
+        "n + 1",
+        "√n"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot std, of x, dim equals one. x is two by three.",
+      "caption": "`torch.std(x, dim=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Row zero is two, four, six. Its mean is four. The distances are minus two, zero, and two. Square them: four, zero, four. They add up to eight. Now divide by n minus one, which is two, so you get four. The square root of four is two. Row one does the same steps, and gives three.",
+      "caption": "Mean, distances, square, divide, root"
+    },
+    {
+      "id": "shape",
+      "text": "The dim you reduce disappears. Two by three, over dim one, becomes just two. One spread for each row.",
+      "caption": "(2, 3) → (2,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The trap: torch dot std is unbiased. It divides by n minus one. For the population std, pass correction equals zero.",
+      "caption": "Divide by n? Pass correction=0",
+      "code": [
+        {
+          "code": "x.std(dim=1)",
+          "note": "[2, 3]: divides by n - 1",
+          "ok": null
+        },
+        {
+          "code": "x.std(dim=1, correction=0)",
+          "note": "[1.63, 2.45]: divides by n",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: n minus one. That's Bessel's correction, on by default.",
+      "caption": "Answer: B",
+      "why": "torch.std is unbiased: it divides by n − 1"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.std in 60 seconds: why it divides by n - 1 #Shorts",
+      "Standard deviation, visualized step by step with torch.std #Shorts",
+      "torch.std vs population std: correction=0 explained #Shorts"
+    ],
+    "summary": "How torch.std works: for each row it finds the mean, squares every distance from it, adds the squares, divides by n - 1 and takes the square root, so [[2, 4, 6], [1, 4, 7]] with dim=1 gives [2, 3]. The reduced dim disappears: (2, 3) becomes (2,). Pass correction=0 to divide by n instead.",
+    "tags": [
+      "torch.std",
+      "standard deviation",
+      "pytorch",
+      "Bessel's correction",
+      "unbiased",
+      "correction=0",
+      "variance",
+      "tensor shapes",
+      "statistics"
+    ]
+  }
+}

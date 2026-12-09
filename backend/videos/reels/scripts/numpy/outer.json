@@ -1,0 +1,81 @@
+{
+  "op": "outer",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot outer, of lengths three and four. What shape?",
+      "caption": "Watch to find out",
+      "question": "`a.shape == (3,)`, `b.shape == (4,)`. What is `np.outer(a, b).shape`?",
+      "choices": [
+        "`()`, one number",
+        "`(3, 4)`",
+        "`(4, 3)`",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot outer, of a and b. a is zero, one, two. b is zero, one, two, three.",
+      "caption": "`np.outer(a, b)`"
+    },
+    {
+      "id": "demo",
+      "text": "Write a down the side, and b across the top. Each cell is its row value times its column value. Row one, column one: one times one is one. Row one, column three: one times three is three. Nothing is summed. It's a multiplication table.",
+      "caption": "Every pair gets its own cell"
+    },
+    {
+      "id": "shape",
+      "text": "Three, outer four, gives three by four. One row for each element of a, and one column for each element of b.",
+      "caption": "(3,), (4,) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Watch out: num pie dot outer flattens bigger inputs. A two by three a gives six by four. For true N D, use multiply dot outer.",
+      "caption": "N-D inputs get flattened",
+      "code": [
+        {
+          "code": "np.outer(a2, b)",
+          "note": "a2 is (2, 3): gives (6, 4)",
+          "ok": false
+        },
+        {
+          "code": "np.multiply.outer(a2, b)",
+          "note": "gives (2, 3, 4)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: three by four. One row per element of a, one column per element of b.",
+      "caption": "Answer: B",
+      "why": "Rows from a, columns from b"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.outer in 60 seconds: (3,) and (4,) make (3, 4) #Shorts",
+      "Outer product visualized: a multiplication table #Shorts",
+      "np.outer flattens 2-D inputs! #Shorts"
+    ],
+    "summary": "How np.outer works: every element of a multiplies every element of b, filling a table with one row per element of a and one column per element of b, so (3,) and (4,) give (3, 4). Nothing is summed, and N-D inputs are flattened first; use np.multiply.outer for a true N-D outer product.",
+    "tags": [
+      "np.outer",
+      "numpy outer",
+      "outer product",
+      "multiplication table",
+      "np.multiply.outer",
+      "linear algebra",
+      "vectors",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

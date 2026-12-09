@@ -1,0 +1,78 @@
+{
+  "op": "tile",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot tile, of one, two, twice. What comes out?",
+      "caption": "Watch to find out",
+      "question": "What is `np.tile([1, 2], 2)`?",
+      "choices": [
+        "`[1, 1, 2, 2]`",
+        "`[1, 2, 1, 2]`",
+        "`[[1, 2], [1, 2]]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot tile, of x, two by two. x is a two by two block: zero, one, two, three.",
+      "caption": "`np.tile(x, (2, 2))`"
+    },
+    {
+      "id": "demo",
+      "text": "Tile treats x as one block, and lays copies side by side, like floor tiles. The first block lands in the top left corner. Then the same block, again and again: two across, and two down. Inside each tile, the order never changes. So row zero reads zero, one, zero, one.",
+      "caption": "The whole block, copied like tiles"
+    },
+    {
+      "id": "shape",
+      "text": "Each size is multiplied by its count. Two times two is four, so two by two becomes four by four. Every value is a real copy, in new memory.",
+      "caption": "(2, 2) × (2, 2) → (4, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "A name trap. Num Pie's tile is torch's repeat. And num pie dot repeat copies each element in place instead.",
+      "caption": "`np.repeat` repeats each element",
+      "code": [
+        {
+          "code": "np.tile([1, 2], 2)",
+          "note": "[1, 2, 1, 2]: the whole block",
+          "ok": null
+        },
+        {
+          "code": "np.repeat([1, 2], 2)",
+          "note": "[1, 1, 2, 2]: each element",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: one, two, one, two. Tile repeats the whole block.",
+      "caption": "Answer: B",
+      "why": "tile repeats the whole block"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.tile in 60 seconds: [1, 2] becomes [1, 2, 1, 2] #Shorts",
+      "np.tile vs np.repeat: whole block or each element? #Shorts",
+      "numpy.tile visualized: copies laid like floor tiles #Shorts"
+    ],
+    "summary": "How np.tile works: it treats x as one block and lays whole copies side by side, reps times along each axis. np.tile(x, (2, 2)) turns a (2, 2) array into (4, 4). It is torch's x.repeat, while np.repeat copies each element in place.",
+    "tags": [
+      "np.tile",
+      "numpy tile",
+      "np.repeat",
+      "torch repeat",
+      "array shapes",
+      "copy",
+      "numpy"
+    ]
+  }
+}

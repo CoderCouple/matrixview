@@ -1,0 +1,80 @@
+{
+  "op": "zeros_like",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x holds int sixty four. What dtype is num pie dot zeros like?",
+      "caption": "Watch to find out",
+      "question": "`x = np.arange(6)` (int64). What is the dtype of `np.zeros_like(x)`?",
+      "choices": [
+        "`float64`",
+        "`int64`",
+        "`float32`",
+        "`bool`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot zeros like, of x. x is a two by three array of floats, holding zero to five.",
+      "caption": "`np.zeros_like(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Zeros like only reads x's shape and dtype. The numbers inside x are ignored completely. So a fresh array is made, and every cell gets the same value: zero. x at one, two is five, but out at one, two is zero.",
+      "caption": "Values ignored, shape copied"
+    },
+    {
+      "id": "shape",
+      "text": "The output always has x's shape. Two by three in, two by three out. It's a brand new array, not a view, so changing it never touches x.",
+      "caption": "(2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "It copies the dtype too. Zeros like an int array is an int array. Write zero point seven into it, and you store zero.",
+      "caption": "Int in, int zeros out",
+      "code": [
+        {
+          "code": "np.zeros_like(x)",
+          "note": "int64 when x is int64",
+          "ok": false
+        },
+        {
+          "code": "np.zeros_like(x, dtype=float)",
+          "note": "float64 zeros",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: int sixty four. Zeros like copies x's dtype, not just its shape.",
+      "caption": "Answer: B",
+      "why": "zeros_like copies x's dtype"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.zeros_like in 60 seconds: same shape, same dtype #Shorts",
+      "np.zeros_like vs np.zeros: the dtype trap #Shorts",
+      "numpy.zeros_like visualized: values ignored, shape copied #Shorts"
+    ],
+    "summary": "How np.zeros_like works: it reads only x's shape and dtype, ignores its values, and returns a fresh array of zeros. A (2, 3) array gives (2, 3) zeros, and an int64 input gives int64 zeros, so pass dtype=float if you need floats.",
+    "tags": [
+      "np.zeros_like",
+      "numpy zeros_like",
+      "np.zeros",
+      "dtype",
+      "int64",
+      "array creation",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

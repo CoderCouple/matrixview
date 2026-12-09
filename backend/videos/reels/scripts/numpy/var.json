@@ -1,0 +1,79 @@
+{
+  "op": "var",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: double every value in a row. What happens to its variance?",
+      "caption": "Watch to find out",
+      "question": "Row 1 is row 0 times 2. Its `np.var` is…",
+      "choices": [
+        "the same",
+        "2 times bigger",
+        "4 times bigger"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot var, of x, axis equals one. x is two by four.",
+      "caption": "`np.var(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Row zero is one, three, one, three. Its mean is two. Every value is one away, so each squared distance is one. Average them, and the variance is one. Row one is two, six, two, six. Mean four, and every value is two away. Two squared is four, so its variance is four.",
+      "caption": "Average squared distance from mean"
+    },
+    {
+      "id": "shape",
+      "text": "The axis you reduce disappears. Two by four, over axis one, becomes just two. One variance for each row.",
+      "caption": "(2, 4) → (2,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap: Num Pie divides by n, but torch dot var divides by n minus one. To match torch, pass d dof equals one.",
+      "caption": "Match torch.var? Pass ddof=1",
+      "code": [
+        {
+          "code": "np.var(x, axis=1)",
+          "note": "[1, 4]: divides by n",
+          "ok": null
+        },
+        {
+          "code": "np.var(x, axis=1, ddof=1)",
+          "note": "[1.33, 5.33]: like torch.var",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: four times bigger. Distances are squared, so double the spread means four times the variance.",
+      "caption": "Answer: C",
+      "why": "Distances are squared: 2² = 4"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.var in 60 seconds: double the data, 4x the variance #Shorts",
+      "numpy.var visualized: average squared distance from the mean #Shorts",
+      "np.var vs torch.var: why the numbers differ (ddof) #Shorts"
+    ],
+    "summary": "How np.var works: for each row it finds the mean, squares every value's distance from it, and averages the squares, so doubling the data multiplies the variance by 4. The reduced axis disappears: (2, 4) with axis=1 gives (2,). np.var divides by n by default; pass ddof=1 to match torch.var.",
+    "tags": [
+      "np.var",
+      "numpy var",
+      "variance",
+      "ddof",
+      "torch.var",
+      "standard deviation",
+      "statistics",
+      "array shapes"
+    ]
+  }
+}

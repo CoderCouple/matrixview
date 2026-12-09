@@ -1,0 +1,81 @@
+{
+  "op": "flip",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: flip a three by four grid along axis one. What's the first row?",
+      "caption": "Watch to find out",
+      "question": "If `x = np.arange(12).reshape(3, 4)`, what is `np.flip(x, axis=1)[0]`?",
+      "choices": [
+        "`[0 1 2 3]`",
+        "`[3 2 1 0]`",
+        "`[8 9 10 11]`",
+        "`[11 10 9 8]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot flip, of x, axis one. x is three by four, holding zero to eleven.",
+      "caption": "`np.flip(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Axis one runs along each row, so every row is read backwards, right to left. Row zero, zero one two three, becomes three two one zero. Row one becomes seven six five four. Each row is mirrored, but the rows stay in order.",
+      "caption": "Each row read right to left"
+    },
+    {
+      "id": "shape",
+      "text": "Flipping only changes the order, never the shape. Three by four in, three by four out. And in Num Pie, it's a view, so nothing is copied.",
+      "caption": "(3, 4) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Pick the axis carefully. Axis zero flips the rows upside down. And with no axis at all, Num Pie flips every axis at once.",
+      "caption": "No axis flips every axis",
+      "code": [
+        {
+          "code": "np.flip(x)",
+          "note": "flips both axes: a 180° turn",
+          "ok": false
+        },
+        {
+          "code": "np.flip(x, axis=1)",
+          "note": "mirrors each row",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: three, two, one, zero. Axis one reads each row backwards.",
+      "caption": "Answer: B",
+      "why": "axis=1 reverses each row"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.flip in 60 seconds: axis=1 mirrors every row #Shorts",
+      "numpy.flip visualized: axis 0 vs axis 1 vs no axis #Shorts",
+      "What is np.flip(x, axis=1)[0]? numpy flip explained #Shorts"
+    ],
+    "summary": "How np.flip works: it reverses the order of elements along an axis, so axis=1 reads every row right to left and axis=0 turns the rows upside down. The shape never changes, (3, 4) stays (3, 4), and NumPy returns a view rather than a copy. With no axis, every axis is flipped at once.",
+    "tags": [
+      "np.flip",
+      "numpy flip",
+      "numpy.flip",
+      "reverse array",
+      "axis",
+      "fliplr",
+      "flipud",
+      "array view",
+      "array shapes"
+    ]
+  }
+}

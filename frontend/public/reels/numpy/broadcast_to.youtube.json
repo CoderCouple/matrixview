@@ -1,0 +1,17 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.broadcast_to in 60 seconds: (3, 1) to (3, 4) #Shorts",
+    "Broadcasting, made visible: np.broadcast_to explained #Shorts",
+    "Why can't (3,) broadcast to (3, 4)? np.broadcast_to #Shorts"
+  ],
+  "description": "How np.broadcast_to works: shapes line up from the right, and every size-1 axis is stretched by reusing the same memory, so a (3, 1) column becomes a (3, 4) view with nothing copied. The result is read-only; call .copy() to edit it.\n\nQuiz: v.shape == (3,). Which np.broadcast_to(v, shape) works?\nA) (3, 1)  B) (3, 4)  C) (4, 3)\n(answer in the video)\n\nGotcha: Read-only view: copy to edit. b[0, 0] = 5 → ValueError: read-only; b = b.copy() → writable (3, 4) array.\n\nTry it yourself: https://matrixview-puce.vercel.app/numpy/shape/broadcast_to?tab=animate\n\nnp.broadcast_to(x, (3, 4))\n\n#Shorts #NumPy #Python #DataScience #MachineLearning",
+  "tags": "np.broadcast_to, numpy broadcast_to, broadcasting, read-only view, strides, array shapes, numpy, NumPy, Python, machine learning, MatrixView, visualization, NumPy tutorial",
+  "pinned": "Quiz time: v.shape == (3,). Which np.broadcast_to(v, shape) works? A) (3, 1)  B) (3, 4)  C) (4, 3) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

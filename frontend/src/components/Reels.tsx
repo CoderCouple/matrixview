@@ -34,6 +34,84 @@ export function useReels(): ReelInfo[] | null {
   return reels;
 }
 
+interface YouTubeText {
+  titles: string[];
+  description: string;
+  tags: string;
+  pinned: string;
+  settings: string[];
+}
+
+function CopyField({ label, text, multiline = false }: { label: string; text: string; multiline?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      })
+      .catch(() => setCopied(false));
+  };
+  return (
+    <div className="yt-field">
+      <div className="yt-label">
+        <span>{label}</span>
+        <button onClick={copy}>{copied ? "✓ Copied" : "Copy"}</button>
+      </div>
+      {multiline ? <pre>{text}</pre> : <div className="yt-line">{text}</div>}
+    </div>
+  );
+}
+
+/** The YouTube upload text for a reel (written by reels.py), collapsed until asked for. */
+function YouTubePanel({ reel, onClose }: { reel: ReelInfo; onClose: () => void }) {
+  const [data, setData] = useState<YouTubeText | null | "missing">(null);
+  useEffect(() => {
+    let live = true;
+    fetch(`/reels/${reel.backend}/${reel.op}.youtube.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))))
+      .then((d: YouTubeText) => live && setData(d))
+      .catch(() => live && setData("missing"));
+    return () => {
+      live = false;
+    };
+  }, [reel.backend, reel.op]);
+
+  return (
+    <div className="yt-panel" onClick={(e) => e.stopPropagation()}>
+      <div className="yt-head">
+        <b>YouTube upload text</b>
+        <button onClick={onClose} aria-label="Close YouTube text">
+          ✕
+        </button>
+      </div>
+      {data === null && <div className="muted">Loading…</div>}
+      {data === "missing" && <div className="muted">No upload text for this reel yet.</div>}
+      {data && data !== "missing" && (
+        <>
+          {data.titles.map((t, i) => (
+            <CopyField key={t} label={i === 0 ? "Title (recommended)" : `Title option ${i + 1}`} text={t} />
+          ))}
+          <CopyField label="Description" text={data.description} multiline />
+          <CopyField label="Tags" text={data.tags} multiline />
+          <CopyField label="Pinned comment" text={data.pinned} multiline />
+          <div className="yt-field">
+            <div className="yt-label">
+              <span>Settings</span>
+            </div>
+            <ul>
+              {data.settings.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Reel({
   reel,
   muted,
@@ -49,6 +127,7 @@ function Reel({
   const video = useRef<HTMLVideoElement>(null);
   const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [yt, setYt] = useState(false);
   const src = `/reels/${reel.backend}/${reel.op}`;
 
   useEffect(() => {
@@ -107,10 +186,16 @@ function Reel({
       <div className="reel-meta">
         <div className="reel-title">{reel.title}</div>
         {reel.caption && <div className="reel-caption">{reel.caption}</div>}
-        <button className="reel-open" onClick={() => onOpenOp(reel.op)}>
-          Explore {reel.op} →
-        </button>
+        <div className="reel-actions">
+          <button className="reel-open" onClick={() => onOpenOp(reel.op)}>
+            Explore {reel.op} →
+          </button>
+          <button className="reel-open" onClick={() => setYt((v) => !v)} aria-expanded={yt}>
+            ▸ YouTube text
+          </button>
+        </div>
       </div>
+      {yt && <YouTubePanel reel={reel} onClose={() => setYt(false)} />}
     </div>
   );
 }

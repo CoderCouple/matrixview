@@ -1,0 +1,81 @@
+{
+  "op": "full_like",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x holds integers. What does full like of x, two point seven, give?",
+      "caption": "Watch to find out",
+      "question": "`x = np.arange(3)` (int64). What is `np.full_like(x, 2.7)`?",
+      "choices": [
+        "`[2.7 2.7 2.7]`",
+        "`[2 2 2]`",
+        "`[3 3 3]`",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot full like, of x, and seven. x is a two by three array of floats, holding zero to five.",
+      "caption": "`np.full_like(x, 7.0)`"
+    },
+    {
+      "id": "demo",
+      "text": "Full like reads only x's shape and dtype. The values inside x are ignored. Every cell of the output gets the fill value, seven. x at one, two is five, but out at one, two is seven. Six cells, six sevens.",
+      "caption": "Values ignored, every cell is 7"
+    },
+    {
+      "id": "shape",
+      "text": "The output always matches x. Two by three in, two by three out. The fill value never changes the shape.",
+      "caption": "(2, 3) → (2, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The dtype is copied too. If x holds integers, two point seven is cut down to two. It truncates, it doesn't round. Pass dtype equals float to keep it.",
+      "caption": "Int x truncates the fill",
+      "code": [
+        {
+          "code": "np.full_like(int_x, 2.7)",
+          "note": "all 2: still int64",
+          "ok": false
+        },
+        {
+          "code": "np.full_like(int_x, 2.7, dtype=float)",
+          "note": "all 2.7",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two, two, two. The integer dtype truncates two point seven to two.",
+      "caption": "Answer: B",
+      "why": "x's int64 dtype truncates 2.7 to 2"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.full_like in 60 seconds: why 2.7 becomes 2 #Shorts",
+      "numpy.full_like visualized: same shape, same dtype, one value #Shorts",
+      "What is np.full_like(np.arange(3), 2.7)? The dtype trap #Shorts"
+    ],
+    "summary": "How np.full_like works: it copies only x's shape and dtype, ignores its values, and fills every cell with the fill value, so a (2, 3) array gives a (2, 3) array of sevens. Because the dtype is copied, an int64 x truncates 2.7 to 2; pass dtype=float to keep the fraction.",
+    "tags": [
+      "np.full_like",
+      "numpy full_like",
+      "np.full",
+      "dtype",
+      "int64",
+      "truncation",
+      "array creation",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

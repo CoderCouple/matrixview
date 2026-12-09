@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "F.softmax in 60 seconds: scores to probabilities, visualized #Shorts",
+    "Softmax step by step: exponentiate, sum, divide #Shorts",
+    "Don't softmax before CrossEntropyLoss! PyTorch softmax explained #Shorts"
+  ],
+  "description": "How F.softmax works: each row is exponentiated, summed and divided by its total, so every row becomes positive probabilities that sum to 1. The shape never changes; dim only picks which slices are normalised. CrossEntropyLoss expects raw logits, so don't apply softmax first.\n\nQuiz: What shape is F.softmax(torch.zeros(3, 5), dim=0)?\nA) (3, 5)  B) (1, 5)  C) (3, 1)  D) (5,)\n(answer in the video)\n\nGotcha: CrossEntropyLoss wants raw logits. loss_fn(F.softmax(z, 1), y) → softmax applied twice; loss_fn(z, y) → raw logits.\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/activation/softmax?tab=animate\n\nF.softmax(x, dim=1)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "torch.softmax, F.softmax, softmax, probabilities, logits, CrossEntropyLoss, dim, tensor shapes, pytorch, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: What shape is F.softmax(torch.zeros(3, 5), dim=0)? A) (3, 5)  B) (1, 5)  C) (3, 1)  D) (5,) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

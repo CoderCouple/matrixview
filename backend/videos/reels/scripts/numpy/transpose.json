@@ -1,0 +1,80 @@
+{
+  "op": "transpose",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is two by three by four. What shape is x dot T?",
+      "caption": "Watch to find out",
+      "question": "`x` has shape `(2, 3, 4)`. What is the shape of `x.T`?",
+      "choices": [
+        "`(3, 2, 4)`",
+        "`(2, 4, 3)`",
+        "`(4, 3, 2)`",
+        "`(4, 2, 3)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot transpose, of x, axes one, zero. x is two by three, holding zero to five.",
+      "caption": "`np.transpose(x, (1, 0))`"
+    },
+    {
+      "id": "demo",
+      "text": "The axes list says where each output axis comes from. Output axis zero is input axis one. So row i, column j, moves to row j, column i. The first row, zero, one, two, becomes the first column.",
+      "caption": "x[i, j] moves to out[j, i]"
+    },
+    {
+      "id": "shape",
+      "text": "Two by three becomes three by two. With no axes at all, Num Pie reverses every axis. So two by three by four becomes four by three by two.",
+      "caption": "(2, 3) → (3, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "On a one dimensional array, dot T does nothing. Shape three stays three. For a column, add a new axis.",
+      "caption": "`.T` on 1-D does nothing",
+      "code": [
+        {
+          "code": "v.T",
+          "note": "still shape (3,)",
+          "ok": false
+        },
+        {
+          "code": "v[:, np.newaxis]",
+          "note": "a column, shape (3, 1)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: four by three by two. With no axes, every axis is reversed.",
+      "caption": "Answer: C",
+      "why": "No axes reverses every axis"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.transpose in 60 seconds: rows become columns #Shorts",
+      "numpy.transpose visualized: what the axes list really means #Shorts",
+      "Why .T does nothing on a 1-D NumPy array #Shorts"
+    ],
+    "summary": "How np.transpose works: the axes list says which input axis each output axis comes from, so axes=(1, 0) turns a (2, 3) matrix into (3, 2) and x[i, j] moves to out[j, i]. With no axes, NumPy reverses every axis, so (2, 3, 4) becomes (4, 3, 2); on a 1-D array .T changes nothing.",
+    "tags": [
+      "np.transpose",
+      "numpy transpose",
+      ".T",
+      "axes",
+      "permute",
+      "newaxis",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

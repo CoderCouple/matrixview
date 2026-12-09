@@ -1,0 +1,79 @@
+{
+  "op": "argwhere",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a three by four array has five non-zeros. What shape is arg where?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(3, 4)` with 5 non-zeros. Shape of `np.argwhere(x)`?",
+      "choices": [
+        "`(5,)`",
+        "`(2, 5)`",
+        "`(5, 2)`",
+        "`(3, 4)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot arg where, of x. x is two by three: zero, three, zero, and five, zero, seven.",
+      "caption": "`np.argwhere(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Walk through x in row-major order. Every non-zero entry writes down its coordinates, row then column. Three sits at zero, one. Five sits at one, zero. Seven sits at one, two. Each hit becomes one row of the output.",
+      "caption": "Each non-zero writes its coordinates"
+    },
+    {
+      "id": "shape",
+      "text": "One row per non-zero, one column per axis. Three hits in a two D array give three by two. The values are int sixty four.",
+      "caption": "(2, 3) → (3, 2): hits by axes"
+    },
+    {
+      "id": "gotcha",
+      "text": "Don't index x with the result directly. Each pair is read as two row indices, and here it crashes. Use num pie dot nonzero instead.",
+      "caption": "Don't index x with it",
+      "code": [
+        {
+          "code": "x[np.argwhere(x)]",
+          "note": "IndexError: pairs read as rows",
+          "ok": false
+        },
+        {
+          "code": "x[np.nonzero(x)]",
+          "note": "[3, 5, 7]",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: five by two. One row per non-zero, one column per axis.",
+      "caption": "Answer: C",
+      "why": "One row per hit, one column per axis"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.argwhere in 60 seconds: one row per non-zero #Shorts",
+      "What shape does np.argwhere return? (hits, axes) #Shorts",
+      "np.argwhere vs np.nonzero, visualized #Shorts"
+    ],
+    "summary": "How np.argwhere works: it walks the array in row-major order and writes down the coordinates of every non-zero entry, one row per hit. The result has shape (number of non-zeros, number of axes), so a (2, 3) array with 3 non-zeros gives (3, 2). To index x, use np.nonzero instead.",
+    "tags": [
+      "np.argwhere",
+      "numpy argwhere",
+      "np.nonzero",
+      "indices",
+      "coordinates",
+      "boolean mask",
+      "array shapes"
+    ]
+  }
+}

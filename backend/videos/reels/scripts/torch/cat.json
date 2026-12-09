@@ -1,0 +1,77 @@
+{
+  "op": "cat",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: joining two tensors of two by three, along dim zero, gives what shape?",
+      "caption": "Watch to find out",
+      "question": "`a` and `b` are `(2, 3)`. Shape of `torch.cat([a, b], dim=0)`?",
+      "choices": [
+        "`(2, 2, 3)`",
+        "`(4, 3)`",
+        "`(2, 6)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot cat, with a list of A and B, and dim equals zero. Both are two by three.",
+      "caption": "`torch.cat([a, b], dim=0)`"
+    },
+    {
+      "id": "demo",
+      "text": "Dim zero is the row direction. So A's rows go in first. Then B's rows land right underneath. Every value is copied into place, unchanged. Nothing is added or mixed. The result is one taller tensor, with A on top and B below.",
+      "caption": "b goes right under a"
+    },
+    {
+      "id": "shape",
+      "text": "Along dim zero, the sizes add: two plus two is four. Every other size must match exactly, here three. So the result is four by three. Along dim one, you'd get two by six.",
+      "caption": "2 + 2 = 4, so (4, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Don't confuse cat with stack. Cat joins along an existing dimension. Stack creates a new one. So two matrices of two by three stack into two by two by three.",
+      "caption": "`cat` joins, `stack` adds a dim",
+      "code": [
+        {
+          "code": "torch.cat([a, b])",
+          "note": "shape (4, 3)",
+          "ok": null
+        },
+        {
+          "code": "torch.stack([a, b])",
+          "note": "shape (2, 2, 3)",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four by three. Sizes add along dim zero. Stack would give two by two by three.",
+      "caption": "Answer: B",
+      "why": "Sizes add along dim 0"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.cat in 60 seconds: sizes add along the dim #Shorts",
+      "torch.cat vs torch.stack: (4,3) or (2,2,3)? #Shorts",
+      "Concatenate tensors visualized with torch.cat #Shorts"
+    ],
+    "summary": "How torch.cat works: tensors are joined end to end along an existing dimension, so the sizes along that dimension add. Two (2, 3) tensors joined along dim 0 give (4, 3); stack would create a new dimension instead.",
+    "tags": [
+      "torch.cat",
+      "concatenate",
+      "torch.stack",
+      "cat vs stack",
+      "join tensors",
+      "tensor shapes"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.argsort in 60 seconds: positions, not values #Shorts",
+    "numpy.argsort visualized: the order that sorts each row #Shorts",
+    "What is np.argsort([4, 1, 3])? Not what you think #Shorts"
+  ],
+  "description": "How np.argsort works: it returns the positions that would sort each row, not the sorted values, so [4, 1, 3] gives [1, 2, 0]. The output keeps the input's shape, (2, 3) stays (2, 3), but holds integers; apply it to every row with np.take_along_axis.\n\nQuiz: What is np.argsort([4, 1, 3])?\nA) [1, 3, 4]  B) [1, 2, 0]  C) [2, 0, 1]\n(answer in the video)\n\nGotcha: Apply it with take_along_axis. x[idx] → indices read as rows: error; np.take_along_axis(x, idx, axis=1) → each row sorted.\n\nTry it yourself: https://matrixview-puce.vercel.app/numpy/indexing/argsort?tab=animate\n\nnp.argsort(x, axis=-1, kind='stable')\n\n#Shorts #NumPy #Python #DataScience #MachineLearning",
+  "tags": "np.argsort, numpy argsort, numpy.argsort, sorting, take_along_axis, indices, array shapes, numpy, NumPy, Python, machine learning, MatrixView, visualization, NumPy tutorial",
+  "pinned": "Quiz time: What is np.argsort([4, 1, 3])? A) [1, 3, 4]  B) [1, 2, 0]  C) [2, 0, 1] Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

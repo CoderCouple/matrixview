@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.add in 60 seconds: broadcasting (3,4) + (4,) #Shorts",
+    "Broadcasting explained: why (3,4) + (4,) works #Shorts",
+    "Which tensor addition fails? Broadcasting rules #Shorts"
+  ],
+  "description": "How torch.add broadcasts: shapes are lined up from the right; a missing or size-1 dimension stretches to match. A (3, 4) matrix plus a (4,) vector reuses the vector for every row and gives (3, 4).\n\nQuiz: Which addition raises a shape error?\nA) (3, 4) + (4,)  B) (3, 4) + (3, 1)  C) (3, 4) + (3,)\n(answer in the video)\n\nGotcha: Shapes align from the right. x + torch.ones(3) → error: 4 vs 3; x + torch.ones(3, 1) → one value per row.\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/add?tab=animate\n\ntorch.add(x, y)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "torch.add, broadcasting, tensor addition, shape mismatch, unsqueeze, tensor shapes, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: Which addition raises a shape error? A) (3, 4) + (4,)  B) (3, 4) + (3, 1)  C) (3, 4) + (3,) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

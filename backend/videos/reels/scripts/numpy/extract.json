@@ -1,0 +1,80 @@
+{
+  "op": "extract",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is two by three, the mask has three trues. Output shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 3)` and `cond` has 3 `True`s. What shape is `np.extract(cond, x)`?",
+      "choices": [
+        "`(2, 3)`",
+        "`(3,)`",
+        "`(1, 3)`",
+        "`(3, 1)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot extract, of cond, and x. The mask comes first. Both are two by three.",
+      "caption": "`np.extract(cond, x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Lay the mask over x like a stencil. Where cond is true, the value gets through. Row zero passes one and two. Row one passes only five. They're read in row major order, into one flat array: one, two, five.",
+      "caption": "True cells pass, read row by row"
+    },
+    {
+      "id": "shape",
+      "text": "The output is always one D. Its length is the number of trues, so two by three in gives just three out. An all false mask gives shape zero.",
+      "caption": "(2, 3) → (3,): one per True"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Extract throws away the grid. To keep the two by three shape and zero out the rest, use num pie dot where instead.",
+      "caption": "Need the shape? Use np.where",
+      "code": [
+        {
+          "code": "np.extract(cond, x)",
+          "note": "flat, shape (3,)",
+          "ok": false
+        },
+        {
+          "code": "np.where(cond, x, 0)",
+          "note": "keeps shape (2, 3)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: three. One value per true, packed into a flat array.",
+      "caption": "Answer: B",
+      "why": "One entry per True, always 1-D"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.extract in 60 seconds: why a (2, 3) mask gives a 1-D array #Shorts",
+      "numpy.extract visualized: boolean masks, row by row #Shorts",
+      "np.extract vs np.where: lose the shape or keep it? #Shorts"
+    ],
+    "summary": "How np.extract works: the True cells of a mask let the matching values of x through, read in row-major order into a flat 1-D array, exactly like x[cond]. A (2, 3) mask with 3 Trues gives shape (3,); to keep the (2, 3) shape use np.where(cond, x, 0).",
+    "tags": [
+      "np.extract",
+      "numpy extract",
+      "boolean mask",
+      "boolean indexing",
+      "np.where",
+      "row-major order",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "op": "reshape",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: is reshaping a two by three into three by two the same as transposing it?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(2, 3)`. How do `x.reshape(3, 2)` and `x.T` compare?",
+      "choices": [
+        "They are identical",
+        "Same shape, different order",
+        "Different shapes"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot reshape, of x, with the new shape, three comma two. x holds the numbers zero to five.",
+      "caption": "`torch.reshape(x, (3, 2))`"
+    },
+    {
+      "id": "demo",
+      "text": "Reshape does no arithmetic. It reads the numbers in row-major order, zero to five, like one long strip. Then it writes that strip, row by row, into the new shape. So the rows become zero one, two three, and four five. Every output entry is just a copy of one input entry.",
+      "caption": "Same numbers, same order, new shape"
+    },
+    {
+      "id": "shape",
+      "text": "The rule: the element count must match. Two times three is six, and three times two is six. One size may be minus one, and PyTorch works it out.",
+      "caption": "6 elements in, 6 elements out"
+    },
+    {
+      "id": "gotcha",
+      "text": "The gotcha: reshape is not transpose. Transpose swaps rows and columns, giving zero three, one four, two five. Reshape keeps the row-major order.",
+      "caption": "`reshape` keeps order, `.T` swaps",
+      "code": [
+        {
+          "code": "x.reshape(3, 2)",
+          "note": "[[0, 1], [2, 3], [4, 5]]: same order",
+          "ok": null
+        },
+        {
+          "code": "x.T",
+          "note": "[[0, 3], [1, 4], [2, 5]]: rows and columns swap",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: same shape, different order. Reshape keeps the row-major order.",
+      "caption": "Answer: B",
+      "why": "reshape keeps row-major order"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.reshape in 60 seconds: reshape is NOT transpose #Shorts",
+      "reshape vs transpose: same shape, different order #Shorts",
+      "How torch.reshape re-reads the same numbers #Shorts"
+    ],
+    "summary": "How torch.reshape works: it reads the elements in row-major order and writes them into the new shape, with no arithmetic. A (2, 3) reshaped to (3, 2) keeps the order 0..5, which is different from transposing it.",
+    "tags": [
+      "torch.reshape",
+      "reshape",
+      "view",
+      "row-major order",
+      "transpose",
+      "tensor shapes",
+      "-1 in reshape"
+    ]
+  }
+}

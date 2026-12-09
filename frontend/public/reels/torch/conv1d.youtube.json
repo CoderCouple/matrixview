@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "conv1d in 60 seconds: a sliding window, visualized #Shorts",
+    "Why is conv1d's output shorter? L - k + 1 explained #Shorts",
+    "F.conv1d needs (N, C, L): the shape trap #Shorts"
+  ],
+  "description": "How torch.nn.functional.conv1d works: a kernel slides along the sequence, and at each position the values under it are multiplied by the weights and added up. Without padding the output length is L - k + 1, so a length-6 signal with a width-3 kernel gives 4 outputs.\n\nQuiz: x is (1, 1, 6), w is (1, 1, 3). Output length of F.conv1d(x, w)?\nA) 6  B) 4  C) 3  D) 8\n(answer in the video)\n\nGotcha: Needs (N, C, L), not (L,). F.conv1d(torch.arange(6.), w) → RuntimeError: input is 1-D; x = torch.arange(6.).reshape(1, 1, 6) → (N, C_in, L).\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/conv1d?tab=animate\n\nF.conv1d(x, weight, stride=1, padding=0)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "conv1d, F.conv1d, torch.nn.functional, 1d convolution, sliding window, kernel, padding, tensor shapes, pytorch tutorial, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: x is (1, 1, 6), w is (1, 1, 3). Output length of F.conv1d(x, w)? A) 6  B) 4  C) 3  D) 8 Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

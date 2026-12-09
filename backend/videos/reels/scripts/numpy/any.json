@@ -1,0 +1,80 @@
+{
+  "op": "any",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a three by four x. What shape is num pie dot any, axis one?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(3, 4)`. What shape is `np.any(x, axis=1)`?",
+      "choices": [
+        "`(4,)`",
+        "`(3,)`",
+        "`()`",
+        "`(3, 1)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot any, of x, axis equals one. x is a three by four grid of trues and falses.",
+      "caption": "`np.any(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Axis one runs along each row. OR the row together: a single true is enough. Row zero has one true, in column two, so it's true. Row one is all false, so it's false. Row two is all true. The result: true, false, true.",
+      "caption": "One True is enough"
+    },
+    {
+      "id": "shape",
+      "text": "The reduced axis disappears. Three by four, reduced over axis one, becomes just three, and the type is bool. With no axis, everything collapses to one scalar.",
+      "caption": "(3, 4) → (3,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Python's built in any fails on a two D array. It loops over rows, and raises a value error. Use num pie dot any instead.",
+      "caption": "Built-in `any(x)` raises ValueError",
+      "code": [
+        {
+          "code": "any(x)",
+          "note": "ValueError: ambiguous",
+          "ok": false
+        },
+        {
+          "code": "np.any(x, axis=1)",
+          "note": "[True, False, True]",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: three. Each row collapses to a single true or false.",
+      "caption": "Answer: B",
+      "why": "axis=1 is ORed away"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.any in 60 seconds: one True is enough #Shorts",
+      "numpy.any along an axis, visualized #Shorts",
+      "Why Python's any() fails on a NumPy array #Shorts"
+    ],
+    "summary": "How np.any works: along the chosen axis it ORs the values together, so one True is enough. np.any(x, axis=1) on a (3, 4) boolean array gives one flag per row, shape (3,). Python's built-in any raises a ValueError on 2-D arrays.",
+    "tags": [
+      "np.any",
+      "numpy any",
+      "numpy.any",
+      "logical or",
+      "reduction",
+      "boolean mask",
+      "axis",
+      "array shapes"
+    ]
+  }
+}

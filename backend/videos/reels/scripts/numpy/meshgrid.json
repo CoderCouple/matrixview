@@ -1,0 +1,79 @@
+{
+  "op": "meshgrid",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x has four values, y has three. What shape is the X grid?",
+      "caption": "Watch to find out",
+      "question": "`len(x)` is 4, `len(y)` is 3. What is `np.meshgrid(x, y)[0].shape`?",
+      "choices": [
+        "`(4, 3)`",
+        "`(3, 4)`",
+        "`(12,)`",
+        "`(4, 4)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot meshgrid, of x and y. x is zero, one, two. y is ten and twenty.",
+      "caption": "`np.meshgrid(x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "Big X copies x into every row, so it changes as you move across. Big Y copies y down every column, so it changes as you move down. The same cell in both grids gives one point. Row one, column two, is the point two, twenty.",
+      "caption": "X runs across, Y runs down"
+    },
+    {
+      "id": "shape",
+      "text": "By default, rows follow y, and columns follow x. So the shape is length of y, by length of x: two by three.",
+      "caption": "(3,), (2,) → two (2, 3) grids"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Num Pie defaults to x y indexing. Pass indexing equals i j, and both grids flip to three by two. Torch defaults to i j.",
+      "caption": "Default indexing is 'xy'",
+      "code": [
+        {
+          "code": "np.meshgrid(x, y)",
+          "note": "(2, 3): rows follow y",
+          "ok": null
+        },
+        {
+          "code": "np.meshgrid(x, y, indexing='ij')",
+          "note": "(3, 2): rows follow x",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: three by four. Rows follow y, and columns follow x.",
+      "caption": "Answer: B",
+      "why": "Shape is (len(y), len(x))"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.meshgrid in 60 seconds: why the shape is (len(y), len(x)) #Shorts",
+      "numpy.meshgrid visualized: X runs across, Y runs down #Shorts",
+      "np.meshgrid 'xy' vs 'ij' indexing explained #Shorts"
+    ],
+    "summary": "How np.meshgrid works: X copies x into every row and Y copies y down every column, so each cell pairs into one (x, y) grid point. With the default indexing='xy' both grids have shape (len(y), len(x)); indexing='ij' gives (len(x), len(y)).",
+    "tags": [
+      "np.meshgrid",
+      "numpy meshgrid",
+      "numpy.meshgrid",
+      "coordinate grid",
+      "indexing xy ij",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

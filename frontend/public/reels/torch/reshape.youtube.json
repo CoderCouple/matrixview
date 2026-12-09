@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.reshape in 60 seconds: reshape is NOT transpose #Shorts",
+    "reshape vs transpose: same shape, different order #Shorts",
+    "How torch.reshape re-reads the same numbers #Shorts"
+  ],
+  "description": "How torch.reshape works: it reads the elements in row-major order and writes them into the new shape, with no arithmetic. A (2, 3) reshaped to (3, 2) keeps the order 0..5, which is different from transposing it.\n\nQuiz: x is (2, 3). How do x.reshape(3, 2) and x.T compare?\nA) They are identical  B) Same shape, different order  C) Different shapes\n(answer in the video)\n\nGotcha: reshape keeps order, .T swaps. x.reshape(3, 2) → [[0, 1], [2, 3], [4, 5]]: same order; x.T → [[0, 3], [1, 4], [2, 5]]: rows and columns swap.\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/shape/reshape?tab=animate\n\ntorch.reshape(x, (3, 2))\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "torch.reshape, reshape, view, row-major order, transpose, tensor shapes, -1 in reshape, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: x is (2, 3). How do x.reshape(3, 2) and x.T compare? A) They are identical  B) Same shape, different order  C) Different shapes Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

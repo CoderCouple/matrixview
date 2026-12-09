@@ -1,0 +1,80 @@
+{
+  "op": "mean",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what does torch dot mean, with dim one, give for this matrix?",
+      "caption": "Watch to find out",
+      "question": "What is `x.mean(dim=1)` for `x = [[1, 2, 6], [3, 5, 7]]`?",
+      "choices": [
+        "`[3., 5.]`",
+        "`[2., 3.5, 6.5]`",
+        "`[[3.], [5.]]`",
+        "`4.`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot mean, of x, dim equals one. x is two by three.",
+      "caption": "`torch.mean(x, dim=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Dim one runs across each row. Add the row, then divide by three, the size of dim one. Row zero: one plus two plus six is nine, over three is three. Row one: three plus five plus seven is fifteen, over three is five.",
+      "caption": "Add each row, divide by 3"
+    },
+    {
+      "id": "shape",
+      "text": "The averaged dimension disappears. Two by three, averaged over dim one, becomes just two. With keep dim equals true, it stays as size one: two by one.",
+      "caption": "(2, 3) → (2,), keepdim: (2, 1)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Mean needs floats. Torch dot arange of six, dot mean, raises an error on integers. Use arange of six point zero.",
+      "caption": "mean needs a float tensor",
+      "code": [
+        {
+          "code": "torch.arange(6).mean()",
+          "note": "error: int64 has no mean",
+          "ok": false
+        },
+        {
+          "code": "torch.arange(6.).mean()",
+          "note": "tensor(2.5000)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: three and five. Each row's sum, divided by three.",
+      "caption": "Answer: A",
+      "why": "Each row sum is divided by 3"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.mean in 60 seconds: what does dim=1 average? #Shorts",
+      "x.mean(dim=1) visualized: add each row, divide by n #Shorts",
+      "Why torch.arange(6).mean() fails: mean needs floats #Shorts"
+    ],
+    "summary": "How torch.mean works along a dimension: with dim=1 each row of a (2, 3) tensor is added up and divided by 3, the size of that dimension, so [[1, 2, 6], [3, 5, 7]] gives [3., 5.]. The averaged dimension disappears unless you pass keepdim=True, and mean only works on floating-point tensors.",
+    "tags": [
+      "torch.mean",
+      "mean",
+      "average",
+      "dim",
+      "keepdim",
+      "reduction",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

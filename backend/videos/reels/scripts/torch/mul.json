@@ -1,0 +1,79 @@
+{
+  "op": "mul",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: three by one, times one by four. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "What shape does `(3, 1) * (1, 4)` give?",
+      "choices": [
+        "`(3, 1)`",
+        "`(1, 4)`",
+        "`(3, 4)`",
+        "an error"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot mul, of x and y. x is a column: one, two, three. y is a row: one to four.",
+      "caption": "`torch.mul(x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "x is copied across four columns, and y down three rows. Now each cell is x times y, at the same spot. Top left: one times one, one. Row one, column two: two times three, six. The rest fill in as a times table.",
+      "caption": "Same spot, one multiplication"
+    },
+    {
+      "id": "shape",
+      "text": "Line the shapes up from the right. One meets four, and stretches to four. Three meets one, and that one stretches to three. So the result is three by four.",
+      "caption": "(3, 1) * (1, 4) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A star B is not matrix multiplication. It multiplies element by element. For a matrix product, use the at sign.",
+      "caption": "`a * b` is elementwise",
+      "code": [
+        {
+          "code": "a * b",
+          "note": "elementwise, cell by cell",
+          "ok": null
+        },
+        {
+          "code": "a @ b",
+          "note": "matrix product",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: three by four. Both size one dimensions stretch to match.",
+      "caption": "Answer: C",
+      "why": "Both size-1 dims stretch"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.mul in 60 seconds: (3,1) * (1,4) builds a times table #Shorts",
+      "Elementwise multiply vs matmul: * is not @ #Shorts",
+      "What shape does (3,1) * (1,4) give? Broadcasting explained #Shorts"
+    ],
+    "summary": "How torch.mul works: it multiplies matching cells, element by element, after broadcasting. A (3, 1) column times a (1, 4) row stretches both size-1 dimensions and gives a (3, 4) times table. For a matrix product use @ instead.",
+    "tags": [
+      "torch.mul",
+      "elementwise multiplication",
+      "broadcasting",
+      "outer product",
+      "matmul vs mul",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

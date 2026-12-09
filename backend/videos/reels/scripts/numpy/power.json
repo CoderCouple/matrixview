@@ -1,0 +1,80 @@
+{
+  "op": "power",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: minus two, star star, two. What comes out?",
+      "caption": "Watch to find out",
+      "question": "What does `-2 ** 2` give?",
+      "choices": [
+        "`4`",
+        "`-4`",
+        "`0.25`",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot power, of x, and two. x is two by four: the numbers zero to seven.",
+      "caption": "`np.power(x, 2)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value goes through the same curve: x squared. Zero stays zero. One stays one. Two becomes four, and three becomes nine. The second row grows fast: sixteen, twenty five, thirty six, forty nine. Each cell is squared on its own.",
+      "caption": "Each value, squared on its own"
+    },
+    {
+      "id": "shape",
+      "text": "With a single number as the exponent, power is element wise. Two by four in, two by four out. An array exponent would broadcast, just like add.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Minus two star star two is minus four, not four. The power binds tighter than the minus sign. Wrap minus two in brackets to get four.",
+      "caption": "-2 ** 2 is -4, not 4",
+      "code": [
+        {
+          "code": "-2 ** 2",
+          "note": "-4, it means -(2 ** 2)",
+          "ok": false
+        },
+        {
+          "code": "(-2) ** 2",
+          "note": "4",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: minus four. The power runs first, then the minus.",
+      "caption": "Answer: B",
+      "why": "** binds tighter than the minus sign"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.power in 60 seconds: and why -2 ** 2 is -4 #Shorts",
+      "numpy.power visualized: every element through x squared #Shorts",
+      "-2 ** 2 = -4?! The Python power precedence trap #Shorts"
+    ],
+    "summary": "How np.power works: every element is raised to the exponent on its own, so squaring [[0, 1, 2, 3], [4, 5, 6, 7]] gives [[0, 1, 4, 9], [16, 25, 36, 49]] and a (2, 4) array stays (2, 4). Watch out: ** binds tighter than unary minus, so -2 ** 2 is -4.",
+    "tags": [
+      "np.power",
+      "numpy power",
+      "numpy.power",
+      "exponent",
+      "operator precedence",
+      "elementwise",
+      "python",
+      "array shapes"
+    ]
+  }
+}

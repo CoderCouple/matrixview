@@ -1,0 +1,17 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "Dropout in 60 seconds: why survivors get doubled #Shorts",
+    "torch dropout visualized: zeros, twos and the same average #Shorts",
+    "F.dropout keeps dropping at test time?! The training=True trap #Shorts"
+  ],
+  "description": "How dropout works: each element is zeroed with probability p, and every survivor is scaled by 1/(1−p), so with p = 0.5 a tensor of ones becomes zeros and twos with the same average. The shape never changes, and F.dropout defaults to training=True, so pass training=self.training.\n\nQuiz: With p = 0.5, what happens to an element that is **not** dropped?\nA) It stays the same  B) It is doubled  C) It is halved  D) It becomes 1\n(answer in the video)\n\nGotcha: F.dropout defaults to training=True. F.dropout(h, 0.5) → still drops in eval mode; F.dropout(h, 0.5, training=self.training) → off after model.eval().\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/activation/dropout?tab=animate\n\nF.dropout(x, p=0.5, training=True)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "tags": "torch dropout, F.dropout, nn.Dropout, dropout, regularization, inverted dropout, model.eval, pytorch, deep learning, tensor shapes, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
+  "pinned": "Quiz time: With p = 0.5, what happens to an element that is **not** dropped? A) It stays the same  B) It is doubled  C) It is halved  D) It becomes 1 Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

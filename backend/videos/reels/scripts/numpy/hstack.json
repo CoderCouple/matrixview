@@ -1,0 +1,79 @@
+{
+  "op": "hstack",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: h stack two vectors of length three. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "`a` and `b` are both `(3,)`. What is `np.hstack([a, b]).shape`?",
+      "choices": [
+        "`(3, 2)`",
+        "`(2, 3)`",
+        "`(6,)`",
+        "`(1, 6)`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot h stack, of a list, A and B. A is two by three. B is two by two, all ones.",
+      "caption": "`np.hstack([a, b])`"
+    },
+    {
+      "id": "demo",
+      "text": "H stack puts B right next to A. A's columns go in first. Then B's columns slide in on the right. Nothing is added or mixed. Every value is copied. Row one reads three, four, five, one, one.",
+      "caption": "b goes to the right of a"
+    },
+    {
+      "id": "shape",
+      "text": "For two D arrays, the column counts add: three plus two is five. The row counts must match, here two. So the result is two by five.",
+      "caption": "(2, 3) + (2, 2) → (2, 5)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. On one D vectors, h stack doesn't make columns. It joins them end to end. For a pair of columns, use num pie dot column stack.",
+      "caption": "Vectors join end to end",
+      "code": [
+        {
+          "code": "np.hstack([x, y])",
+          "note": "(3,) + (3,) → (6,)",
+          "ok": null
+        },
+        {
+          "code": "np.column_stack([x, y])",
+          "note": "(3, 2): two columns",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: six. One D vectors are joined end to end, not as columns.",
+      "caption": "Answer: C",
+      "why": "1-D arrays join end to end"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.hstack in 60 seconds: (2,3) + (2,2) = (2,5) #Shorts",
+      "np.hstack on vectors gives (6,), not (3, 2)! #Shorts",
+      "numpy.hstack visualized: b goes to the right of a #Shorts"
+    ],
+    "summary": "How np.hstack works: for 2-D arrays it puts b's columns to the right of a, so column counts add and row counts must match: (2, 3) and (2, 2) give (2, 5). On 1-D vectors it joins them end to end; use np.column_stack to pair them as columns.",
+    "tags": [
+      "np.hstack",
+      "numpy hstack",
+      "np.concatenate",
+      "np.column_stack",
+      "stack arrays",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

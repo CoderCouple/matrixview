@@ -1,0 +1,79 @@
+{
+  "op": "linspace",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot linspace, of zero, one, five. What comes out?",
+      "caption": "Watch to find out",
+      "question": "What does `np.linspace(0, 1, 5)` return?",
+      "choices": [
+        "`[0, .2, .4, .6, .8]`",
+        "`[0, .25, .5, .75, 1]`",
+        "`[.2, .4, .6, .8, 1]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot linspace, of start, stop, and num. Here, zero to one, with five points.",
+      "caption": "`np.linspace(start, stop, num)`"
+    },
+    {
+      "id": "demo",
+      "text": "There's no input array, only arguments. You ask for a count, not a step. Both ends are included. Five points make four gaps, so each gap is one quarter. Zero, a quarter, a half, three quarters, and one.",
+      "caption": "Five points, four gaps"
+    },
+    {
+      "id": "shape",
+      "text": "The shape is always one dimensional, with exactly num values. Here that's five. The end points never change the shape.",
+      "caption": "linspace(0, 1, 5) → (5,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "The fence post trap. Want steps of one tenth? Ten points give ten gaps of a ninth. You need eleven points.",
+      "caption": "num points make num − 1 gaps",
+      "code": [
+        {
+          "code": "np.linspace(0, 1, 10)",
+          "note": "step 1/9 ≈ 0.111",
+          "ok": false
+        },
+        {
+          "code": "np.linspace(0, 1, 11)",
+          "note": "step 0.1, 1.0 included",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: steps of a quarter, from zero to one. Both ends are included.",
+      "caption": "Answer: B",
+      "why": "5 points, 4 gaps of 0.25"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.linspace in 60 seconds: count the points, not the gaps #Shorts",
+      "numpy.linspace visualized: both ends included #Shorts",
+      "Why np.linspace(0, 1, 10) doesn't step by 0.1 #Shorts"
+    ],
+    "summary": "How np.linspace works: you give start, stop and a count, and it places num evenly spaced points with both ends included. num points make num - 1 gaps, so np.linspace(0, 1, 5) steps by 0.25 and always returns a 1-D array of shape (num,).",
+    "tags": [
+      "np.linspace",
+      "numpy linspace",
+      "numpy.linspace",
+      "linspace vs arange",
+      "evenly spaced",
+      "fence post",
+      "array creation",
+      "numpy"
+    ]
+  }
+}

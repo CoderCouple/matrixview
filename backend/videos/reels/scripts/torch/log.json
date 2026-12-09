@@ -1,0 +1,81 @@
+{
+  "op": "log",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: for which inputs does torch dot log give a negative number?",
+      "caption": "Watch to find out",
+      "question": "For which inputs is `torch.log(x)` negative?",
+      "choices": [
+        "`x < 0`",
+        "`0 < x < 1`",
+        "`x > 1`",
+        "never"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot log, of x. x is two by four, holding positive values, a quarter to five.",
+      "caption": "`torch.log(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Log is the natural logarithm. It asks: e to what power gives this number? Log of one is exactly zero. Log of four is about one point three nine. Log of a half is minus zero point six nine. Below one, the answer turns negative. Above one, it grows ever slower.",
+      "caption": "Crosses zero at x = 1"
+    },
+    {
+      "id": "shape",
+      "text": "It works element by element, so the shape never changes. Two by four in, two by four out.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Watch out for zero. Log of zero is minus infinity, and log of a negative number is not a number. Add a tiny epsilon inside the log.",
+      "caption": "log(0) is -inf",
+      "code": [
+        {
+          "code": "torch.log(p)",
+          "note": "-inf where p == 0",
+          "ok": false
+        },
+        {
+          "code": "torch.log(p + 1e-8)",
+          "note": "finite everywhere",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: between zero and one. Log of one is zero, so smaller inputs go negative.",
+      "caption": "Answer: B",
+      "why": "ln(1) = 0, so 0 < x < 1 goes negative"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.log in 60 seconds: when is the log negative? #Shorts",
+      "torch.log visualized: the natural log, element by element #Shorts",
+      "torch.log(0) is -inf! The epsilon trick explained #Shorts"
+    ],
+    "summary": "How torch.log works: it applies the natural logarithm to every element, crossing zero at x = 1, going negative for 0 < x < 1 and growing ever slower above 1. The shape never changes, so a (2, 4) tensor gives a (2, 4) result. log(0) is -inf and log of a negative number is nan, so add a small epsilon inside the log.",
+    "tags": [
+      "torch.log",
+      "pytorch log",
+      "natural logarithm",
+      "elementwise",
+      "log(0) -inf",
+      "nan",
+      "epsilon",
+      "tensor shapes",
+      "pytorch"
+    ]
+  }
+}

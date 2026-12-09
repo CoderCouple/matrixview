@@ -1,0 +1,75 @@
+{
+  "op": "argmax",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: arg max along axis one, of a two by four. What shape?",
+      "caption": "Watch to find out",
+      "question": "For a `(2, 4)` x, what shape is `np.argmax(x, axis=1)`?",
+      "choices": [
+        "`(2,)`",
+        "`(4,)`",
+        "`(2, 1)`",
+        "`()`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot arg max, of x, axis equals one. x is two by four.",
+      "caption": "`np.argmax(x, axis=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each row runs a knock-out, but we keep the winner's position. Row zero: three, seven, two, five. Seven wins, at index one. Row one: six, one, eight, four. Eight wins, at index two. So the output is one and two. Positions, not values.",
+      "caption": "Keep the winner's position"
+    },
+    {
+      "id": "shape",
+      "text": "Axis one is reduced away. Two by four becomes just two, holding integer positions. With no axis at all, you get one flat index: six.",
+      "caption": "(2, 4) → (2,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "On a tie, the first one wins. Num pie dot arg max of four, nine, nine, one gives one, not two.",
+      "caption": "Ties: the first one wins",
+      "code": [
+        {
+          "code": "np.argmax([4, 9, 9, 1])",
+          "note": "1: the first 9 wins",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: two. Axis one is reduced away, leaving one index per row.",
+      "caption": "Answer: A",
+      "why": "One index per row"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.argmax in 60 seconds: the position, not the value #Shorts",
+      "numpy argmax visualized: what shape does axis=1 give? #Shorts",
+      "np.argmax ties: the first one wins #Shorts"
+    ],
+    "summary": "How np.argmax works: along axis=1 each row keeps the index of its largest value, so a (2, 4) array gives (2,) integer positions. With no axis you get one flat index, and on a tie the first occurrence wins.",
+    "tags": [
+      "np.argmax",
+      "numpy argmax",
+      "numpy.argmax",
+      "argmax",
+      "max vs argmax",
+      "reduction",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

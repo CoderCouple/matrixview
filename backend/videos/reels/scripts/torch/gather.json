@@ -1,0 +1,80 @@
+{
+  "op": "gather",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: x is four by ten, index four by three. Gather dim one: what shape?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(4, 10)`, `index` is `(4, 3)`. What shape is `torch.gather(x, 1, index)`?",
+      "choices": [
+        "`(4, 10)`",
+        "`(4, 3)`",
+        "`(3, 10)`",
+        "`(12,)`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot gather, of x, dim one, and index. x is three by four. Index is three by two.",
+      "caption": "`torch.gather(x, 1, index)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each row of index lists columns to read from the same row of x. Row zero says three, then zero, so it reads three and zero. Row one says one, one, so it reads five, twice. Row two reads eight and ten. The row comes from the position, the column from the index.",
+      "caption": "Each row picks its own columns"
+    },
+    {
+      "id": "shape",
+      "text": "The output takes the shape of index, not x. Three by four, with a three by two index, gives three by two.",
+      "caption": "(3, 4), index (3, 2) → (3, 2)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Index must have as many dims as x. A flat index of three fails. Unsqueeze it to three by one.",
+      "caption": "index needs the same number of dims",
+      "code": [
+        {
+          "code": "x.gather(1, idx)",
+          "note": "idx (3,): RuntimeError",
+          "ok": false
+        },
+        {
+          "code": "x.gather(1, idx.unsqueeze(1))",
+          "note": "idx (3, 1): out (3, 1)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four by three. Gather's output always takes the shape of index.",
+      "caption": "Answer: B",
+      "why": "The output takes the shape of index"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.gather in 60 seconds: each row picks its own columns #Shorts",
+      "torch.gather visualized: why the output has index's shape #Shorts",
+      "torch.gather RuntimeError? Your index needs unsqueeze #Shorts"
+    ],
+    "summary": "How torch.gather works: along dim=1, each row of index lists which columns to read from the same row of x, so out[i][j] = x[i][index[i][j]]. The output always takes index's shape, and index must have as many dims as x, so a (N,) index needs unsqueeze(1).",
+    "tags": [
+      "torch.gather",
+      "gather",
+      "pytorch",
+      "indexing",
+      "index tensor",
+      "unsqueeze",
+      "cross entropy",
+      "tensor shapes"
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "op": "square",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: num pie dot square, of minus three and three. What comes out?",
+      "caption": "Watch to find out",
+      "question": "What is `np.square(np.array([-3, 3]))`?",
+      "choices": [
+        "`[-9, 9]`",
+        "`[9, 9]`",
+        "`[-6, 6]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot square, of x. x is a two by four grid, from minus three up to four.",
+      "caption": "`np.square(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "Square multiplies each element by itself. On the curve, y equals x squared, every input lands on its square. Minus three goes to nine. Minus two goes to four. Three goes to nine too. The curve never dips below zero, so the sign is lost.",
+      "caption": "Each element times itself"
+    },
+    {
+      "id": "shape",
+      "text": "It works element by element, so the shape never changes. Two by four in, two by four out. The dtype is kept too.",
+      "caption": "(2, 4) → (2, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "Careful with integers. Because the dtype is kept, big squares overflow silently. One hundred thousand squared, as int thirty two, comes out wrong. Use a wider type.",
+      "caption": "int32 squares overflow silently",
+      "code": [
+        {
+          "code": "np.square(np.int32([100000]))",
+          "note": "[1410065408]: overflow",
+          "ok": false
+        },
+        {
+          "code": "np.square(x.astype(np.int64))",
+          "note": "[10000000000]",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: nine and nine. Squaring loses the sign, so minus three and three match.",
+      "caption": "Answer: B",
+      "why": "Squaring loses the sign"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.square in 60 seconds: why -3 and 3 both give 9 #Shorts",
+      "np.square visualized on the parabola #Shorts",
+      "np.square int32 overflow: the silent bug #Shorts"
+    ],
+    "summary": "How np.square works: it multiplies every element by itself, so the output is never negative and -3 and 3 both become 9. It is elementwise, so the shape and dtype are kept, which means int32 squares can overflow silently.",
+    "tags": [
+      "np.square",
+      "numpy square",
+      "numpy",
+      "elementwise",
+      "parabola",
+      "integer overflow",
+      "dtype",
+      "array shapes"
+    ]
+  }
+}

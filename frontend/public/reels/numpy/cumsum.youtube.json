@@ -1,0 +1,17 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.cumsum in 60 seconds: a running total, visualized #Shorts",
+    "np.cumsum keeps the shape: (2, 4) in, (2, 4) out #Shorts",
+    "np.cumsum without axis flattens your array! #Shorts"
+  ],
+  "description": "How np.cumsum works: it walks along an axis keeping a running total, so each output is the sum of everything up to that position. Nothing collapses, so a (2, 4) array gives a (2, 4) result and the last column is each row's sum. Leave out axis and NumPy flattens first, giving shape (8,).\n\nQuiz: x.shape == (2, 4). What is np.cumsum(x).shape (no axis)?\nA) (2, 4)  B) (8,)  C) ()  D) (4,)\n(answer in the video)\n\nGotcha: No axis? It flattens first. np.cumsum(x) → flattened: shape (8,); np.cumsum(x, axis=1) → per row: shape (2, 4).\n\nTry it yourself: https://matrixview-puce.vercel.app/numpy/reduction/cumsum?tab=animate\n\nnp.cumsum(x, axis=1)\n\n#Shorts #NumPy #Python #DataScience #MachineLearning",
+  "tags": "np.cumsum, numpy cumsum, cumulative sum, running total, prefix sum, numpy, array shapes, python, NumPy, Python, machine learning, MatrixView, visualization, NumPy tutorial",
+  "pinned": "Quiz time: x.shape == (2, 4). What is np.cumsum(x).shape (no axis)? A) (2, 4)  B) (8,)  C) ()  D) (4,) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "op": "subtract",
+  "backend": "numpy",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quiz: x is three by four. x minus x dot mean, axis one. What happens?",
+      "caption": "Watch to find out",
+      "question": "`x` is `(3, 4)`. What does `x - x.mean(axis=1)` do?",
+      "choices": [
+        "Centers each row",
+        "Centers each column",
+        "Raises an error"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: num pie dot subtract, of x and y. x is three by four, zero to eleven. y is four, five, six, seven.",
+      "caption": "`np.subtract(x, y)`"
+    },
+    {
+      "id": "demo",
+      "text": "y is a single row, so it's broadcast down to every row of x. Each cell takes x minus y. Zero minus four is minus four. Six minus six is zero. So the rows come out as minus fours, zeros, and fours.",
+      "caption": "y is taken from every row"
+    },
+    {
+      "id": "shape",
+      "text": "Shapes line up from the right. Three by four, and four. The fours match, so y is reused for every row. The result is three by four.",
+      "caption": "(3, 4) - (4,) → (3, 4)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Row means have shape three, and three lines up with the four columns. That fails. Keep dims true gives three by one, which works.",
+      "caption": "Row means need keepdims",
+      "code": [
+        {
+          "code": "x - x.mean(axis=1)",
+          "note": "ValueError: (3,4) vs (3,)",
+          "ok": false
+        },
+        {
+          "code": "x - x.mean(axis=1, keepdims=True)",
+          "note": "(3, 1) broadcasts → (3, 4)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: an error. Shape three can't line up with four columns.",
+      "caption": "Answer: C",
+      "why": "(3,) can't align with 4 columns"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "np.subtract in 60 seconds: why x - x.mean(axis=1) fails #Shorts",
+      "numpy subtract with broadcasting, visualized #Shorts",
+      "Centering rows in NumPy? You need keepdims=True #Shorts"
+    ],
+    "summary": "How np.subtract works: x - y is computed element by element, and y broadcasts when shapes line up from the right, so (3, 4) - (4,) gives (3, 4). Subtracting row means fails because (3,) aligns with the 4 columns; keepdims=True gives (3, 1), which broadcasts correctly.",
+    "tags": [
+      "np.subtract",
+      "numpy subtract",
+      "numpy.subtract",
+      "broadcasting",
+      "keepdims",
+      "mean centering",
+      "array shapes",
+      "numpy"
+    ]
+  }
+}

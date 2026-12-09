@@ -1,0 +1,79 @@
+{
+  "op": "max",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: what does torch dot max, of x, dim equals one, give back?",
+      "caption": "Watch to find out",
+      "question": "What does `torch.max(x, dim=1)` return?",
+      "choices": [
+        "just the max values",
+        "a pair: values and indices",
+        "one flat index"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot max, of x, dim equals one. x is two by four.",
+      "caption": "`torch.max(x, dim=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each row runs a knock-out. Compare in pairs, and the larger one goes through. Row zero: three, seven, two, five. Seven wins, at index one. Row one: six, one, eight, four. Eight wins, at index two. So the values are seven and eight, and the indices are one and two.",
+      "caption": "Keep the winner and its position"
+    },
+    {
+      "id": "shape",
+      "text": "Dim one is reduced away. Two by four becomes two, for the values and for the indices. The indices are int sixty four.",
+      "caption": "(2, 4) → (2,) and (2,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "With a dim, you get a pair, not a tensor. So adding one to it fails with a type error. Unpack it, or take dot values.",
+      "caption": "With a dim, it's a pair",
+      "code": [
+        {
+          "code": "torch.max(x, dim=1) + 1",
+          "note": "TypeError: it's a tuple",
+          "ok": false
+        },
+        {
+          "code": "torch.max(x, dim=1).values + 1",
+          "note": "tensor([8., 9.])",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: a pair. With a dim, torch dot max returns the values and their indices.",
+      "caption": "Answer: B",
+      "why": "With a dim: values and indices"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.max with dim returns TWO tensors: values and indices #Shorts",
+      "torch.max in 60 seconds: a knock-out along each row #Shorts",
+      "Why torch.max(x, dim=1) + 1 fails #Shorts"
+    ],
+    "summary": "How torch.max works with a dim: each row runs a knock-out and returns both the winning values and their indices. A (2, 4) tensor with dim=1 gives values of shape (2,) and int64 indices of shape (2,). Because the result is a pair, unpack it or use .values.",
+    "tags": [
+      "torch.max",
+      "max",
+      "argmax",
+      "values and indices",
+      "reduction",
+      "pytorch",
+      "tensor shapes",
+      "keepdim"
+    ]
+  }
+}

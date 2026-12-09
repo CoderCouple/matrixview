@@ -1,0 +1,79 @@
+{
+  "op": "gt",
+  "backend": "torch",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: is three greater than three? What does torch give back?",
+      "caption": "Watch to find out",
+      "question": "What is `torch.tensor([3.]) > 3`?",
+      "choices": [
+        "`tensor([True])`",
+        "`tensor([False])`",
+        "`tensor([1.])`",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: torch dot g t, of x and zero. x is two by four, with negatives, a zero, and positives.",
+      "caption": "`torch.gt(x, 0)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each value answers one question: is it strictly greater than zero? Minus two, no. Minus one, no. Zero itself, also no. Equal is not greater. One, yes. The answers form a step: false up to zero, and true right after it.",
+      "caption": "Strictly greater? True or False"
+    },
+    {
+      "id": "shape",
+      "text": "The shape stays the same: two by four in, two by four out. But the dtype changes. Every cell is now a bool, true or false.",
+      "caption": "(2, 4) float → (2, 4) bool"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. You can't take the mean of a bool mask. Call dot float first. Then the mean is the fraction of positives, here one half.",
+      "caption": "Convert the mask before averaging",
+      "code": [
+        {
+          "code": "(x > 0).mean()",
+          "note": "error: bool has no mean",
+          "ok": false
+        },
+        {
+          "code": "(x > 0).float().mean()",
+          "note": "tensor(0.5000)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: false. Greater than is strict, so three is not greater than three.",
+      "caption": "Answer: B",
+      "why": "> is strict: 3 is not > 3"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "torch.gt in 60 seconds: is 3 > 3 True or False? #Shorts",
+      "Boolean masks visualized: x > 0 in PyTorch #Shorts",
+      "torch.gt explained: strict comparison and bool dtype #Shorts"
+    ],
+    "summary": "How torch.gt works: every element is compared with the threshold and the result is a boolean mask of the same shape. The comparison is strict, so the threshold itself gives False; call .float() on the mask before averaging it.",
+    "tags": [
+      "torch.gt",
+      "greater than",
+      "boolean mask",
+      "comparison",
+      "bool dtype",
+      "pytorch",
+      "tensor shapes"
+    ]
+  }
+}
