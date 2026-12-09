@@ -128,3 +128,20 @@ quiz:
       - "`np.pad(x, 4, mode='edge')`"
     answer: 1
     explain: "Torch's `replicate` repeats the edge value — NumPy calls that `edge`. (`wrap` is torch's `circular`.) A width of 4 would pad 4 cells per side."
+cards:
+  - front: "dtype surprise: `np.pad(np.array([1, 2, 3]), 1, constant_values=0.7)`?"
+    back: |
+      The output keeps the **input's int dtype**, so 0.7 is truncated to 0. Cast to float first if you need fractional padding.
+    backCode: |
+      [0 1 2 3 0]
+  - front: "`reflect` vs `symmetric` on `[1, 2, 3]` with width 2?"
+    back: |
+      `reflect` mirrors **around** the edge element (edge not repeated); `symmetric` mirrors **including** it.
+    backCode: |
+      np.pad([1, 2, 3], 2, mode='reflect')    # [3 2 1 2 3 2 1]
+      np.pad([1, 2, 3], 2, mode='symmetric')  # [2 1 1 2 3 3 2]
+  - front: "How do you pad only **after** the data, e.g. right-pad a sequence to length 5?"
+    back: |
+      Give a `(before, after)` pair: `(0, 2)`. This is the usual way to pad variable-length sequences to a common length.
+    backCode: |
+      np.pad([1, 2, 3], (0, 2))  # [1 2 3 0 0]

@@ -118,3 +118,29 @@ quiz:
       - "`pos = torch.cumsum(d)`"
     answer: 1
     explain: "The position after step t is the sum of all distances up to t — a running total. `sum` gives only the final position; `torch.cumsum(d)` without `dim` is an error."
+cards:
+  - front: "Idiom: turn an attention mask with **left padding** into position ids."
+    back: |
+      `mask.cumsum(1) - 1` counts real tokens so far, so each sequence's first real token gets position 0 (padding gets −1, usually overwritten).
+    frontCode: |
+      mask = torch.tensor([[1, 1, 1, 1], [0, 0, 1, 1]])
+      print(mask.cumsum(1) - 1)
+    backCode: |
+      tensor([[ 0,  1,  2,  3],
+              [-1, -1,  0,  1]])
+  - front: "What undoes `cumsum`?"
+    back: |
+      `torch.diff` with a leading 0 prepended: consecutive differences of a running total give back the original values.
+    frontCode: |
+      x = torch.tensor([3, 1, 4, 1])
+      c = x.cumsum(0)
+      print(torch.diff(c, prepend=torch.tensor([0])))
+    backCode: |
+      tensor([3, 1, 4, 1])
+  - front: "What is the dtype of `cumsum` on a **bool** tensor?"
+    back: |
+      int64 — booleans are counted as 0/1, so the result is a running **count** of True values.
+    frontCode: |
+      print(torch.tensor([True, False, True]).cumsum(0))
+    backCode: |
+      tensor([1, 1, 2])

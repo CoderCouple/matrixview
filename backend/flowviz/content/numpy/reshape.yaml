@@ -137,3 +137,28 @@ quiz:
       - "`out = x.ravel().reshape(4, 3)`"
     answer: 2
     explain: "Swapping rows and columns is a transpose. All the reshape variants give shape `(4, 3)` too, but with the values in the wrong places."
+cards:
+  - front: "Why can't `x.T.reshape(6)` be a view of `x`, when `x.reshape(6)` can?"
+    frontCode: |
+      x = np.arange(6).reshape(2, 3)
+      np.shares_memory(x, x.reshape(6))    # ?
+      np.shares_memory(x, x.T.reshape(6))  # ?
+    back: |
+      A view must walk memory with a **fixed stride**. `x.T` read row by row is `0 3 1 4 2 5`, which jumps back and forth in memory — no single stride does that, so NumPy silently copies.
+    backCode: |
+      True
+      False
+  - front: "How do you make `reshape` **fail** instead of silently copying?"
+    back: |
+      Pass `copy=False` (NumPy 2.1+). It raises if a view is impossible — handy when you rely on writes reaching the original.
+    backCode: |
+      x.T.reshape(6, copy=False)
+      # ValueError: Unable to avoid creating a copy while reshaping.
+  - front: "`np.reshape` vs `np.resize` — what happens when the new size is **bigger**?"
+    frontCode: |
+      np.resize(np.arange(3), (2, 4))
+    back: |
+      `reshape` refuses (sizes must match exactly). `np.resize` **repeats the data cyclically** to fill the new size — a silent way to get wrong data.
+    backCode: |
+      [[0 1 2 0]
+       [1 2 0 1]]

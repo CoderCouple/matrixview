@@ -118,3 +118,23 @@ quiz:
       - "`np.unique(pts.T)`"
     answer: 1
     explain: "`axis=0` compares whole rows and returns the distinct ones, shape `(M, 2)`. Without `axis` the coordinates are flattened into one 1-D set of numbers."
+cards:
+  - front: "Rebuild the original array from `np.unique(a, return_inverse=True)`."
+    frontCode: |
+      a = np.array([3, 1, 3, 2, 1, 3])
+      u, inv = np.unique(a, return_inverse=True)
+    back: |
+      `u[inv]` gives back `a`. `inv` is the label of each element — a quick way to **encode categories** as `0..k-1`.
+    backCode: |
+      u    # [1 2 3]
+      inv  # [2 0 2 1 0 2]
+  - front: "How many NaNs survive `np.unique([nan, 1.0, nan])`?"
+    back: |
+      One — `equal_nan=True` (the default) merges NaNs. Pass `equal_nan=False` to keep each NaN separately.
+    backCode: |
+      [ 1. nan]
+  - front: "`np.unique(a, return_counts=True)` vs `np.bincount(a)` — when to pick which?"
+    back: |
+      `bincount` (non-negative ints only) gives a count for **every** value 0..max, including zeros; `unique` lists only values that occur, and works for any dtype.
+    backCode: |
+      np.bincount([3, 1, 3, 2, 1, 3])  # [0 2 1 3]

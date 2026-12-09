@@ -107,3 +107,18 @@ quiz:
       - "`(a + b) ** 2`"
     answer: 1
     explain: "Pythagoras: $c = \\sqrt{a^2 + b^2}$, elementwise. (`np.hypot(a, b)` does the same.)"
+cards:
+  - front: "Idiom: Euclidean distance between `a = [0, 0]` and `b = [3, 4]` with `sqrt`."
+    back: |
+      Square the differences, sum, then take the root — the same as `np.linalg.norm(a - b)`.
+    frontCode: |
+      a, b = np.array([0, 0]), np.array([3, 4])
+      np.sqrt(((a - b) ** 2).sum())
+    backCode: |
+      5.0
+  - front: "Int input gives float64. What dtype does `np.sqrt` give for a **float32** array?"
+    back: |
+      float32 — floats keep their precision; only integers are promoted to float64.
+    backCode: |
+      np.sqrt(np.array([2], dtype=np.float32)).dtype   # float32
+      np.sqrt(np.array([2])).dtype                     # float64

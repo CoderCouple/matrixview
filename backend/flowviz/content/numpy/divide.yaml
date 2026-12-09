@@ -124,3 +124,17 @@ quiz:
       - "`x // x.sum(axis=1, keepdims=True)`"
     answer: 2
     explain: "Row totals with `keepdims=True` have shape `(3, 1)` and broadcast across the columns. Without `keepdims` the `(3,)` totals align with the 4 columns and fail; `axis=0` normalises columns; `//` floors everything to 0."
+cards:
+  - front: "Idiom: divide `a / b` but put 0 wherever `b` is 0 — without warnings."
+    back: |
+      Use the ufunc's `out=` and `where=`: positions where the condition is False are left as the `out` value.
+    frontCode: |
+      a = np.array([1., 2., 3.])
+      b = np.array([1., 0., 2.])
+      np.divide(a, b, out=np.zeros_like(a), where=b != 0)
+    backCode: |
+      [1.  0.  1.5]
+  - front: "Predict the error: `x = np.arange(3); x /= 2`"
+    back: |
+      `/` always produces floats, and an in-place op can't turn an int array into a float one:
+      `UFuncTypeError: Cannot cast ufunc 'divide' output from dtype('float64') to dtype('int64') ...`. Use `x = x / 2` or `x //= 2`.

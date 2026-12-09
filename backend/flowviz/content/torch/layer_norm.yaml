@@ -121,3 +121,32 @@ quiz:
       - "`F.layer_norm(h, h.shape[:1])`"
     answer: 0
     explain: "The normalized shape is the trailing `(d,)`, so each token's features get their own mean and std. Using the full shape normalizes everything together."
+cards:
+  - front: "Why do Transformers use LayerNorm rather than BatchNorm?"
+    back: |
+      LayerNorm uses only **each sample's own** features, so it doesn't depend on batch size or the other sequences, and it behaves the same in train and eval mode.
+    frontCode: |
+      x = torch.randn(8, 16)
+      full = F.layer_norm(x, (16,))
+      alone = F.layer_norm(x[:1], (16,))
+      print(torch.allclose(full[:1], alone))
+    backCode: |
+      True
+  - front: "`normalized_shape=(E,)` vs `(T, E)` on a `(B, T, E)` tensor?"
+    back: |
+      It is the trailing shape the statistics are computed over: `(E,)` normalises each token separately; `(T, E)` normalises a whole sequence together.
+    frontCode: |
+      x = torch.randn(2, 3, 4)
+      a = F.layer_norm(x, (4,))
+      b = F.layer_norm(x, (3, 4))
+      print(a.mean(-1).abs().max() < 1e-6, b.mean((-2, -1)).abs().max() < 1e-6)
+    backCode: |
+      tensor(True) tensor(True)
+  - front: "LayerNorm vs **RMSNorm** (LLaMA and other modern LLMs)?"
+    back: |
+      RMSNorm skips subtracting the mean: it only divides by $\sqrt{\text{mean}(x^2) + \varepsilon}$. It's cheaper, and outputs needn't have mean 0. PyTorch has `F.rms_norm`.
+    frontCode: |
+      x = torch.tensor([[1., 2., 3.]])
+      print(F.rms_norm(x, (3,)))
+    backCode: |
+      tensor([[0.4629, 0.9258, 1.3887]])

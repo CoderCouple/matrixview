@@ -131,3 +131,15 @@ quiz:
       - "`np.argmax(probs)`"
     answer: 1
     explain: "Classes run along axis 1, so `argmax` over `axis=1` gives one class index per sample. `np.max` would give probabilities, and `np.argmax(probs)` one flat index for the whole batch."
+cards:
+  - front: "Idiom: `np.argmax(mask)` finds the first `True`. What does it return when there is none?"
+    back: |
+      `0` — indistinguishable from "the first element is True". Guard with `mask.any()`.
+    backCode: |
+      np.argmax(np.array([0, 0, 1, 1]) > 0)   # 2
+      np.argmax(np.array([False, False]))     # 0
+  - front: "`argmax` gives the top-1 index. How do you get the top-2 indices of `[4, 9, 7, 1]`, best first?"
+    back: |
+      Sort the indices and take the end reversed: `np.argsort(x)[::-1][:2]`. (`np.argpartition` is faster for large arrays.)
+    backCode: |
+      [1 2]

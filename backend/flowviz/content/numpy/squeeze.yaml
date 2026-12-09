@@ -119,3 +119,20 @@ quiz:
       - "`np.squeeze(y, axis=2)`"
     answer: 1
     explain: "Drop only the leading size-1 axis. `axis=None` gives `(5,)`, `axis=2` gives `(1, 5)`, and `axis=1` raises because its size is 5."
+cards:
+  - front: "Squeezing a `(1, 1)` array: what do you get, and how do you get a plain Python number?"
+    frontCode: |
+      np.squeeze(np.array([[5]]))
+    back: |
+      A **0-d array** `array(5)` (ndim 0), not a scalar. Use `.item()` for a Python `int`/`float`.
+    backCode: |
+      array(5)
+  - front: "A `(1, 3, 1)` prediction: you want `(1, 3)` (keep the batch axis). Which call?"
+    back: |
+      `np.squeeze(x, axis=-1)` — name the axis. Plain `np.squeeze(x)` drops **both** size-1 axes and gives `(3,)`.
+    backCode: |
+      np.squeeze(np.zeros((1, 3, 1)), axis=-1).shape  # (1, 3)
+      np.squeeze(np.zeros((1, 3, 1))).shape           # (3,)
+  - front: "Does `np.squeeze` copy the data?"
+    back: |
+      No — removing size-1 axes never changes memory order, so it's always a **view**; writes reach the original.

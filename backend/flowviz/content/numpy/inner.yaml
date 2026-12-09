@@ -131,3 +131,17 @@ quiz:
       - "`np.dot(queries, keys)`"
     answer: 1
     explain: "`np.inner` contracts the shared last axis (64), giving `(8, 20)` — the same as `queries @ keys.T`. `@` and `np.dot` need `keys` transposed; `np.outer` flattens both into a `(512, 1280)` table."
+cards:
+  - front: "For a data matrix `A` of shape `(n, d)` (one sample per row), what is `np.inner(A, A)`?"
+    back: |
+      The `(n, n)` **Gram matrix** of all pairwise dot products between rows — `A @ A.T`.
+    backCode: |
+      np.inner(np.arange(6).reshape(2, 3), np.arange(6).reshape(2, 3))
+      # [[ 5 14]
+      #  [14 50]]
+  - front: "Complex vectors: `np.inner([1j], [1j])` vs `np.vdot([1j], [1j])`?"
+    back: |
+      `inner` does **not** conjugate, giving `(-1+0j)`; `vdot` conjugates the first argument, giving `(1+0j)` — the true squared norm.
+  - front: "`np.inner(a, b)` vs `np.dot(a, b)` for 2-D inputs — which axes meet?"
+    back: |
+      `inner` sums over the **last axis of both** (`a @ b.T`); `dot` sums `a`'s last with `b`'s **second-to-last** (`a @ b`).

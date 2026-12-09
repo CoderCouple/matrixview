@@ -120,3 +120,22 @@ quiz:
       - "`X - m.T`"
     answer: 2
     explain: "`m` must be a column `(3, 1)` to line up with rows. `X - m` tries to match `(3,)` with the 4 columns and fails; `m.T` on 1-D changes nothing."
+cards:
+  - front: "Why add an axis at all? Build the pairwise-difference table of `v = [0, 1, 2]` in one line."
+    back: |
+      Make one copy a column `(3, 1)` and the other a row `(1, 3)`; broadcasting fills the `(3, 3)` table. This is the classic use of `expand_dims` / `None`.
+    backCode: |
+      v[:, None] - v[None, :]
+      # [[ 0 -1 -2]
+      #  [ 1  0 -1]
+      #  [ 2  1  0]]
+  - front: "`np.expand_dims(x, -1)` on shape `(2, 3)` — where does the new axis go?"
+    back: |
+      At the **end**: `(2, 3, 1)`. Negative axes count in the *output* shape, so `-1` means "new last axis" — the usual way to add a channel axis.
+    backCode: |
+      np.expand_dims(np.zeros((2, 3)), -1).shape  # (2, 3, 1)
+  - front: "What's the one-expression way to turn `(3,)` into `(1, 3, 1)`?"
+    back: |
+      Index with `None` in each new slot: `v[None, :, None]`. Equivalent to `np.expand_dims(v, (0, 2))`.
+    backCode: |
+      np.arange(3)[None, :, None].shape  # (1, 3, 1)

@@ -107,3 +107,21 @@ quiz:
       - "`abs(a - b).sum() < 1e-6`"
     answer: 1
     explain: "Take the absolute difference first, then compare. `a - b < 1e-6` is True for any large negative difference; `np.abs(a) - np.abs(b)` ignores sign mismatches; the last one gives one overall answer, not an elementwise one. (`np.isclose` does this with a relative tolerance too.)"
+cards:
+  - front: "Predict: the distance between two `uint8` values 3 and 5."
+    frontCode: |
+      a = np.array([3], dtype=np.uint8)
+      b = np.array([5], dtype=np.uint8)
+      np.abs(a - b)
+    back: |
+      `a - b` has already **wrapped** to 254 before `abs` sees it. Cast to a signed type first (`a.astype(int) - b`).
+    backCode: |
+      [254]
+  - front: "How do `np.abs` and `np.sign` fit together?"
+    back: |
+      Every number is its sign times its magnitude: `np.sign(x) * np.abs(x) == x`.
+  - front: "Idiom: mean absolute error between `pred = [2, 5, 1]` and `y = [3, 5, 4]`."
+    back: |
+      `np.abs(pred - y).mean()` — absolute errors `[1, 0, 3]` averaged.
+    backCode: |
+      1.3333333333333333

@@ -115,3 +115,17 @@ quiz:
       - "`x.astype(int)`"
     answer: 1
     explain: "Adding 0.5 and flooring sends every exact half upward. `np.round` uses half-to-even (2.5 → 2); `np.floor` and `astype(int)` just drop the fraction."
+cards:
+  - front: "For `-2.5`, what do `np.round`, `np.floor`, `np.ceil` and `np.trunc` give?"
+    back: |
+      `round` → **-2.0** (half to even), `floor` → -3.0 (down), `ceil` → -2.0 (up), `trunc` → -2.0 (toward zero).
+  - front: "`np.round(2.7).astype(int)` vs `np.array(2.7).astype(int)` — why do they differ?"
+    back: |
+      `astype(int)` **truncates** toward zero, giving 2. Round first if you want the nearest integer, 3.
+  - front: "Does rounding to negative decimals work on an **int** array?"
+    frontCode: |
+      np.round(np.array([1234, 1250, 1350]), -2)
+    back: |
+      Yes, and it stays int — with halves still going to the even hundred (1250 → 1200, 1350 → 1400).
+    backCode: |
+      [1200 1200 1400]

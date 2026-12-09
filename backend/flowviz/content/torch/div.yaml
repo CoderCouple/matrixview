@@ -113,3 +113,19 @@ quiz:
       - "`x / x.sum(dim=1)`"
     answer: 1
     explain: "The row sums need shape `(N, 1)` to broadcast across the columns — that's `keepdim=True`. `x.sum()` normalises the whole tensor; `dim=0` normalises columns; `(N,)` lines up with the columns."
+cards:
+  - front: "`rounding_mode='trunc'` vs `'floor'` — when do they differ?"
+    back: |
+      Only for **negative** results: trunc rounds toward 0 (C-style), floor rounds down (Python `//`).
+    frontCode: |
+      x = torch.tensor([-7, 7])
+      print(torch.div(x, 2, rounding_mode='trunc'), torch.div(x, 2, rounding_mode='floor'))
+    backCode: |
+      tensor([-3,  3]) tensor([-4,  3])
+  - front: "Why does attention divide scores by $\\sqrt{d}$?"
+    back: |
+      A dot product of two random unit-variance `d`-vectors has std ≈ $\sqrt{d}$ (≈ 22.6 for d = 512). Dividing brings it back to ≈ 1, so softmax doesn't saturate into a near one-hot with vanishing gradients.
+    frontCode: |
+      q, k = torch.randn(10000, 512), torch.randn(10000, 512)
+      s = (q * k).sum(1)
+      print(s.std(), (s / 512 ** 0.5).std())

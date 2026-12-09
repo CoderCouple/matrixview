@@ -110,3 +110,21 @@ quiz:
       - "`np.sqrt(pred - target).mean()`"
     answer: 0
     explain: "Square each error first, **then** average. Averaging first lets positive and negative errors cancel out."
+cards:
+  - front: "For complex `z = 3 + 4j`, is `np.square(z)` the squared magnitude?"
+    back: |
+      No — it's $z \cdot z$, a complex number. The squared magnitude is `np.abs(z) ** 2`.
+    backCode: |
+      np.square(3 + 4j)     # (-7+24j)
+      np.abs(3 + 4j) ** 2   # 25.0
+  - front: "Idiom: variance by hand with `np.square`."
+    back: |
+      The mean of the squared deviations: `np.mean(np.square(x - x.mean()))` equals `np.var(x)`.
+    frontCode: |
+      x = np.array([1., 2., 3.])
+      np.mean(np.square(x - x.mean()))
+    backCode: |
+      0.6666666666666666
+  - front: "For a 1-D `x`, which matrix op equals `np.square(x).sum()`?"
+    back: |
+      `x @ x` — the dot product of `x` with itself (the squared L2 norm). Both give 14.0 for `[1., 2., 3.]`.

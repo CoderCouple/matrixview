@@ -131,3 +131,24 @@ quiz:
       - "`x * keep.masked_fill(keep, 0)`"
     answer: 1
     explain: "masked_fill replaces where the mask is True, so invert the keep-mask with `~keep`. Integer masks are rejected."
+cards:
+  - front: "A padding mask is `(B, T)` but attention scores are `(B, H, T, T)`. How do you make it broadcast?"
+    back: |
+      Add the head and query axes: `mask[:, None, None, :]` → `(B, 1, 1, T)`, so it masks **keys** for every head and query.
+    frontCode: |
+      scores = torch.zeros(2, 4, 3, 3)
+      pad = torch.tensor([[False, False, True], [False, False, False]])
+      print(scores.masked_fill(pad[:, None, None, :], float('-inf')).shape)
+    backCode: |
+      torch.Size([2, 4, 3, 3])
+  - front: "What does softmax give for a row whose entries are **all** filled with `-inf`?"
+    back: |
+      NaN everywhere in that row ($0/0$) — and the NaN spreads through the network. Make sure every query can attend to at least one key.
+    frontCode: |
+      x = torch.zeros(1, 3).masked_fill(torch.ones(1, 3, dtype=torch.bool), float('-inf'))
+      print(x.softmax(-1))
+    backCode: |
+      tensor([[nan, nan, nan]])
+  - front: "`masked_fill` vs `torch.where`?"
+    back: |
+      `x.masked_fill(mask, v)` is the same as `torch.where(mask, v, x)` — `where` is the general form that can also take a tensor for `v`.

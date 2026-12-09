@@ -112,3 +112,21 @@ quiz:
     ]
     answer: 1
     explain: "Clamping to [0, 1] still allows exactly 0 (log → −inf). A tiny margin on both ends keeps every value strictly inside."
+cards:
+  - front: "Can `min`/`max` in `clamp` be **tensors** instead of numbers?"
+    back: |
+      Yes — they broadcast, so each element (or column) can get its own bounds.
+    frontCode: |
+      x = torch.tensor([5., 5., 5.])
+      print(x.clamp(max=torch.tensor([1., 4., 9.])))
+    backCode: |
+      tensor([1., 4., 5.])
+  - front: "A value sitting **exactly on** a bound — does it get a gradient through `clamp`?"
+    back: |
+      No: PyTorch treats values on a bound as clipped, so `x = 0` and `x = 1` in `clamp(x, 0, 1)` both get gradient 0. Only values strictly inside pass gradient 1.
+    frontCode: |
+      x = torch.tensor([0.0, 0.5, 1.0], requires_grad=True)
+      x.clamp(0, 1).sum().backward()
+      print(x.grad)
+    backCode: |
+      tensor([0., 1., 0.])

@@ -118,3 +118,19 @@ quiz:
       - "`y.flatten()`"
     answer: 1
     explain: "`view` needs contiguous memory and the transposed tensor isn't. The other three copy when necessary."
+cards:
+  - front: "Merging heads: why does `(B, H, T, d)` → `(B, T, H·d)` need `.contiguous()` before `.view`?"
+    back: |
+      After `transpose(1, 2)` the memory is still in `(B, H, T, d)` order, so `view` can't merge H and d. Use `.transpose(1, 2).contiguous().view(B, T, -1)` or `.reshape(B, T, -1)`.
+    frontCode: |
+      x = torch.zeros(2, 4, 5, 8).transpose(1, 2)
+      x.view(2, 5, 32)
+    backCode: |
+      RuntimeError: view size is not compatible with input tensor's size and stride (at least one dimension spans across two contiguous subspaces). Use .reshape(...) instead.
+  - front: "Predict: `x.t()` on a 3-D tensor."
+    back: |
+      An error — `.t()` is for ≤ 2-D. For batched matrices swap the last two dims with `x.transpose(-2, -1)` or `x.mT`.
+    frontCode: |
+      torch.zeros(2, 3, 4).t()
+    backCode: |
+      RuntimeError: t() expects a tensor with <= 2 dimensions, but self is 3D

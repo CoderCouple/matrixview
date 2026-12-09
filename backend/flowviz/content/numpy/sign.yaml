@@ -109,3 +109,20 @@ quiz:
       - "`np.sign(changes.sum())`"
     answer: 1
     explain: "`np.sign(changes) == 1` marks the up days as True, and summing booleans counts them. Summing the signs gives ups **minus** downs."
+cards:
+  - front: "Idiom: find where a signal crosses zero."
+    back: |
+      Take `np.diff(np.sign(x))`: it's non-zero exactly where the sign changes between `i` and `i + 1`.
+    frontCode: |
+      x = np.array([1., -2., -3., 4., 5., -1.])
+      np.flatnonzero(np.diff(np.sign(x)))
+    backCode: |
+      [0 2 4]
+  - front: "Idiom: soft-thresholding (shrink toward 0 by `t`, keep the sign)."
+    back: |
+      `np.sign(x) * np.maximum(np.abs(x) - t, 0)` — `sign` restores the direction after working on magnitudes.
+    frontCode: |
+      x = np.array([-3., 0.5, 2.])
+      np.sign(x) * np.maximum(np.abs(x) - 1, 0)
+    backCode: |
+      [-2.  0.  1.]

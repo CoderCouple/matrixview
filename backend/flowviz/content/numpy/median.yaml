@@ -128,3 +128,10 @@ quiz:
       - "`np.median(x[~np.isnan(x)])`"
     answer: 1
     explain: "`np.nanmedian` skips NaNs, and `axis=1` keeps one result per row. Plain `np.median` returns `nan` for affected rows; the last two options reduce everything to a single number."
+cards:
+  - front: "Mean vs median of `[1, 2, 3, 100]` — which is robust to the outlier?"
+    back: |
+      The median: `2.5`, while the mean is dragged to `26.5` by the single 100.
+  - front: "Which percentile is the median?"
+    back: |
+      The 50th: `np.percentile(x, 50)` (or `np.quantile(x, 0.5)`) equals `np.median(x)` — 2.5 for `[1, 2, 3, 100]`.

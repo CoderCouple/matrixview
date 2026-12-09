@@ -126,3 +126,30 @@ quiz:
       - "`x + b.T`"
     answer: 1
     explain: "`b.unsqueeze(1)` has shape `(3, 1)`, which broadcasts across the 4 columns. `x + b` and `b.unsqueeze(0)` (shape `(1, 3)`) line `b` up with the columns and fail; `.T` does nothing to a 1-D tensor."
+cards:
+  - front: "Predict the result: an **int** tensor updated in place with a float."
+    back: |
+      An error: an in-place op must store its result in `x`'s own dtype, and float can't be cast down to int64. `x = x + 0.5` (out of place) works and gives float32.
+    frontCode: |
+      x = torch.tensor([1, 2])
+      x += 0.5
+    backCode: |
+      RuntimeError: result type Float can't be cast to the desired output type Long
+  - front: "What does the `alpha` argument of `torch.add` do?"
+    back: |
+      It scales the **second** operand: `torch.add(x, y, alpha=a)` is `x + a * y` in one fused op (the form optimizers use for `p += -lr * grad`).
+    frontCode: |
+      x = torch.tensor([1., 1.])
+      y = torch.tensor([2., 3.])
+      print(torch.add(x, y, alpha=10))
+    backCode: |
+      tensor([21., 31.])
+  - front: "What is `True + True` for **bool tensors**?"
+    back: |
+      `True` — adding two bool tensors stays bool and acts like logical OR. Cast first (`.int()`) if you want to count.
+    frontCode: |
+      a = torch.tensor([True, True, False])
+      b = torch.tensor([True, False, False])
+      print(a + b)
+    backCode: |
+      tensor([ True,  True, False])

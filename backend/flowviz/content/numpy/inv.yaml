@@ -124,3 +124,18 @@ quiz:
       - "`v = A ** -1 @ b`"
     answer: 1
     explain: "`np.linalg.solve` solves the system directly — faster and more accurate than forming the inverse. `b / A` and `A ** -1` are elementwise, and `np.inv` doesn't exist (it's `np.linalg.inv`)."
+cards:
+  - front: "`1 / X`, `X ** -1`, `np.linalg.inv(X)` — which is the matrix inverse?"
+    back: |
+      Only `np.linalg.inv(X)` (or `np.linalg.matrix_power(X, -1)`). `1 / X` and `X ** -1` are **elementwise** reciprocals.
+    backCode: |
+      X = np.array([[4., 7.], [2., 6.]])
+      np.linalg.inv(X)
+      # [[ 0.6 -0.7]
+      #  [-0.2  0.4]]
+  - front: "What's the inverse of a **non-square** matrix?"
+    back: |
+      `inv` raises `LinAlgError: Last 2 dimensions of the array must be square`. Use the pseudo-inverse `np.linalg.pinv` (least-squares solutions).
+  - front: "Inverse of a product: is `inv(X @ Y)` equal to `inv(X) @ inv(Y)`?"
+    back: |
+      No — the order **reverses**: `inv(X @ Y) == inv(Y) @ inv(X)` (up to rounding).

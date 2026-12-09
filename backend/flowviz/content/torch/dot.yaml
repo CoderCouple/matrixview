@@ -122,3 +122,27 @@ quiz:
       - "`torch.outer(a, b)`"
     answer: 3
     explain: "`outer` builds the (5, 5) table of all products without summing. The others all give the scalar Σ a[i] b[i]."
+cards:
+  - front: "Predict: `torch.dot` with an int64 and a float32 vector."
+    back: |
+      An error — unlike `+`, `dot` does **not** promote dtypes; both vectors must already have the same dtype.
+    frontCode: |
+      torch.dot(torch.tensor([1, 2]), torch.tensor([1., 2.]))
+    backCode: |
+      RuntimeError: dot : expected both vectors to have same dtype, but found Long and Float
+  - front: "How does the dot product become **cosine similarity**?"
+    back: |
+      Divide by both lengths: $\cos = \frac{a \cdot b}{\|a\|\,\|b\|}$. `F.cosine_similarity(a, b, dim=0)` does this (with an epsilon guard).
+    frontCode: |
+      a, b = torch.tensor([1., 0.]), torch.tensor([1., 1.])
+      print(torch.dot(a, b) / (a.norm() * b.norm()))
+    backCode: |
+      tensor(0.7071)
+  - front: "For **complex** vectors, `dot` vs `vdot`?"
+    back: |
+      `vdot` conjugates the first vector ($\sum \bar a_i b_i$), which is the proper inner product: `vdot(z, z)` is the real squared length. `dot` doesn't conjugate.
+    frontCode: |
+      z = torch.tensor([1j, 1j])
+      print(torch.dot(z, z), torch.vdot(z, z))
+    backCode: |
+      tensor(-2.+0.j) tensor(2.+0.j)

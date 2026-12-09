@@ -125,3 +125,21 @@ quiz:
       - "`np.repeat(x, 2)`"
     answer: 2
     explain: "The block repeats once down and twice across. `np.repeat(x, 2, axis=1)` gives `[[1, 1, 2, 2], [3, 3, 4, 4]]`; `np.tile(x, (2, 1))` stacks it down."
+cards:
+  - front: "Build a 4 × 4 checkerboard of 0s and 1s with one `np.tile` call."
+    back: |
+      Tile a 2 × 2 seed twice in each direction.
+    backCode: |
+      np.tile([[0, 1], [1, 0]], (2, 2))
+      # [[0 1 0 1]
+      #  [1 0 1 0]
+      #  [0 1 0 1]
+      #  [1 0 1 0]]
+  - front: "`reps` longer than `x.ndim` — what does `np.tile(np.array([1, 2]), (2, 1, 2))` give?"
+    back: |
+      `x` is promoted to `(1, 1, 2)` first (new axes on the **left**), then tiled: shape `(2, 1, 4)`. Tiling can add dimensions.
+    backCode: |
+      np.tile(np.array([1, 2]), (2, 1, 2)).shape  # (2, 1, 4)
+  - front: "When should you reach for broadcasting instead of `np.tile`?"
+    back: |
+      Whenever the tiled copy is only **read** in arithmetic (`x - row_means`). Broadcasting gives the same result with no copy; tile allocates the full array.

@@ -130,3 +130,17 @@ quiz:
       - "`np.extract(x, (x > 2) & (x < 8))`"
     answer: 1
     explain: "Combine masks with `&` and parentheses. `and` raises `ValueError` (truth value of an array is ambiguous), `x > 2 & x < 8` parses as `x > (2 & x) < 8`, and `np.extract` takes the condition **first**."
+cards:
+  - front: "What if the condition isn't boolean? `np.extract([0, 2, 0, -1], [10, 20, 30, 40])`"
+    back: |
+      Any **non-zero** value counts as True, so it picks `[20 40]`. (Boolean indexing `x[cond]` would treat ints as positions instead.)
+  - front: "`np.extract` vs `np.place` — what does each do with a mask?"
+    back: |
+      `extract` **reads** the masked values out (1-D copy); `place` **writes** values into masked spots in place, cycling through the values list.
+    backCode: |
+      a = np.arange(9)
+      np.place(a, a > 5, [-1, -2])
+      # a: [ 0  1  2  3  4  5 -1 -2 -1]
+  - front: "Predict: `x[(x > 2) and (x < 8)]`"
+    back: |
+      `ValueError: The truth value of an array with more than one element is ambiguous` — Python's `and` needs a single bool. Use `&`: `x[(x > 2) & (x < 8)]`.

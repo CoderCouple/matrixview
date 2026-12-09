@@ -135,3 +135,17 @@ quiz:
       - "`x.T @ w`"
     answer: 1
     explain: "`w.T` is `(4, 3)`, so `(3, 4) @ (4, 3) → (3, 3)`. `x @ w` fails (inner sizes 4 and 3), `x * w` is elementwise `(3, 4)`, and `x.T @ w` gives `(4, 4)`."
+cards:
+  - front: "What shape does `(5, 1, 2, 3) @ (4, 3, 7)` give?"
+    back: |
+      The last two axes multiply (`(2, 3) @ (3, 7)` → `(2, 7)`); the leading **batch axes broadcast** (`(5, 1)` with `(4,)` → `(5, 4)`). Result: `(5, 4, 2, 7)`.
+  - front: "For a 1-D `v`, why is `v @ v.T` a scalar, not a matrix?"
+    back: |
+      `.T` does nothing to a 1-D array, so it's just the dot product. For the outer-product matrix make a column and a row: `v[:, None] @ v[None, :]`.
+    backCode: |
+      v = np.array([1, 0, 2])
+      v @ v.T                      # 5
+      (v[:, None] @ v[None]).shape  # (3, 3)
+  - front: "dtype surprise: `np.array([[100]], dtype=np.int8) @ np.array([[2]], dtype=np.int8)`?"
+    back: |
+      `[[-56]]` — matmul keeps the int8 dtype and **wraps around** silently (200 − 256). Cast to a wider type first.

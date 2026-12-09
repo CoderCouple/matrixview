@@ -117,3 +117,28 @@ quiz:
       - "`p.cumsum(dim=1)[:, -1]`"
     answer: 1
     explain: "$\\log \\prod p = \\sum \\log p$, and sums of logs don't underflow the way long products of small numbers do. `sum`/`cumsum` compute a different quantity."
+cards:
+  - front: "Autograd surprise: gradient of `prod` when one input is **0**?"
+    back: |
+      PyTorch handles it exactly: the zero entry gets the product of the **others** (no `prod / x` division), and the non-zero entries get 0.
+    frontCode: |
+      x = torch.tensor([2., 0., 3.], requires_grad=True)
+      x.prod().backward()
+      print(x.grad)
+    backCode: |
+      tensor([0., 6., 0.])
+  - front: "Does `prod` of an **int8** tensor overflow at 127?"
+    back: |
+      No — `prod` (like `sum`) of a small integer type returns **int64** by default, so `100 * 100 = 10000` fits.
+    frontCode: |
+      print(torch.tensor([100, 100], dtype=torch.int8).prod())
+    backCode: |
+      tensor(10000)
+  - front: "`torch.tensor(x.shape).prod()` vs `x.numel()`?"
+    back: |
+      Same number (element count), but `numel()` returns a plain Python int without building a tensor.
+    frontCode: |
+      x = torch.zeros(2, 3, 4)
+      print(torch.tensor(x.shape).prod(), x.numel())
+    backCode: |
+      tensor(24) 24

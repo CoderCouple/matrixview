@@ -130,3 +130,22 @@ quiz:
       - "`np.concatenate(rows, axis=1)`"
     answer: 2
     explain: "`vstack` turns each vector into a row. `concatenate` and `hstack` join 1-D arrays into a flat `(20,)`; `axis=1` doesn't exist for 1-D."
+cards:
+  - front: "Can `vstack` mix a 1-D row with a 2-D matrix?"
+    back: |
+      Yes — 1-D inputs are first promoted to rows `(1, n)`, so a `(3,)` and a `(2, 3)` stack into `(3, 3)`. Plain `concatenate` would raise.
+    backCode: |
+      np.vstack([np.arange(3), np.ones((2, 3))])
+      # [[0. 1. 2.]
+      #  [1. 1. 1.]
+      #  [1. 1. 1.]]
+  - front: "What does `np.vstack([1, 2, 3])` give?"
+    back: |
+      A **column** `(3, 1)`: each scalar becomes a `(1, 1)` row, then they're stacked.
+    backCode: |
+      [[1]
+       [2]
+       [3]]
+  - front: "On 3-D arrays, which axis does `vstack` join?"
+    back: |
+      Axis 0 — two `(2, 3, 4)` give `(4, 3, 4)`. ("Vertical" just means the first axis.)

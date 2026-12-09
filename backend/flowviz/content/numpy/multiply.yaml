@@ -137,3 +137,21 @@ quiz:
       - "`a * b[:, np.newaxis]`"
     answer: 2
     explain: "`a[:, np.newaxis]` has shape `(3, 1)`; times `(4,)` it broadcasts to `(3, 4)`. `a * b` fails (`3 vs 4`), `a @ b` fails (inner sizes differ), and the last one gives shape `(4, 3)`."
+cards:
+  - front: "Idiom: `x * (x > 0)` is a quick ReLU. What surprising value does it print for `x = np.array([-2., 3.])`?"
+    back: |
+      The bool mask becomes 0/1, and `-2.0 * 0` is **negative zero**, printed `-0.` (it still equals 0). `np.maximum(x, 0)` avoids it.
+    backCode: |
+      [-0.  3.]
+  - front: "For 1-D `a` and `b`, how is `(a * b).sum()` related to `np.dot(a, b)`?"
+    back: |
+      They're the same number — a dot product is an elementwise multiply followed by a sum (32 for `[1, 2, 3]` and `[4, 5, 6]`).
+  - front: "Idiom: get the outer product `a[i] * b[j]` with plain `*`."
+    back: |
+      Make `a` a column so broadcasting pairs every element with every element of `b`.
+    frontCode: |
+      np.array([1, 2, 3])[:, None] * np.array([10, 20])
+    backCode: |
+      [[10 20]
+       [20 40]
+       [30 60]]

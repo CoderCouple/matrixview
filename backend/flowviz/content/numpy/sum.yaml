@@ -136,3 +136,17 @@ quiz:
       - "`totals = x.sum(dim=1, keepdim=True)`"
     answer: 2
     explain: "Row totals come from `axis=1`; `keepdims=True` keeps shape `(3, 1)` so the division broadcasts across columns. `x.sum(axis=1)` has shape `(3,)`, which can't broadcast against 4 columns, and `dim`/`keepdim` are PyTorch's names — NumPy raises a `TypeError`."
+cards:
+  - front: "`uint8` 200 + 100 wraps to 44. What does `np.array([200, 100], dtype=np.uint8).sum()` give?"
+    back: |
+      `300` — `sum` accumulates small integer types in a wider one (here `uint64`), unlike elementwise `+`.
+  - front: "How do you sum over **several** axes at once?"
+    back: |
+      Pass a tuple: both named axes disappear.
+    frontCode: |
+      np.arange(24).reshape(2, 3, 4).sum(axis=(0, 1))
+    backCode: |
+      [60 66 72 78]
+  - front: "What dtype does summing a `float32` array give?"
+    back: |
+      `float32` — floats keep their dtype; only small ints and bools are widened.

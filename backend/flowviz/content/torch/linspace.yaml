@@ -100,3 +100,27 @@ quiz:
       - "`torch.arange(-3, 3, 100)`"
     answer: 1
     explain: "`linspace(-3, 3, 100)` gives exactly 100 points and includes both ends. `arange` excludes 3 and its float step can drift; `linspace` takes a count, not a step size."
+cards:
+  - front: "Edge case: what is `torch.linspace(0, 1, steps=1)`?"
+    back: |
+      Just the start, `[0.]` — with one point there is no gap to divide, so `end` is ignored.
+    frontCode: |
+      print(torch.linspace(0, 1, steps=1))
+    backCode: |
+      tensor([0.])
+  - front: "Evaluating a function on a 2-D grid: how do two `linspace`s become `(H, W)` coordinates?"
+    back: |
+      `torch.meshgrid(ys, xs, indexing='ij')` repeats them into two `(len(ys), len(xs))` grids; then compute `f(X, Y)` elementwise.
+    frontCode: |
+      ys, xs = torch.linspace(-1, 1, 3), torch.linspace(-1, 1, 5)
+      Y, X = torch.meshgrid(ys, xs, indexing='ij')
+      print(Y.shape, X.shape)
+    backCode: |
+      torch.Size([3, 5]) torch.Size([3, 5])
+  - front: "What happens with `dtype=torch.int64`?"
+    back: |
+      The evenly spaced floats are computed first and then **truncated**, so the gaps become uneven.
+    frontCode: |
+      print(torch.linspace(0, 10, 4, dtype=torch.int64))
+    backCode: |
+      tensor([ 0,  3,  6, 10])

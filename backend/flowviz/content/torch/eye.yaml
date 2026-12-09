@@ -93,3 +93,20 @@ quiz:
       - "`A @ (0.1 * torch.eye(3))`"
     answer: 1
     explain: "`0.1 * eye(3)` is 0.1 on the diagonal and 0 elsewhere, so adding it only changes the diagonal. `A + 0.1` changes every cell; the others zero out or scale `A`."
+cards:
+  - front: "Why add `eps * torch.eye(n)` to a covariance or Gram matrix before `cholesky` / `inverse`?"
+    back: |
+      A singular (or nearly singular) matrix has a zero eigenvalue; adding $\varepsilon I$ lifts every eigenvalue by $\varepsilon$, making it positive definite ("jitter" / ridge).
+    frontCode: |
+      A = torch.ones(2, 2)                  # rank 1
+      torch.linalg.cholesky(A + 1e-3 * torch.eye(2))  # works; A alone fails
+  - front: "Contrastive learning (SimCLR, CLIP): how do you stop each sample matching **itself** in an `(n, n)` similarity matrix?"
+    back: |
+      Mask the diagonal: `sim.masked_fill(torch.eye(n, dtype=torch.bool), float('-inf'))` — after softmax the self-similarity gets weight 0.
+    frontCode: |
+      sim = torch.ones(3, 3)
+      print(sim.masked_fill(torch.eye(3, dtype=torch.bool), float('-inf')))
+    backCode: |
+      tensor([[-inf, 1., 1.],
+              [1., -inf, 1.],
+              [1., 1., -inf]])

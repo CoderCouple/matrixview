@@ -119,3 +119,21 @@ quiz:
       - "`x.pow(2).mean(dim=1).sqrt()`"
     answer: 0
     explain: "Square first, then sum, then square root. Summing first gives |Σx| instead; the abs-sum is the L1 norm; the mean version is the RMS, which is smaller by √n."
+cards:
+  - front: "`x.norm()` on a matrix vs `torch.linalg.matrix_norm(x, ord=2)` — same number?"
+    back: |
+      No: `x.norm()` is the **Frobenius** norm (the L2 norm of all entries flattened); `ord=2` is the **spectral** norm (largest singular value).
+    frontCode: |
+      x = torch.eye(2)
+      print(x.norm(), torch.linalg.matrix_norm(x, ord=2))
+    backCode: |
+      tensor(1.4142) tensor(1.)
+  - front: "Gradient clipping: what norm does `clip_grad_norm_(params, max_norm)` measure?"
+    back: |
+      The L2 norm of **all** parameters' gradients joined into one vector, $\sqrt{\sum_p \|g_p\|^2}$. If it exceeds `max_norm`, every gradient is scaled down by the same factor.
+    frontCode: |
+      a = torch.zeros(2, requires_grad=True); b = torch.zeros(1, requires_grad=True)
+      a.grad = torch.tensor([3., 0.]); b.grad = torch.tensor([4.])
+      print(torch.nn.utils.clip_grad_norm_([a, b], 1.0))
+    backCode: |
+      tensor(5.)

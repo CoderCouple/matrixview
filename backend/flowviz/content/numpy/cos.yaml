@@ -113,3 +113,10 @@ quiz:
       - "`np.stack([np.cos(t), np.sin(t)], axis=0)`"
     answer: 0
     explain: "A point at angle t is $(\\cos t, \\sin t)$; stacking on `axis=1` gives one row per angle. `axis=0` gives shape `(2, len(t))`, and adding them mixes the coordinates."
+cards:
+  - front: "Cosine similarity of `a = [1, 0]` and `b = [1, 1]` — and which angle is that?"
+    back: |
+      `a @ b / (norm(a) * norm(b))` ≈ 0.7071, which is `np.cos(np.pi / 4)`: the vectors are 45° apart.
+  - front: "What does `np.cos(np.deg2rad(60))` print?"
+    back: |
+      `0.5000000000000001`, not `0.5` — π can't be stored exactly. Use `np.isclose` when testing.

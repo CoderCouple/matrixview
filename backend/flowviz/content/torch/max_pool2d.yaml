@@ -117,3 +117,34 @@ quiz:
       - "`F.max_pool2d(img, 3, 1)`"
     answer: 1
     explain: "$\\lfloor (8-2)/2 \\rfloor + 1 = 4$. The others give 7, 2 and 6."
+cards:
+  - front: "Backprop through max pooling: which inputs get gradient?"
+    back: |
+      Only the **winner** of each window gets the gradient; every other input gets 0.
+    frontCode: |
+      x = torch.tensor([[[[1., 2.], [4., 3.]]]], requires_grad=True)
+      F.max_pool2d(x, 2).sum().backward()
+      print(x.grad)
+    backCode: |
+      tensor([[[[0., 0.],
+                [1., 0.]]]])
+  - front: "With `padding=1`, does max pooling pad with zeros?"
+    back: |
+      No — it pads with **−∞**, so padding can never win. An all-negative input still gives negative maxima, not 0.
+    frontCode: |
+      x = torch.full((1, 1, 2, 2), -5.)
+      print(F.max_pool2d(x, 2, stride=1, padding=1))
+    backCode: |
+      tensor([[[[-5., -5., -5.],
+                [-5., -5., -5.],
+                [-5., -5., -5.]]]])
+  - front: "What is `return_indices=True` for?"
+    back: |
+      It also returns where each max came from (flat positions within each `H×W` map), which `F.max_unpool2d` uses to put values back in place — as in SegNet decoders.
+    frontCode: |
+      x = torch.arange(16.).reshape(1, 1, 4, 4)
+      y, idx = F.max_pool2d(x, 2, return_indices=True)
+      print(idx)
+    backCode: |
+      tensor([[[[ 5,  7],
+                [13, 15]]]])

@@ -112,3 +112,21 @@ quiz:
       - "`torch.eye(n).bool()`"
     answer: 0
     explain: "j > i means strictly above the diagonal: `triu(..., diagonal=1)`. Without the offset the diagonal (j = i, the token itself) would be masked too."
+cards:
+  - front: "Why does a look-ahead mask use `triu(..., diagonal=1)` and not `diagonal=0`?"
+    back: |
+      `diagonal=0` also masks the diagonal, so a token can't attend to **itself** — and row 0 has nothing left, which turns softmax into NaN.
+    frontCode: |
+      s = torch.zeros(3, 3)
+      m = torch.triu(torch.ones(3, 3, dtype=torch.bool), diagonal=0)
+      print(s.masked_fill(m, float('-inf')).softmax(-1)[0])
+    backCode: |
+      tensor([nan, nan, nan])
+  - front: "All **unique pairs** `(i, j)` with `i < j` from `n` items (e.g. a pairwise loss)?"
+    back: |
+      `torch.triu_indices(n, n, offset=1)` — the strict upper triangle gives each pair once, $n(n-1)/2$ of them.
+    frontCode: |
+      print(torch.triu_indices(3, 3, offset=1))
+    backCode: |
+      tensor([[0, 0, 1],
+              [1, 2, 2]])

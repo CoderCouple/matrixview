@@ -112,3 +112,18 @@ quiz:
       - "`np.sin(deg) * 180 / np.pi`"
     answer: 1
     explain: "Convert to radians **before** taking the sine. The others take the sine of degrees-as-radians and then rescale the wrong thing."
+cards:
+  - front: "Idiom: one cycle of a sine wave sampled 8 times."
+    back: |
+      Multiply time (in cycles) by $2\pi$ before calling `sin`.
+    frontCode: |
+      t = np.arange(8) / 8
+      np.round(np.sin(2 * np.pi * t), 3)
+    backCode: |
+      [ 0.     0.707  1.     0.707  0.    -0.707 -1.    -0.707]
+  - front: "Why use `np.sinc` instead of `np.sin(x) / x`?"
+    back: |
+      `sin(x)/x` is `nan` at 0 (0/0). `np.sinc` handles 0 (it gives 1.0) — but note it's the **normalised** $\sin(\pi x)/(\pi x)$.
+  - front: "What's `np.sin(0.01)` — and why is it close to 0.01?"
+    back: |
+      `0.009999833334166664`. For small angles (in radians) $\sin x \approx x$.

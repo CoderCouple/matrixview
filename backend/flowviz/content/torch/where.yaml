@@ -119,3 +119,32 @@ quiz:
     choices: ["`torch.where(x > 0, x, 0)`", "`torch.where(x > 0)`", "`x[x > 0]`", "`torch.where(x, x > 0, 0)`"]
     answer: 1
     explain: "With one argument, `torch.where(cond)` returns a tuple of index tensors (like `nonzero`). `x[x > 0]` returns the values themselves."
+cards:
+  - front: "`torch.where(x > 0, x.sqrt(), 0.)` gives NaN gradients for negative `x`. What's the safe pattern?"
+    back: |
+      Make the **unused** branch's input safe too: `torch.where(x > 0, torch.where(x > 0, x, 1.).sqrt(), 0.)`. The NaN came from backprop through `sqrt(negative)`, even though that value was discarded.
+    frontCode: |
+      x = torch.tensor([-1., 4.], requires_grad=True)
+      torch.where(x > 0, x.sqrt(), 0.).sum().backward()
+      print(x.grad)
+    backCode: |
+      tensor([   nan, 0.2500])
+  - front: "`torch.where(cond, int_tensor, 0.5)` — what dtype is the result?"
+    back: |
+      float32 — the two branches are **type-promoted** together, just like `int_tensor + 0.5`.
+    frontCode: |
+      x = torch.tensor([1, 2, 3])
+      print(torch.where(x > 1, x, 0.5))
+    backCode: |
+      tensor([0.5000, 2.0000, 3.0000])
+  - front: "One-argument `torch.where(cond)` vs `cond.nonzero()`?"
+    back: |
+      Same positions, different layout: `where` returns a **tuple** with one index tensor per dim (ready for `x[...]`), `nonzero` returns one `(k, ndim)` tensor of coordinates.
+    frontCode: |
+      c = torch.tensor([[True, False], [False, True]])
+      print(torch.where(c))
+      print(c.nonzero())
+    backCode: |
+      (tensor([0, 1]), tensor([0, 1]))
+      tensor([[0, 0],
+              [1, 1]])

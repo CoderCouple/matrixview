@@ -134,3 +134,21 @@ quiz:
       - "`x[np.all(x > 0)]`"
     answer: 2
     explain: "`np.all(x > 0, axis=1)` gives one bool per row (shape `(50,)`), which works as a row mask. `axis=0` gives one per column, `np.any` keeps rows with at least one positive, and no axis gives a single bool."
+cards:
+  - front: "Predict: `np.all(a == b)` with `a = [1, 2]`, `b = [1, 2, 3]` (both arrays)."
+    back: |
+      `a == b` can't broadcast `(2,)` with `(3,)`, so it raises `ValueError: operands could not be broadcast together`. `np.array_equal(a, b)` just returns `False`.
+  - front: "Idiom: check that `x` is sorted (non-decreasing)."
+    back: |
+      Every step must be `>= 0`: `np.all(np.diff(x) >= 0)`.
+    backCode: |
+      np.all(np.diff([1, 2, 2, 5]) >= 0)   # True
+      np.all(np.diff([1, 3, 2]) >= 0)      # False
+  - front: "Idiom: which rows of a matrix are entirely positive?"
+    back: |
+      Build the mask, then `all` over `axis=1` — one bool per row.
+    frontCode: |
+      P = np.array([[1, 2], [-1, 3], [4, 5]])
+      (P > 0).all(axis=1)
+    backCode: |
+      [ True False  True]

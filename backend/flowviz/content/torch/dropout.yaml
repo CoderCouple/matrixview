@@ -121,3 +121,19 @@ quiz:
       - "`h * 0.5`"
     answer: 1
     explain: "The functional form defaults to `training=True`, so pass `self.training` (or use the `nn.Dropout` module, which does this for you)."
+cards:
+  - front: "Why does PyTorch scale survivors by $1/(1-p)$ at **training** time (\"inverted dropout\")?"
+    back: |
+      It keeps each activation's expected value unchanged, so evaluation needs **no** rescaling — in `eval()` mode dropout returns its input untouched.
+    frontCode: |
+      m = torch.nn.Dropout(0.5).eval()
+      x = torch.ones(4)
+      print(m(x))
+    backCode: |
+      tensor([1., 1., 1., 1.])
+  - front: "`F.dropout` vs `F.dropout2d` on `(N, C, H, W)` feature maps?"
+    back: |
+      `dropout` zeroes single elements; `dropout2d` zeroes **whole channels** (every pixel of a dropped map), which works better for conv features whose neighbouring pixels are correlated.
+    frontCode: |
+      x = torch.ones(1, 4, 2, 2)
+      y = F.dropout2d(x, 0.5)   # each channel all 0 or all 2

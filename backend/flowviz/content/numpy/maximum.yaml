@@ -121,3 +121,22 @@ quiz:
     choices: ["`np.max(x, 0)`", "`np.maximum(x, 0)`", "`max(x, 0)`", "`np.max(x, axis=0)`"]
     answer: 1
     explain: "`np.maximum(x, 0)` compares every element with 0. `np.max(x, 0)` and `np.max(x, axis=0)` are column-wise **reductions**; Python's `max(x, 0)` raises `ValueError` on arrays with more than one element."
+cards:
+  - front: "Idiom: the running maximum (best-so-far) of `[3, 1, 4, 1, 5]`."
+    back: |
+      `np.maximum.accumulate` — like `cumsum`, but with `max`.
+    backCode: |
+      [3 3 4 4 5]
+  - front: "Idiom: ReLU in one call."
+    back: |
+      `np.maximum(x, 0)` — the scalar 0 broadcasts against every element (`x.clip(0)` is equivalent).
+    frontCode: |
+      np.maximum(np.array([-2., 0.5, 3.]), 0)
+    backCode: |
+      [0.  0.5 3. ]
+  - front: "What shape does `np.maximum([[1], [5]], [2, 3, 4])` have?"
+    back: |
+      `(2, 3)` — it's a broadcasting ufunc like `+`, so a column and a row make a grid.
+    backCode: |
+      [[2 3 4]
+       [5 5 5]]

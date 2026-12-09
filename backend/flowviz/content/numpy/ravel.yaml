@@ -121,3 +121,23 @@ quiz:
       - "`flat = x.ravel()`"
     answer: 2
     explain: "`flatten` always copies. `ravel` and `reshape(-1)` return views of contiguous arrays, so edits would leak into `x`."
+cards:
+  - front: "`ravel` or `flatten` — which one when you want to **modify the original** through the flat array?"
+    frontCode: |
+      x = np.arange(6).reshape(2, 3)
+      np.shares_memory(x, x.ravel()), np.shares_memory(x, x.flatten())
+    back: |
+      `ravel` (a view when possible). `flatten` always copies, so writes into it never reach `x`.
+    backCode: |
+      (True, False)
+  - front: "Is `x[:, ::2].ravel()` a view of `x`?"
+    back: |
+      No. Every-other-column already skips memory, and the flat result would need uneven jumps (at row boundaries), so `ravel` must **copy** — even though `x` itself is contiguous.
+    backCode: |
+      x = np.arange(6).reshape(2, 3)
+      np.shares_memory(x, x[:, ::2].ravel())  # False
+  - front: "How can `ravel` give a **view** of a transposed array?"
+    back: |
+      Use `order='K'` — read elements in the order they sit in memory. For `x.T` that's the original row order, so no copy is needed (`order='C'`, the default, would copy).
+    backCode: |
+      np.shares_memory(x.T, x.T.ravel(order='K'))  # True

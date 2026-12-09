@@ -121,3 +121,15 @@ quiz:
       - "`np.broadcast_to(col, (4, 3))`"
     answer: 1
     explain: "`.copy()` turns the read-only view into real memory. `-1` isn't allowed, and `(4, 3)` doesn't line up with `(3, 1)`."
+cards:
+  - front: "`b = np.broadcast_to(np.arange(3), (1000, 3))` — how much memory does it really use?"
+    back: |
+      24 bytes — the original 3 int64s. The stretched axis has **stride 0**, so every "row" re-reads the same data. (`b.nbytes` still reports the logical 24000.)
+    backCode: |
+      b.strides  # (0, 8)
+  - front: "Predict the error: stretch `np.arange(3)` to shape `(3, 4)`."
+    back: |
+      `ValueError` — shapes align from the **right**, so the `(3,)` is matched against the 4, not the 3. Make it a column first: `np.broadcast_to(v[:, None], (3, 4))`.
+  - front: "Why is a broadcast view read-only, while `x.T` (also a view) is writable?"
+    back: |
+      In a broadcast view many positions share **one** memory cell, so writing `b[0, 0]` would change every row at once. NumPy forbids it (`flags.writeable` is `False`); `x.T` maps each position to its own cell.

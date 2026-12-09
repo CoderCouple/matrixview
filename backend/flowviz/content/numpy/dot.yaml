@@ -130,3 +130,15 @@ quiz:
       - "`np.inner(A, B)`"
     answer: 1
     explain: "`@` (`np.matmul`) batches over the leading axis. `np.dot(A, B)` keeps every non-summed axis → `(8, 3, 8, 5)`; `A * B` fails to broadcast; `np.inner` sums over the **last** axes, which don't match (4 vs 5)."
+cards:
+  - front: "What does `np.dot(3, A)` do?"
+    back: |
+      With a scalar argument `np.dot` just multiplies elementwise (`3 * A`). `@` would raise `ValueError` for a scalar operand.
+  - front: "Matrix · vector: `np.dot(A, v)` with `A (2, 3)`, `v (3,)` — shape?"
+    back: |
+      `(2,)` — the vector is treated as a column and the result comes back 1-D (no `(2, 1)`).
+    backCode: |
+      np.dot(np.arange(6).reshape(2, 3), [1, 0, 2])  # [ 4 13]
+  - front: "For two `(B, n, m)` stacks, should you use `np.dot` or `@`?"
+    back: |
+      `@`. `np.dot` would pair **every** matrix of `a` with **every** matrix of `b` — a $B \times B$ blow-up instead of batched products. Use `np.dot` mainly for 1-D/2-D code.

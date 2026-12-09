@@ -121,3 +121,15 @@ quiz:
       - "`np.max(x, 0)`"
     answer: 1
     explain: "Replacing negatives by 0 means taking the elementwise **larger** of `x` and 0: `np.maximum(x, 0)` (a ReLU). `np.min(x, 0)` and `np.max(x, 0)` reduce along axis 0; `np.minimum(x, 0)` keeps only the negative part."
+cards:
+  - front: "Idiom: min-max scale `x = [2, 4, 10]` into `[0, 1]`."
+    back: |
+      Subtract the min, divide by the range.
+    frontCode: |
+      x = np.array([2., 4., 10.])
+      (x - x.min()) / (x.max() - x.min())
+    backCode: |
+      [0.   0.25 1.  ]
+  - front: "Which NumPy function is `x.max() - x.min()`?"
+    back: |
+      `np.ptp` ("peak to peak"): `np.ptp([3, 8, 1])` is 7.

@@ -126,3 +126,22 @@ quiz:
       - "`np.tril(np.zeros((n, n), dtype=bool))`"
     answer: 1
     explain: "Position i may attend to j ≤ i: the lower triangle of `True`. `triu` is the opposite, `eye` allows only j = i, and zeros give an all-False mask."
+cards:
+  - front: "Does `np.tril` work on a stack of matrices, shape `(2, 3, 3)`?"
+    back: |
+      Yes — it applies to the **last two** axes, so each matrix in the stack gets its own lower triangle; the shape is unchanged.
+    frontCode: |
+      np.tril(np.ones((2, 3, 3))).shape
+    backCode: |
+      (2, 3, 3)
+  - front: "`np.tril(A)` keeps zeros. How do you get just the lower-triangle **values** as a 1-D array?"
+    back: |
+      Index with `np.tril_indices(n)` (row-major order).
+    frontCode: |
+      A = np.arange(9).reshape(3, 3)
+      A[np.tril_indices(3)]
+    backCode: |
+      [0 3 4 6 7 8]
+  - front: "How are `tril` and `triu` related through the transpose?"
+    back: |
+      The lower triangle of `A` is the transposed upper triangle of `A.T`: `np.tril(A) == np.triu(A.T).T`.

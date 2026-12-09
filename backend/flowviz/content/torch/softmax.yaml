@@ -125,3 +125,30 @@ quiz:
       - "`loss = loss_fn(logits.argmax(dim=1), target)`"
     answer: 1
     explain: "`CrossEntropyLoss` applies log-softmax itself, so it wants raw logits. Softmax-ing first double-normalises; argmax isn't differentiable and loses the scores."
+cards:
+  - front: "Why subtract the row max before `exp`? Show it failing."
+    back: |
+      `exp(1000)` overflows to `inf` and `inf / inf = nan`. Subtracting the max leaves the result unchanged mathematically but keeps every exponent ≤ 0. `F.softmax` does this for you.
+    frontCode: |
+      x = torch.tensor([1000., 1001.])
+      print(x.exp() / x.exp().sum(), F.softmax(x, 0))
+    backCode: |
+      tensor([nan, nan]) tensor([0.2689, 0.7311])
+  - front: "What does a **temperature** `T` in `softmax(x / T)` do?"
+    back: |
+      Small `T` sharpens towards one-hot (argmax); large `T` flattens towards uniform. Used in sampling from LLMs and in knowledge distillation.
+    frontCode: |
+      x = torch.tensor([1., 2., 3.])
+      for T in (0.1, 1., 100.):
+          print(F.softmax(x / T, 0))
+    backCode: |
+      tensor([2.0611e-09, 4.5398e-05, 9.9995e-01])
+      tensor([0.0900, 0.2447, 0.6652])
+      tensor([0.3300, 0.3333, 0.3367])
+  - front: "Predict: softmax of an **int64** tensor."
+    back: |
+      An error — softmax only runs on floating-point tensors. Cast with `.float()` (or pass `dtype=torch.float32`).
+    frontCode: |
+      F.softmax(torch.tensor([1, 2, 3]), dim=0)
+    backCode: |
+      NotImplementedError: "softmax_lastdim_kernel_impl" not implemented for 'Long'

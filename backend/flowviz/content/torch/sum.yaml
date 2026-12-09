@@ -132,3 +132,21 @@ quiz:
       - "`totals = x.sum()`"
     answer: 2
     explain: "Row totals come from `dim=1`; `keepdim=True` keeps shape `(3, 1)` so the division broadcasts across columns. `x.sum(dim=1)` has shape `(3,)`, which lines up with the 4 columns and fails."
+cards:
+  - front: "A loss with `.sum()` instead of `.mean()` over the batch — what changes in training?"
+    back: |
+      Gradients become **N times larger** (one contribution per sample, not averaged), so the effective learning rate grows with batch size.
+    frontCode: |
+      w = torch.tensor(1., requires_grad=True)
+      x = torch.ones(8)
+      (w * x).sum().backward()
+      print(w.grad)
+    backCode: |
+      tensor(8.)
+  - front: "What is the sum over an **empty** axis, e.g. `torch.zeros(3, 0).sum(1)`?"
+    back: |
+      Zeros — `[0., 0., 0.]` — the empty sum is 0 (and the empty `prod` is 1), not an error.
+    frontCode: |
+      print(torch.zeros(3, 0).sum(1))
+    backCode: |
+      tensor([0., 0., 0.])

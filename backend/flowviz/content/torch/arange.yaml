@@ -98,3 +98,21 @@ quiz:
       - "Both the first and the third"
     answer: 3
     explain: "`arange(0, 2, 0.5)` stops before 2 → `[0, 0.5, 1, 1.5]`; `arange(4) / 2` divides `[0, 1, 2, 3]` → the same values as floats. `arange(0, 1.5, 0.5)` excludes 1.5."
+cards:
+  - front: "Deep-learning idiom: build a **padding mask** from sequence lengths with `arange`."
+    back: |
+      Compare positions `arange(T)` (as a row) with each length (as a column); broadcasting gives a `(B, T)` mask that is True on real tokens.
+    frontCode: |
+      lengths = torch.tensor([2, 4])
+      mask = torch.arange(4)[None, :] < lengths[:, None]
+      print(mask)
+    backCode: |
+      tensor([[ True,  True, False, False],
+              [ True,  True,  True,  True]])
+  - front: "`torch.arange(5)` is int64. What dtypes do `arange(5) / 2` and `arange(5) // 2` have?"
+    back: |
+      `/` is true division and promotes to **float32**; `//` floor-divides and stays **int64**.
+    frontCode: |
+      print((torch.arange(5) / 2).dtype, (torch.arange(5) // 2).dtype)
+    backCode: |
+      torch.float32 torch.int64

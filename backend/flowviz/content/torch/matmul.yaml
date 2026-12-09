@@ -129,3 +129,25 @@ quiz:
       - "`a.dot(b)`"
     answer: 1
     explain: "`@` is matrix multiplication. `*` and `torch.mul` are elementwise (and fail here: shapes `(2, 3)` and `(3, 2)` don't broadcast). `Tensor.dot` only accepts 1-D tensors."
+cards:
+  - front: "What shape is `vector @ matrix`, e.g. `(3,) @ (3, 2)`?"
+    back: |
+      `(2,)` — the 1-D operand is treated as a `(1, 3)` row for the multiply and that extra axis is removed afterwards.
+    frontCode: |
+      print((torch.ones(3) @ torch.ones(3, 2)).shape)
+    backCode: |
+      torch.Size([2])
+  - front: "`matmul` broadcasts batch dims. What is `(2, 1, 3, 4) @ (5, 4, 6)`?"
+    back: |
+      `(2, 5, 3, 6)`: the last two dims are multiplied, `(3, 4) @ (4, 6) → (3, 6)`, and the leading batch dims `(2, 1)` and `(5,)` broadcast to `(2, 5)`. `bmm` would refuse.
+    frontCode: |
+      print((torch.randn(2, 1, 3, 4) @ torch.randn(5, 4, 6)).shape)
+    backCode: |
+      torch.Size([2, 5, 3, 6])
+  - front: "Predict: an int64 matrix `@` a float32 matrix."
+    back: |
+      An error — unlike `+` or `*`, `matmul` does **not** promote dtypes. Convert first, e.g. `a.float() @ b`.
+    frontCode: |
+      torch.ones(2, 2, dtype=torch.int64) @ torch.ones(2, 2)
+    backCode: |
+      RuntimeError: expected m1 and m2 to have the same dtype, but got: long long != float

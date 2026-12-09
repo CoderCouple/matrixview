@@ -124,3 +124,26 @@ quiz:
       - "`np.transpose(v, (1, 0))`"
     answer: 2
     explain: "A 1-D array has only one axis, so transposing it changes nothing and `(1, 0)` is invalid. Add an axis with `np.newaxis` instead."
+cards:
+  - front: "How does `x.T` swap rows and columns **without moving any data**?"
+    frontCode: |
+      x = np.arange(6).reshape(2, 3)
+      print(x.strides, x.T.strides)
+    back: |
+      It just swaps the **strides** (bytes to step per axis). The new array points at the same buffer — which is why writes to `x.T` show up in `x`.
+    backCode: |
+      (24, 8) (8, 24)
+  - front: "An image is stored `(H, W, C)`; PyTorch wants `(C, H, W)`. Which `axes` tuple?"
+    frontCode: |
+      img = np.zeros((32, 32, 3))
+    back: |
+      `img.transpose(2, 0, 1)` — output axis 0 comes from input axis 2 (channels), then H, then W.
+    backCode: |
+      img.transpose(2, 0, 1).shape  # (3, 32, 32)
+  - front: "For a batch of matrices `(5, 2, 3)`, why is `.T` the wrong way to transpose each matrix?"
+    back: |
+      `.T` reverses **all** axes, giving `(3, 2, 5)`. To transpose only the last two, use `.mT` (NumPy 2) or `np.swapaxes(x, -1, -2)`.
+    backCode: |
+      x = np.zeros((5, 2, 3))
+      x.T.shape   # (3, 2, 5)
+      x.mT.shape  # (5, 3, 2)

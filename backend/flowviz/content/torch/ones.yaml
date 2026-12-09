@@ -100,3 +100,22 @@ quiz:
       - "`torch.ones(7, 2, 3)`"
     answer: 0
     explain: "Multiplying ones by 7 gives sevens. `+ 7` gives eights; `torch.ones((2, 3), 7)` raises `TypeError`; `torch.ones(7, 2, 3)` is a `(7, 2, 3)` tensor of ones."
+cards:
+  - front: "Why does `nn.LayerNorm` start its scale `gamma` at **ones** (and shift `beta` at zeros)?"
+    back: |
+      Multiplying by 1 and adding 0 leaves the normalised output unchanged, so training starts from the plain normalisation and learns any rescaling from there.
+    frontCode: |
+      ln = torch.nn.LayerNorm(4)
+      print(ln.weight, ln.bias)
+    backCode: |
+      Parameter containing:
+      tensor([1., 1., 1., 1.], requires_grad=True) Parameter containing:
+      tensor([0., 0., 0., 0.], requires_grad=True)
+  - front: "Is `torch.ones(0, 3)` legal? What is its `sum(0)`?"
+    back: |
+      Yes — an empty tensor of shape `(0, 3)`. Summing over the empty axis gives the identity of addition: `[0., 0., 0.]`.
+    frontCode: |
+      x = torch.ones(0, 3)
+      print(x.shape, x.sum(0))
+    backCode: |
+      torch.Size([0, 3]) tensor([0., 0., 0.])

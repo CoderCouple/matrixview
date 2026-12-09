@@ -108,3 +108,22 @@ quiz:
       - "`np.floor(x) / 0.5`"
     answer: 1
     explain: "Scale by the bucket width, floor, then convert to `int` so it can be used as an index. Without `.astype(int)` you get floats; `np.round` would put 0.3 into bucket 1."
+cards:
+  - front: "Idiom: snap values down to bins of width 0.5."
+    back: |
+      Divide by the width, floor, multiply back.
+    frontCode: |
+      np.floor(np.array([0.3, 1.7, 2.2]) / 0.5) * 0.5
+    backCode: |
+      [0.  1.5 2. ]
+  - front: "How do you get `ceil` from `floor`?"
+    back: |
+      $\lceil x \rceil = -\lfloor -x \rfloor$ — flip the sign, floor, flip back.
+    frontCode: |
+      x = np.array([1.2, -1.2])
+      -np.floor(-x)
+    backCode: |
+      [ 2. -1.]
+  - front: "What dtype is `np.floor(np.array([1, 2]))` in recent NumPy (2.5)?"
+    back: |
+      `int64` — recent NumPy returns the input's integer dtype for integer input. Float input still gives floats.

@@ -121,3 +121,18 @@ quiz:
     choices: ["`np.min(x, 10)`", "`np.minimum(x, 10)`", "`np.maximum(x, 10)`", "`min(x, 10)`"]
     answer: 1
     explain: "`np.minimum(x, 10)` keeps the smaller of each element and 10. `np.min(x, 10)` treats 10 as an `axis`; `np.maximum` raises everything **up** to 10; Python's `min` fails on arrays."
+cards:
+  - front: "Idiom: track the best (lowest) validation loss so far."
+    back: |
+      `np.minimum.accumulate` gives the running minimum.
+    frontCode: |
+      np.minimum.accumulate([0.9, 0.7, 0.8, 0.4, 0.5])
+    backCode: |
+      [0.9 0.7 0.7 0.4 0.4]
+  - front: "`np.minimum` takes two arrays. How do you get the elementwise minimum of **three**?"
+    back: |
+      Use the ufunc's `reduce` on the stacked list (or nest `np.minimum` calls).
+    frontCode: |
+      np.minimum.reduce([[3, 8, 1], [5, 2, 6], [4, 4, 4]])
+    backCode: |
+      [3 2 1]

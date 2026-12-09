@@ -96,3 +96,28 @@ quiz:
       - "`np.triu(np.ones((3, 3)), 1)`"
     answer: 0
     explain: "`k=1` shifts the diagonal up one: `[[0. 1. 0.] [0. 0. 1.] [0. 0. 0.]]`. `np.eye(3, 1)` is a (3, 1) column; `np.diag(np.ones(3), 1)` is 4 × 4; `np.triu(..., 1)` keeps the whole strict upper triangle (3 ones, including the corner)."
+cards:
+  - front: "Idiom: turn integer labels `[2, 0, 1]` into one-hot rows."
+    back: |
+      Index rows of an identity matrix: row `k` of `np.eye(n)` is the one-hot vector for class `k`.
+    frontCode: |
+      np.eye(3)[[2, 0, 1]]
+    backCode: |
+      [[0. 0. 1.]
+       [1. 0. 0.]
+       [0. 1. 0.]]
+  - front: "What does multiplying by `np.eye(3, k=1)` do to a vector?"
+    back: |
+      The ones sit on the superdiagonal, so it **shifts** entries up by one and pads with 0.
+    frontCode: |
+      np.eye(3, k=1) @ np.array([1, 2, 3])
+    backCode: |
+      [2. 3. 0.]
+  - front: "`np.eye(3)` vs `np.diag([1, 1, 1])` — what's different?"
+    back: |
+      Same pattern, different dtype: `eye` is float64, while `diag` keeps the int dtype of the list. `eye` can also be rectangular: `np.eye(2, 3)`.
+    backCode: |
+      np.diag([1, 1, 1])   # int64
+      np.eye(2, 3)
+      # [[1. 0. 0.]
+      #  [0. 1. 0.]]

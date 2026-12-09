@@ -118,3 +118,20 @@ quiz:
       - "`torch.tril(torch.zeros(n, n)).bool()`"
     answer: 1
     explain: "Position i may attend to j ≤ i: that's the lower triangle of ones. `triu` is the opposite, `eye` allows only j = i, and zeros give an all-False mask."
+cards:
+  - front: "Causal mask: \"keep `tril`\" vs \"block `triu(1)`\" — same mask?"
+    back: |
+      Yes: `tril(ones) == 0` marks exactly the cells `triu(ones, 1)` keeps — the future positions to fill with `-inf`.
+    frontCode: |
+      ones = torch.ones(4, 4, dtype=torch.bool)
+      print(torch.equal(torch.tril(ones) == 0, torch.triu(ones, 1)))
+    backCode: |
+      True
+  - front: "You need the **coordinates** of the lower triangle, not a masked matrix. Which function?"
+    back: |
+      `torch.tril_indices(n, n)` returns a `(2, k)` tensor of (row, col) pairs, with $k = n(n+1)/2$.
+    frontCode: |
+      print(torch.tril_indices(3, 3))
+    backCode: |
+      tensor([[0, 1, 1, 2, 2, 2],
+              [0, 0, 1, 0, 1, 2]])

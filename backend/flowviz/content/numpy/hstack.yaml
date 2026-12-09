@@ -129,3 +129,20 @@ quiz:
       - "`np.concatenate([x, y])`"
     answer: 2
     explain: "A new last axis pairs element i of x with element i of y. `hstack`/`concatenate` give `(200,)`, `vstack` gives `(2, 100)`."
+cards:
+  - front: "Predict the error: append a 1-D column `np.zeros(3)` to a `(3, 2)` matrix with `hstack`."
+    back: |
+      `ValueError` — all inputs must have the same ndim. Reshape to `(3, 1)`, or use `np.column_stack`, which turns 1-D inputs into columns for you.
+    backCode: |
+      np.column_stack([np.ones((3, 2)), np.zeros(3)])
+      # [[1. 1. 0.]
+      #  [1. 1. 0.]
+      #  [1. 1. 0.]]
+  - front: "On 3-D arrays, which axis does `hstack` join?"
+    back: |
+      Axis 1 — two `(2, 3, 4)` give `(2, 6, 4)`, **not** the last axis.
+  - front: "Can `hstack` take scalars and lists mixed together?"
+    back: |
+      Yes — everything is turned into at-least-1-D arrays and joined end to end.
+    backCode: |
+      np.hstack([1, [2, 3], 4])  # [1 2 3 4]

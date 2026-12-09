@@ -122,3 +122,18 @@ quiz:
       - "`np.cumprod(np.arange(5))`"
     answer: 1
     explain: "`np.arange(1, 6)` is `[1, 2, 3, 4, 5]` and its running product gives the factorials. `np.arange(5)` starts at 0, making everything 0; `np.prod` returns only 120; `cumsum` gives `[1, 3, 6, 10, 15]`."
+cards:
+  - front: "Idiom: growth of $1 under returns `r = [0.1, -0.5, 0.2]`."
+    back: |
+      Compound with `cumprod(1 + r)`: each entry is the wealth after that period.
+    frontCode: |
+      np.cumprod(1 + np.array([0.1, -0.5, 0.2]))
+    backCode: |
+      [1.1  0.55 0.66]
+  - front: "Idiom: the length of the leading run of `True`s in `[1, 1, 0, 1]`."
+    back: |
+      `cumprod` stays 1 until the first 0 and is 0 forever after, so its sum counts the leading run.
+    frontCode: |
+      np.cumprod([1, 1, 0, 1]).sum()
+    backCode: |
+      2

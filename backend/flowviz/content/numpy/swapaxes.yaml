@@ -125,3 +125,15 @@ quiz:
       - "`imgs.T`"
     answer: 0
     explain: "Only H (axis 1) and W (axis 2) trade places. `reshape` would scramble pixels, and `.T` reverses all four axes."
+cards:
+  - front: "`np.swapaxes(a, 0, 2)` vs `np.moveaxis(a, 0, 2)` on shape `(2, 3, 4)` — what shapes?"
+    back: |
+      `swapaxes` **exchanges** two axes; `moveaxis` **pulls one axis out and reinserts** it, shifting the others along.
+    backCode: |
+      np.swapaxes(a, 0, 2).shape  # (4, 3, 2)
+      np.moveaxis(a, 0, 2).shape  # (3, 4, 2)
+  - front: "What's the idiomatic way to transpose every matrix in a stack, whatever its batch dims?"
+    back: |
+      `np.swapaxes(x, -1, -2)` — negative axes always mean "the last two", so it works for `(n, m)`, `(B, n, m)` or `(B1, B2, n, m)`. NumPy 2 also offers `x.mT`.
+    backCode: |
+      np.swapaxes(np.zeros((2, 3, 4)), -1, -2).shape  # (2, 4, 3)

@@ -125,3 +125,23 @@ quiz:
       - "`torch.cat(rows, dim=1)`"
     answer: 1
     explain: "`cat` along dim 0 joins them end to end: 10 · 3 = 30. `stack` would give `(10, 3)`; there's no dim 1 for 1-D tensors."
+cards:
+  - front: "U-Net skip connection: which `dim` do you concatenate two `(N, C, H, W)` feature maps on?"
+    back: |
+      `dim=1`, the **channel** axis: the spatial sizes must match, and the channel counts add up.
+    frontCode: |
+      a = torch.randn(1, 64, 32, 32)
+      b = torch.randn(1, 32, 32, 32)
+      print(torch.cat([a, b], dim=1).shape)
+    backCode: |
+      torch.Size([1, 96, 32, 32])
+  - front: "How can you write `torch.stack(ts, dim)` using only `cat`?"
+    back: |
+      `unsqueeze` each tensor at `dim`, then `cat` along that new size-1 axis: `torch.cat([t.unsqueeze(dim) for t in ts], dim)`.
+  - front: "What happens when you `cat` an int64 tensor with a float32 one?"
+    back: |
+      It works and **promotes** to the common dtype (float32), like `+` does.
+    frontCode: |
+      print(torch.cat([torch.tensor([1, 2]), torch.tensor([0.5])]))
+    backCode: |
+      tensor([1.0000, 2.0000, 0.5000])

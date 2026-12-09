@@ -129,3 +129,31 @@ quiz:
       - "`signal.reshape(1, 100)`"
     answer: 1
     explain: "conv1d expects `(N, C_in, L)`: one batch, one channel, length 100."
+cards:
+  - front: "Text models give embeddings as `(N, L, E)`. What must you do before `conv1d`?"
+    back: |
+      Move the features to the channel axis: `x.transpose(1, 2)` → `(N, E, L)`. conv1d always reads `(N, C, L)` and slides along the **last** axis.
+    frontCode: |
+      x = torch.randn(4, 10, 16)          # (N, L, E)
+      w = torch.randn(32, 16, 3)
+      print(F.conv1d(x.transpose(1, 2), w).shape)
+    backCode: |
+      torch.Size([4, 32, 8])
+  - front: "**Causal** convolution (WaveNet, audio): how do you make `out[t]` depend only on `x[≤ t]`?"
+    back: |
+      Pad `k − 1` zeros on the **left only** with `F.pad(x, (k - 1, 0))`, then convolve: the length is kept and no future sample leaks in.
+    frontCode: |
+      x = torch.randn(1, 1, 10)
+      w = torch.randn(1, 1, 3)
+      print(F.conv1d(F.pad(x, (2, 0)), w).shape)
+    backCode: |
+      torch.Size([1, 1, 10])
+  - front: "How do you keep the output length equal to the input length (stride 1)?"
+    back: |
+      Pass `padding='same'` — PyTorch works out the padding for you (for odd `k` it is `(k − 1) / 2` on each side).
+    frontCode: |
+      x = torch.randn(1, 1, 10)
+      w = torch.randn(1, 1, 5)
+      print(F.conv1d(x, w, padding='same').shape)
+    backCode: |
+      torch.Size([1, 1, 10])

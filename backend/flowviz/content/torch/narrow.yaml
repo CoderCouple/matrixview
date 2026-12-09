@@ -119,3 +119,19 @@ quiz:
       - "`torch.narrow(x, 1, 4, 2)`"
     answer: 0
     explain: "Columns 3 and 4 → start 3, length 2 along dim 1. A length of 5 runs past the end; start 4 with length 2 also overflows; dim 0 would take rows."
+cards:
+  - front: "Is `x.narrow(0, ...)` contiguous? And `x.narrow(1, ...)`?"
+    back: |
+      Narrowing the **first** dim of a contiguous tensor keeps whole rows, so it stays contiguous; narrowing an inner dim leaves gaps between rows, so it doesn't (`.view` may then fail).
+    frontCode: |
+      x = torch.arange(12).reshape(3, 4)
+      print(x.narrow(0, 1, 2).is_contiguous(), x.narrow(1, 1, 2).is_contiguous())
+    backCode: |
+      True False
+  - front: "Can `start` be negative in `narrow`?"
+    back: |
+      Yes — it counts from the end, so `x.narrow(0, -2, 2)` is the last two entries (like `x[-2:]`).
+    frontCode: |
+      print(torch.arange(5).narrow(0, -2, 2))
+    backCode: |
+      tensor([3, 4])

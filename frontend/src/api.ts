@@ -239,6 +239,7 @@ export const api = {
       body: JSON.stringify({ backend, code }),
     }),
   syntax: (backend: string, op: string) => request<SyntaxInfo>(`/api/backends/${backend}/ops/${op}/syntax`),
+  allCards: (backend: string) => request<Record<string, Flashcard[]>>(`/api/backends/${backend}/cards`),
   cards: (backend: string, op: string) => request<Flashcard[]>(`/api/backends/${backend}/ops/${op}/cards`),
   lesson: (backend: string, op: string) => request<Lesson>(`/api/backends/${backend}/ops/${op}/lesson`),
   run: (req: RunRequest, signal?: AbortSignal) =>

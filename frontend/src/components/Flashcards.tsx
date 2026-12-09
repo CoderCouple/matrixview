@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, type Flashcard } from "../api";
-import { usePersistentState } from "./Chrome";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { api, type Flashcard, type OpSpec } from "../api";
 import { highlightPython } from "./highlight";
 import { Md } from "./Lesson";
 import { SetupShape } from "./ShapeDiagram";
@@ -47,7 +46,41 @@ export function schedule(prev: CardState | undefined, g: Grade, now = Date.now()
 }
 
 export const cardKey = (backend: string, op: string, id: string) => `${backend}/${op}/${id}`;
-export const useCardStates = () => usePersistentState<CardStates>("flowviz.cards", {});
+const STORE = "flowviz.cards";
+const CHANGED = "mv:cards-changed";
+
+function readStates(): CardStates {
+  try {
+    return JSON.parse(localStorage.getItem(STORE) ?? "{}") as CardStates;
+  } catch {
+    return {};
+  }
+}
+
+/** Card schedule kept in localStorage; every component using it sees updates at once. */
+export function useCardStates(): [CardStates, (f: (s: CardStates) => CardStates) => void] {
+  const [states, setStates] = useState<CardStates>(readStates);
+  useEffect(() => {
+    const on = () => setStates(readStates());
+    window.addEventListener(CHANGED, on);
+    window.addEventListener("storage", on);
+    return () => {
+      window.removeEventListener(CHANGED, on);
+      window.removeEventListener("storage", on);
+    };
+  }, []);
+  const update = useCallback((f: (s: CardStates) => CardStates) => {
+    const next = f(readStates());
+    try {
+      localStorage.setItem(STORE, JSON.stringify(next));
+    } catch {
+      /* storage unavailable: keep this session's state in memory only */
+    }
+    setStates(next);
+    window.dispatchEvent(new Event(CHANGED));
+  }, []);
+  return [states, update];
+}
 
 export function CardFace({ card, backend, op, flipped }: { card: Flashcard; backend: string; op: string; flipped: boolean }) {
   return (
@@ -69,46 +102,45 @@ export function CardFace({ card, backend, op, flipped }: { card: Flashcard; back
   );
 }
 
-export function FlashcardsView({ backend, op }: { backend: string; op: string }) {
-  const [cards, setCards] = useState<Flashcard[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+export interface DeckItem {
+  op: string;
+  card: Flashcard;
+}
+
+/** A study session over a fixed list of cards: flip, grade, repeat the misses. */
+export function Deck({
+  backend,
+  items,
+  showOp = false,
+  onOpenOp,
+  doneExtra,
+}: {
+  backend: string;
+  items: DeckItem[];
+  showOp?: boolean;
+  onOpenOp?: (op: string) => void;
+  doneExtra?: ReactNode;
+}) {
   const [states, setStates] = useCardStates();
-  const [queue, setQueue] = useState<number[]>([]);
+  const [queue, setQueue] = useState<number[]>(() => items.map((_, i) => i));
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(0);
+  const [missed, setMissed] = useState(0);
 
-  useEffect(() => {
-    let live = true;
-    setCards(null);
-    setError(null);
-    api
-      .cards(backend, op)
-      .then((c) => {
-        if (!live) return;
-        setCards(c);
-        setQueue(c.map((_, i) => i));
-        setDone(0);
-        setFlipped(false);
-      })
-      .catch((e) => live && setError(String(e.message ?? e)));
-    return () => {
-      live = false;
-    };
-  }, [backend, op]);
-
-  const card = cards && queue.length ? cards[queue[0]] : null;
+  const item = queue.length ? items[queue[0]] : null;
 
   const grade = useCallback(
     (g: Grade) => {
-      if (!card) return;
-      const key = cardKey(backend, op, card.id);
+      if (!item) return;
+      const key = cardKey(backend, item.op, item.card.id);
       setStates((s) => ({ ...s, [key]: schedule(s[key], g) }));
       // "Again" comes back later in this session; everything else is done for now.
       setQueue((q) => (g === 0 ? [...q.slice(1), q[0]] : q.slice(1)));
       if (g !== 0) setDone((d) => d + 1);
+      else setMissed((m) => m + 1);
       setFlipped(false);
     },
-    [backend, op, card, setStates],
+    [backend, item, setStates],
   );
 
   useEffect(() => {
@@ -127,16 +159,14 @@ export function FlashcardsView({ backend, op }: { backend: string; op: string })
   }, [flipped, grade]);
 
   const known = useMemo(
-    () => (cards ?? []).filter((c) => (states[cardKey(backend, op, c.id)]?.box ?? 0) >= 2).length,
-    [cards, states, backend, op],
+    () => items.filter((it) => (states[cardKey(backend, it.op, it.card.id)]?.box ?? 0) >= 2).length,
+    [items, states, backend],
   );
 
-  if (error) return <div className="error">{error}</div>;
-  if (!cards) return <div className="muted">Loading cards…</div>;
-
   const restart = () => {
-    setQueue(cards.map((_, i) => i));
+    setQueue(items.map((_, i) => i));
     setDone(0);
+    setMissed(0);
     setFlipped(false);
   };
   const shuffle = () => {
@@ -147,30 +177,47 @@ export function FlashcardsView({ backend, op }: { backend: string; op: string })
   return (
     <div className="flashcards">
       <div className="fc-head">
-        <div className="fc-progress" aria-label={`${done} of ${cards.length} done`}>
-          {cards.map((c, i) => (
-            <span key={c.id} className={`dot${queue.includes(i) ? "" : " ok"}${card && cards[queue[0]] === c ? " cur" : ""}`} />
-          ))}
-        </div>
+        {items.length <= 40 && (
+          <div className="fc-progress" aria-label={`${done} of ${items.length} done`}>
+            {items.map((it, i) => (
+              <span key={`${it.op}/${it.card.id}`} className={`dot${queue.includes(i) ? "" : " ok"}${queue[0] === i ? " cur" : ""}`} />
+            ))}
+          </div>
+        )}
         <span className="muted">
-          {done}/{cards.length} this round · {known} learned
+          {done}/{items.length} this round · {known} learned
         </span>
-        <button className="ghost" onClick={shuffle} disabled={!card}>
+        <button className="ghost" onClick={shuffle} disabled={!item}>
           ⤮ Shuffle
         </button>
       </div>
 
-      {card ? (
+      {item ? (
         <>
           <div
+            key={`${item.op}/${item.card.id}/${queue.length}`}
             className={`fc-card${flipped ? " flipped" : ""}`}
             role="button"
             tabIndex={0}
             aria-label={flipped ? "Card answer" : "Card question — click to flip"}
             onClick={() => !flipped && setFlipped(true)}
           >
-            <span className={`fc-kind k-${card.kind}`}>{KIND_LABEL[card.kind]}</span>
-            <CardFace card={card} backend={backend} op={op} flipped={flipped} />
+            <div className="fc-tags">
+              <span className={`fc-kind k-${item.card.kind}`}>{KIND_LABEL[item.card.kind]}</span>
+              {showOp && (
+                <button
+                  className="fc-op"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenOp?.(item.op);
+                  }}
+                  title="Open this op"
+                >
+                  {item.op} ↗
+                </button>
+              )}
+            </div>
+            <CardFace card={item.card} backend={backend} op={item.op} flipped={flipped} />
           </div>
           {flipped ? (
             <div className="fc-grades">
@@ -192,12 +239,201 @@ export function FlashcardsView({ backend, op }: { backend: string; op: string })
         <div className="fc-card fc-done">
           <div className="fc-done-big">🎉</div>
           <p>
-            Deck done — {known} of {cards.length} cards learned. Cards come back for review as they fall due.
+            Round done — {items.length} cards{missed ? `, ${missed} miss${missed === 1 ? "" : "es"} repeated` : ""}. {known} of {items.length}{" "}
+            learned. Cards come back for review as they fall due.
           </p>
-          <button className="primary" onClick={restart}>
-            Go again
-          </button>
+          <div className="fc-grades">
+            <button className="ghost" onClick={restart}>
+              Go again
+            </button>
+            {doneExtra}
+          </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+export function FlashcardsView({ backend, op, onReview }: { backend: string; op: string; onReview?: () => void }) {
+  const [cards, setCards] = useState<Flashcard[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    setCards(null);
+    setError(null);
+    api
+      .cards(backend, op)
+      .then((c) => live && setCards(c))
+      .catch((e) => live && setError(String(e.message ?? e)));
+    return () => {
+      live = false;
+    };
+  }, [backend, op]);
+
+  if (error) return <div className="error">{error}</div>;
+  if (!cards) return <div className="muted">Loading cards…</div>;
+  return (
+    <Deck
+      key={`${backend}/${op}`}
+      backend={backend}
+      items={cards.map((card) => ({ op, card }))}
+      doneExtra={
+        onReview && (
+          <button className="primary" onClick={onReview}>
+            🃏 Review all ops
+          </button>
+        )
+      }
+    />
+  );
+}
+
+// ---- review across ops ----------------------------------------------------------------
+
+const SESSION = 20;
+type Mode = "due" | "new" | "all";
+
+/** Cards due now for a backend (seen before, review time reached). */
+export function dueCount(states: CardStates, backend: string, now = Date.now()): number {
+  const prefix = `${backend}/`;
+  return Object.entries(states).filter(([k, s]) => k.startsWith(prefix) && s.due <= now).length;
+}
+
+export function ReviewView({
+  backend,
+  ops,
+  label,
+  onOpenOp,
+}: {
+  backend: string;
+  ops: OpSpec[];
+  label: string;
+  onOpenOp: (op: string) => void;
+}) {
+  const [decks, setDecks] = useState<Record<string, Flashcard[]> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [states] = useCardStates();
+  const [category, setCategory] = useState<string | null>(null);
+  const [mode, setMode] = useState<Mode | null>(null);
+  const [session, setSession] = useState<{ items: DeckItem[]; n: number } | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    setDecks(null);
+    setSession(null);
+    api
+      .allCards(backend)
+      .then((d) => live && setDecks(d))
+      .catch((e) => live && setError(String(e.message ?? e)));
+    return () => {
+      live = false;
+    };
+  }, [backend]);
+
+  const categories = useMemo(() => [...new Set(ops.map((o) => o.category))], [ops]);
+
+  const pools = useMemo(() => {
+    const now = Date.now();
+    const due: (DeckItem & { at: number })[] = [];
+    const fresh: DeckItem[] = [];
+    const all: DeckItem[] = [];
+    for (const o of ops) {
+      if (category && o.category !== category) continue;
+      for (const card of decks?.[o.name] ?? []) {
+        const st = states[cardKey(backend, o.name, card.id)];
+        const it = { op: o.name, card };
+        all.push(it);
+        if (!st) fresh.push(it);
+        else if (st.due <= now) due.push({ ...it, at: st.due });
+      }
+    }
+    due.sort((a, b) => a.at - b.at);
+    return { due, new: fresh, all };
+  }, [decks, ops, category, states, backend]);
+
+  if (error) return <div className="error">{error}</div>;
+
+  const start = (m: Mode) => {
+    let items: DeckItem[];
+    if (m === "due") items = pools.due.slice(0, SESSION);
+    else if (m === "new") {
+      // A few whole ops at a time, in catalog order, so related cards stay together.
+      items = pools.new.slice(0, SESSION);
+    } else items = [...pools.all].sort(() => Math.random() - 0.5).slice(0, SESSION);
+    setMode(m);
+    setSession((s) => ({ items, n: (s?.n ?? 0) + 1 }));
+  };
+
+  const learned = pools.all.filter((it) => (states[cardKey(backend, it.op, it.card.id)]?.box ?? 0) >= 2).length;
+
+  return (
+    <div className="review">
+      <section className="op-header">
+        <div className="crumbs">{label} › Review</div>
+        <h1 className="op-name">🃏 Flash card review</h1>
+        <p className="muted">
+          Spaced repetition across every op: cards you get right come back later and later, misses come back tomorrow.
+        </p>
+      </section>
+
+      <div className="review-filters" role="group" aria-label="Category">
+        <button className={`chip${category === null ? " on" : ""}`} onClick={() => setCategory(null)}>
+          All
+        </button>
+        {categories.map((c) => (
+          <button key={c} className={`chip${category === c ? " on" : ""}`} onClick={() => setCategory(c)}>
+            {c}
+          </button>
+        ))}
+      </div>
+
+      {!decks ? (
+        <div className="muted">Loading every deck…</div>
+      ) : (
+        <>
+          <div className="review-stats">
+            <button className={`review-mode${mode === "due" ? " on" : ""}`} onClick={() => start("due")} disabled={!pools.due.length}>
+              <b>{pools.due.length}</b>
+              <span>due now</span>
+            </button>
+            <button className={`review-mode${mode === "new" ? " on" : ""}`} onClick={() => start("new")} disabled={!pools.new.length}>
+              <b>{pools.new.length}</b>
+              <span>new</span>
+            </button>
+            <button className={`review-mode${mode === "all" ? " on" : ""}`} onClick={() => start("all")}>
+              <b>{pools.all.length}</b>
+              <span>mixed practice</span>
+            </button>
+            <div className="review-learned">
+              <div className="bar">
+                <i style={{ width: `${pools.all.length ? (100 * learned) / pools.all.length : 0}%` }} />
+              </div>
+              <span className="muted">
+                {learned} / {pools.all.length} learned
+              </span>
+            </div>
+          </div>
+
+          {session && session.items.length > 0 ? (
+            <Deck
+              key={session.n}
+              backend={backend}
+              items={session.items}
+              showOp
+              onOpenOp={onOpenOp}
+              doneExtra={
+                <button className="primary" onClick={() => mode && start(mode)}>
+                  Next {SESSION}
+                </button>
+              }
+            />
+          ) : (
+            <p className="muted review-empty">
+              {session ? "Nothing left in this pile." : `Pick a pile to study — up to ${SESSION} cards per round.`}
+            </p>
+          )}
+        </>
       )}
     </div>
   );

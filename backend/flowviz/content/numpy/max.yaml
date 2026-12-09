@@ -130,3 +130,24 @@ quiz:
       - "`np.max(x, axis=1)`"
     answer: 1
     explain: "`np.maximum` compares two arrays element by element. `np.max(x, y)` treats `y` as the `axis` argument and fails; `np.max([x, y])` reduces everything to one scalar; `np.max(x, axis=1)` ignores `y`."
+cards:
+  - front: "`np.max` gives values, `np.argmax` gives positions. How do you get the values back **from** the positions?"
+    back: |
+      Index with `take_along_axis` (keep the reduced axis with `keepdims=True`).
+    frontCode: |
+      M = np.array([[3, 7, 2], [6, 1, 8]])
+      np.take_along_axis(M, M.argmax(axis=1, keepdims=True), axis=1)
+    backCode: |
+      [[7]
+       [8]]
+  - front: "Idiom: the max of each image in a batch `x` of shape `(N, H, W)`."
+    back: |
+      Reduce both spatial axes at once with a tuple: `x.max(axis=(1, 2))` has shape `(N,)`.
+    frontCode: |
+      x = np.arange(24).reshape(2, 3, 4)
+      x.max(axis=(1, 2))
+    backCode: |
+      [11 23]
+  - front: "Python's built-in `max(x)` works on a 1-D array. What happens on a 2-D one?"
+    back: |
+      It iterates over **rows** and compares them, raising `ValueError: The truth value of an array with more than one element is ambiguous`. Use `np.max` / `x.max()`.

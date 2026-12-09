@@ -120,3 +120,21 @@ quiz:
       - "`x.clamp(-1, 1)`"
     answer: 0
     explain: "$\\tanh(x) = 2\\sigma(2x) - 1$: stretch the sigmoid's input, then map (0, 1) to (−1, 1). Clamping cuts values off instead of squashing them smoothly."
+cards:
+  - front: "How are tanh and sigmoid related?"
+    back: |
+      tanh is a rescaled, re-centred sigmoid: $\tanh(x) = 2\sigma(2x) - 1$ — same S-shape, but zero-centred with range (−1, 1).
+    frontCode: |
+      x = torch.linspace(-3, 3, 7)
+      print(torch.allclose(torch.tanh(x), 2 * torch.sigmoid(2 * x) - 1, atol=1e-6))
+    backCode: |
+      True
+  - front: "Gradient at 0: tanh vs sigmoid?"
+    back: |
+      tanh′(0) = 1 versus σ′(0) = 0.25 — tanh passes gradient through 4× better near zero (but still vanishes once it saturates).
+    frontCode: |
+      x = torch.tensor(0., requires_grad=True)
+      torch.tanh(x).backward()
+      print(x.grad)
+    backCode: |
+      tensor(1.)

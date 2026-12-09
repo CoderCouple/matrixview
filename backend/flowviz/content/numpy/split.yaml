@@ -126,3 +126,17 @@ quiz:
       - "`np.split(data, 4)`"
     answer: 2
     explain: "10 rows don't divide by 3, so `np.split` raises; `np.array_split` gives sizes 4, 3, 3. 10 isn't divisible by 4 either."
+cards:
+  - front: "What happens if a split index is past the end: `np.split(np.arange(10), [3, 20])`?"
+    back: |
+      No error — the last piece is just **empty**. Indices are slice bounds, so they're clamped like `x[20:]`.
+    backCode: |
+      [array([0, 1, 2]), array([3, 4, 5, 6, 7, 8, 9]), array([], dtype=int64)]
+  - front: "How does `np.array_split(np.arange(10), 3)` size its pieces?"
+    back: |
+      The first `10 % 3 = 1` pieces get one extra element: sizes 4, 3, 3.
+    backCode: |
+      [len(p) for p in np.array_split(np.arange(10), 3)]  # [4, 3, 3]
+  - front: "Is `np.split` the inverse of `np.concatenate`?"
+    back: |
+      Yes, along the same axis: `np.concatenate(np.split(x, k, axis=a), axis=a)` gives back `x`. Note `split` returns a Python **list**, not an array.

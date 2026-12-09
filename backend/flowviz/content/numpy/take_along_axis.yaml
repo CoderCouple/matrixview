@@ -145,3 +145,21 @@ quiz:
       - "`x[:, idx]`"
     answer: 2
     explain: "`take_along_axis` lets each row use its **own** row of `idx`. `x[idx]` reads the indices as **row** numbers; `x[:, idx]` and `np.take(..., axis=1)` apply every index row to every row and add a dimension."
+cards:
+  - front: "Why does `x[np.argsort(x, axis=1)]` not sort each row of a 2-D `x`?"
+    frontCode: |
+      x = np.array([[3, 1, 2], [9, 7, 8]])
+    back: |
+      Fancy indexing treats each index as a **row** number (here it even raises `IndexError`). `take_along_axis` pairs index `[i, j]` with row `i`.
+    backCode: |
+      np.take_along_axis(x, np.argsort(x, axis=1), axis=1)
+      # [[1 2 3]
+      #  [7 8 9]]
+  - front: "What's the write-twin of `take_along_axis`? Zero out each row's max."
+    back: |
+      `np.put_along_axis(x, idx, value, axis)` — same indexing, but assigns **in place** (returns `None`).
+    backCode: |
+      idx = np.argmax(x, axis=1, keepdims=True)
+      np.put_along_axis(x, idx, 0, axis=1)
+      # x is now [[0 1 2]
+      #           [0 7 8]]

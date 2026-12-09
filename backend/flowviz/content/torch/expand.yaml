@@ -116,3 +116,28 @@ quiz:
       - "`x.expand(2, 2)`"
     answer: 1
     explain: "`repeat(2, 2)` tiles x twice down and twice across into new memory. `expand` only works on size-1 axes; `reshape` would need 24 elements."
+cards:
+  - front: "Why is `expand` free? Look at the strides."
+    back: |
+      The expanded axis gets **stride 0**: every step along it re-reads the same memory, so no data is copied however large the result.
+    frontCode: |
+      x = torch.zeros(3, 1).expand(3, 4)
+      print(x.stride())
+    backCode: |
+      (1, 0)
+  - front: "`expand` can add **new leading** dims — can it add trailing ones?"
+    back: |
+      Only leading: `(3,)` expands to `(2, 3)` because shapes align from the right. `(3,)` → `(3, 2)` fails — `unsqueeze(1)` first.
+    frontCode: |
+      x = torch.tensor([1, 2, 3])
+      x.expand(3, 2)
+    backCode: |
+      RuntimeError: The expanded size of the tensor (2) must match the existing size (3) at non-singleton dimension 1.  Target sizes: [3, 2].  Tensor sizes: [3]
+  - front: "What does `-1` mean in `x.expand(-1, 4)`?"
+    back: |
+      "Keep this dim's current size" — handy when you don't know the batch size: `(N, 1)` → `(N, 4)`.
+    frontCode: |
+      x = torch.zeros(5, 1)
+      print(x.expand(-1, 4).shape)
+    backCode: |
+      torch.Size([5, 4])

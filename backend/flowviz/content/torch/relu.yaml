@@ -123,3 +123,19 @@ quiz:
       - "`x[x < 0] = 0`"
     answer: 2
     explain: "`F.relu(x)` returns a new tensor. The other three all modify `x` in place (the trailing `_`, `inplace=True`, and the masked assignment)."
+cards:
+  - front: "ReLU vs **GELU** (used in BERT/GPT): what happens to negative inputs?"
+    back: |
+      ReLU outputs exactly 0; GELU, $x\,\Phi(x)$, is smooth and lets small negative values through (GELU(−1) ≈ −0.159), so the gradient isn't 0 there.
+    frontCode: |
+      x = torch.tensor([-1., 0., 1.])
+      print(F.relu(x), F.gelu(x))
+    backCode: |
+      tensor([0., 0., 1.]) tensor([-0.1587,  0.0000,  0.8413])
+  - front: "How does **LeakyReLU** avoid dead units?"
+    back: |
+      Negatives are multiplied by a small slope (default 0.01) instead of zeroed, so they still get a gradient.
+    frontCode: |
+      print(F.leaky_relu(torch.tensor([-2., 3.])))
+    backCode: |
+      tensor([-0.0200,  3.0000])

@@ -125,3 +125,21 @@ quiz:
       - "`torch.bmm(w, a)`"
     answer: 1
     explain: "`matmul` broadcasts the 2-D `w` across the batch → `(8, 4, 6)`. `bmm` requires both inputs to be 3-D with the same batch size."
+cards:
+  - front: "Attention scores: with `q` and `k` both `(B, T, d)`, how do you get `(B, T, T)` with `bmm`?"
+    back: |
+      Transpose the last two dims of `k`: `torch.bmm(q, k.transpose(1, 2)) / d ** 0.5`. Entry `[b, i, j]` is query `i`'s dot product with key `j`.
+    frontCode: |
+      q = torch.randn(2, 5, 8)
+      k = torch.randn(2, 5, 8)
+      print(torch.bmm(q, k.transpose(1, 2)).shape)
+    backCode: |
+      torch.Size([2, 5, 5])
+  - front: "Multi-head attention has 4-D tensors `(B, H, T, d)`. Will `bmm` take them?"
+    back: |
+      No — `bmm` accepts exactly 3-D. Use `q @ k.transpose(-2, -1)` (matmul treats all leading dims as batch), or reshape to `(B*H, T, d)` first.
+    frontCode: |
+      q = torch.randn(2, 4, 5, 8)
+      torch.bmm(q, q.transpose(-2, -1))
+    backCode: |
+      RuntimeError: batch1 must be a 3D tensor

@@ -126,3 +126,28 @@ quiz:
       - "`torch.cat([a, b], dim=1)`"
     answer: 1
     explain: "Stacking along a new first axis gives `(2, 4)`. `cat` gives `(8,)`; `stack(..., dim=1)` gives `(4, 2)`."
+cards:
+  - front: "Collating a batch: a list of `N` images `(C, H, W)` → one tensor?"
+    back: |
+      `torch.stack(images)` → `(N, C, H, W)`; the default DataLoader collate does exactly this.
+    frontCode: |
+      imgs = [torch.zeros(3, 32, 32) for _ in range(4)]
+      print(torch.stack(imgs).shape)
+    backCode: |
+      torch.Size([4, 3, 32, 32])
+  - front: "`vstack` / `hstack` on 1-D vectors — stack or cat?"
+    back: |
+      `vstack` stacks them as rows (like `stack(dim=0)`), but `hstack` simply **concatenates** them into one longer vector.
+    frontCode: |
+      a, b = torch.tensor([1, 2]), torch.tensor([3, 4])
+      print(torch.vstack([a, b]).shape, torch.hstack([a, b]).shape)
+    backCode: |
+      torch.Size([2, 2]) torch.Size([4])
+  - front: "Averaging a list of scalar losses — why `torch.stack(losses).mean()` and not `torch.cat`?"
+    back: |
+      Each loss is 0-d, and `cat` can't join 0-d tensors (there's no axis to join along); `stack` gives them a new axis → shape `(k,)`.
+    frontCode: |
+      losses = [torch.tensor(1.), torch.tensor(3.)]
+      torch.cat(losses)
+    backCode: |
+      RuntimeError: zero-dimensional tensor (at position 0) cannot be concatenated

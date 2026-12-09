@@ -98,3 +98,20 @@ quiz:
     choices: ["`torch.log(logp)`", "`torch.exp(logp)`", "`logp ** 2`", "`1 / logp`"]
     answer: 1
     explain: "`exp` undoes `log`: $e^{\\log p} = p$."
+cards:
+  - front: "Why use `torch.logsumexp(x, 0)` rather than `x.exp().sum().log()`?"
+    back: |
+      The naive version overflows to `inf` once any `x` is above ~89; `logsumexp` subtracts the max first and stays exact.
+    frontCode: |
+      x = torch.tensor([1000., 1000.])
+      print(x.exp().sum().log(), torch.logsumexp(x, 0))
+    backCode: |
+      tensor(inf) tensor(1000.6932)
+  - front: "Why does `torch.expm1` exist?"
+    back: |
+      For tiny `x`, `exp(x)` rounds to exactly 1.0 in float32, so `exp(x) - 1` loses everything. `expm1(x)` computes $e^x - 1$ directly.
+    frontCode: |
+      x = torch.tensor([1e-10])
+      print(torch.exp(x) - 1, torch.expm1(x))
+    backCode: |
+      tensor([0.]) tensor([1.0000e-10])

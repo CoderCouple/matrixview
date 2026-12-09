@@ -128,3 +128,19 @@ quiz:
       - "`x.sort(reverse=True)`"
     answer: 1
     explain: "Sort ascending, then reverse the last axis with `[:, ::-1]`. NumPy has no `descending` flag; `[::-1]` reverses the **rows** instead; `x.sort` has no `reverse` argument."
+cards:
+  - front: "Where does `NaN` end up in `np.sort([3.0, nan, 1.0, -inf])`?"
+    back: |
+      At the **end** — NumPy sorts NaN after everything, even `inf`.
+    backCode: |
+      [-inf   1.   3.  nan]
+  - front: "Sort the strings `['b', 'B', 'a', '10', '9']` — what order?"
+    back: |
+      Lexicographic by code point: digits < uppercase < lowercase, and `'10'` < `'9'` because `'1'` < `'9'`.
+    backCode: |
+      ['10' '9' 'B' 'a' 'b']
+  - front: "You only need the 3rd-smallest value. What's cheaper than a full sort?"
+    back: |
+      `np.partition(x, k)` puts the k-th smallest at position k (smaller values before it, unordered) in $O(n)$.
+    backCode: |
+      np.partition(np.array([7, 2, 9, 1, 5]), 2)[2]  # 5

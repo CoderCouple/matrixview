@@ -105,3 +105,28 @@ quiz:
     choices: ["`(x > 0).sum()`", "`(x > 0).float().mean()`", "`(x > 0).mean()`", "`x[x > 0].mean()`"]
     answer: 1
     explain: "Turn the mask into 0/1 floats and average it. `.sum()` gives a count, `.mean()` on a bool tensor raises an error, and the last line averages the positive values themselves."
+cards:
+  - front: "Predict: Python-style chained comparison `0 < x < 1` on a tensor."
+    back: |
+      An error — Python turns it into `(0 < x) and (x < 1)`, and `and` needs one truth value. Write `(x > 0) & (x < 1)` (parentheses required).
+    frontCode: |
+      x = torch.tensor([0.5, 2.0])
+      0 < x < 1
+    backCode: |
+      RuntimeError: Boolean value of Tensor with more than one value is ambiguous
+  - front: "How do comparisons treat **NaN**?"
+    back: |
+      Every ordered comparison with NaN is False — so `x > 0` and `x <= 0` can **both** be False. Find NaNs with `torch.isnan`.
+    frontCode: |
+      x = torch.tensor([float('nan')])
+      print(x > 0, x <= 0)
+    backCode: |
+      tensor([False]) tensor([False])
+  - front: "Can you backpropagate through `x > 0`?"
+    back: |
+      No — the result is a bool tensor with no `grad_fn`; a hard threshold has zero gradient almost everywhere. Use a soft version like `torch.sigmoid(k * x)` if you need one.
+    frontCode: |
+      x = torch.tensor([1., -1.], requires_grad=True)
+      print((x > 0).requires_grad)
+    backCode: |
+      False

@@ -122,3 +122,22 @@ quiz:
       - "`torch.topk(x, 3, dim=0, largest=False)`"
     answer: 1
     explain: "`largest=False` flips topk to the smallest values (smallest first). A negative k is invalid; `dim=0` would rank down the columns."
+cards:
+  - front: "**Top-5 accuracy**: how do you check whether the label is among the 5 best logits?"
+    back: |
+      `(logits.topk(5, dim=1).indices == y[:, None]).any(dim=1)` — compare each label against its row of 5 indices, then average.
+    frontCode: |
+      logits = torch.tensor([[.1, .5, .2, .9, .3, .0, .4]])
+      y = torch.tensor([4])
+      print((logits.topk(5, dim=1).indices == y[:, None]).any(dim=1))
+    backCode: |
+      tensor([True])
+  - front: "**Top-k sampling** in LLMs: how do you drop everything except the k best logits?"
+    back: |
+      Use the k-th largest value as a threshold: `logits.masked_fill(logits < logits.topk(k).values[..., -1:], float('-inf'))`, then softmax and sample.
+    frontCode: |
+      logits = torch.tensor([1., 4., 2., 3.])
+      kth = logits.topk(2).values[..., -1:]
+      print(logits.masked_fill(logits < kth, float('-inf')))
+    backCode: |
+      tensor([-inf, 4., -inf, 3.])

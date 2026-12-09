@@ -119,3 +119,21 @@ quiz:
       - "`q, k, v = qkv.split(3, dim=1)`"
     answer: 1
     explain: "Three equal pieces along the 96-wide axis: 96 / 3 = 32 each. `split(3)` would make 32 pieces of size 3."
+cards:
+  - front: "Transformer idiom: one Linear produces `qkv` of shape `(B, T, 3·d)`. How do you get q, k, v?"
+    back: |
+      `q, k, v = qkv.chunk(3, dim=-1)` — three `(B, T, d)` views, no copying.
+    frontCode: |
+      qkv = torch.randn(2, 5, 3 * 8)
+      q, k, v = qkv.chunk(3, dim=-1)
+      print(q.shape)
+    backCode: |
+      torch.Size([2, 5, 8])
+  - front: "`chunk(4)` on 6 elements gives only 3 pieces. Which op always returns exactly 4?"
+    back: |
+      `torch.tensor_split(x, 4)` — it spreads the remainder over the first pieces (sizes 2, 2, 1, 1). `chunk` uses a fixed size `ceil(6/4) = 2` and stops early.
+    frontCode: |
+      x = torch.arange(6)
+      print([len(p) for p in x.chunk(4)], [len(p) for p in x.tensor_split(4)])
+    backCode: |
+      [2, 2, 2] [2, 2, 1, 1]

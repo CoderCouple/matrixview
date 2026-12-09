@@ -121,3 +121,21 @@ quiz:
       - "`x - x.mean()`"
     answer: 2
     explain: "Row means need `dim=1`, and `keepdim=True` makes them `(3, 1)` so they broadcast across the 4 columns. `x.mean(dim=1)` is `(3,)`, which fails against 4 columns; `dim=0` centres columns; `x.mean()` uses one global mean."
+cards:
+  - front: "Mean-pooling a padded batch: why not just `x.mean(dim=1)`?"
+    back: |
+      Padding positions would be averaged in. Sum the real tokens and divide by their count: `(x * m).sum(1) / m.sum(1)` with `m` a float mask of shape `(B, T, 1)`.
+    frontCode: |
+      x = torch.tensor([[[2.], [4.], [0.]]])     # last token is padding
+      m = torch.tensor([[[1.], [1.], [0.]]])
+      print(x.mean(1), (x * m).sum(1) / m.sum(1))
+    backCode: |
+      tensor([[2.]]) tensor([[3.]])
+  - front: "How do you take a mean that **ignores NaN**?"
+    back: |
+      `torch.nanmean` skips NaN entries; plain `mean` returns NaN as soon as one is present.
+    frontCode: |
+      x = torch.tensor([1., float('nan'), 3.])
+      print(x.mean(), x.nanmean())
+    backCode: |
+      tensor(nan) tensor(2.)

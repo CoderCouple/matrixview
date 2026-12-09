@@ -126,3 +126,18 @@ quiz:
       - "`np.outer(q, p)`"
     answer: 1
     explain: "`np.outer(p, q)` has `len(p)` rows and `len(q)` columns. `p * q` fails to broadcast `(3,)` with `(5,)`, `np.dot` needs equal lengths, and `np.outer(q, p)` is the `(5, 3)` transpose."
+cards:
+  - front: "Write `np.outer(a, b)` using broadcasting instead."
+    back: |
+      `a[:, None] * b[None, :]` — a column times a row. Broadcasting also lets you swap `*` for other ops.
+  - front: "How do you get an outer **sum** or outer **difference** table?"
+    back: |
+      Every ufunc has `.outer`: `np.add.outer(a, b)`, `np.subtract.outer(a, a)`.
+    backCode: |
+      np.add.outer([1, 2, 3], [10, 20])
+      # [[11 21]
+      #  [12 22]
+      #  [13 23]]
+  - front: "What is the rank of `np.outer(a, b)` for non-zero vectors?"
+    back: |
+      Always **1** — every row is a multiple of `b`. That's why outer products are the building blocks of low-rank approximations (SVD writes a matrix as a sum of them).

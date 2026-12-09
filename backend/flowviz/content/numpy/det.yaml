@@ -120,3 +120,18 @@ quiz:
       - "`np.linalg.inv(x) == 0`"
     answer: 1
     explain: "`matrix_rank` uses a tolerance on the singular values, so near-singular matrices are caught. An exact `det == 0` misses them, `np.det` doesn't exist, and `inv` raises on a singular matrix."
+cards:
+  - front: "Why can `det` of a perfectly invertible matrix come out as `0.0`?"
+    frontCode: |
+      np.linalg.det(np.eye(500) * 0.1)
+    back: |
+      The true value $0.1^{500}$ **underflows** float64. Use `np.linalg.slogdet`, which returns the sign and `log|det|` instead.
+    backCode: |
+      np.linalg.slogdet(np.eye(500) * 0.1)
+      # SlogdetResult(sign=np.float64(1.0), logabsdet=np.float64(-1151.2925464970251))
+  - front: "What happens to the determinant when you swap two rows?"
+    back: |
+      It flips **sign**: `det(X[::-1])` for `[[4, 7], [2, 6]]` is about `-10` instead of `10`.
+  - front: "Does `det` of an int matrix give an exact integer?"
+    back: |
+      No — it's computed via LU in floating point: `det([[1, 2], [3, 4]])` is `-2.0000000000000004`. Round it if you know the answer is integral.

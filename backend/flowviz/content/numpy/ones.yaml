@@ -99,3 +99,26 @@ quiz:
       - "`np.ones((2, 3), 7)`"
     answer: 0
     explain: "Multiplying ones by 7 gives sevens. `np.ones(2, 3)` and `np.ones((2, 3), 7)` both raise `TypeError` (the second argument is `dtype`), and `+ 7` gives eights."
+cards:
+  - front: "Idiom: how do you add a bias column of 1s to a `(3, 2)` feature matrix `X`?"
+    back: |
+      Stack a `(3, 1)` column of ones on the left — the shape must be 2-D, not `(3,)`.
+    frontCode: |
+      X = np.arange(6.).reshape(3, 2)
+      np.hstack([np.ones((3, 1)), X])
+    backCode: |
+      [[1. 0. 1.]
+       [1. 2. 3.]
+       [1. 4. 5.]]
+  - front: "Idiom: what does `np.ones(3) / 3` do as a convolution kernel?"
+    back: |
+      It's a **moving average** over windows of 3.
+    frontCode: |
+      np.convolve([1, 2, 3, 4, 5], np.ones(3) / 3, mode='valid')
+    backCode: |
+      [2. 3. 4.]
+  - front: "What does `np.ones(3, dtype=bool)` give, and what is it handy for?"
+    back: |
+      An all-`True` mask — a "keep everything" starting point you then switch off entry by entry.
+    backCode: |
+      [ True  True  True]

@@ -100,3 +100,21 @@ quiz:
     ]
     answer: 1
     explain: "Take each error's size first, then average. Averaging signed errors lets them cancel; the last line is the mean **squared** error."
+cards:
+  - front: "What does `abs` return for a **complex** tensor?"
+    back: |
+      The magnitude $\sqrt{re^2 + im^2}$, as a **real** (float) tensor — the dtype changes from complex to float.
+    frontCode: |
+      z = torch.tensor([3 + 4j, -1j])
+      print(z.abs())
+    backCode: |
+      tensor([5., 1.])
+  - front: "Why does an L1 penalty `w.abs().sum()` drive weights to exactly 0, while L2 `(w ** 2).sum()` only shrinks them?"
+    back: |
+      The L1 gradient is `sign(w)` — the same push of size 1 however small `w` gets. The L2 gradient `2w` fades as `w → 0`, so it never quite gets there.
+    frontCode: |
+      w = torch.tensor([0.1, -2.0], requires_grad=True)
+      w.abs().sum().backward()
+      print(w.grad)
+    backCode: |
+      tensor([ 1., -1.])

@@ -121,3 +121,19 @@ quiz:
       - "`pred = torch.max(logits, dim=0).values`"
     answer: 1
     explain: "The class is the **position** of the largest logit in each row: `.indices` of the max over `dim=1`. The first option is a (values, indices) pair; `dim=0` would compare across the batch."
+cards:
+  - front: "`torch.max(x, dim)` vs `torch.amax(x, dim)`?"
+    back: |
+      `amax` returns **values only** and accepts several dims at once (`dim=(1, 2)`); `max` returns `(values, indices)` along a single dim.
+    frontCode: |
+      x = torch.arange(24.).reshape(2, 3, 4)
+      print(x.amax(dim=(1, 2)))
+    backCode: |
+      tensor([11., 23.])
+  - front: "What is `max` of a tensor that contains a NaN?"
+    back: |
+      NaN — `max` propagates NaN. `torch.nanmax` doesn't exist; mask NaNs first (e.g. `nan_to_num(nan=-inf)`) if you need to ignore them.
+    frontCode: |
+      print(torch.tensor([1., float('nan'), 3.]).max())
+    backCode: |
+      tensor(nan)

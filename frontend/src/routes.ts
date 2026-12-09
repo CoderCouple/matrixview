@@ -3,6 +3,8 @@
 //   /                                   home
 //   /pytorch                            home (PyTorch track)
 //   /pytorch/playground                 code runner
+//   /pytorch/review                     flash-card review across ops
+//   /pytorch/reels[?op=sum]             vertical 60-second explainer feed
 //   /pytorch/<category>/<op>[?tab=...]  op page
 //   /numpy/...                          same pages for the NumPy track
 
@@ -19,6 +21,8 @@ export const TRACK_LABEL: Record<Track, string> = { pytorch: "PyTorch", numpy: "
 export type Route = { track: Track } & (
   | { kind: "home" }
   | { kind: "playground" }
+  | { kind: "review" }
+  | { kind: "reels"; op: string | null }
   | { kind: "op"; op: string; tab: Tab | null }
 );
 
@@ -31,6 +35,8 @@ export function parseRoute(path = location.pathname, search = location.search): 
   const track: Track = parts[0] === "numpy" ? "numpy" : "pytorch";
   if (!TRACKS.includes(parts[0] as Track)) return { track, kind: "home" };
   if (parts[1] === "playground") return { track, kind: "playground" };
+  if (parts[1] === "review") return { track, kind: "review" };
+  if (parts[1] === "reels") return { track, kind: "reels", op: new URLSearchParams(search).get("op") };
   if (parts.length >= 3) {
     const tab = new URLSearchParams(search).get("tab") as Tab | null;
     return { track, kind: "op", op: parts[2], tab: tab && TABS.includes(tab) ? tab : null };

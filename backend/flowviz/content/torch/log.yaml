@@ -98,3 +98,20 @@ quiz:
     choices: ["`torch.log(p)`", "`torch.log(p + 1e-8)`", "`torch.log(p) + 1e-8`", "`torch.exp(p)`"]
     answer: 1
     explain: "Add the epsilon **inside** the log so the argument is never 0. Adding it outside doesn't help — `-inf + 1e-8` is still `-inf`."
+cards:
+  - front: "Why use `F.log_softmax(x)` instead of `F.softmax(x).log()`?"
+    back: |
+      Softmax can underflow to exactly 0, and `log(0) = -inf`. `log_softmax` computes $x - \text{logsumexp}(x)$ directly and stays finite.
+    frontCode: |
+      x = torch.tensor([0., -200.])
+      print(F.softmax(x, 0).log(), F.log_softmax(x, 0))
+    backCode: |
+      tensor([0., -inf]) tensor([   0., -200.])
+  - front: "Why does `torch.log1p` exist?"
+    back: |
+      For tiny `x`, `1 + x` rounds to exactly 1 in float32, so `log(1 + x)` returns 0. `log1p(x)` keeps the precision.
+    frontCode: |
+      x = torch.tensor([1e-10])
+      print(torch.log(1 + x), torch.log1p(x))
+    backCode: |
+      tensor([0.]) tensor([1.0000e-10])

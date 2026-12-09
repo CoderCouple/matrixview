@@ -128,3 +128,24 @@ quiz:
       - "`x + b.T`"
     answer: 1
     explain: "`b[:, np.newaxis]` has shape `(3, 1)`, which broadcasts across the 4 columns. `x + b` and `b[np.newaxis, :]` (shape `(1, 3)`) line `b` up with the 4 columns and fail; `.T` does nothing to a 1-D array."
+cards:
+  - front: "Predict the error: `x = np.arange(3); x += 1.5`"
+    back: |
+      In-place ops can't change the dtype, and int64 can't hold 1.5, so NumPy raises
+      `UFuncTypeError: Cannot cast ufunc 'add' output from dtype('float64') to dtype('int64') with casting rule 'same_kind'`.
+      Write `x = x + 1.5` (a new float array) instead.
+  - front: "Idiom: build an addition table of every `a[i] + b[j]`."
+    back: |
+      `np.add.outer(a, b)` — equivalent to `a[:, None] + b`; the result has shape `(len(a), len(b))`.
+    frontCode: |
+      np.add.outer([1, 2], [10, 20, 30])
+    backCode: |
+      [[11 21 31]
+       [12 22 32]]
+  - front: "What are `np.add.reduce` and `np.add.accumulate` better known as?"
+    back: |
+      `np.sum` and `np.cumsum` — every binary ufunc has these methods.
+    frontCode: |
+      np.add.reduce([1, 2, 3, 4]), np.add.accumulate([1, 2, 3, 4])
+    backCode: |
+      (np.int64(10), array([ 1,  3,  6, 10]))

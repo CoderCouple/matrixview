@@ -135,3 +135,26 @@ quiz:
       - "`np.tril(np.triu(A))`"
     answer: 0
     explain: "`np.diag` on a 2-D array reads the diagonal out → shape `(3,)`. The other three keep the diagonal but return a (3, 3) matrix with zeros elsewhere."
+cards:
+  - front: "`np.diag(d) @ A` scales the rows of `A` by `d`. What's the cheaper way?"
+    back: |
+      Broadcast `d` as a column: `d[:, None] * A`. Same result, without building an n × n matrix full of zeros.
+    frontCode: |
+      A = np.arange(9).reshape(3, 3)
+      d = np.array([1, 10, 100])
+      d[:, None] * A
+    backCode: |
+      [[  0   1   2]
+       [ 30  40  50]
+       [600 700 800]]
+  - front: "How do you read the **superdiagonal** of a matrix `A`?"
+    back: |
+      Pass `k=1` when reading from a 2-D array: you get one fewer element than the main diagonal.
+    frontCode: |
+      A = np.arange(9).reshape(3, 3)
+      np.diag(A, k=1)
+    backCode: |
+      [1 5]
+  - front: "How do `np.diag` and `np.trace` relate?"
+    back: |
+      `np.trace(A)` is `np.diag(A).sum()` — the sum of the main diagonal (12 for `np.arange(9).reshape(3, 3)`).

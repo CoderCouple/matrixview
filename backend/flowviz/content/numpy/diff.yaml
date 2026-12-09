@@ -128,3 +128,24 @@ quiz:
       - "`np.cumsum(totals)`"
     answer: 1
     explain: "`np.diff(totals)` gives back `daily[1:]` — one element short. Prepending 0 makes the first difference `totals[0] - 0 = daily[0]`, so the full array returns."
+cards:
+  - front: "What does `np.diff` give on a **boolean** array?"
+    back: |
+      Subtraction isn't allowed on bools, so `diff` uses "not equal" instead: `True` wherever the value changes.
+    frontCode: |
+      np.diff(np.array([True, False, False, True]))
+    backCode: |
+      [ True False  True]
+  - front: "Idiom: the start index of each new run of equal values in `x`."
+    back: |
+      Positions where the next value differs, shifted by one.
+    frontCode: |
+      x = np.array([1, 1, 2, 2, 2, 3])
+      np.flatnonzero(np.diff(x)) + 1
+    backCode: |
+      [2 5]
+  - front: "What is `np.diff([1, 4, 9, 16], n=2)`?"
+    back: |
+      The difference applied twice (a discrete second derivative): `[3 5 7]` → `[2 2]`. Constant, because the squares grow quadratically.
+    backCode: |
+      [2 2]

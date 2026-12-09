@@ -122,3 +122,24 @@ quiz:
       - "`probs.argmax()`"
     answer: 1
     explain: "Classes run along dim 1, so the argmax over `dim=1` gives one class index per sample. `.values` would give probabilities, `argmax()` one flat index for the whole batch."
+cards:
+  - front: "At inference, why can you skip softmax and take `argmax` of the raw logits?"
+    back: |
+      Softmax is strictly increasing within a row, so it never changes which entry is largest: `logits.argmax(1)` equals `logits.softmax(1).argmax(1)`.
+  - front: "Why pass `keepdim=True` to `argmax` before a `gather`?"
+    back: |
+      `gather` needs an index with the same number of dims as the input. `keepdim=True` returns `(N, 1)` instead of `(N,)`, ready to use directly.
+    frontCode: |
+      x = torch.tensor([[1., 9., 3.], [7., 2., 5.]])
+      i = x.argmax(dim=1, keepdim=True)
+      print(x.gather(1, i))
+    backCode: |
+      tensor([[9.],
+              [7.]])
+  - front: "What does `argmax` return when the tensor contains a NaN?"
+    back: |
+      The NaN's index — PyTorch treats NaN as larger than every number in `max`/`argmax`. One NaN logit silently becomes the prediction.
+    frontCode: |
+      print(torch.tensor([1., float('nan'), 3.]).argmax())
+    backCode: |
+      tensor(1)

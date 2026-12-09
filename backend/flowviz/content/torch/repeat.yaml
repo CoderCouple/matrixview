@@ -115,3 +115,28 @@ quiz:
       - "`col.repeat(4)`"
     answer: 1
     explain: "Counts per axis: keep 3 rows (1×), tile the single column 4×. `repeat(3, 4)` gives `(9, 4)`; `expand` doesn't copy."
+cards:
+  - front: "Adding a `(T, d)` positional table to a `(B, T, d)` batch — `repeat`, `expand`, or neither?"
+    back: |
+      Neither: plain `x + pos` broadcasts the table over the batch with no copies. Reach for `repeat` only if you truly need separate copies.
+    frontCode: |
+      x = torch.zeros(2, 5, 8)
+      pos = torch.randn(5, 8)
+      print(torch.equal(x + pos, x + pos.repeat(2, 1, 1)))
+    backCode: |
+      True
+  - front: "Predict: `x.repeat(2)` on a 2-D tensor."
+    back: |
+      An error — `repeat` needs at least one count per dimension. Extra counts are fine: they add **leading** dims (`(3,)` with `repeat(2, 2)` → `(2, 6)`).
+    frontCode: |
+      torch.zeros(2, 3).repeat(2)
+    backCode: |
+      RuntimeError: Number of dimensions of repeat dims can not be smaller than number of dimensions of tensor
+  - front: "Grouped-query attention has 2 KV heads but 8 query heads. How do you match them?"
+    back: |
+      `k.repeat_interleave(4, dim=1)` — each KV head is copied 4 times **in place** (`k0 k0 k0 k0 k1 …`), so query heads 0–3 share KV head 0.
+    frontCode: |
+      k = torch.randn(1, 2, 5, 16)
+      print(k.repeat_interleave(4, dim=1).shape)
+    backCode: |
+      torch.Size([1, 8, 5, 16])

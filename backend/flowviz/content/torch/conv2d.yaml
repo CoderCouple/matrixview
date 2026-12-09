@@ -141,3 +141,30 @@ quiz:
       - "`F.conv2d(x, w, stride=2, padding=1)`"
     answer: 1
     explain: "$28 + 2\\cdot1 - 3 + 1 = 28$. `padding=0` gives 26, `padding=3` gives 32, and `stride=2` halves the size to 14."
+cards:
+  - front: "Why is a **1×1 convolution** the same as a Linear layer?"
+    back: |
+      It mixes channels at each pixel independently: with weight `(C_out, C_in, 1, 1)` it is `F.linear` applied to every pixel's channel vector.
+    frontCode: |
+      x = torch.randn(2, 3, 4, 4)
+      w = torch.randn(5, 3, 1, 1)
+      a = F.conv2d(x, w)
+      b = F.linear(x.permute(0, 2, 3, 1), w[:, :, 0, 0]).permute(0, 3, 1, 2)
+  - front: "Output size: a 32×32 input, kernel 3, `stride=2`, `padding=1`?"
+    back: |
+      $\lfloor (32 + 2\cdot1 - 3) / 2 \rfloor + 1 = 16$ — the general rule is $\lfloor (H + 2p - k) / s \rfloor + 1$.
+    frontCode: |
+      x = torch.randn(1, 3, 32, 32)
+      w = torch.randn(8, 3, 3, 3)
+      print(F.conv2d(x, w, stride=2, padding=1).shape)
+    backCode: |
+      torch.Size([1, 8, 16, 16])
+  - front: "**Depthwise** convolution (MobileNet): what does `groups=C` change about the weight?"
+    back: |
+      Each channel gets its own filter and channels never mix, so the weight is `(C, 1, k, k)` instead of `(C_out, C, k, k)` — C times fewer weights.
+    frontCode: |
+      x = torch.randn(1, 16, 8, 8)
+      w = torch.randn(16, 1, 3, 3)
+      print(F.conv2d(x, w, groups=16).shape)
+    backCode: |
+      torch.Size([1, 16, 6, 6])

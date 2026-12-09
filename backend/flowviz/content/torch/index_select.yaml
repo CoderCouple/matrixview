@@ -133,3 +133,26 @@ quiz:
       - "`torch.index_select(x, 0, torch.tensor([[0], [2]]))`"
     answer: 1
     explain: "The index must be a 1-D integer **tensor** (a Python list fails), and rows are dim 0. Dim 1 would select columns; a 2-D index is rejected."
+cards:
+  - front: "An **embedding lookup** is which op in disguise?"
+    back: |
+      `index_select` on the weight matrix along dim 0: `F.embedding(ids, W)` equals `W.index_select(0, ids)` (one row per token id).
+    frontCode: |
+      W = torch.randn(10, 4)
+      ids = torch.tensor([3, 3, 7])
+      print(torch.equal(F.embedding(ids, W), W.index_select(0, ids)))
+    backCode: |
+      True
+  - front: "`x.index_select(1, idx)` written with plain indexing?"
+    back: |
+      `x[:, idx]` — same values and shape. `index_select` is handy when `dim` is a variable.
+    frontCode: |
+      x = torch.arange(6).reshape(2, 3)
+      idx = torch.tensor([2, 0])
+      print(x[:, idx])
+    backCode: |
+      tensor([[2, 0],
+              [5, 3]])
+  - front: "Shuffle a batch (inputs and labels together) with `index_select`."
+    back: |
+      Draw one permutation and apply it to both: `p = torch.randperm(N)`, then `x.index_select(0, p)` and `y.index_select(0, p)` — pairs stay aligned.

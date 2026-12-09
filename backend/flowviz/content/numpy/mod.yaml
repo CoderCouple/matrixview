@@ -126,3 +126,26 @@ quiz:
       - "`np.abs(i) % 7`"
     answer: 1
     explain: "`%` (`np.mod`) with a positive divisor always lands in `[0, 7)`, so −1 → 6. `np.fmod(-1, 7)` is −1; `//` gives the quotient; `abs` maps −1 to 1 instead of 6."
+cards:
+  - front: "Idiom: wrap indices (including negatives) into `range(5)`."
+    back: |
+      Because the result takes the divisor's sign, `% 5` always lands in `0…4` — perfect for circular buffers.
+    frontCode: |
+      np.arange(-2, 5) % 5
+    backCode: |
+      [3 4 0 1 2 3 4]
+  - front: "What identity always ties `//` and `%` together?"
+    back: |
+      `x == (x // y) * y + x % y`. Since `//` floors, `-7 // 3` is -3 and so `-7 % 3` must be 2. `np.divmod` returns both at once.
+    frontCode: |
+      np.divmod(-7, 3)
+    backCode: |
+      (np.int64(-3), np.int64(2))
+  - front: "Idiom: keep only the even numbers of `np.arange(7)`."
+    back: |
+      Build a mask with `% 2 == 0` and index with it.
+    frontCode: |
+      x = np.arange(7)
+      x[x % 2 == 0]
+    backCode: |
+      [0 2 4 6]

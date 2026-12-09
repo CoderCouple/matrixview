@@ -119,3 +119,19 @@ quiz:
       - "`np.ones_like(x) / 2`, then cast back with `.astype(x.dtype)`"
     answer: 1
     explain: "`dtype=float` stops the cast to int. Plain `full_like` gives zeros (0.5 truncates to 0); swapping the arguments raises `ValueError`; casting back to int64 also gives zeros."
+cards:
+  - front: "Predict: `np.full_like(np.arange(3), np.nan)`"
+    back: |
+      `nan` can't be stored in an int array: NumPy emits `RuntimeWarning: invalid value encountered in cast` and the values are undefined (0s on this machine).
+      Pass `dtype=float` to get real NaNs.
+    backCode: |
+      np.full_like(np.arange(3), np.nan)               # [0 0 0]
+      np.full_like(np.arange(3), np.nan, dtype=float)  # [nan nan nan]
+  - front: "Can `fill_value` be a row? What does this give?"
+    frontCode: |
+      np.full_like(np.zeros((2, 3)), [1, 2, 3])
+    back: |
+      Yes — the fill is broadcast to `x`'s shape, so every row is `[1, 2, 3]`.
+    backCode: |
+      [[1. 2. 3.]
+       [1. 2. 3.]]

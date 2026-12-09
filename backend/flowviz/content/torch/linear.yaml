@@ -136,3 +136,30 @@ quiz:
       - "`(x * W).sum() + b`"
     answer: 1
     explain: "The weight is `(out, in)`, so it's transposed: `(8, 3) @ (3, 4) + (4,)` → `(8, 4)`."
+cards:
+  - front: "Does `F.linear` work on a `(B, T, in)` tensor, or only on 2-D?"
+    back: |
+      Any number of leading dims: it acts on the **last** axis only, so `(B, T, in)` → `(B, T, out)` with no reshaping.
+    frontCode: |
+      x = torch.randn(2, 5, 8)
+      w = torch.randn(3, 8)
+      print(F.linear(x, w).shape)
+    backCode: |
+      torch.Size([2, 5, 3])
+  - front: "**Weight tying** in language models: why can an `Embedding(V, E)` share its matrix with the output `Linear(E, V)`?"
+    back: |
+      Because Linear stores its weight as `(out, in)` = `(V, E)` — exactly the embedding table's shape. One matrix maps tokens in and scores tokens out.
+    frontCode: |
+      emb = torch.nn.Embedding(100, 16)
+      head = torch.nn.Linear(16, 100, bias=False)
+      print(emb.weight.shape, head.weight.shape)
+    backCode: |
+      torch.Size([100, 16]) torch.Size([100, 16])
+  - front: "Is `nn.Linear`'s bias initialised to zero?"
+    back: |
+      No — both weight and bias start uniform in $\pm 1/\sqrt{\text{in\_features}}$. Call `nn.init.zeros_(layer.bias)` if you want zeros.
+    frontCode: |
+      lin = torch.nn.Linear(4, 3)
+      print(lin.bias.abs().max() <= 4 ** -0.5)
+    backCode: |
+      tensor(True)

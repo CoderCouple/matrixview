@@ -133,3 +133,23 @@ quiz:
       - "`x - x.mean()`"
     answer: 1
     explain: "`keepdims=True` gives shape `(3, 1)`, which broadcasts across the 4 columns. Without it the `(3,)` means try to line up with 4 columns and raise a broadcast error; `axis=0` centers columns; `x.mean()` subtracts one global mean."
+cards:
+  - front: "Idiom: classification accuracy in one line."
+    back: |
+      Compare predictions with labels and take the mean — `True` counts as 1, so the mean is the fraction correct.
+    frontCode: |
+      pred = np.array([0, 1, 2, 1])
+      y = np.array([0, 2, 2, 1])
+      (pred == y).mean()
+    backCode: |
+      0.75
+  - front: "`np.mean` gives every element equal weight. How do you take a **weighted** mean?"
+    back: |
+      `np.average(x, weights=w)` computes $\sum w_i x_i / \sum w_i$.
+    frontCode: |
+      np.average([1., 2., 3.], weights=[3, 1, 0])
+    backCode: |
+      1.25
+  - front: "Int input gives a float64 mean. What dtype does the mean of a `float32` array have?"
+    back: |
+      `float32` — float inputs keep their dtype. Pass `dtype=np.float64` if you want the extra precision.

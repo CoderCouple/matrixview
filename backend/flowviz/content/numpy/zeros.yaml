@@ -101,3 +101,25 @@ quiz:
       - "`np.zeros([2], [3])`"
     answer: 1
     explain: "The shape is a single tuple argument. `np.zeros(2, 3)` treats 3 as a dtype and raises `TypeError`; `np.zeros_like((2, 3))` copies the shape of the tuple itself and gives `[0 0]`."
+cards:
+  - front: "`np.zeros` vs `np.empty` — why would you ever pick `np.zeros`?"
+    back: |
+      `np.empty` skips initialisation, so its contents are whatever bytes were in memory.
+      `np.zeros` guarantees 0s — use it whenever any element might be read before you write it (e.g. accumulators).
+  - front: "What is `z` after this?"
+    frontCode: |
+      z = np.zeros(3, dtype=int)
+      z[0] = 2.9
+    back: |
+      Assigning into an int array silently **truncates** the float — no warning.
+    backCode: |
+      [2 0 0]
+  - front: "Idiom: why preallocate with `np.zeros(n)` and fill by index instead of growing a list/array in a loop?"
+    back: |
+      The size is fixed once, so each write is cheap; `np.append` in a loop copies the whole array every time.
+    frontCode: |
+      out = np.zeros(5)
+      for i in range(5):
+          out[i] = i ** 2
+    backCode: |
+      [ 0.  1.  4.  9. 16.]

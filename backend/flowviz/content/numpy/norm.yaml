@@ -130,3 +130,20 @@ quiz:
       - "`x / np.linalg.norm(x, axis=0, keepdims=True)`"
     answer: 2
     explain: "Row lengths with `keepdims=True` have shape `(5, 1)` and broadcast across the 3 columns. Without `keepdims`, `(5,)` doesn't line up with 3 columns; no axis divides by one Frobenius norm; `axis=0` normalises columns."
+cards:
+  - front: "For `v = [3, -4]`, what are the L1, L2 and L∞ norms?"
+    back: |
+      `ord=1` sums absolute values (7.0), the default L2 is the length (5.0), `ord=np.inf` is the largest absolute value (4.0).
+  - front: "Idiom: all pairwise distances between point sets `a` `(2, 2)` and `b` `(3, 2)`."
+    back: |
+      Broadcast to `(2, 3, 2)` differences, then take the norm over the last axis → a `(2, 3)` distance matrix.
+    frontCode: |
+      a = np.array([[0., 0.], [3., 4.]])
+      b = np.array([[0., 0.], [6., 8.], [3., 0.]])
+      np.linalg.norm(a[:, None] - b[None], axis=-1)
+    backCode: |
+      [[ 0. 10.  3.]
+       [ 5.  5.  4.]]
+  - front: "Why do people often skip the `sqrt` and use `v @ v` instead of `np.linalg.norm(v) ** 2`?"
+    back: |
+      `v @ v` **is** the squared L2 norm (25.0 for `[3, -4]`) — no square root to undo, and comparisons of distances give the same order.

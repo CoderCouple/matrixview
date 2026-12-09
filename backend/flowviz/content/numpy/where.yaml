@@ -130,3 +130,28 @@ quiz:
       - "`np.where((x > 0) and (x < 5), x, -1)`"
     answer: 2
     explain: "Combine boolean arrays with `&` and parentheses. A chained `0 < x < 5` and `and` both ask for one truth value of a whole array (`ValueError`); without parentheses `&` binds first, so NumPy tries `0 & x` (a `TypeError` for float arrays)."
+cards:
+  - front: "`np.where(x > 0, x, 0)` vs `x[x > 0]` — what's the difference in shape?"
+    back: |
+      `where` keeps the **shape** (replacing the rest); boolean indexing **filters** to a 1-D array of the survivors.
+    frontCode: |
+      x = np.array([-2, 0, 3])
+    backCode: |
+      np.where(x > 0, x, 0)   # [0 0 3]
+      x[x > 0]                # [3]
+  - front: "Idiom: a three-way choice (−1 / 0 / +1) with `where`."
+    back: |
+      Nest them — the inner `where` is the "else" branch. (For many cases, `np.select` reads better.)
+    frontCode: |
+      x = np.array([-2, 0, 3])
+      np.where(x < 0, -1, np.where(x > 0, 1, 0))
+    backCode: |
+      [-1  0  1]
+  - front: "The condition, `x` and `y` broadcast together. What does this give?"
+    frontCode: |
+      np.where([[True], [False]], [1, 2, 3], 0)
+    back: |
+      A `(2, 1)` condition and a `(3,)` choice broadcast to `(2, 3)`: row 0 takes `[1, 2, 3]`, row 1 takes 0.
+    backCode: |
+      [[1 2 3]
+       [0 0 0]]

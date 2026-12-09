@@ -82,6 +82,13 @@ def get_syntax(name: str, op: str) -> dict:
     return syntax(backend, spec, load_lessons(name).get(op))
 
 
+@app.get("/api/backends/{name}/cards")
+def get_all_cards(name: str) -> dict[str, list[dict]]:
+    """Every op's deck, for the cross-op review page."""
+    backend = backend_or_404(name)
+    return {op: flashcards(backend, op) for op in backend.ops}
+
+
 @app.get("/api/backends/{name}/ops/{op}/cards")
 def get_cards(name: str, op: str) -> list[dict]:
     backend = backend_or_404(name)

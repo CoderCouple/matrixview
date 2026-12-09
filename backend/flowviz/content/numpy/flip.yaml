@@ -122,3 +122,18 @@ quiz:
       - "`img[::-1]`"
     answer: 2
     explain: "Left↔right is the column axis, 1. `axis=0` and `img[::-1]` flip upside down; no axis flips both."
+cards:
+  - front: "`np.flip(v)` vs `v[::-1]` — any difference?"
+    back: |
+      None — both are the same **view** with a negative stride; no data is copied.
+    backCode: |
+      v = np.arange(5)
+      np.flip(v).strides                  # (-8,)
+      np.shares_memory(v, np.flip(v))     # True
+  - front: "What does `np.flip(x)` (no axis) do to a 2-D image?"
+    back: |
+      Flips **both** axes, which is a **180° rotation** — the same as `np.rot90(x, 2)`.
+    backCode: |
+      np.flip(np.arange(6).reshape(2, 3))
+      # [[5 4 3]
+      #  [2 1 0]]

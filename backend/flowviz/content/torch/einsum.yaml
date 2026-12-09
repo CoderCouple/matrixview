@@ -126,3 +126,29 @@ quiz:
       - "`torch.einsum('ij,jk->jk', a, b)`"
     answer: 0
     explain: "Sum over the shared inner index j, keep i and k. Keeping j (`->ijk`) skips the sum; `kj` doesn't match b's layout."
+cards:
+  - front: "Write multi-head attention scores `(B, H, T, T)` from `q, k` of shape `(B, H, T, d)` with einsum."
+    back: |
+      `torch.einsum('bhqd,bhkd->bhqk', q, k)` — `d` vanishes so it's summed; this equals `q @ k.transpose(-2, -1)`.
+    frontCode: |
+      q, k = torch.randn(2, 4, 5, 8), torch.randn(2, 4, 5, 8)
+      s = torch.einsum('bhqd,bhkd->bhqk', q, k)
+      print(s.shape)
+    backCode: |
+      torch.Size([2, 4, 5, 5])
+  - front: "What do `'ii->i'` and `'ii->'` compute on a square matrix?"
+    back: |
+      A repeated letter in one operand walks the **diagonal**: `'ii->i'` is the diagonal, and `'ii->'` (summed) is the **trace**.
+    frontCode: |
+      m = torch.arange(9.).reshape(3, 3)
+      print(torch.einsum('ii->i', m), torch.einsum('ii->', m))
+    backCode: |
+      tensor([0., 4., 8.]) tensor(12.)
+  - front: "What does `'i,j->ij'` compute?"
+    back: |
+      The **outer product** — no letter is shared or dropped, so nothing is summed; every pair is multiplied.
+    frontCode: |
+      print(torch.einsum('i,j->ij', torch.tensor([1, 2]), torch.tensor([3, 4, 5])))
+    backCode: |
+      tensor([[ 3,  4,  5],
+              [ 6,  8, 10]])

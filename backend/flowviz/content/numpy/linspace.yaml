@@ -101,3 +101,22 @@ quiz:
       - "`np.linspace(0, 1, 11, endpoint=False)`"
     answer: 1
     explain: "11 points make 10 gaps of 0.1, and the stop is included. `num=10` steps by 1/9; `np.arange(0, 1, 0.1)` stops before 1.0; `endpoint=False` drops 1.0 and steps by 1/11."
+cards:
+  - front: "`np.linspace` vs `np.arange`: which one do you reach for when you know the **number of points**, and which when you know the **step**?"
+    back: |
+      `linspace` takes a count (and includes the end); `arange` takes a step (and excludes the end).
+    backCode: |
+      np.linspace(0, 1, 5)     # [0.   0.25 0.5  0.75 1.  ]
+      np.arange(0, 1, 0.25)    # [0.   0.25 0.5  0.75]
+  - front: "How do you get the spacing that `np.linspace(0, 1, 5)` chose?"
+    back: |
+      Pass `retstep=True`: it returns a `(samples, step)` tuple.
+    frontCode: |
+      np.linspace(0, 1, 5, retstep=True)
+    backCode: |
+      (array([0.  , 0.25, 0.5 , 0.75, 1.  ]), np.float64(0.25))
+  - front: "What does `np.linspace(0, 10, 4, dtype=int)` give?"
+    back: |
+      The float points `0, 3.33, 6.67, 10` are **truncated** toward zero, not rounded — so the spacing is no longer even.
+    backCode: |
+      [ 0  3  6 10]

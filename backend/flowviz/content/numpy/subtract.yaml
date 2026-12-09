@@ -124,3 +124,24 @@ quiz:
       - "`x - x[0, :]`"
     answer: 2
     explain: "`x[:, :1]` keeps the column as shape `(3, 1)`, which broadcasts across each row. `x[:, 0]` has shape `(3,)` and fails against 4 columns; `x[0]` and `x[0, :]` subtract the first **row** instead."
+cards:
+  - front: "Idiom: all pairwise differences `x[i] - x[j]` in one line."
+    back: |
+      Subtract a row from a column; the result is an `(n, n)` antisymmetric matrix with zeros on the diagonal.
+    frontCode: |
+      x = np.array([1, 4, 9])
+      x[:, None] - x[None, :]
+    backCode: |
+      [[ 0 -3 -8]
+       [ 3  0 -5]
+       [ 8  5  0]]
+  - front: "Which op is `x[1:] - x[:-1]`?"
+    back: |
+      `np.diff(x)` — each element minus the one before it (one shorter than `x`).
+    frontCode: |
+      x = np.array([1, 4, 9, 16])
+    backCode: |
+      [3 5 7]
+  - front: "Why does `-mask` fail on a boolean array, and what do you use instead?"
+    back: |
+      NumPy refuses arithmetic negation of bools and raises a `TypeError` ("the numpy boolean negative ... is not supported"). Use `~mask` or `np.logical_not(mask)`.

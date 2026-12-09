@@ -139,3 +139,21 @@ quiz:
       - "`Z = np.meshgrid(x**2, y**2)`"
     answer: 1
     explain: "The grids give every (x, y) pair, so `Z` has shape `(3, 4)`. `x**2 + y**2` fails: `(4,)` and `(3,)` don't broadcast. The last two never add the two coordinates together."
+cards:
+  - front: "`X, Y = np.meshgrid(np.arange(4), np.arange(3))` has shape `(3, 4)`. What changes with `indexing='ij'`?"
+    back: |
+      The shape follows argument order instead: `(4, 3)` — the first input runs down the **rows** (matrix-style).
+    backCode: |
+      np.meshgrid(np.arange(4), np.arange(3))[0].shape                 # (3, 4)
+      np.meshgrid(np.arange(4), np.arange(3), indexing='ij')[0].shape  # (4, 3)
+  - front: "Idiom: turn two grids into an `(N, 2)` list of every point."
+    back: |
+      Flatten each grid and stack them as columns.
+    frontCode: |
+      X, Y = np.meshgrid([0, 1], [10, 20])
+      np.stack([X.ravel(), Y.ravel()], axis=1)
+    backCode: |
+      [[ 0 10]
+       [ 1 10]
+       [ 0 20]
+       [ 1 20]]

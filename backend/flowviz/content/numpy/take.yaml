@@ -140,3 +140,22 @@ quiz:
       - "`rows = x[[2, 0], :0]`"
     answer: 1
     explain: "`np.take` with `axis=0` (like `x[[2, 0]]`) copies those rows, so writes don't touch `x`. `x[2:0]` is an empty slice, `np.take(x, [2, 0])` without axis picks flat elements, and `:0` keeps no columns."
+cards:
+  - front: "`x[[0, 2], [1, 3]]` vs `np.take(np.take(x, [0, 2], axis=0), [1, 3], axis=1)` — same?"
+    frontCode: |
+      x = np.arange(12).reshape(3, 4)
+    back: |
+      No. Two index lists in `x[...]` are **paired** (elements `(0,1)` and `(2,3)`); chained `take` picks a **block** (rows × cols), like `x[np.ix_([0, 2], [1, 3])]`.
+    backCode: |
+      x[[0, 2], [1, 3]]    # [ 1 11]
+      # chained take:      [[ 1  3]
+      #                     [ 9 11]]
+  - front: "Predict: `np.take(np.arange(3), np.array([True, False, True]))`"
+    back: |
+      `[1 0 1]` — `take` treats booleans as the **integers** 1 and 0, not as a mask. Use `x[mask]` or `np.extract` to filter.
+  - front: "A handy idiom: map class ids `[[0, 2], [1, 1]]` to names `['cat', 'dog', 'bird']`."
+    back: |
+      `np.take(names, ids)` — a lookup table; the output has the shape of the **indices**.
+    backCode: |
+      [['cat' 'bird']
+       ['dog' 'dog']]

@@ -121,3 +121,21 @@ quiz:
       - "`torch.tanh(x)`"
     answer: 1
     explain: "Sigmoid is $1/(1+e^{-x})$ — note the minus sign. The third option is softmax over all elements; `tanh` ranges over $(-1, 1)$."
+cards:
+  - front: "Sigmoid vs softmax: how are they related for **two** classes?"
+    back: |
+      `sigmoid(a - b)` equals `softmax([a, b])[0]` — a binary softmax only depends on the difference of the logits, so one sigmoid output is enough.
+    frontCode: |
+      a, b = 2.0, 0.5
+      print(torch.sigmoid(torch.tensor(a - b)), torch.tensor([a, b]).softmax(0)[0])
+    backCode: |
+      tensor(0.8176) tensor(0.8176)
+  - front: "Why do deep stacks of sigmoids suffer from **vanishing gradients**?"
+    back: |
+      $\sigma'(x) = \sigma(x)(1 - \sigma(x))$ is at most **0.25** (at $x = 0$), so every sigmoid layer scales the gradient by ≤ 1/4.
+    frontCode: |
+      x = torch.tensor(0., requires_grad=True)
+      torch.sigmoid(x).backward()
+      print(x.grad)
+    backCode: |
+      tensor(0.2500)

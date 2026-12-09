@@ -121,3 +121,21 @@ quiz:
       - "`np.greater(x, 5).sum()`"
     answer: 1
     explain: "Boolean indexing with a mask selects the matching values. `x > 5` is the mask itself, `np.where(x > 5)` gives their **positions**, and `.sum()` counts them."
+cards:
+  - front: "Idiom: how many elements of `x` exceed 3, and what fraction?"
+    frontCode: |
+      x = np.array([1, 5, 2, 8, 4])
+    back: |
+      Bools count as 0/1, so `sum` counts and `mean` gives the fraction.
+    backCode: |
+      (x > 3).sum()    # 3
+      (x > 3).mean()   # 0.6
+  - front: "What does comparing a column with a row give?"
+    frontCode: |
+      np.arange(3)[:, None] > np.arange(3)
+    back: |
+      Comparisons broadcast like arithmetic: `(3, 1) > (3,)` is a `(3, 3)` mask where `i > j` — the strict lower triangle.
+    backCode: |
+      [[False False False]
+       [ True False False]
+       [ True  True False]]

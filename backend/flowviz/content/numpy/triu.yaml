@@ -124,3 +124,27 @@ quiz:
       - "`np.triu(np.ones((n, n), dtype=bool), k=-1)`"
     answer: 1
     explain: "`k=1` keeps only cells with $j \\ge i + 1$, i.e. strictly in the future. `k=0` would also mark the diagonal (a token seeing itself), and `tril` is the past."
+cards:
+  - front: "Idiom: a symmetric distance matrix `D` lists every pair twice. How do you sum each pair once?"
+    back: |
+      Keep only the strict upper triangle (`k=1` also drops the zero diagonal).
+    frontCode: |
+      D = np.array([[0, 1, 2],
+                    [1, 0, 3],
+                    [2, 3, 0]])
+      np.triu(D, k=1).sum()
+    backCode: |
+      6
+  - front: "What does `np.triu_indices(3, k=1)` give, and why is it useful?"
+    frontCode: |
+      D = np.array([[0, 1, 2],
+                    [1, 0, 3],
+                    [2, 3, 0]])
+    back: |
+      The `(rows, cols)` of every unique pair `i < j` — index with it to get the pair values as a flat array.
+    backCode: |
+      np.triu_indices(3, k=1)      # (array([0, 0, 1]), array([1, 2, 2]))
+      D[np.triu_indices(3, k=1)]   # [1 2 3]
+  - front: "How do you test whether a matrix `A` is upper triangular?"
+    back: |
+      Compare it with its own upper triangle: `np.allclose(A, np.triu(A))` (or `np.array_equal` for ints).

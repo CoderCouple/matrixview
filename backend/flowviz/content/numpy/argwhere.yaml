@@ -119,3 +119,13 @@ quiz:
       - "`for r, c in np.where(x > 8, x, 0): print(r, c)`"
     answer: 1
     explain: "`argwhere` yields one `[row, col]` row per hit. Looping over `nonzero`'s tuple yields the whole row array, then the whole column array (so the unpacking fails); `x[x > 8]` gives values; `np.where(...)` gives full rows of `x`."
+cards:
+  - front: "How do `np.argwhere(x)` and `np.nonzero(x)` relate?"
+    back: |
+      Same information, different layout: `argwhere(x)` == `np.transpose(np.nonzero(x))` — one **row per match** `(N, ndim)` vs one **array per axis**.
+  - front: "Shape of `np.argwhere` when nothing matches in a `(2, 3)` array?"
+    back: |
+      `(0, 2)` — zero rows but still 2 columns, so code that loops over rows or reads `[:, 1]` keeps working.
+  - front: "When is `argwhere` the better choice than `nonzero`?"
+    back: |
+      When you want to **iterate over coordinates**: `for r, c in np.argwhere(mask): ...`. For indexing `x` itself, `nonzero` (or the mask) is better.

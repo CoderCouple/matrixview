@@ -111,3 +111,21 @@ quiz:
       - "`np.log(x) / np.log(x).sum()`"
     answer: 1
     explain: "Subtracting the max keeps every exponent ≤ 0, so `exp` stays in $(0, 1]$; the shift cancels in the ratio. The first line hits `inf / inf = nan` for scores near 1000."
+cards:
+  - front: "`exp` overflows for big inputs. What happens at the other end, `np.exp(-1000.)`?"
+    back: |
+      It quietly **underflows** to `0.0` — no warning at all. A later `np.log` of it gives `-inf`.
+  - front: "Why does `np.log(np.sum(np.exp(x)))` fail for `x = [1000., 1000.]`, and what's the fix?"
+    back: |
+      `exp(1000)` is `inf`, so the result is `inf`. Factor out the max (log-sum-exp trick): $m + \log\sum e^{x - m}$.
+    frontCode: |
+      x = np.array([1000., 1000.])
+      m = x.max()
+      m + np.log(np.sum(np.exp(x - m)))
+    backCode: |
+      1000.6931471805599
+  - front: "What does `np.exp(1j * np.pi)` print?"
+    back: |
+      Euler's identity $e^{i\pi} = -1$, up to a tiny floating-point imaginary part.
+    backCode: |
+      (-1+1.2246467991473532e-16j)

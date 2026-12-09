@@ -123,3 +123,25 @@ quiz:
       - "`p[(p > 1e-7) & (p < 1 - 1e-7)]`"
     answer: 1
     explain: "`np.clip(x, low, high)` is the NumPy spelling. `np.clamp` doesn't exist (that's PyTorch); swapping the bounds sets everything to `1e-7`; boolean indexing **drops** elements instead of limiting them."
+cards:
+  - front: "How do you clip only one side, e.g. a ReLU with no upper limit?"
+    back: |
+      Pass `None` for the missing bound.
+    frontCode: |
+      np.clip(np.array([-2, 0, 3]), 0, None)
+    backCode: |
+      [0 0 3]
+  - front: "Can the bounds be arrays? What does this give?"
+    frontCode: |
+      np.clip([1, 5, 9], [2, 2, 2], [4, 6, 8])
+    back: |
+      Yes — the bounds broadcast, so each element gets its own `[lo, hi]` range.
+    backCode: |
+      [2 5 8]
+  - front: "Does `np.clip` get rid of NaNs?"
+    back: |
+      No — `nan` passes straight through. Use `np.nan_to_num` or `np.where(np.isnan(x), ...)` first.
+    frontCode: |
+      np.clip(np.array([np.nan, 2.]), 0, 1)
+    backCode: |
+      [nan  1.]

@@ -128,3 +128,23 @@ quiz:
       - "`np.broadcast_to(img, (2 * H, 2 * W))`"
     answer: 1
     explain: "Repeat each row, then each column, in place. `np.tile` would place four copies of the whole image side by side; `np.repeat(img, 2)` flattens it."
+cards:
+  - front: "Nearest-neighbour upsample a 2 × 2 image to 4 × 4 — which calls?"
+    frontCode: |
+      img = np.array([[1, 2], [3, 4]])
+    back: |
+      `np.repeat` along both axes — each pixel becomes a 2 × 2 block. (`np.tile` would repeat the whole image instead.)
+    backCode: |
+      np.repeat(np.repeat(img, 2, axis=0), 2, axis=1)
+      # [[1 1 2 2]
+      #  [1 1 2 2]
+      #  [3 3 4 4]
+      #  [3 3 4 4]]
+  - front: "What does a count of `0` do in `np.repeat(['a', 'b', 'c'], [3, 0, 2])`?"
+    back: |
+      It **drops** that element — so per-element counts can filter and duplicate at once.
+    backCode: |
+      ['a' 'a' 'a' 'c' 'c']
+  - front: "Predict the error: `np.repeat(np.array([1, 2, 3]), [1, 2])`."
+    back: |
+      `ValueError` — a list of counts must have **one count per element** (3 here, got 2); the counts are broadcast against the elements.

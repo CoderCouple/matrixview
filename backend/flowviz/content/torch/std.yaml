@@ -121,3 +121,24 @@ quiz:
       - "`x.std(dim=0, correction=0)`"
     answer: 1
     explain: "`correction=0` switches off Bessel's correction so the divisor is n. Plain `std` divides by n − 1; `var` is the square of the std; `dim=0` works per column."
+cards:
+  - front: "Autograd surprise: the gradient of `std` for a **constant** input?"
+    back: |
+      `torch.std` special-cases it and returns 0. But a hand-written `x.var().sqrt()` gives **NaN**, because $d\sqrt{v}/dv = 1/(2\sqrt{v})$ divides by zero — add an epsilon inside the sqrt.
+    frontCode: |
+      a = torch.ones(3, requires_grad=True)
+      a.std().backward()
+      b = torch.ones(3, requires_grad=True)
+      b.var().sqrt().backward()
+      print(a.grad, b.grad)
+    backCode: |
+      tensor([0., 0., 0.]) tensor([nan, nan, nan])
+  - front: "Standardising features `(N, F)`: which `dim`, and which helper gets both stats at once?"
+    back: |
+      `dim=0` (statistics per feature, across the batch). `torch.std_mean(x, dim=0)` returns `(std, mean)` — in that order.
+    frontCode: |
+      x = torch.tensor([[1., 10.], [3., 30.]])
+      s, m = torch.std_mean(x, dim=0)
+      print(s, m)
+    backCode: |
+      tensor([ 1.4142, 14.1421]) tensor([ 2., 20.])

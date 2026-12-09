@@ -136,3 +136,16 @@ quiz:
       - "`np.hstack(imgs)`"
     answer: 1
     explain: "A new leading batch axis is exactly `stack(axis=0)`. `concatenate` gives `(280, 28)`; `axis=2` gives `(28, 28, 10)`."
+cards:
+  - front: "Two `(2, 3)` arrays: `np.stack(..., axis=-1)` — what shape, and what's it good for?"
+    back: |
+      `(2, 3, 2)` — the new axis goes **last**, pairing up corresponding elements (e.g. stacking `x` and `y` grids into coordinate pairs).
+  - front: "Express `np.stack` using `np.concatenate`."
+    back: |
+      Add the new axis to every input, then concatenate along it: `np.stack(arrs, axis=k)` == `np.concatenate([np.expand_dims(a, k) for a in arrs], axis=k)`.
+    backCode: |
+      np.array_equal(np.stack([a, b], axis=1),
+                     np.concatenate([a[:, None], b[:, None]], axis=1))  # True
+  - front: "Predict the error: `np.stack(row for row in x)`."
+    back: |
+      `TypeError` — `stack` needs a **sequence** (list or tuple), not a generator. Wrap it: `np.stack([row for row in x])`.

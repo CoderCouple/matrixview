@@ -117,3 +117,27 @@ quiz:
       - "`F.pad(img, (0, 0, 1, 1))` then conv"
     answer: 1
     explain: "Padding 1 on all four sides makes it 7×7; a 3×3 conv then gives 7 − 3 + 1 = 5."
+cards:
+  - front: "What does **negative** padding do in `F.pad`?"
+    back: |
+      It **crops**: `(-1, -1)` removes one element from each end of the last axis.
+    frontCode: |
+      print(F.pad(torch.arange(5), (-1, -1)))
+    backCode: |
+      tensor([1, 2, 3])
+  - front: "Batching variable-length sequences: which helper right-pads a list to the same length?"
+    back: |
+      `torch.nn.utils.rnn.pad_sequence(seqs, batch_first=True, padding_value=0)` — it pads every sequence to the longest one.
+    frontCode: |
+      seqs = [torch.tensor([1, 2, 3]), torch.tensor([4])]
+      print(torch.nn.utils.rnn.pad_sequence(seqs, batch_first=True))
+    backCode: |
+      tensor([[1, 2, 3],
+              [4, 0, 0]])
+  - front: "How do you pad with something other than 0?"
+    back: |
+      Pass `value=` (constant mode only) — e.g. `-inf` for padding before a max, or a pad-token id.
+    frontCode: |
+      print(F.pad(torch.tensor([1., 2.]), (1, 1), value=-1.))
+    backCode: |
+      tensor([-1.,  1.,  2., -1.])

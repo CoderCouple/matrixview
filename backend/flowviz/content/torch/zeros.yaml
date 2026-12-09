@@ -102,3 +102,23 @@ quiz:
       - "`torch.zeros(2, 3, torch.int64)`"
     answer: 2
     explain: "`zeros_like` copies shape, dtype and device. `torch.zeros(x.shape)` has the right shape but is float32; `torch.zeros(x)` raises `TypeError`; the dtype must be passed as `dtype=torch.int64`, not positionally."
+cards:
+  - front: "Why not initialise **all** weights of an MLP with `torch.zeros`?"
+    back: |
+      With every weight 0, the hidden activations are `tanh(0) = 0` and the output weights are 0, so **both** layers get zero gradient and nothing ever learns. Any equal init also keeps hidden units identical (symmetry); random init breaks it.
+    frontCode: |
+      W1 = torch.zeros(4, 3, requires_grad=True)
+      W2 = torch.zeros(1, 4, requires_grad=True)
+      x = torch.randn(3)
+      (W2 @ torch.tanh(W1 @ x)).sum().backward()
+      print(W1.grad.abs().sum(), W2.grad)
+    backCode: |
+      tensor(0.) tensor([[0., 0., 0., 0.]])
+  - front: "Predict: writing into a fresh `zeros` tensor that `requires_grad`."
+    back: |
+      An error — in-place writes to a **leaf** that requires grad are forbidden. Fill it first and then call `.requires_grad_()`, or write inside `with torch.no_grad():`.
+    frontCode: |
+      w = torch.zeros(3, requires_grad=True)
+      w[0] = 1.
+    backCode: |
+      RuntimeError: a view of a leaf Variable that requires grad is being used in an in-place operation.

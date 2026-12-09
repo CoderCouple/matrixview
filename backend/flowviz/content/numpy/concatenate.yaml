@@ -128,3 +128,17 @@ quiz:
       - "`np.concatenate(*batches)`"
     answer: 1
     explain: "Rows add up along the existing axis 0. `stack` would give `(len, 32, 10)`; `axis=1` gives `(32, 10 * len)`."
+cards:
+  - front: "dtype surprise: `np.concatenate([np.array([1, 2]), np.array([0.5])])`?"
+    back: |
+      The result is promoted to a common dtype — **float64** — so the ints become `1.` and `2.`. Pass `dtype=` to choose explicitly.
+    backCode: |
+      [1.  2.  0.5]
+  - front: "Building an array in a loop with `out = np.concatenate([out, row])` — why is it slow?"
+    back: |
+      `concatenate` always allocates a **new** array and copies everything, so the loop is $O(n^2)$. Collect pieces in a Python list and concatenate **once** at the end.
+  - front: "What does `axis=None` do in `np.concatenate`?"
+    back: |
+      Flattens every input first, then joins them into one 1-D array — shapes don't need to match at all.
+    backCode: |
+      np.concatenate([np.zeros((2, 3)), np.zeros((2, 2))], axis=None).shape  # (10,)

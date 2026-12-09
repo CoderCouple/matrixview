@@ -110,3 +110,19 @@ quiz:
       - "`np.ones_like(x.shape)`"
     answer: 1
     explain: "`dtype=float` overrides the copied dtype. Plain `ones_like(x)` stays int64; `np.ones(x)` raises `TypeError`; `np.ones_like(x.shape)` builds ones shaped like the tuple."
+cards:
+  - front: "For an int array `x`, how do `np.ones_like(x)` and `np.ones(x.shape)` differ?"
+    back: |
+      Same shape, different dtype: `ones_like` copies `x`'s int dtype, `ones` is always float64 by default.
+    frontCode: |
+      x = np.arange(3)
+    backCode: |
+      np.ones_like(x)     # [1 1 1]
+      np.ones(x.shape)    # [1. 1. 1.]
+  - front: "Idiom: start a boolean keep-mask the same shape as `x`."
+    back: |
+      Override the dtype: `np.ones_like(x, dtype=bool)` is all `True`; then switch entries off.
+    frontCode: |
+      np.ones_like(np.arange(4), dtype=bool)
+    backCode: |
+      [ True  True  True  True]

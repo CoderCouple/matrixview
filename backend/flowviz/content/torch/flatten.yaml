@@ -117,3 +117,27 @@ quiz:
       - "`x.reshape(5, 6)`"
     answer: 2
     explain: "`x.flatten()` uses `start_dim=0` and gives `(30,)`."
+cards:
+  - front: "`torch.flatten(x)` vs `nn.Flatten()(x)` on `(N, C, H, W)` — same shape?"
+    back: |
+      No: `torch.flatten` defaults to `start_dim=0` (one long vector), while `nn.Flatten` defaults to `start_dim=1` (keeps the batch).
+    frontCode: |
+      x = torch.zeros(2, 3, 4, 4)
+      print(torch.flatten(x).shape, torch.nn.Flatten()(x).shape)
+    backCode: |
+      torch.Size([96]) torch.Size([2, 48])
+  - front: "What reverses `flatten`?"
+    back: |
+      `unflatten(dim, sizes)` splits one axis back into several: `(N, 12)` → `(N, 3, 4)`.
+    frontCode: |
+      x = torch.zeros(2, 12)
+      print(x.unflatten(1, (3, 4)).shape)
+    backCode: |
+      torch.Size([2, 3, 4])
+  - front: "What does `flatten` return for a 0-d tensor (a scalar)?"
+    back: |
+      A 1-D tensor of shape `(1,)` — flatten always returns at least one dimension.
+    frontCode: |
+      print(torch.tensor(5).flatten())
+    backCode: |
+      tensor([5])

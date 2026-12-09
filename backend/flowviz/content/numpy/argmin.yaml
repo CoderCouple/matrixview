@@ -125,3 +125,18 @@ quiz:
       - "`np.argmin(dists)`"
     answer: 2
     explain: "Centres run along axis 1, so `argmin` over `axis=1` gives one centre index per point, shape `(5,)`. `np.min` returns the distances, `axis=0` the nearest point per centre, and no axis a single flat index."
+cards:
+  - front: "Idiom: index of the value in `arr` nearest to a target."
+    back: |
+      `argmin` of the absolute differences.
+    frontCode: |
+      arr = np.array([1.0, 2.5, 4.0, 7.0])
+      np.argmin(np.abs(arr - 3.4))
+    backCode: |
+      2
+  - front: "`np.argmin(mask)` on a bool array finds the first `False`. What's the trap?"
+    back: |
+      If there is **no** `False`, it still returns 0. Check `(~mask).any()` before trusting it.
+    backCode: |
+      np.argmin([True, True, False, True])   # 2
+      np.argmin([True, True])                # 0  (no False at all!)

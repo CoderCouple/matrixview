@@ -5660,3 +5660,283 @@ button.top-link.on {
 .fc-done-big {
   font-size: 40px;
 }
+
+.fc-tags {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fc-tags .fc-kind {
+  position: static;
+}
+
+.fc-op {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.fc-op:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.due-badge {
+  margin-left: 6px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  display: inline-block;
+  text-align: center;
+}
+
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 860px;
+}
+
+.review-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.review-filters .chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.review-filters .chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.review-stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.review-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 120px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  text-align: left;
+}
+
+.review-mode b {
+  font-size: 24px;
+  color: var(--text);
+}
+
+.review-mode span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.review-mode.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.review-mode:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.review-learned {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.review-learned .bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.review-learned .bar i {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+}
+
+.review-empty {
+  padding: 28px 0;
+  text-align: center;
+}
+
+/* ---- reels ------------------------------------------------------------------------ */
+
+.reels {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.reels-side {
+  max-width: 240px;
+  padding-top: 12px;
+}
+
+.reels-feed {
+  height: calc(100vh - 110px);
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  border-radius: 18px;
+  background: #000;
+  box-shadow: var(--shadow-lg);
+  scrollbar-width: none;
+}
+
+.reels-feed::-webkit-scrollbar {
+  display: none;
+}
+
+.reel {
+  position: relative;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: #000;
+}
+
+.reel video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  cursor: pointer;
+}
+
+.reel-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.reel-bar i {
+  display: block;
+  height: 100%;
+  background: #fff;
+}
+
+.reel-sound {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 0;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.reel-paused {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 56px;
+  color: rgb(255 255 255 / 0.85);
+  pointer-events: none;
+}
+
+.reel-meta {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.reel-title {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 4px #000;
+}
+
+.reel-caption {
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.85);
+  text-shadow: 0 1px 4px #000;
+}
+
+.reel-open {
+  pointer-events: auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.reels-empty {
+  padding: 40px 0;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .reels-side {
+    display: none;
+  }
+
+  .reels-feed {
+    height: calc(100dvh - 70px);
+    border-radius: 0;
+  }
+}

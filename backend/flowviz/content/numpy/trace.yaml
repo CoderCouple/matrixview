@@ -121,3 +121,18 @@ quiz:
       - "`np.diag(X).sum()`"
     answer: 1
     explain: "By default `np.trace` uses axes 0 and 1 (the batch and the rows) → shape `(4,)`. Pointing it at axes 1 and 2 traces each matrix. `X.sum(axis=(1, 2))` adds every element, and `np.diag` needs 1-D or 2-D input."
+cards:
+  - front: "What does `offset` do in `np.trace(M, offset=1)`?"
+    frontCode: |
+      M = np.arange(9).reshape(3, 3)
+    back: |
+      Sums a diagonal **above** the main one (negative offsets go below): `1 + 5 = 6`, and `offset=-1` gives `3 + 7 = 10`.
+  - front: "Why is `np.trace(A @ A.T)` a neat identity?"
+    back: |
+      It equals `(A * A).sum()` — the squared Frobenius norm — and also `np.trace(A.T @ A)` (trace is **cyclic**), even when `A` isn't square.
+    backCode: |
+      A = np.arange(6).reshape(2, 3)
+      np.trace(A @ A.T), (A * A).sum()  # both 55
+  - front: "dtype surprise: `np.trace(np.full((3, 3), 100, dtype=np.int8))`?"
+    back: |
+      `300`, no overflow — like `sum`, `trace` accumulates small ints in the platform int (`int64`).

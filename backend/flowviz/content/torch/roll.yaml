@@ -115,3 +115,21 @@ quiz:
       - "`torch.flip(x, [1])`"
     answer: 1
     explain: "Left means toward lower indices: a negative shift along the column axis (1)."
+cards:
+  - front: "Next-token targets: why `tokens[1:]` and not `torch.roll(tokens, -1)`?"
+    back: |
+      `roll` **wraps around**: the first token lands at the end as a bogus target for the last position.
+    frontCode: |
+      tokens = torch.tensor([1, 2, 3, 4])
+      print(torch.roll(tokens, -1))
+    backCode: |
+      tensor([2, 3, 4, 1])
+  - front: "Swin Transformer shifts windows with `roll`. How is the shift undone?"
+    back: |
+      Roll by the opposite amount on the same dims: `x.roll((-s, -s), dims=(1, 2))` then `.roll((s, s), dims=(1, 2))` gives back `x` exactly — nothing is lost.
+    frontCode: |
+      x = torch.arange(16).reshape(1, 4, 4)
+      y = x.roll((-1, -1), dims=(1, 2)).roll((1, 1), dims=(1, 2))
+      print(torch.equal(x, y))
+    backCode: |
+      True

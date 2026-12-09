@@ -110,3 +110,24 @@ quiz:
       - "`np.zeros_like(x.shape)`"
     answer: 1
     explain: "`np.zeros(x.shape)` uses the default float64. `np.zeros_like(x)` keeps int64 (add `dtype=float` to fix it); `np.zeros(x)` raises `TypeError`; `np.zeros_like(x.shape)` gives `[0 0]`, the shape of the tuple itself."
+cards:
+  - front: "Why is `np.zeros_like(x)` safer than `x * 0`?"
+    back: |
+      `x * 0` is not always 0: `inf * 0` and `nan * 0` are `nan` (with a RuntimeWarning). `zeros_like` never looks at the values.
+    frontCode: |
+      np.array([1., np.inf, np.nan]) * 0
+    backCode: |
+      [ 0. nan nan]
+  - front: "What is `np.zeros_like(x > 0)` for `x = np.array([3, -1])`?"
+    back: |
+      The input is a bool mask, so you get a bool array of `False` — "zero" in that dtype.
+    backCode: |
+      [False False]
+  - front: "Can `zeros_like` keep the dtype but change the shape?"
+    back: |
+      Yes, pass `shape=`: the dtype still comes from `x`.
+    frontCode: |
+      np.zeros_like(np.arange(3), shape=(2, 2))
+    backCode: |
+      [[0 0]
+       [0 0]]

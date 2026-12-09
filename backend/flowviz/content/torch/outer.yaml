@@ -123,3 +123,29 @@ quiz:
       - "`torch.einsum('i,j->ij', a, b)`"
     answer: 2
     explain: "`dot` needs equal lengths (3 ≠ 4). The other three all build the (3, 4) outer product."
+cards:
+  - front: "The gradient of a Linear weight for one sample is an outer product. Of what?"
+    back: |
+      `W.grad = outer(dL/dy, x)` — output gradient times input, shape `(out, in)` like `W`. Each sample's weight update is therefore rank 1.
+    frontCode: |
+      W = torch.randn(3, 2, requires_grad=True)
+      x = torch.tensor([1., 2.])
+      y = W @ x
+      y.backward(torch.tensor([1., 0., -1.]))
+  - front: "Sinusoidal / rotary position embeddings: where does `outer` show up?"
+    back: |
+      `angles = torch.outer(positions, inv_freq)` gives a `(T, d/2)` table of position × frequency; `sin`/`cos` of it are the embeddings.
+    frontCode: |
+      pos = torch.arange(10.)
+      inv_freq = 1 / 10000 ** (torch.arange(0, 8, 2) / 8)
+      print(torch.outer(pos, inv_freq).shape)
+    backCode: |
+      torch.Size([10, 4])
+  - front: "What is the rank of a (non-zero) outer product matrix?"
+    back: |
+      Always 1: every row is a multiple of `b` (and every column a multiple of `a`).
+    frontCode: |
+      m = torch.outer(torch.tensor([1., 2., 3.]), torch.tensor([4., 5.]))
+      print(torch.linalg.matrix_rank(m))
+    backCode: |
+      tensor(1)

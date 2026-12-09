@@ -100,3 +100,21 @@ quiz:
       - "`torch.full(2, 2, float('-inf'))`"
     answer: 0
     explain: "Size first (as one tuple), then a numeric value. Swapping them, passing a string, or giving separate sizes all raise `TypeError`."
+cards:
+  - front: "Build a **causal attention mask** of `-inf` above the diagonal with `full`."
+    back: |
+      `torch.full((T, T), float('-inf')).triu(1)` — add it to the scores before softmax so future positions get weight 0.
+    frontCode: |
+      print(torch.full((3, 3), float('-inf')).triu(1))
+    backCode: |
+      tensor([[0., -inf, -inf],
+              [0., 0., -inf],
+              [0., 0., 0.]])
+  - front: "`torch.full_like(x, 2.7)` where `x` is int64 — what do you get?"
+    back: |
+      `full_like` keeps `x`'s dtype, so 2.7 is **truncated** to 2. Pass `dtype=torch.float32` to keep the fraction.
+    frontCode: |
+      x = torch.tensor([1, 2, 3])
+      print(torch.full_like(x, 2.7))
+    backCode: |
+      tensor([2, 2, 2])

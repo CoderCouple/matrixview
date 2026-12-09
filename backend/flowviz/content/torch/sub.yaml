@@ -116,3 +116,20 @@ quiz:
       - "`x - x.mean()`"
     answer: 1
     explain: "`keepdim=True` keeps shape `(N, 1)`, which broadcasts across the D columns. Without it the mean is `(N,)` and lines up with the columns instead (wrong, or an error when N ≠ D)."
+cards:
+  - front: "Predict: subtracting two **bool** masks."
+    back: |
+      An error — PyTorch refuses `-` on bools (the message suggests `^`). For "in a but not b" use `a & ~b`; to invert, `~a`.
+    frontCode: |
+      a = torch.tensor([True, True])
+      b = torch.tensor([True, False])
+      a - b
+    backCode: |
+      NotImplementedError: Subtraction, the `-` operator, with two bool tensors is not supported. Use the `^` or `logical_xor()` operator instead.
+  - front: "What does `alpha` do in `torch.sub(x, y, alpha=2)`?"
+    back: |
+      Scales `y` first: the result is `x - 2 * y` (the SGD step `p - lr * grad` in one call).
+    frontCode: |
+      print(torch.sub(torch.tensor([10., 10.]), torch.tensor([1., 2.]), alpha=2))
+    backCode: |
+      tensor([8., 6.])

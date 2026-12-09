@@ -145,3 +145,16 @@ quiz:
       - "`np.einsum('ij,kj->ki', a, b)`"
     answer: 1
     explain: "`b`'s axes are named `k, j`, so `j` (size 3) is shared and summed and the output is `(i, k)` = `(2, 4)`. The first fails (`j` is 3 in `a` but 4 in `b`), the third has the string in the wrong place, and the last gives the `(4, 2)` transpose."
+cards:
+  - front: "dtype surprise: `np.einsum('i->', np.array([100, 100], dtype=np.int8))` vs `.sum()`?"
+    back: |
+      `einsum` keeps **int8** and overflows to `-56`; `.sum()` promotes small ints to int64 and gives `200`.
+  - front: "Write the row-wise dot product of two `(n, d)` arrays in einsum."
+    back: |
+      `'ij,ij->i'` — multiply matching elements, sum over `j`, keep `i`. No `(n, n)` matrix is built (unlike `np.diag(a @ b.T)`).
+    backCode: |
+      A = np.arange(6).reshape(2, 3)
+      np.einsum('ij,ij->i', A, A)  # [ 5 50]
+  - front: "Does `np.einsum('ii->i', M)` copy the diagonal?"
+    back: |
+      No — single-operand einsum returns a **view** when it can (diagonals, transposes like `'ij->ji'`). Edits to it reach `M`.

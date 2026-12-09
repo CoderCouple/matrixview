@@ -132,3 +132,15 @@ quiz:
       - "`np.any(scores < 0, axis=0)`"
     answer: 1
     explain: "Compare first, then OR along axis 1 to get one flag per row, shape `(100,)`. No axis gives a single answer for the whole array, `axis=0` one flag per column, and `np.all` needs **every** score negative."
+cards:
+  - front: "Idiom: drop every row of `x` that contains a NaN."
+    back: |
+      `np.isnan(x).any(axis=1)` marks the bad rows; invert it to keep the rest.
+    frontCode: |
+      x = np.array([[1., np.nan], [2., 3.]])
+      x[~np.isnan(x).any(axis=1)]
+    backCode: |
+      [[2. 3.]]
+  - front: "How are `any` and `all` related (De Morgan)?"
+    back: |
+      "Some element is True" = "not every element is False": `np.any(m) == ~np.all(~m)`.

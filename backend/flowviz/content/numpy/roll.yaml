@@ -123,3 +123,17 @@ quiz:
       - "`v[1:]`"
     answer: 1
     explain: "`out[i] = v[(i − shift) mod n]`, and `v[i + 1]` means `shift = −1`. `v[1:]` drops an element instead of wrapping."
+cards:
+  - front: "`np.roll` vs `np.flip` — which one copies?"
+    back: |
+      `roll` always returns a **copy** (wrap-around can't be expressed with strides); `flip` returns a view.
+  - front: "What's `v - np.roll(v, 1)` for `v = np.arange(5)`, and why is the first entry odd?"
+    back: |
+      It's a "difference with the previous element", but element 0 is compared with the **wrapped-around last** element. `np.diff(v)` avoids the wrap (and is one shorter).
+    backCode: |
+      [-4  1  1  1  1]
+  - front: "Does a shift larger than the length raise? `np.roll(np.arange(5), 7)`"
+    back: |
+      No — shifts are taken modulo the length, so 7 acts like 2.
+    backCode: |
+      [3 4 0 1 2]

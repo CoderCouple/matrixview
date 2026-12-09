@@ -100,3 +100,25 @@ quiz:
       - "`np.full(2, 2, -np.inf)`"
     answer: 0
     explain: "Shape first, then the value. Swapping them raises `TypeError`; the string version builds a string array (`<U4`); and in `np.full(2, 2, -np.inf)` the third argument is `dtype`, which raises `TypeError`."
+cards:
+  - front: "`np.ones(3) * 7` vs `np.full(3, 7)` — same result?"
+    back: |
+      Same values, different dtype: `ones` is float64 so the product is float; `full` takes its dtype from the fill value (int here). `full` also does it in one pass.
+    backCode: |
+      np.ones(3) * 7   # [7. 7. 7.]
+      np.full(3, 7)    # [7 7 7]
+  - front: "Can `fill_value` be an array? What does `np.full((2, 2), [1, 2])` give?"
+    back: |
+      Yes — it is **broadcast** to the shape, so every row becomes `[1, 2]`.
+    backCode: |
+      [[1 2]
+       [1 2]]
+  - front: "Idiom: build an additive causal attention mask (0 on and below the diagonal, `-inf` above)."
+    back: |
+      Fill with `-inf`, then keep only the strict upper triangle with `np.triu(..., k=1)`.
+    frontCode: |
+      np.triu(np.full((3, 3), -np.inf), k=1)
+    backCode: |
+      [[  0. -inf -inf]
+       [  0.   0. -inf]
+       [  0.   0.   0.]]

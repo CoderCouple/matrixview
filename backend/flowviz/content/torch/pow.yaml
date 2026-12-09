@@ -108,3 +108,18 @@ quiz:
     choices: ["`a ** 2`", "`torch.pow(a, 2)`", "`a @ a`", "`a * 2`"]
     answer: 2
     explain: "`**` and `pow` square each element. The matrix product of `a` with itself is `a @ a`."
+cards:
+  - front: "Predict: an **integer** tensor to a negative integer power."
+    back: |
+      An error — the result wouldn't be an integer. Use a float base: `x.float() ** -1`.
+    frontCode: |
+      torch.tensor([2, 4]) ** -1
+    backCode: |
+      RuntimeError: Integers to negative integer powers are not allowed.
+  - front: "What is `0 ** 0` in PyTorch?"
+    back: |
+      `1` — following the usual convention (and IEEE `pow`), anything to the power 0 is 1, even 0 and NaN.
+    frontCode: |
+      print(torch.tensor([0., float('nan')]) ** 0)
+    backCode: |
+      tensor([1., 1.])

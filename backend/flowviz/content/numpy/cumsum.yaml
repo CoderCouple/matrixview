@@ -124,3 +124,26 @@ quiz:
       - "`np.cumprod(daily)`"
     answer: 1
     explain: "`np.cumsum` keeps a running total, one value per day. `np.sum` gives only the weekly total, `np.diff` day-to-day changes, `np.cumprod` running products."
+cards:
+  - front: "Idiom: answer many range-sum queries `x[i:j].sum()` in O(1) each."
+    back: |
+      Prefix sums with a leading 0: `c[j] - c[i]` is the sum of `x[i:j]`.
+    frontCode: |
+      x = np.array([3, 1, 4, 1, 5])
+      c = np.concatenate([[0], np.cumsum(x)])
+      c[4] - c[1]          # x[1:4].sum()
+    backCode: |
+      6
+  - front: "Idiom: the running mean of `x`."
+    back: |
+      Divide the running total by the running count.
+    frontCode: |
+      x = np.array([3, 1, 4, 1, 5])
+      np.cumsum(x) / np.arange(1, 6)
+    backCode: |
+      [3.         2.         2.66666667 2.25       2.8       ]
+  - front: "What does `np.cumsum([True, False, True])` give?"
+    back: |
+      Bools count as 0/1, so it's a running **count** of `True`s, as ints.
+    backCode: |
+      [1 1 2]

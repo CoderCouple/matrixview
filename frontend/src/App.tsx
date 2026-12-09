@@ -13,7 +13,8 @@ import {
 } from "./components/Controls";
 import { TensorView } from "./components/TensorView";
 import { Logo, ThemeToggle, isNarrow, usePersistentState } from "./components/Chrome";
-import { FlashcardsView } from "./components/Flashcards";
+import { ReelsView, useReels } from "./components/Reels";
+import { FlashcardsView, ReviewView, dueCount, useCardStates } from "./components/Flashcards";
 import { ChallengesList, LearnView, PresetsBar, QuizView, TABS, WatchView, type Tab } from "./components/Lesson";
 import { AnimateView, isBroadcastOp, BroadcastPanel, ParamVariants, StretchedView, broadcastPlan } from "./components/AnimateView";
 import { MathCard } from "./components/MathCard";
@@ -127,10 +128,15 @@ export default function App() {
 
   useEffect(() => {
     document.title =
-      route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : `MatrixView — Visual ${TRACK_LABEL[route.track]}`;
+      route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : route.kind === "review" ? "Review · MatrixView" : route.kind === "reels" ? "Reels · MatrixView" : `MatrixView — Visual ${TRACK_LABEL[route.track]}`;
   }, [route, opName]);
 
-  const splitOn = split && route.kind !== "playground";
+  const reels = useReels();
+  const hasReel = (name: string) => !!reels?.some((r) => r.backend === backend && r.op === name);
+  const [cardStates] = useCardStates();
+  const due = backend ? dueCount(cardStates, backend) : 0;
+
+  const splitOn = split && route.kind !== "playground" && route.kind !== "reels";
   useEffect(() => {
     if (route.kind !== "playground") lastPage.current = location.pathname + location.search;
   }, [route]);
@@ -393,6 +399,30 @@ export default function App() {
           >
             ⌨ Playground
           </a>
+          <a
+            href={`/${route.track}/review`}
+            className={`top-link${route.kind === "review" ? " on" : ""}`}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate(`/${route.track}/review`);
+            }}
+            title={due ? `${due} flash card${due === 1 ? "" : "s"} due for review` : "Flash card review across all ops"}
+          >
+            🃏 Review{due > 0 && <span className="due-badge">{due}</span>}
+          </a>
+          {reels?.some((r) => r.backend === backend) && (
+          <a
+            href={`/${route.track}/reels`}
+            className={`top-link${route.kind === "reels" ? " on" : ""}`}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate(`/${route.track}/reels`);
+            }}
+            title="60-second vertical explainers"
+          >
+            ▶ Reels
+          </a>
+          )}
           <button
             className={`top-link split-toggle${splitOn ? " on" : ""}`}
             onClick={toggleSplit}
@@ -438,6 +468,12 @@ export default function App() {
       <div className={`work${splitOn ? " split" : ""}`}>
       <main className="main">
         {route.kind === "home" && <Home track={route.track} ops={ops} videoOps={videoOps} progress={Object.fromEntries(Object.entries(progress).filter(([k]) => k.startsWith(`${backend}/`)).map(([k, v]) => [k.slice(k.indexOf("/") + 1), v]))} />}
+        {route.kind === "reels" && backend && (
+          <ReelsView backend={backend} label={TRACK_LABEL[route.track]} start={route.op} onOpenOp={(n) => goOp(n)} />
+        )}
+        {route.kind === "review" && backend && (
+          <ReviewView backend={backend} ops={ops} label={TRACK_LABEL[route.track]} onOpenOp={(n) => goOp(n, "cards")} />
+        )}
         {route.kind === "playground" && backend && <PlaygroundView backend={backend} ops={ops} onOpenOp={goOp} />}
         {route.kind === "op" && op && (
           <>
@@ -476,6 +512,15 @@ export default function App() {
                     title={`Open the same operation in the ${route.track === "numpy" ? "PyTorch" : "NumPy"} track`}
                   >
                     ⇄ {route.track === "numpy" ? `torch ${op.twin}` : `np.${op.twin}`}
+                  </button>
+                )}
+                {hasReel(op.name) && (
+                  <button
+                    className="pill pill-link"
+                    onClick={() => navigate(`/${route.track}/reels?op=${op.name}`)}
+                    title="Watch the 60-second vertical explainer"
+                  >
+                    ▶ 60s reel
                   </button>
                 )}
               </div>
@@ -549,7 +594,9 @@ export default function App() {
                 onSelect={(n) => goOp(n, "watch")}
               />
             )}
-            {tab === "cards" && backend && <FlashcardsView backend={backend} op={op.name} />}
+            {tab === "cards" && backend && (
+              <FlashcardsView backend={backend} op={op.name} onReview={() => navigate(`/${route.track}/review`)} />
+            )}
             {tab === "quiz" && (
               <QuizView
                 backend={backend ?? ""}

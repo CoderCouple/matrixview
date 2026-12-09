@@ -115,3 +115,20 @@ quiz:
       - "`torch.roll(x, 1, 1)`"
     answer: 1
     explain: "Reversing within a row means reversing the column axis (1). `dims=[0]` flips the row order instead."
+cards:
+  - front: "Why not reverse a tensor with `x[::-1]` like in NumPy?"
+    back: |
+      PyTorch slicing doesn't support negative steps — it raises an error. Use `x.flip(0)`.
+    frontCode: |
+      x = torch.arange(4)
+      x[::-1]
+    backCode: |
+      ValueError: step must be greater than zero
+  - front: "Horizontal-flip augmentation on a batch `(N, C, H, W)`: `torch.fliplr(x)` or `x.flip(-1)`?"
+    back: |
+      `x.flip(-1)` (the W axis). `fliplr` flips **dim 1**, which for a batch is the **channel** axis — it would swap RGB to BGR instead.
+    frontCode: |
+      x = torch.arange(4).reshape(1, 2, 1, 2)
+      print(torch.fliplr(x).flatten(), x.flip(-1).flatten())
+    backCode: |
+      tensor([2, 3, 0, 1]) tensor([1, 0, 3, 2])

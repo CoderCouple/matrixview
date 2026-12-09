@@ -140,3 +140,18 @@ quiz:
       - "`a @ b`"
     answer: 1
     explain: "`axes=0` sums nothing, keeping all axes: `(2, 3) + (4,) → (2, 3, 4)`. `axes=1` fails (3 ≠ 4), `np.outer` flattens `a` → `(6, 4)`, and `a @ b` fails (3 ≠ 4)."
+cards:
+  - front: "What does `np.tensordot(A, A)` (default `axes=2`) compute for a 2-D `A`?"
+    back: |
+      The sum over **both** axes of `A * A` — the squared Frobenius norm. It comes back as a **0-d array**, not a scalar.
+    backCode: |
+      np.tensordot(np.arange(6).reshape(2, 3), np.arange(6).reshape(2, 3))
+      # array(55)
+  - front: "Output axis order of `np.tensordot(a, b, axes=([1], [0]))` with `a (5, 2)`, `b (2, 3, 4)`?"
+    back: |
+      `a`'s **free** axes first, then `b`'s free axes: `(5, 3, 4)`.
+  - front: "What does `axes=0` compute?"
+    back: |
+      Nothing is summed — every element of `a` times every element of `b`: the N-D **outer product**, shape `a.shape + b.shape`.
+    backCode: |
+      np.tensordot(np.ones(2), np.ones(3), axes=0).shape  # (2, 3)

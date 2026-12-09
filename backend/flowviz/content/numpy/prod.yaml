@@ -129,3 +129,10 @@ quiz:
       - "`np.log(p).sum(axis=0)`"
     answer: 1
     explain: "Multiplying 50 small probabilities can underflow to 0. Summing their logs along `axis=1` gives the log joint probability per row without underflow; `axis=0` would combine across rows, and `np.prod(p)` multiplies all 5000 values."
+cards:
+  - front: "Idiom: number of elements from a shape tuple — and what does `np.prod(())` give?"
+    back: |
+      `np.prod(shape)` equals `x.size` (24 for `(2, 3, 4)`). The empty shape `()` of a scalar gives `1.0`, the empty product.
+  - front: "Idiom: the geometric mean of `[1, 2, 4]` — and the overflow-proof way to compute it."
+    back: |
+      `np.prod(x) ** (1 / n)` is 2.0, but the product can overflow; `np.exp(np.log(x).mean())` gives the same 2.0 safely.

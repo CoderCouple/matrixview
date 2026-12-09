@@ -111,3 +111,24 @@ quiz:
       - "`np.exp(p)`"
     answer: 1
     explain: "Adding a tiny epsilon **inside** the log keeps every argument positive. Adding it after `np.log` still leaves `-inf + 1e-12 = -inf`."
+cards:
+  - front: "Multiplying 400 probabilities of 0.1 gives `0.0`. Why do people sum logs instead?"
+    back: |
+      The product **underflows** ($10^{-400}$ is below the float64 range); the sum of logs is a perfectly ordinary number.
+    frontCode: |
+      p = np.full(400, 0.1)
+      np.prod(p), np.log(p).sum()
+    backCode: |
+      (np.float64(0.0), np.float64(-921.0340371976183))
+  - front: "There's `log`, `log2` and `log10`. How do you take a log in base 3?"
+    back: |
+      Change of base: $\log_b x = \ln x / \ln b$.
+    frontCode: |
+      np.log(81) / np.log(3)
+    backCode: |
+      4.0
+  - front: "`np.log(-1)` is `nan`. How do you get the complex answer?"
+    back: |
+      Give it a complex input: `np.log(-1 + 0j)` is $i\pi$.
+    backCode: |
+      3.141592653589793j

@@ -129,3 +129,17 @@ quiz:
       - "`s = np.sqrt(x.var(axis=1))`"
     answer: 1
     explain: "`torch.std` divides by $n - 1$, so NumPy needs `ddof=1`. Plain `x.std(axis=1)` and `np.sqrt(x.var(axis=1))` both divide by $n$; `dim=` is not a NumPy keyword."
+cards:
+  - front: "Idiom: standardise each **column** of a `(n, features)` matrix."
+    back: |
+      Reduce over `axis=0` — the `(features,)` results broadcast across rows, no `keepdims` needed.
+    frontCode: |
+      Z = np.array([[1., 10.], [2., 20.], [3., 30.]])
+      (Z - Z.mean(axis=0)) / Z.std(axis=0)
+    backCode: |
+      [[-1.22474487 -1.22474487]
+       [ 0.          0.        ]
+       [ 1.22474487  1.22474487]]
+  - front: "Predict: standardising a constant column like `[5., 5., 5.]`."
+    back: |
+      Its std is `0.0`, so you divide 0 by 0: the column becomes `nan` with a RuntimeWarning. Guard with a small epsilon or `np.where(std == 0, 1, std)`.

@@ -110,3 +110,23 @@ quiz:
       - "`y.backward(torch.ones(1))`"
     answer: 1
     explain: "A gradient of all ones (same shape as `y`) is the gradient of `y.sum()`. `y.backward()` errors for non-scalar `y`; zeros give zero gradients; `torch.ones(1)` has the wrong shape."
+cards:
+  - front: "Autograd: what does `y.backward(torch.ones_like(y))` mean for a non-scalar `y`?"
+    back: |
+      It seeds every output with gradient 1, which is exactly the gradient of `y.sum()`. (A non-scalar `y` can't call `backward()` without a seed.)
+    frontCode: |
+      x = torch.tensor([1., 2.], requires_grad=True)
+      y = x ** 2
+      y.backward(torch.ones_like(y))
+      print(x.grad)
+    backCode: |
+      tensor([2., 4.])
+  - front: "`torch.ones_like(x)` vs `x.new_ones(shape)`?"
+    back: |
+      Both copy `x`'s dtype and device, but `new_ones` takes a **different shape** — use it when you need a new size on the same device.
+    frontCode: |
+      x = torch.tensor([1, 2, 3])
+      print(x.new_ones(2, 2))
+    backCode: |
+      tensor([[1, 1],
+              [1, 1]])
