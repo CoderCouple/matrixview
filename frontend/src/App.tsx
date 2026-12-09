@@ -24,7 +24,7 @@ import { ShapePanel } from "./components/ShapeDiagram";
 import { Home } from "./components/Home";
 import { PlaygroundView } from "./components/Playground";
 import { ParamExplorer } from "./components/ParamExplorer";
-import { TRACK_BACKEND, TRACK_LABEL, namespaceOf, navigate, opPath, playgroundPath, useRoute, type Track } from "./routes";
+import { TRACK_BACKEND, TRACK_LABEL, hasPlayground, namespaceOf, navigate, opPath, playgroundPath, useRoute, type Track } from "./routes";
 import { SyntaxView } from "./components/Syntax";
 import { Connectors, Player, TracePanel } from "./components/Trace";
 import { refsIn, termsOf } from "./expr";
@@ -138,7 +138,7 @@ export default function App() {
   const [cardStates] = useCardStates();
   const due = backend ? dueCount(cardStates, backend) : 0;
 
-  const splitOn = split && route.kind !== "playground" && route.kind !== "reels";
+  const splitOn = split && route.kind !== "playground" && route.kind !== "reels" && hasPlayground(route.track);
   useEffect(() => {
     if (route.kind !== "playground") lastPage.current = location.pathname + location.search;
   }, [route]);
@@ -391,6 +391,7 @@ export default function App() {
           >
             Home
           </a>
+          {hasPlayground(route.track) && (
           <a
             href={playgroundPath(route.track)}
             className={`top-link${route.kind === "playground" ? " on" : ""}`}
@@ -401,6 +402,7 @@ export default function App() {
           >
             ⌨ Playground
           </a>
+          )}
           <a
             href={`/${route.track}/review`}
             className={`top-link${route.kind === "review" ? " on" : ""}`}
@@ -425,6 +427,7 @@ export default function App() {
             ▶ Reels
           </a>
           )}
+          {hasPlayground(route.track) && (
           <button
             className={`top-link split-toggle${splitOn ? " on" : ""}`}
             onClick={toggleSplit}
@@ -433,6 +436,7 @@ export default function App() {
           >
             ◧ Split
           </button>
+          )}
         </nav>
         <div className="topbar-right">
           <span className={`status ${loading ? "busy" : error ? "err" : "ok"}`}>
@@ -478,7 +482,10 @@ export default function App() {
         {route.kind === "review" && backend && (
           <ReviewView backend={backend} ops={ops} label={TRACK_LABEL[route.track]} onOpenOp={(n) => goOp(n, "cards")} />
         )}
-        {route.kind === "playground" && backend && <PlaygroundView backend={backend} ops={ops} onOpenOp={goOp} />}
+        {route.kind === "playground" && !hasPlayground(route.track) && (
+          <p className="muted review-empty">The pandas code playground is coming soon.</p>
+        )}
+        {route.kind === "playground" && backend && hasPlayground(route.track) && <PlaygroundView backend={backend} ops={ops} onOpenOp={goOp} />}
         {route.kind === "op" && op && (
           <>
             <section className="op-header">
@@ -669,6 +676,7 @@ export default function App() {
                       key={arg.name}
                       name={arg.name}
                       value={inputs[arg.name]}
+                      spec={arg}
                       onChange={(v) => setInputs((prev) => ({ ...prev, [arg.name]: v }))}
                     />
                   ) : null,

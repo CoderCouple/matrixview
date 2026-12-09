@@ -54,7 +54,12 @@ def json_value(v: Any) -> Any:
         return bool(v)
     if isinstance(v, (int, np.integer)):
         return int(v)
-    v = float(v)
+    if isinstance(v, str):  # table cells (pandas) can be text
+        return v
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return str(v)
     if math.isnan(v):
         return "nan"
     if math.isinf(v):

@@ -16,6 +16,14 @@ export interface TensorArgSpec {
   dtype: string;
   low: number;
   high: number;
+  // pandas inputs: a sample dataset (rows adjustable) instead of a generated array
+  kind?: "table" | "series";
+  dataset?: string;
+  about?: string;
+  column?: string | null;
+  rows?: number;
+  maxRows?: number;
+  columns?: string[];
 }
 
 export interface ParamSpec {

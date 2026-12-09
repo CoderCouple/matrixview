@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { InitKind, OpSpec, ParamSpec, Setup, TensorArgSpec } from "../api";
-import { navigate, playgroundPath } from "../routes";
+import { hasPlayground, navigate, playgroundPath } from "../routes";
 
 // ---- op sidebar ----------------------------------------------------------------
 
@@ -49,6 +49,7 @@ export function OpSidebar({
 
   return (
     <nav className={`sidebar${open ? " open" : ""}`}>
+      {hasPlayground() && (
       <a
         href={playgroundPath()}
         className="side-link"
@@ -59,6 +60,7 @@ export function OpSidebar({
       >
         <span>⌨</span> Code playground
       </a>
+      )}
       <div className="search-wrap">
         <span className="search-icon" aria-hidden>
           ⌕
@@ -108,9 +110,11 @@ export function OpSidebar({
 }
 
 const CATEGORIES = ["Creation", "Elementwise", "Activation", "Reduction", "Shape", "Indexing", "Linear algebra", "Neural net"];
+// pandas categories reuse the same palette, in their own order.
+const PANDAS_CATEGORIES = ["Create & inspect", "Select", "Clean", "Transform", "Aggregate", "Combine", "Reshape"];
 
 function categoryColor(category: string): string {
-  const i = CATEGORIES.indexOf(category);
+  const i = CATEGORIES.indexOf(category) >= 0 ? CATEGORIES.indexOf(category) : PANDAS_CATEGORIES.indexOf(category);
   return `var(--cat-${i < 0 ? 0 : i})`;
 }
 
@@ -180,13 +184,40 @@ export function InputEditor({
   name,
   value,
   onChange,
+  spec,
 }: {
   name: string;
   value: InputState;
   onChange: (v: InputState) => void;
+  spec?: TensorArgSpec;
 }) {
   const valid = parseShape(value.shape) !== null;
   const set = (patch: Partial<InputState>) => onChange({ ...value, ...patch, values: undefined });
+  if (spec?.kind) {
+    // A pandas sample table: pick how many rows; the columns are fixed by the dataset.
+    const dims = parseShape(value.shape) ?? spec.shape;
+    const rows = dims[0] ?? spec.rows ?? 1;
+    return (
+      <div className="input-editor">
+        <span className="arg-name">{name}</span>
+        <span className="dataset-chip" title={spec.about}>
+          {spec.column ? `${spec.dataset}['${spec.column}']` : spec.dataset}
+        </span>
+        <label>
+          rows
+          <input
+            type="range"
+            min={1}
+            max={spec.maxRows ?? rows}
+            value={rows}
+            onChange={(e) => set({ shape: [Number(e.target.value), ...dims.slice(1)].join(", ") })}
+          />
+          <b className="num-out">{rows}</b>
+        </label>
+        <span className="muted dataset-about">{spec.about}</span>
+      </div>
+    );
+  }
   return (
     <div className="input-editor">
       <span className="arg-name">{name}</span>

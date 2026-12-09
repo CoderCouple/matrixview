@@ -82,7 +82,12 @@ class Param:
                 return [int(v) for v in value]
             case "choice":
                 if self.choices and value not in self.choices:
-                    raise ValueError(f"{self.name} must be one of {self.choices}")
+                    # The UI sends every choice as text ("0.1", "True", "None"): match by its text form.
+                    text = str(value).lower()
+                    match = [c for c in self.choices if str(c).lower() == text or repr(c).lower() == text]
+                    if not match:
+                        raise ValueError(f"{self.name} must be one of {self.choices}")
+                    return match[0]
                 return value
             case _:
                 return str(value)

@@ -2,9 +2,9 @@
 // these types and helpers, so scalars, vectors, matrices and N-d tensors are
 // addressed, formatted and coloured the same way.
 
-export type DtypeKind = "float" | "int" | "uint" | "bool";
-export type TensorKind = "scalar" | "vector" | "matrix" | "tensor";
-export type Special = "nan" | "inf" | "-inf";
+export type DtypeKind = "float" | "int" | "uint" | "bool" | "mixed";
+export type TensorKind = "scalar" | "vector" | "matrix" | "tensor" | "table" | "series";
+export type Special = "nan" | "inf" | "-inf" | "missing";
 
 export interface TensorData {
   id: string; // i<k> inputs, o<k> outputs
@@ -17,9 +17,12 @@ export interface TensorData {
   dtypeKind: DtypeKind;
   size: number;
   strides: number[];
-  data: (number | boolean | null)[]; // flat, row-major
+  data: (number | boolean | string | null)[]; // flat, row-major (strings: pandas text/date cells)
   special: Record<string, Special>;
   stats: { min: number | null; max: number | null; hasNegative: boolean; nonFinite: number };
+  // pandas tables / series only:
+  columns?: { name: string; dtype: string }[];
+  index?: { name: string | null; labels: (string | number | boolean)[]; default: boolean };
 }
 
 /** [outId, outFlat, inId, inFlat]: output element reads input element. */
@@ -65,12 +68,18 @@ export function flatOf(t: TensorData, coords: number[]): number {
 }
 
 export function label(t: TensorData, flat: number): string {
+  if (t.index && t.columns) {
+    const ncol = t.kind === "series" ? 1 : t.columns.length;
+    const row = t.index.labels[Math.floor(flat / ncol)];
+    const r = typeof row === "string" ? `'${row}'` : String(row);
+    return t.kind === "series" ? `${t.name}[${r}]` : `${t.name}.loc[${r}, '${t.columns[flat % ncol].name}']`;
+  }
   return t.rank === 0 ? t.name : `${t.name}[${coordsOf(t, flat).join(", ")}]`;
 }
 
 // ---- formatting (§4) ---------------------------------------------------------
 
-const SPECIAL_TEXT: Record<Special, string> = { nan: "NaN", inf: "∞", "-inf": "−∞" };
+const SPECIAL_TEXT: Record<Special, string> = { nan: "NaN", inf: "∞", "-inf": "−∞", missing: "None" };
 
 /** One formatter per tensor so every cell of a tensor uses the same format. */
 export function makeFormatter(t: TensorData): (flat: number) => string {

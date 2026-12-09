@@ -183,7 +183,91 @@ def input_code(backend: Backend, name: str, arr: np.ndarray, init: str, explicit
     return f"{name} = {lib}.{backend.array_ctor}({arr.tolist()!r}{extra})"
 
 
+def _py(v: Any) -> str:
+    """A cell as a Python literal."""
+    import pandas as pd
+
+    from .tables import is_missing
+
+    if is_missing(v):
+        return "np.nan" if isinstance(v, float) else "None"
+    if isinstance(v, pd.Timestamp):
+        return repr(v.strftime("%Y-%m-%d"))
+    if isinstance(v, np.generic):
+        v = v.item()
+    if isinstance(v, np.ndarray):
+        v = v.tolist()
+    return repr(v)
+
+
+def table_code(name: str, obj: Any) -> str:
+    """`name = pd.DataFrame({...})` (or pd.Series) that rebuilds a sample table exactly."""
+    import pandas as pd
+
+    def column(values, dtype) -> str:
+        lits = ", ".join(_py(v) for v in values)
+        if str(dtype).startswith("datetime64"):
+            return f"pd.to_datetime([{lits}])"
+        if str(dtype).startswith("float") and all(isinstance(v, (int, np.integer)) or _py(v) == "np.nan" or float(v).is_integer() for v in values):
+            return f"[{', '.join(_py(float(v)) if _py(v) != 'np.nan' else 'np.nan' for v in values)}]"
+        return f"[{lits}]"
+
+    idx = ""
+    if isinstance(obj.index, pd.MultiIndex):
+        tuples = ", ".join("(" + ", ".join(_py(x) for x in t) + ")" for t in obj.index)
+        idx = f", index=pd.MultiIndex.from_tuples([{tuples}], names={list(obj.index.names)!r})"
+    elif not (isinstance(obj.index, pd.RangeIndex) and obj.index.start == 0 and obj.index.step == 1):
+        values = column(list(obj.index), obj.index.dtype)
+        idx = f", index=pd.Index({values}, name={obj.index.name!r})"
+    if isinstance(obj, pd.Series):
+        return f"{name} = pd.Series({column(list(obj.array), obj.dtype)}, name={obj.name!r}{idx})"
+    cols = ",\n".join(f"    {str(c)!r}: {column(list(obj[c].array), obj[c].dtype)}" for c in obj.columns)
+    return f"{name} = pd.DataFrame({{\n{cols},\n}}{idx})"
+
+
+def make_table_example(backend: Backend, spec: OpSpec, title: str, note: str, setup: dict) -> dict | None:
+    """Syntax example for a pandas op: sample tables written out, the call, and what print() shows."""
+    inputs, params = setup.get("inputs", {}), setup.get("params", {})
+    try:
+        frames = [arg.frame(inputs.get(arg.name, {})) for arg in spec.inputs]
+        kwargs = {p.name: p.coerce(params.get(p.name, p.default)) for p in spec.params}
+        outputs = backend._call(spec, frames, kwargs)  # type: ignore[attr-defined]
+    except (OpError, TypeError, ValueError):
+        return None
+    lines = [table_code(arg.name, f) for arg, f in zip(spec.inputs, frames)]
+    names = [n for n, _ in outputs]
+    target = "out" if names == ["out"] else ", ".join(names)
+    call = render_code(spec, kwargs)
+    lines.append(f"{target} = {call}")
+    # Print what the *shown* code produces (it can differ in type from what the page draws,
+    # e.g. Series.unique() gives an array that the visualizer wraps in a Series).
+    import pandas as pd
+
+    try:
+        shown = eval(call, {"pd": pd, "np": np}, {a.name: f.copy() for a, f in zip(spec.inputs, frames)})  # noqa: S307 — our own template
+    except Exception:  # noqa: BLE001
+        return None
+    results = list(shown) if len(names) > 1 and isinstance(shown, tuple) else [shown]
+    printed = []
+    for n, o in zip(names, results):
+        lines.append(f"print({n})")
+        printed.append(str(o))
+    body = "\n".join(lines)
+    header = ["import pandas as pd"] + (["import numpy as np"] if "np." in body else [])
+    shape = lambda o: list(getattr(o, "shape", ()))  # noqa: E731
+    return {
+        "title": title,
+        "note": note,
+        "code": "\n".join(header + [""] + lines),
+        "output": "\n".join(printed),
+        "setup": {"inputs": inputs, "params": params},
+        "shapes": {"in": [shape(f) for f in frames], "out": [shape(o) for _, o in outputs]},
+    }
+
+
 def make_example(backend: Backend, spec: OpSpec, title: str, note: str, setup: dict) -> dict | None:
+    if backend.name == "pandas":
+        return make_table_example(backend, spec, title, note, setup)
     inputs, params = setup.get("inputs", {}), setup.get("params", {})
     try:
         arrays = [make_input(arg, inputs.get(arg.name, {}), i) for i, arg in enumerate(spec.inputs)]

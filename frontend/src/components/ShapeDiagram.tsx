@@ -429,10 +429,26 @@ function Tensor({
             ))}
       </text>
       <text x={fx + W / 2} y={fy + H + DIM_B + 36} textAnchor="middle" className="sd-size">
-        {n} value{n === 1 ? "" : "s"}
+        {t.columns ? <title>{t.columns.map((c) => `${c.name} (${c.dtype})`).join("\n")}</title> : null}
+        {t.columns ? columnList(t) : `${n} value${n === 1 ? "" : "s"}`}
       </text>
     </g>
   );
+}
+
+/** pandas: the column names under a table's grid (shortened to fit), instead of "N values". */
+function columnList(t: TensorData): string {
+  const names = (t.columns ?? []).map((c) => c.name || t.name);
+  let text = names.join(", ");
+  if (text.length > 26) {
+    const kept: string[] = [];
+    for (const n of names) {
+      if ([...kept, n].join(", ").length > 22) break;
+      kept.push(n);
+    }
+    text = `${kept.join(", ")}, +${names.length - kept.length}`;
+  }
+  return text;
 }
 
 /** A measured edge: a line with end ticks and the size written beside it. */

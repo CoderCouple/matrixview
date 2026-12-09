@@ -12,11 +12,11 @@ import { useEffect, useState } from "react";
 import type { OpSpec } from "./api";
 import type { Tab } from "./components/Lesson";
 
-export type Track = "pytorch" | "numpy";
-export const TRACKS: Track[] = ["pytorch", "numpy"];
+export type Track = "pytorch" | "numpy" | "pandas";
+export const TRACKS: Track[] = ["pytorch", "numpy", "pandas"];
 /** URL track -> backend name the API uses. */
-export const TRACK_BACKEND: Record<Track, string> = { pytorch: "torch", numpy: "numpy" };
-export const TRACK_LABEL: Record<Track, string> = { pytorch: "PyTorch", numpy: "NumPy" };
+export const TRACK_BACKEND: Record<Track, string> = { pytorch: "torch", numpy: "numpy", pandas: "pandas" };
+export const TRACK_LABEL: Record<Track, string> = { pytorch: "PyTorch", numpy: "NumPy", pandas: "pandas" };
 
 export type Route = { track: Track } & (
   | { kind: "home" }
@@ -34,7 +34,7 @@ export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").r
 
 export function parseRoute(path = location.pathname, search = location.search): Route {
   const parts = path.split("/").filter(Boolean);
-  const track: Track = parts[0] === "numpy" ? "numpy" : "pytorch";
+  const track: Track = parts[0] === "numpy" || parts[0] === "pandas" ? parts[0] : "pytorch";
   if (parts[0] === "privacy") return { track, kind: "privacy" };
   if (parts[0] === "terms") return { track, kind: "terms" };
   if (!TRACKS.includes(parts[0] as Track)) return { track, kind: "home" };
@@ -47,6 +47,9 @@ export function parseRoute(path = location.pathname, search = location.search): 
   }
   return { track, kind: "home" };
 }
+
+/** Tracks whose code runs in the playground (pandas joins in wave 3). */
+export const hasPlayground = (track: Track = currentTrack()) => track !== "pandas";
 
 /** The track of the page being shown (for links built outside the router). */
 export const currentTrack = (): Track => parseRoute().track;
@@ -92,5 +95,7 @@ export function useRoute(): Route {
 export function namespaceOf(code: string, name: string): string {
   const m = code.match(new RegExp(`([\\w.{}]*\\.)${name}\\(`));
   if (!m) return "";
-  return m[1].startsWith("{") ? "tensor." : m[1];
+  if (!m[1].startsWith("{")) return m[1];
+  // A method on an input: "{x}.view(" reads as tensor.view; pandas reads as df.assign / s.str.upper.
+  return currentTrack() === "pandas" ? m[1].replace(/[{}]/g, "") : "tensor.";
 }

@@ -10,6 +10,7 @@ import {
   type TensorData,
 } from "../tensor";
 import { keyOf, type Highlight } from "../trace";
+import { TableBody, TableShape } from "./TableView";
 
 /**
  * Renders any tensor with the layout rules of docs/TENSOR_MODEL.md §3:
@@ -128,8 +129,10 @@ export function TensorView({
     );
   };
 
+  const isTable = t.kind === "table" || t.kind === "series";
   let body: ReactNode;
-  if (t.size === 0) body = <div className="empty">empty</div>;
+  if (isTable) body = <TableBody t={t} highlight={highlight} />;
+  else if (t.size === 0) body = <div className="empty">empty</div>;
   else if (t.rank === 0) body = <div className="scalar">{cell(0, "r0 rl c0 cl")}</div>;
   else body = block([]);
 
@@ -141,7 +144,7 @@ export function TensorView({
       <figcaption>
         <span className="tensor-name">{t.name}</span>
         <span className="tensor-meta">
-          {t.kind} · {t.dtype}
+          {t.kind === "table" ? "DataFrame" : t.kind === "series" ? `Series · ${t.dtype}` : `${t.kind} · ${t.dtype}`}
         </span>
         {badge && (
           <span className="tensor-badge" key={badge}>
@@ -152,17 +155,20 @@ export function TensorView({
       <div className="tensor-body">{body}</div>
       <div className="tensor-foot">
         <span className="foot-shape" title={t.shape.map((v, i) => `dim ${i}: ${v}`).join("\n")}>
-          {t.rank === 0
+          {isTable ? (
+            <TableShape t={t} />
+          ) : t.rank === 0
             ? "scalar"
             : t.shape.map((v, i) => (
                 <span key={i}>
                   {i > 0 && <span className="foot-x"> × </span>}
                   <span style={{ color: axisColor(i) }}>{v}</span>
                 </span>
-              ))}
+              ))
+          }
         </span>
         <span className="foot-size">
-          {t.size} value{t.size === 1 ? "" : "s"}
+          {t.size} {isTable ? "cell" : "value"}{t.size === 1 ? "" : "s"}
         </span>
       </div>
     </figure>

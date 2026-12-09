@@ -8,7 +8,7 @@ from flowviz.lessons import load_lessons
 
 BACKENDS = get_backends()
 KINDS = {"concept", "shape", "output", "rule", "param", "twin", "gotchas", "insight"}
-CASES = [(b, op) for b in ("torch", "numpy") for op in BACKENDS[b].ops]
+CASES = [(b, op) for b in ("torch", "numpy", "pandas") for op in BACKENDS[b].ops]
 
 
 @pytest.mark.parametrize(("backend", "op"), CASES, ids=[f"{b}-{o}" for b, o in CASES])

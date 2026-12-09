@@ -100,7 +100,8 @@ function explorables(op: OpSpec, shape: number[]): Explorable[] {
     } else if (p.kind === "bool") {
       options = [false, true].map((b) => ({ key: String(b), label: b ? "True" : "False", send: b }));
     } else if (p.kind === "choice" && p.choices) {
-      options = p.choices.map((c) => ({ key: c, label: `'${c}'`, send: c }));
+      // Choices may be numbers or booleans (pandas: tax=0.1, ascending=True), not only text.
+      options = p.choices.map((c) => ({ key: String(c), label: typeof c === "string" ? `'${c}'` : String(c), send: String(c) }));
     } else if (p.kind === "int_list") {
       options = listOptions(cn, visualOp(op.name), shape, p.default).map(listOpt);
     } else if (p.kind === "str" && cn === "equation") {

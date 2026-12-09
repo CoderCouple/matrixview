@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { OpSpec } from "../api";
-import { TRACK_LABEL, namespaceOf, navigate, opPath, playgroundPath, type Track } from "../routes";
+import { TRACKS, TRACK_LABEL, hasPlayground, namespaceOf, navigate, opPath, playgroundPath, type Track } from "../routes";
 
 const CATEGORY_INFO: Record<string, { blurb: string; icon: string }> = {
   Creation: { blurb: "Build tensors from ranges, identities and triangles.", icon: "✦" },
@@ -11,6 +11,14 @@ const CATEGORY_INFO: Record<string, { blurb: string; icon: string }> = {
   Indexing: { blurb: "Pick, gather, mask and sort values by position.", icon: "⌖" },
   "Linear algebra": { blurb: "Matrix products and contractions, row by column.", icon: "⊗" },
   "Neural net": { blurb: "Layers in action: linear, convolution, pooling, norms.", icon: "◈" },
+  // pandas
+  "Create & inspect": { blurb: "Build tables and get a first look at what's inside.", icon: "✦" },
+  Select: { blurb: "Pick rows and columns by label, position or condition.", icon: "⌖" },
+  Clean: { blurb: "Missing values, duplicates, renames and types.", icon: "✧" },
+  Transform: { blurb: "New columns, sorting, ranking, running and rolling values.", icon: "⊕" },
+  Aggregate: { blurb: "Group rows and summarise them: sums, means, counts, pivots.", icon: "Σ" },
+  Combine: { blurb: "Join tables on keys or stack them together.", icon: "⋈" },
+  Reshape: { blurb: "Wide ↔ long, pivot and melt, index in and out.", icon: "⬚" },
 };
 
 const ORDER = Object.keys(CATEGORY_INFO);
@@ -36,14 +44,14 @@ export function Home({
   const videos = videoOps?.length ?? 0;
   const start = ops.find((o) => o.name === "matmul") ?? ops[0];
   const lib = TRACK_LABEL[track];
-  const other: Track = track === "numpy" ? "pytorch" : "numpy";
+  const NOUN: Record<Track, string> = { pytorch: "tensor operation", numpy: "array operation", pandas: "table operation" };
 
   return (
     <div className="home">
       <section className="hero">
         <div className="hero-kicker">Visual {lib}</div>
         <h1 className="hero-title">
-          See what every <span>{track === "numpy" ? "array operation" : "tensor operation"}</span> actually does.
+          See what every <span>{NOUN[track]}</span> actually does.
         </h1>
         <p className="hero-sub">
           Interactive, step-by-step visualizations of {lib}: shapes and sizes at a glance, values that move and morph,
@@ -55,9 +63,11 @@ export function Home({
               ▶ Start with {start.name}
             </button>
           )}
-          <button className="hero-btn ghost" onClick={() => navigate(playgroundPath(track))}>
-            ⌨ Code playground
-          </button>
+          {hasPlayground(track) && (
+            <button className="hero-btn ghost" onClick={() => navigate(playgroundPath(track))}>
+              ⌨ Code playground
+            </button>
+          )}
         </div>
         <div className="hero-stats">
           <span>
@@ -73,7 +83,7 @@ export function Home({
       </section>
 
       <section className="tracks">
-        {(["pytorch", "numpy"] as Track[]).map((t) => (
+        {TRACKS.map((t) => (
           <a
             key={t}
             href={`/${t}`}
@@ -83,10 +93,10 @@ export function Home({
               navigate(`/${t}`);
             }}
           >
-            <span className="track-icon">{t === "pytorch" ? "🔥" : "▦"}</span>
+            <span className="track-icon">{t === "pytorch" ? "🔥" : t === "numpy" ? "▦" : "🐼"}</span>
             <div>
               <b>Visual {TRACK_LABEL[t]}</b>
-              <span className="muted">{t === track ? `${ops.length} operations` : t === other ? "switch track →" : ""}</span>
+              <span className="muted">{t === track ? `${ops.length} operations` : "switch track →"}</span>
             </div>
           </a>
         ))}
