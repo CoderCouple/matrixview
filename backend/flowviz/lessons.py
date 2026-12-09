@@ -108,6 +108,15 @@ Question = Annotated[McqQuestion | CodeQuestion | ShapeQuestion | ValueQuestion,
 QUIZ_MIX = {"mcq": 2, "shape": 1, "value": 1, "code": 1}
 
 
+class Card(Strict):
+    """A handwritten flash card (markdown both sides, optional code)."""
+
+    front: str
+    back: str
+    frontCode: str | None = None  # noqa: N815 - matches the JSON the UI reads
+    backCode: str | None = None  # noqa: N815
+
+
 class Lesson(Strict):
     op: str
     summary: str  # one sentence
@@ -121,6 +130,7 @@ class Lesson(Strict):
     presets: list[Preset] = Field(min_length=1)
     challenges: list[Challenge] = Field(min_length=1)
     quiz: list[Question] = Field(min_length=5, max_length=5)
+    cards: list[Card] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _quiz_mix(self) -> Lesson:

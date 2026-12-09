@@ -22,7 +22,7 @@ export type Route = { track: Track } & (
   | { kind: "op"; op: string; tab: Tab | null }
 );
 
-const TABS: Tab[] = ["learn", "syntax", "animate", "watch", "play", "quiz"];
+const TABS: Tab[] = ["learn", "syntax", "animate", "watch", "play", "quiz", "cards"];
 
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 

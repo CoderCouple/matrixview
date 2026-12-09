@@ -5489,3 +5489,174 @@ button.top-link.on {
     height: 100%;
   }
 }
+
+/* ---- flash cards ------------------------------------------------------------------ */
+
+.flashcards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 820px;
+}
+
+.fc-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.fc-head .ghost {
+  margin-left: auto;
+}
+
+.fc-progress {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.fc-progress .dot {
+  width: 22px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+}
+
+.fc-progress .dot.ok {
+  background: var(--ok);
+}
+
+.fc-progress .dot.cur {
+  background: var(--accent);
+}
+
+.fc-card {
+  position: relative;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 34px 26px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  animation: fc-in 0.18s ease-out;
+}
+
+.fc-card.flipped {
+  cursor: default;
+  border-color: var(--accent-2);
+}
+
+@keyframes fc-in {
+  from {
+    transform: translateY(6px) scale(0.99);
+    opacity: 0;
+  }
+}
+
+.fc-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.fc-front .md p {
+  font-size: 18px;
+  margin: 0 0 6px;
+}
+
+.fc-back {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-strong);
+  animation: fc-in 0.2s ease-out;
+}
+
+.fc-output {
+  font-size: 15px;
+  background: var(--accent-soft);
+}
+
+.fc-hint {
+  margin-top: auto;
+  text-align: center;
+  font-size: 13px;
+}
+
+.fc-kind {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+
+.fc-kind.k-shape,
+.fc-kind.k-rule {
+  background: color-mix(in srgb, var(--axis-1) 18%, transparent);
+}
+
+.fc-kind.k-output {
+  background: color-mix(in srgb, var(--axis-0) 18%, transparent);
+}
+
+.fc-kind.k-twin {
+  background: color-mix(in srgb, var(--axis-4) 18%, transparent);
+}
+
+.fc-kind.k-gotchas {
+  background: color-mix(in srgb, var(--axis-3) 18%, transparent);
+}
+
+.fc-kind.k-insight {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.fc-grades {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.fc-grades kbd {
+  font-size: 11px;
+  opacity: 0.6;
+  margin-left: 4px;
+}
+
+.fc-grade {
+  min-width: 92px;
+}
+
+.fc-grade.g0 {
+  color: var(--error-text);
+}
+
+.fc-grade.g3 {
+  color: var(--ok);
+}
+
+.fc-done {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: default;
+}
+
+.fc-done-big {
+  font-size: 40px;
+}

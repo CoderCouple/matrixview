@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from .backends import get_backends
 from .core import Backend, OpError
+from .flashcards import flashcards
 from .lessons import load_lessons
 from .runner import Rejected, execute
 from .syntax import syntax
@@ -79,6 +80,14 @@ def get_syntax(name: str, op: str) -> dict:
     if spec is None:
         raise HTTPException(404, f"Unknown op '{op}'")
     return syntax(backend, spec, load_lessons(name).get(op))
+
+
+@app.get("/api/backends/{name}/ops/{op}/cards")
+def get_cards(name: str, op: str) -> list[dict]:
+    backend = backend_or_404(name)
+    if op not in backend.ops:
+        raise HTTPException(404, f"Unknown op '{op}'")
+    return flashcards(backend, op)
 
 
 @app.get("/api/backends/{name}/ops/{op}/lesson")

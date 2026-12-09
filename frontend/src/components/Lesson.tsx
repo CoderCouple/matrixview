@@ -412,7 +412,7 @@ function answerText(q: Question): string {
 
 // ---- tabs ---------------------------------------------------------------------------
 
-export type Tab = "learn" | "syntax" | "animate" | "watch" | "play" | "quiz";
+export type Tab = "learn" | "syntax" | "animate" | "watch" | "play" | "quiz" | "cards";
 
 export const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "learn", label: "Learn", icon: "📖" },
@@ -421,4 +421,5 @@ export const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "watch", label: "Watch", icon: "🎬" },
   { id: "play", label: "Play", icon: "🧪" },
   { id: "quiz", label: "Quiz", icon: "✔" },
+  { id: "cards", label: "Cards", icon: "🃏" },
 ];

@@ -127,6 +127,16 @@ export interface SyntaxExample {
   setup: Setup;
 }
 
+export interface Flashcard {
+  id: string;
+  kind: "concept" | "shape" | "output" | "rule" | "param" | "twin" | "gotchas" | "insight";
+  front: string; // markdown
+  back: string; // markdown
+  frontCode?: string;
+  backCode?: string;
+  setup?: Setup; // shape cards: drawn as a shape diagram on the back
+}
+
 export interface SyntaxInfo {
   signatures: string[];
   summary: string;
@@ -229,6 +239,7 @@ export const api = {
       body: JSON.stringify({ backend, code }),
     }),
   syntax: (backend: string, op: string) => request<SyntaxInfo>(`/api/backends/${backend}/ops/${op}/syntax`),
+  cards: (backend: string, op: string) => request<Flashcard[]>(`/api/backends/${backend}/ops/${op}/cards`),
   lesson: (backend: string, op: string) => request<Lesson>(`/api/backends/${backend}/ops/${op}/lesson`),
   run: (req: RunRequest, signal?: AbortSignal) =>
     request<RunResult>("/api/run", {

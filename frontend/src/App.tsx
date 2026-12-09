@@ -13,6 +13,7 @@ import {
 } from "./components/Controls";
 import { TensorView } from "./components/TensorView";
 import { Logo, ThemeToggle, isNarrow, usePersistentState } from "./components/Chrome";
+import { FlashcardsView } from "./components/Flashcards";
 import { ChallengesList, LearnView, PresetsBar, QuizView, TABS, WatchView, type Tab } from "./components/Lesson";
 import { AnimateView, isBroadcastOp, BroadcastPanel, ParamVariants, StretchedView, broadcastPlan } from "./components/AnimateView";
 import { MathCard } from "./components/MathCard";
@@ -548,6 +549,7 @@ export default function App() {
                 onSelect={(n) => goOp(n, "watch")}
               />
             )}
+            {tab === "cards" && backend && <FlashcardsView backend={backend} op={op.name} />}
             {tab === "quiz" && (
               <QuizView
                 backend={backend ?? ""}

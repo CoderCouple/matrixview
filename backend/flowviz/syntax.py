@@ -213,6 +213,7 @@ def make_example(backend: Backend, spec: OpSpec, title: str, note: str, setup: d
         "code": "\n".join(header + [""] + lines) if header else body,
         "output": "\n".join(printed),
         "setup": {"inputs": inputs, "params": params},
+        "shapes": {"in": [list(a.shape) for a in arrays], "out": [list(o.arr.shape) for o in outputs]},
     }
 
 
