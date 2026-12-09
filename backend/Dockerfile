@@ -5,7 +5,7 @@ ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 
 # CPU-only torch keeps the image ~1 GB instead of ~5 GB with CUDA.
 RUN pip install --index-url https://download.pytorch.org/whl/cpu torch \
- && pip install "fastapi>=0.110" "uvicorn>=0.29" "numpy>=1.26" "pyyaml>=6"
+ && pip install "fastapi>=0.110" "uvicorn>=0.29" "numpy>=1.26" "pyyaml>=6" "pandas>=3"
 
 COPY flowviz ./flowviz
 
