@@ -1,0 +1,81 @@
+{
+  "op": "combine_first",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: sales has a missing units value in row two. The estimates table says three. What fills the gap?",
+      "caption": "Watch to find out",
+      "question": "`sales` units row 2 is NaN; `estimates` has 3.0 there. What is `out.loc[2, 'units']`?",
+      "choices": [
+        "`NaN`",
+        "`5.0`",
+        "`4.0`",
+        "`3.0`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: sales dot combine first, estimates.",
+      "caption": "`sales.combine_first(estimates)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every output cell flies in from where it came from. Almost all come from sales. Only the two holes are filled from estimates: units three point zero in row two, and price three point zero in row four.",
+      "caption": "Sales first, estimates fill holes"
+    },
+    {
+      "id": "shape",
+      "text": "Six by five, and six by two. Out: the union of rows and columns, so six by five, the same as sales.",
+      "caption": "6 × 5 + 6 × 2 → 6 × 5"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Order matters. Flip the call and estimates win: row zero gets four units instead of the real three.",
+      "caption": "The caller wins every conflict",
+      "code": [
+        {
+          "code": "estimates.combine_first(sales)",
+          "note": "row 0 units 4.0: estimates win",
+          "ok": false
+        },
+        {
+          "code": "sales.combine_first(estimates)",
+          "note": "row 0 units 3.0: sales win",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: three point zero. Sales was empty there, so the estimate fills it.",
+      "caption": "Answer: D",
+      "why": "only sales' holes take estimates"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas combine_first in 60 seconds: patch the holes #Shorts",
+      "pandas combine_first visualized #Shorts",
+      "pandas combine_first: order matters #Shorts"
+    ],
+    "summary": "How df.combine_first works: the result keeps every value of the calling table and fills only its NaN cells from the other table, aligned by index and column. The shape is the union of both. Swap the order and the other table wins.",
+    "tags": [
+      "pandas combine_first",
+      "fill missing values",
+      "NaN",
+      "patch data",
+      "fillna",
+      "align",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.loc[2, 'units'] == 3.0 and out.loc[4, 'price'] == 3.0  # hook\nassert out.shape == (6, 5) and out.notna().all().all()\nassert estimates.combine_first(sales).loc[0, 'units'] == 4.0\nassert sales.combine_first(estimates).loc[0, 'units'] == 3.0"
+}

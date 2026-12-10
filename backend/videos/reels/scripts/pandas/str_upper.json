@@ -1,0 +1,81 @@
+{
+  "op": "str_upper",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a Series of names: Ana, Ben, Chen, Dev. Which call turns them all into capitals?",
+      "caption": "Watch to find out",
+      "question": "`s` is Ana, Ben, Chen, Dev. Which call returns ANA, BEN, CHEN, DEV?",
+      "choices": [
+        "`s.upper()`",
+        "`s.capitalize()`",
+        "`s.str.upper()`",
+        "`s.str().upper()`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: s dot str dot upper.",
+      "caption": "`s.str.upper()`"
+    },
+    {
+      "id": "demo",
+      "text": "The table stays put and each name transforms in place: Ana becomes A N A, Ben becomes B E N, Chen becomes C H E N, Dev becomes D E V. The same string method runs on every cell.",
+      "caption": "Each string changes in place"
+    },
+    {
+      "id": "shape",
+      "text": "Four values in, four values out, same index, same name. Only the letters change; the length of every string stays the same.",
+      "caption": "4 strings → 4 strings"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. In a mixed column, anything that isn't a string becomes not a number. Convert with as type string first to keep it.",
+      "caption": "Non-strings become NaN",
+      "code": [
+        {
+          "code": "pd.Series(['ana', 5]).str.upper()",
+          "note": "'ANA', NaN: the 5 is lost",
+          "ok": false
+        },
+        {
+          "code": ".astype(str).str.upper()",
+          "note": "'ANA', '5'",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: s dot str dot upper. A Series has no upper method of its own; the string methods live behind dot str.",
+      "caption": "Answer: C",
+      "why": "string methods live on .str"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas str.upper in 60 seconds: the .str accessor #Shorts",
+      "pandas string methods visualized: str.upper #Shorts",
+      "Why s.upper() fails in pandas #Shorts"
+    ],
+    "summary": "How Series.str.upper works: the .str accessor runs a string method on every cell, so Ana, Ben, Chen, Dev become ANA, BEN, CHEN, DEV with the same index. A Series has no .upper() of its own. In a mixed column, non-strings become NaN; cast with astype(str) first to keep them.",
+    "tags": [
+      "pandas str",
+      "str.upper",
+      "string methods",
+      "str accessor",
+      "text data",
+      "data cleaning",
+      "pandas Series",
+      "pandas tutorial"
+    ]
+  },
+  "verify": "assert out.tolist() == ['ANA', 'BEN', 'CHEN', 'DEV'] and list(out.index) == list(s.index)  # hook\nfor bad in (lambda: s.upper(), lambda: s.capitalize(), lambda: s.str().upper()):\n    try:\n        bad(); raise AssertionError('wrong choice worked')\n    except (AttributeError, TypeError):\n        pass\nm = pd.Series(['ana', 5]).str.upper()\nassert m[0] == 'ANA' and pd.isna(m[1])\nassert pd.Series(['ana', 5]).astype(str).str.upper().tolist() == ['ANA', '5']"
+}

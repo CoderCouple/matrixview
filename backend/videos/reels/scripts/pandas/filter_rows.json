@@ -1,0 +1,81 @@
+{
+  "op": "filter_rows",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: keep the sales rows with more than three units. Which index labels does the result have?",
+      "caption": "Watch to find out",
+      "question": "`df` has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What labels does `df[df['units'] > 3]` have?",
+      "choices": [
+        "`[0, 1, 2]`",
+        "`[1, 3, 4]`",
+        "`[1, 2, 3]`",
+        "`[3, 4, 5]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: df, indexed by a condition: df units greater than three. df is six sales rows.",
+      "caption": "`df[df['units'] > 3.0]`"
+    },
+    {
+      "id": "demo",
+      "text": "The condition is tested on every row, giving a column of trues and falses. Rows marked true are kept, the others are dropped, and the kept rows close up, carrying their index labels with them.",
+      "caption": "A True/False mask picks the rows"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in. Three rows by five columns out. Filtering only removes rows, every column stays.",
+      "caption": "6 × 5 → 3 × 5"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Python's and does not work on columns. Use the ampersand, and wrap each condition in brackets.",
+      "caption": "Use &, not and",
+      "code": [
+        {
+          "code": "df[a > 3 and b < 4]",
+          "note": "ValueError: truth value is ambiguous",
+          "ok": false
+        },
+        {
+          "code": "df[(a > 3) & (b < 4)]",
+          "note": "works: one mask, row by row",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: one, three and four. The labels aren't renumbered, they travel with their rows.",
+      "caption": "Answer: B",
+      "why": "kept rows keep their labels"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "Filter pandas rows in 60 seconds: boolean masks #Shorts",
+      "pandas boolean indexing visualized: which rows stay? #Shorts",
+      "pandas filtering: use & not and #Shorts"
+    ],
+    "summary": "How df[condition] works: the condition is tested on every row, giving a True/False mask, and only the True rows are kept, with their original index labels. Columns are untouched. Combine conditions with & and parentheses, not Python's and.",
+    "tags": [
+      "pandas filter",
+      "boolean indexing",
+      "boolean mask",
+      "pandas where rows",
+      "filter DataFrame",
+      "index labels",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert list(out.index) == [1, 3, 4]  # hook\ntry:\n    df[df.units > 3 and df.price < 4]; raise AssertionError('and worked')\nexcept ValueError:\n    pass\nassert list(df[(df.units > 3) & (df.price < 4)].index) == [3, 4]"
+}

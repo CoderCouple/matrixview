@@ -1,0 +1,81 @@
+{
+  "op": "unique",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six orders from Paris, Tokyo, Paris, Lima, Tokyo, Paris. Ask for the unique cities. In what order do they come back?",
+      "caption": "Watch to find out",
+      "question": "`city` is Paris, Tokyo, Paris, Lima, Tokyo, Paris. What does `df['city'].unique()` give?",
+      "choices": [
+        "`Paris, Tokyo, Lima`",
+        "`Lima, Paris, Tokyo`",
+        "`Paris, Paris, Paris`",
+        "`Lima, Tokyo, Paris`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df, pick the city column, dot unique.",
+      "caption": "`df['city'].unique()`"
+    },
+    {
+      "id": "demo",
+      "text": "Read the city column from the top. Paris is new, so it flies into the output. Tokyo is new, it flies in. The second Paris is a repeat, skipped. Lima is new. The rest are repeats.",
+      "caption": "First appearance wins"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in. Out: three values, one per distinct city. Only the city column is read; the other four columns play no part.",
+      "caption": "6 rows → 3 distinct values"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A data frame has no unique method, so df dot unique raises an attribute error. Pick a column, or use drop duplicates for whole rows.",
+      "caption": "DataFrame has no .unique()",
+      "code": [
+        {
+          "code": "df.unique()",
+          "note": "AttributeError",
+          "ok": false
+        },
+        {
+          "code": "df.drop_duplicates()",
+          "note": "unique whole rows",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: Paris, Tokyo, Lima. Unique keeps the order of first appearance; it does not sort.",
+      "caption": "Answer: A",
+      "why": "order of first appearance, not sorted"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas unique in 60 seconds: what order comes back? #Shorts",
+      "pandas unique visualized: first appearance wins #Shorts",
+      "pandas: DataFrame has no unique() method #Shorts"
+    ],
+    "summary": "How Series.unique works: it scans the column from the top and keeps each value the first time it appears, so the result is in order of appearance, not sorted. DataFrames have no unique method; use a column, or drop_duplicates for whole rows.",
+    "tags": [
+      "pandas unique",
+      "unique values",
+      "drop_duplicates",
+      "pandas Series",
+      "distinct values",
+      "AttributeError",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert list(out) == ['Paris', 'Tokyo', 'Lima'] == list(df['city'].unique())  # hook\nassert list(out) != sorted(out)\ntry:\n    df.unique(); raise AssertionError('no AttributeError')\nexcept AttributeError:\n    pass\nassert len(df.drop_duplicates()) == len(df)"
+}

@@ -1,0 +1,81 @@
+{
+  "op": "sort_values",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: sort the sales by units, smallest first. What is the first index label of the result?",
+      "caption": "Watch to find out",
+      "question": "`df` has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. After `out = df.sort_values('units')`, what is `out.index[0]`?",
+      "choices": [
+        "`0`",
+        "`1`",
+        "`5`",
+        "an error"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot sort values, by units, ascending equals true.",
+      "caption": "`df.sort_values('units', ascending=True)`"
+    },
+    {
+      "id": "demo",
+      "text": "Look at the units column. Every row moves as one piece to its place in the order: one, two, three, four, five, seven. And each row's index label goes with it.",
+      "caption": "Whole rows move; labels travel"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in, six by five out. Sorting never changes the shape, only the order of the rows.",
+      "caption": "Same shape, new order"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. After sorting, loc zero is still the row labelled zero, not the first row. Use i loc zero for the first position.",
+      "caption": "loc is a label, not a position",
+      "code": [
+        {
+          "code": "out.loc[0, 'units']",
+          "note": "3: the row labelled 0",
+          "ok": null
+        },
+        {
+          "code": "out.iloc[0]['units']",
+          "note": "1: the first row after sorting",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: five. The row with one unit was labelled five, and it keeps that label at the top.",
+      "caption": "Answer: C",
+      "why": "labels move with their rows"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas sort_values in 60 seconds: labels travel with rows #Shorts",
+      "pandas sort_values visualized #Shorts",
+      "After sorting, loc[0] is not the first row #Shorts"
+    ],
+    "summary": "How df.sort_values works: rows are reordered by the values in a column, and each row moves whole, keeping its index label. The shape never changes. After sorting, .loc[0] is still the row labelled 0; use .iloc[0] for the first position.",
+    "tags": [
+      "pandas sort_values",
+      "sort DataFrame",
+      "loc vs iloc",
+      "index labels",
+      "ascending",
+      "DataFrame",
+      "data analysis",
+      "pandas tutorial"
+    ]
+  },
+  "verify": "assert out.index[0] == 5  # hook\nassert out.loc[0, 'units'] == 3 and out.iloc[0]['units'] == 1"
+}

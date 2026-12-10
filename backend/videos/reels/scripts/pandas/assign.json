@@ -1,0 +1,81 @@
+{
+  "op": "assign",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: three units at two fifty each, then ten percent tax. What's with tax in row zero?",
+      "caption": "Watch to find out",
+      "question": "Row 0 has units 3 and price 2.5. With `revenue = units * price` and `with_tax = revenue * 1.1`, what is row 0's `with_tax`?",
+      "choices": [
+        "`7.5`",
+        "`8.25`",
+        "`3.3`",
+        "`2.75`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot assign, revenue equals units times price, then with tax, a lambda, revenue times one point one.",
+      "caption": "`df.assign(revenue=df['units'] * df['price'], with_tax=lambda d: d['revenue'] * (1 + 0.1))`"
+    },
+    {
+      "id": "demo",
+      "text": "All five columns fly across unchanged. For revenue, each row's units and price cells fly in and merge into one: three times two point five is seven point five. Then revenue flies in again and becomes with tax.",
+      "caption": "Source cells merge into new columns"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in. Six rows by seven out. Assign adds one column per keyword and never touches the rows.",
+      "caption": "6 × 5 → 6 × 7"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Inside one assign, df still means the old table, so df revenue raises a key error. Use a lambda to see the new column.",
+      "caption": "Use a lambda for new columns",
+      "code": [
+        {
+          "code": "with_tax=df['revenue'] * 1.1",
+          "note": "KeyError: 'revenue'",
+          "ok": false
+        },
+        {
+          "code": "lambda d: d['revenue'] * 1.1",
+          "note": "sees revenue just made",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: eight point two five. Seven point five, plus ten percent.",
+      "caption": "Answer: B",
+      "why": "3 × 2.5 × 1.1 = 8.25"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas assign in 60 seconds: add computed columns #Shorts",
+      "pandas df.assign visualized: where does 8.25 come from? #Shorts",
+      "pandas assign: why you need a lambda #Shorts"
+    ],
+    "summary": "How df.assign works: each keyword adds a column computed from existing ones, and returns a new DataFrame with the rows unchanged. Inside one assign, use a lambda to refer to a column created earlier in the same call.",
+    "tags": [
+      "pandas assign",
+      "new column",
+      "computed column",
+      "lambda",
+      "method chaining",
+      "feature engineering",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert abs(out.loc[0, 'with_tax'] - 8.25) < 1e-9 and out.loc[0, 'revenue'] == 7.5  # hook\nassert all(abs(out.loc[0, 'with_tax'] - v) > 0.01 for v in (7.5, 3.3, 2.75))\nassert out.shape == (6, 7) and list(out.columns)[-2:] == ['revenue', 'with_tax']\ntry:\n    df.assign(revenue=df['units'] * df['price'], with_tax=df['revenue'] * 1.1); raise AssertionError('no KeyError')\nexcept KeyError:\n    pass\nd = df.assign(revenue=df['units'] * df['price'], with_tax=lambda d: d['revenue'] * 1.1)\nassert abs(d.loc[0, 'with_tax'] - 8.25) < 1e-9 and 'revenue' not in df.columns"
+}

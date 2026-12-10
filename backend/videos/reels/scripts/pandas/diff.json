@@ -1,0 +1,81 @@
+{
+  "op": "diff",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: seven daily temperatures. Take the day to day difference. What does March fourth show?",
+      "caption": "Watch to find out",
+      "question": "`df.temp` is 12, 14.5, 13, 17.5, 16, 19, 18.5. With `df.diff(1)`, what is the March 4 row?",
+      "choices": [
+        "`4.5`",
+        "`17.5`",
+        "`-4.5`",
+        "`30.5`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot diff, one. df is seven daily temperatures, indexed by day.",
+      "caption": "`df.diff(1)`"
+    },
+    {
+      "id": "demo",
+      "text": "A gold box frames two rows: this one and the one above. March second: fourteen point five minus twelve, two point five. March third: thirteen minus fourteen point five, minus one point five. The first row has nothing above it, so it's not a number.",
+      "caption": "This row minus the row above"
+    },
+    {
+      "id": "shape",
+      "text": "Seven rows in, seven rows out, same dates. One change per day, and the first day has no change to show.",
+      "caption": "Same shape, one change per row"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. That leading not a number turns an integer column into floats. Fill the gap first, then cast it back with as type.",
+      "caption": "diff turns ints into floats",
+      "code": [
+        {
+          "code": "pd.Series([3, 5, 2]).diff()",
+          "note": "float64: NaN, 2.0, -3.0",
+          "ok": false
+        },
+        {
+          "code": ".diff().fillna(0).astype(int)",
+          "note": "int64: 0, 2, -3",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: four point five. Seventeen point five minus thirteen.",
+      "caption": "Answer: A",
+      "why": "17.5 − 13 = 4.5"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas diff in 60 seconds: day-to-day change #Shorts",
+      "pandas diff visualized: this row minus the one above #Shorts",
+      "Why pandas diff turns ints into floats #Shorts"
+    ],
+    "summary": "How df.diff works: each row is its value minus the value one row above, so seven temperatures give seven day-to-day changes and the first is NaN. That NaN makes an integer column float; fill it and cast back with astype if you need ints.",
+    "tags": [
+      "pandas diff",
+      "difference",
+      "time series",
+      "day over day",
+      "NaN",
+      "astype",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.loc['2026-03-04', 'temp'] == 4.5  # hook\nassert pd.isna(out['temp'].iloc[0]) and out['temp'].tolist()[1:3] == [2.5, -1.5] and out.shape == df.shape\nx = pd.Series([3, 5, 2]).diff()\nassert x.dtype == 'float64' and pd.isna(x[0]) and x.tolist()[1:] == [2.0, -3.0]\ny = pd.Series([3, 5, 2]).diff().fillna(0).astype(int)\nassert y.dtype == 'int64' and y.tolist() == [0, 2, -3]"
+}

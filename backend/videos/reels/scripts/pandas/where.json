@@ -1,0 +1,81 @@
+{
+  "op": "where",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four students, three scores each. Apply where, scores over eighty. How many cells keep their number?",
+      "caption": "Watch to find out",
+      "question": "`df` holds 12 scores. How many cells of `df.where(df > 80)` are not NaN?",
+      "choices": [
+        "`6`",
+        "`7`",
+        "`3`",
+        "`5`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot where, df greater than eighty.",
+      "caption": "`df.where(df > 80)`"
+    },
+    {
+      "id": "demo",
+      "text": "The table stays put. Each score is tested against eighty. Where it's above, the score stays. Everywhere else, the cell turns into not a number. Ben and Dev empty out completely.",
+      "caption": "Keep where True, blank the rest"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by three columns in, four by three out. Where never drops a row or column, it only blanks cells.",
+      "caption": "4 × 3 → 4 × 3"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Where keeps the cells where the condition is true. To hide those cells instead, use mask, its mirror image.",
+      "caption": "where keeps; mask hides",
+      "code": [
+        {
+          "code": "df.where(df > 80)",
+          "note": "keeps the scores over 80",
+          "ok": null
+        },
+        {
+          "code": "df.mask(df > 80)",
+          "note": "hides the scores over 80",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: five: Ana's ninety and eighty two, and all three of Chen's. Ben's eighty is not over eighty.",
+      "caption": "Answer: D",
+      "why": "80 > 80 is False"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas where in 60 seconds: keep what's True #Shorts",
+      "pandas df.where visualized: how many scores survive? #Shorts",
+      "pandas where vs mask: keep vs hide #Shorts"
+    ],
+    "summary": "How DataFrame.where works: each cell is tested by the condition; cells where it is True keep their value and the rest become NaN. The shape never changes. mask does the opposite: it hides the True cells.",
+    "tags": [
+      "pandas where",
+      "pandas mask",
+      "conditional replace",
+      "NaN",
+      "boolean mask",
+      "data cleaning",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.notna().sum().sum() == 5 and out.shape == df.shape == (4, 3)  # hook\nassert out.loc['Ben'].isna().all() and out.loc['Dev'].isna().all() and out.loc['Chen'].notna().all()\nassert np.isnan(out.loc['Ben', 'chem'])\nassert df.where(df > 80).equals(out)\nassert (df.where(df > 80).notna() == (df > 80)).all().all()\nassert (df.mask(df > 80).isna() == (df > 80)).all().all()"
+}

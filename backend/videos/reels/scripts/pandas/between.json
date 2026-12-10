@@ -1,0 +1,81 @@
+{
+  "op": "between",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six unit counts: three, five, two, seven, four, one. Test between two and five. How many trues?",
+      "caption": "Watch to find out",
+      "question": "`s` is units 3, 5, 2, 7, 4, 1. How many True values does `s.between(2, 5)` give?",
+      "choices": [
+        "`2`",
+        "`4`",
+        "`3`",
+        "`6`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: s dot between, two and five, inclusive both.",
+      "caption": "`s.between(2, 5, inclusive='both')`"
+    },
+    {
+      "id": "demo",
+      "text": "The column stays put, and each cell turns into true or false in place. Three, five, two and four lie between two and five, ends included, so they become true. Seven and one become false.",
+      "caption": "Each value becomes True or False"
+    },
+    {
+      "id": "shape",
+      "text": "Six values in, six out, same index. Between doesn't filter, it gives a mask of the same length. Index the data with it to keep rows.",
+      "caption": "6 values → 6 booleans"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The low bound goes first. Swap them and pandas doesn't complain, it just returns all false.",
+      "caption": "Low bound first",
+      "code": [
+        {
+          "code": "s.between(5, 2)",
+          "note": "all False, no error",
+          "ok": false
+        },
+        {
+          "code": "s.between(2, 5)",
+          "note": "4 True",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four. Both ends count by default, so two and five are in.",
+      "caption": "Answer: B",
+      "why": "inclusive='both' keeps the ends"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas between in 60 seconds: ends included #Shorts",
+      "pandas Series.between visualized: how many True? #Shorts",
+      "pandas between: swap the bounds and get all False #Shorts"
+    ],
+    "summary": "How Series.between works: each value is tested against a low and high bound, giving a True/False Series of the same length. Both ends are included by default. Put the low bound first: reversed bounds silently give all False.",
+    "tags": [
+      "pandas between",
+      "boolean mask",
+      "range filter",
+      "inclusive",
+      "pandas Series",
+      "filter rows",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.sum() == 4 and out.tolist() == [True, True, True, False, True, False]  # hook\nassert len(out) == len(s) == 6 and list(out.index) == list(s.index)\nassert s.between(2, 5, inclusive='neither').sum() == 2\nassert not s.between(5, 2).any()\nassert s.between(2, 5).sum() == 4"
+}

@@ -1,0 +1,81 @@
+{
+  "op": "cut",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six ages, cut into three bands, zero to thirty, thirty to forty, forty to a hundred. How many land in the middle band?",
+      "caption": "Watch to find out",
+      "question": "Ages 34, 28, 45, 23, 39, 31. How many fall in `(30, 40]`?",
+      "choices": [
+        "`1`",
+        "`2`",
+        "`4`",
+        "`3`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: p d dot cut, of s, with bins zero, thirty, forty, a hundred, right equals true.",
+      "caption": "`pd.cut(s, bins=(0, 30, 40, 100), right=True)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each age gets its band label right beside it. Thirty four: thirty to forty. Twenty eight: zero to thirty. Forty five: forty to a hundred. Twenty three, the low band. Thirty nine and thirty one, the middle band.",
+      "caption": "Each age gets a band label"
+    },
+    {
+      "id": "shape",
+      "text": "Six ages in, six labels out, same index. Four edges make three bins, and the result is a categorical with those three ordered categories.",
+      "caption": "(6,) → (6,) categories"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Bins include their right edge, not their left. So a value equal to the lowest edge, zero, falls outside and becomes missing. Pass include lowest equals true.",
+      "caption": "The lowest edge is excluded",
+      "code": [
+        {
+          "code": "pd.cut([0, 30], bins)",
+          "note": "0 → NaN, 30 → (0, 30]",
+          "ok": false
+        },
+        {
+          "code": "include_lowest=True",
+          "note": "0 → (-0.001, 30]",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: three. Thirty four, thirty nine and thirty one.",
+      "caption": "Answer: D",
+      "why": "(30, 40] means above 30, up to 40"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas cut in 60 seconds: turn numbers into bins #Shorts",
+      "pandas pd.cut age bands, visualized #Shorts",
+      "pandas cut: why the lowest value becomes NaN #Shorts"
+    ],
+    "summary": "How pd.cut works: each number is placed in the bin whose edges contain it, and the result is an ordered categorical with one label per value. Bins are right-closed by default, so a value equal to the lowest edge becomes NaN unless you pass include_lowest=True.",
+    "tags": [
+      "pandas cut",
+      "binning",
+      "categorical",
+      "age groups",
+      "include_lowest",
+      "data cleaning",
+      "python pandas",
+      "data analysis"
+    ]
+  },
+  "verify": "assert (out.astype(str) == '(30, 40]').sum() == 3  # hook\nassert len(out) == 6 and isinstance(out.dtype, pd.CategoricalDtype) and len(out.cat.categories) == 3\nbins = [0, 30, 40, 100]\nr = pd.cut([0, 30], bins)\nassert pd.isna(r[0]) and str(r[1]) == '(0, 30]'\nr = pd.cut([0, 30], bins, include_lowest=True)\nassert not pd.isna(r[0]) and r[0].left < 0"
+}

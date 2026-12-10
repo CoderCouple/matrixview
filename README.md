@@ -23,6 +23,15 @@ npm run typecheck
 ```
 Run the backend first; the UI talks to it through the Vite proxy.
 
+## Reels admin (local only)
+```bash
+cd backend && FLOWVIZ_ADMIN=1 uv run flowviz    # admin API answers this machine only
+cd frontend && npm run dev                       # then open /admin/reels
+```
+A table of every reel: script, video, voice, complete, YouTube slot. **Upload** schedules a finished reel
+(voiced, 1080×1920) into its planned slot via `videos/youtube_upload.py --only <backend/op>`.
+The page and API don't exist in production builds.
+
 ## Lessons & videos
 - Lesson content lives in `backend/flowviz/content/torch/<op>.yaml` (schema: `backend/flowviz/lessons.py`).
   `uv run pytest tests/test_lessons.py` checks every quiz answer and challenge against real PyTorch.

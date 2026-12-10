@@ -1,0 +1,81 @@
+{
+  "op": "notna",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a six by five sales table with four holes. Call not n a. What shape comes back?",
+      "caption": "Watch to find out",
+      "question": "`df` is (6, 5) with 4 NaN cells. What is `df.notna().shape`?",
+      "choices": [
+        "`(6, 5)`",
+        "`(2, 5)`",
+        "`(6,)`",
+        "`(4, 5)`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot not n a. df is six sales: date, city, product, units, price.",
+      "caption": "`df.notna()`"
+    },
+    {
+      "id": "demo",
+      "text": "Every cell changes in place. A cell with a value turns true. The four holes turn false: units in row two, price in row four, and both in row five. Everything else is true.",
+      "caption": "True where a value exists"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in, six by five out. Not n a never drops anything: it's the exact opposite of is n a, cell by cell.",
+      "caption": "Same shape, True = has a value"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. An empty string is not missing. Not n a calls it a value. Replace empty strings with not a number first if blanks should count as gaps.",
+      "caption": "'' counts as a value",
+      "code": [
+        {
+          "code": "pd.Series(['', None]).notna()",
+          "note": "True, False: '' is a value",
+          "ok": null
+        },
+        {
+          "code": ".replace('', np.nan).notna()",
+          "note": "False, False",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: six by five. Same shape as df, just true or false.",
+      "caption": "Answer: A",
+      "why": "a mask keeps the table's shape"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas notna in 60 seconds: a mask of real values #Shorts",
+      "pandas notna vs isna, visualized #Shorts",
+      "pandas notna: empty strings are not missing #Shorts"
+    ],
+    "summary": "How df.notna works: every cell becomes True if it has a value and False if it is missing, so a six by five table gives a six by five mask, the opposite of isna. Empty strings count as values; replace them with NaN first if they are gaps.",
+    "tags": [
+      "pandas notna",
+      "notnull",
+      "isna",
+      "missing values",
+      "boolean mask",
+      "data cleaning",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.shape == (6, 5) == df.shape  # hook\nassert int((~out).to_numpy().sum()) == 4 and out.equals(~df.isna())\nassert pd.Series(['', None]).notna().tolist() == [True, False]\nassert pd.Series(['', None]).replace('', np.nan).notna().tolist() == [False, False]"
+}

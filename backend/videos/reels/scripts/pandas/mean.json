@@ -1,0 +1,81 @@
+{
+  "op": "mean",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four students' math scores. Take the mean of each column. What is the math average?",
+      "caption": "Watch to find out",
+      "question": "Math scores 90, 72, 85, 64. What is `df.mean()['math']`?",
+      "choices": [
+        "`311`",
+        "`78.5`",
+        "`77`",
+        "`77.75`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot mean, axis equals index. df is four students' scores in math, physics and chem.",
+      "caption": "`df.mean(axis='index')`"
+    },
+    {
+      "id": "demo",
+      "text": "Each column's four scores light up and fly into one cell. Math: ninety plus seventy two plus eighty five plus sixty four is three eleven, divided by four, seventy seven point seven five. Physics is the same, chem seventy five point five.",
+      "caption": "Sum, then divide by the count"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by three columns in, a Series of three out, one average per subject. The integers become floats, because an average needs decimals.",
+      "caption": "(4, 3) → 3 averages"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Add a text column and mean raises a type error in modern pandas. Pass numeric only equals true to average just the numbers.",
+      "caption": "Text columns make mean raise",
+      "code": [
+        {
+          "code": "mixed.mean()",
+          "note": "TypeError: string column",
+          "ok": false
+        },
+        {
+          "code": "mixed.mean(numeric_only=True)",
+          "note": "averages the numbers only",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: seventy seven point seven five. Three eleven over four.",
+      "caption": "Answer: D",
+      "why": "mean = sum ÷ count"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas mean in 60 seconds: average every column #Shorts",
+      "pandas df.mean() visualized, step by step #Shorts",
+      "pandas mean TypeError on text? Use numeric_only #Shorts"
+    ],
+    "summary": "How df.mean works: each column's values are added and divided by how many there are, so four students' scores become one average per subject, as floats. If the table has text columns, mean raises a TypeError; pass numeric_only=True.",
+    "tags": [
+      "pandas mean",
+      "average",
+      "numeric_only",
+      "aggregation",
+      "TypeError",
+      "DataFrame",
+      "python pandas",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out['math'] == 77.75 and out.shape == (3,)  # hook\nassert out.dtype == 'float64' and out['chem'] == 75.5 and out['physics'] == 77.75\nassert df['math'].median() == 78.5 and df['math'].sum() == 311\nmixed = df.assign(note='x')\ntry:\n    mixed.mean(); raise AssertionError('expected TypeError')\nexcept TypeError:\n    pass\nassert mixed.mean(numeric_only=True).equals(out)"
+}

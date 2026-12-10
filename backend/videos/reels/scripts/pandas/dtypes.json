@@ -1,0 +1,81 @@
+{
+  "op": "dtypes",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a column of names, in pandas three. Ask for df dot d types. What type does the name column show?",
+      "caption": "Watch to find out",
+      "question": "In pandas 3, `df['name']` holds Ana, Ben, Chen, Dev. What is its entry in `df.dtypes`?",
+      "choices": [
+        "`object`",
+        "`str`",
+        "`string[python]`",
+        "`category`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot d types. No brackets: it's an attribute.",
+      "caption": "`df.dtypes`"
+    },
+    {
+      "id": "demo",
+      "text": "Each column collapses into one type. All four names fly in and become s t r. Ages become int sixty four, heights float sixty four, member is bool, and joined is a date time.",
+      "caption": "One type per column"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by five columns in. Out: a Series of five types, one per column, indexed by column name. The rows don't matter, only the columns.",
+      "caption": "4 × 5 → 5 types"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. D types is a property, not a method. Add brackets and pandas raises a type error, because a Series is not callable.",
+      "caption": "dtypes, not dtypes()",
+      "code": [
+        {
+          "code": "df.dtypes()",
+          "note": "TypeError: not callable",
+          "ok": false
+        },
+        {
+          "code": "df.dtypes",
+          "note": "a Series of 5 dtypes",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: s t r. Pandas three stores text in its own string type, not object.",
+      "caption": "Answer: B",
+      "why": "pandas 3 text columns are str, not object"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas dtypes in 60 seconds: text is str now #Shorts",
+      "pandas dtypes visualized: one type per column #Shorts",
+      "pandas 3: strings are no longer object dtype #Shorts"
+    ],
+    "summary": "How df.dtypes works: it returns one data type per column, as a Series indexed by column name. In pandas 3 text columns show str instead of object, and dtypes is an attribute, so calling it with brackets raises TypeError.",
+    "tags": [
+      "pandas dtypes",
+      "data types",
+      "pandas 3",
+      "str dtype",
+      "object dtype",
+      "int64",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert str(out['name']) == 'str' and str(out['name']) != 'object'  # hook\nassert [str(t) for t in out] == ['str', 'int64', 'float64', 'bool', 'datetime64[us]'] and out.shape == (5,)\ntry:\n    df.dtypes(); raise AssertionError('no TypeError')\nexcept TypeError:\n    pass"
+}

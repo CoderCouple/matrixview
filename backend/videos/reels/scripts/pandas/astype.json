@@ -1,0 +1,81 @@
+{
+  "op": "astype",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: units holds the whole numbers three, five, two and seven. Cast it to float sixty four. What comes out?",
+      "caption": "Watch to find out",
+      "question": "`units` is int64: 3, 5, 2, 7. What is `out['units'].tolist()` after `astype(float64)`?",
+      "choices": [
+        "`[3, 5, 2, 7]`",
+        "`[3.0, 5.0, 2.0, 7.0]`",
+        "`['3', '5', '2', '7']`",
+        "an error"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot as type, with a dict: units to float sixty four.",
+      "caption": "`df.astype(dict(units='float64'))`"
+    },
+    {
+      "id": "demo",
+      "text": "The table stays put. Only the units cells change in place: three becomes three point zero, five becomes five point zero, and so on. Every other cell is copied unchanged.",
+      "caption": "Only the units cells change"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by five columns in, four by five out. As type changes how values are stored, not how many there are.",
+      "caption": "4 × 5 → 4 × 5"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Casting to int fails if the column has a missing value. Use the capital I int sixty four type, which keeps the gap as N A.",
+      "caption": "NaN can't become a plain int",
+      "code": [
+        {
+          "code": "pd.Series([1, None]).astype(int)",
+          "note": "IntCastingNaNError",
+          "ok": false
+        },
+        {
+          "code": ".astype('Int64')",
+          "note": "1 and NA: nullable integers",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: three point zero, five point zero, two point zero, seven point zero. Same numbers, now floats.",
+      "caption": "Answer: B",
+      "why": "same values, new dtype"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas astype in 60 seconds: int to float #Shorts",
+      "pandas astype visualized: what changes? #Shorts",
+      "pandas astype(int) fails on NaN: use Int64 #Shorts"
+    ],
+    "summary": "How df.astype works: the chosen columns are converted to a new dtype cell by cell, and the shape never changes. Casting a column with NaN to int raises; use the nullable 'Int64' dtype instead.",
+    "tags": [
+      "pandas astype",
+      "dtype",
+      "float64",
+      "Int64",
+      "nullable integer",
+      "type conversion",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out['units'].tolist() == [3.0, 5.0, 2.0, 7.0] and out['units'].dtype == 'float64'  # hook\nassert df['units'].dtype == 'int64' and out.shape == df.shape\ntry:\n    pd.Series([1, None]).astype(int); raise AssertionError('cast worked')\nexcept pd.errors.IntCastingNaNError:\n    pass\nr = pd.Series([1, None]).astype('Int64')\nassert r.dtype == 'Int64' and r.iloc[0] == 1 and r.isna().iloc[1]"
+}

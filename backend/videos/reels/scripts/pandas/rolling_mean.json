@@ -1,0 +1,81 @@
+{
+  "op": "rolling_mean",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: seven daily temperatures, a three day moving average. How many not a numbers at the top?",
+      "caption": "Watch to find out",
+      "question": "7 daily temperatures. How many NaN rows does `df.rolling(3).mean()` start with?",
+      "choices": [
+        "`0`",
+        "`1`",
+        "`2`",
+        "`3`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot rolling three, dot mean. df is seven daily temperatures, indexed by day.",
+      "caption": "`df.rolling(3).mean()`"
+    },
+    {
+      "id": "demo",
+      "text": "A window of three rows slides down the column. The first two rows don't have three values yet, so they're not a number. Row three: twelve, fourteen point five and thirteen, average thirteen point one seven. Then the window moves down one row at a time.",
+      "caption": "A 3-row window slides down"
+    },
+    {
+      "id": "shape",
+      "text": "Seven rows in, seven rows out, one average per row. The index stays the same, so each average lines up with its day.",
+      "caption": "Same shape, one result per row"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Those leading gaps come from min periods, which defaults to the window size. Set min periods to one to average whatever is there.",
+      "caption": "min_periods sets the NaN gap",
+      "code": [
+        {
+          "code": "df.rolling(3).mean()",
+          "note": "NaN, NaN, 13.17, …",
+          "ok": null
+        },
+        {
+          "code": "min_periods=1",
+          "note": "12.0, 13.25, 13.17, …",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: two. A window of three needs three rows, so the first two can't be filled.",
+      "caption": "Answer: C",
+      "why": "window − 1 rows of NaN"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas rolling mean in 60 seconds: why the first rows are NaN #Shorts",
+      "Moving average in pandas, visualized #Shorts",
+      "pandas rolling: min_periods explained #Shorts"
+    ],
+    "summary": "How df.rolling(3).mean() works: a window of three rows slides down the column and each row gets the mean of itself and the two before it. The first window − 1 rows are NaN because the window isn't full; min_periods=1 averages whatever is there.",
+    "tags": [
+      "pandas rolling",
+      "moving average",
+      "rolling mean",
+      "min_periods",
+      "time series",
+      "window functions",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert int(out['temp'].isna().sum()) == 2 and out['temp'].isna()[:2].all()  # hook\nassert round(out['temp'].iloc[2], 2) == 13.17\nm = df.rolling(3, min_periods=1).mean()['temp']\nassert m.isna().sum() == 0 and round(m.iloc[1], 2) == 13.25"
+}

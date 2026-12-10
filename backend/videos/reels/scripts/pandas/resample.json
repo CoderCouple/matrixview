@@ -1,0 +1,81 @@
+{
+  "op": "resample",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ten daily temperatures. Resample into two day buckets and average. How many rows come back?",
+      "caption": "Watch to find out",
+      "question": "10 daily rows. How many rows does `df.resample('2D').mean()` give?",
+      "choices": [
+        "`10`",
+        "`2`",
+        "`5`",
+        "`20`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot resample, two D, then a g g mean. df is ten daily temperatures, indexed by date.",
+      "caption": "`df.resample('2D').agg('mean')`"
+    },
+    {
+      "id": "demo",
+      "text": "Rows are coloured by their two day time bin and split into buckets: March first and second, third and fourth, and so on. Each bucket collapses to its mean. Twelve and fourteen point five give thirteen point two five.",
+      "caption": "Days fall into 2-day buckets"
+    },
+    {
+      "id": "shape",
+      "text": "Ten rows by one column in. Five rows by one column out, one per bucket. Each row is labelled by the start date of its bin.",
+      "caption": "10 days → 5 buckets"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Resample groups by the index, so it needs dates there. On a plain number index it raises a type error. Pass on with your date column, or set it as the index.",
+      "caption": "resample needs a DatetimeIndex",
+      "code": [
+        {
+          "code": "df.reset_index().resample('2D')",
+          "note": "TypeError: no DatetimeIndex",
+          "ok": false
+        },
+        {
+          "code": ".resample('2D', on='day')",
+          "note": "uses the day column",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: five. Ten days, two per bucket.",
+      "caption": "Answer: C",
+      "why": "10 days ÷ 2 days per bin"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas resample in 60 seconds: daily to 2-day averages #Shorts",
+      "pandas resample time series, visualized #Shorts",
+      "pandas resample TypeError? You need a DatetimeIndex #Shorts"
+    ],
+    "summary": "How df.resample works: rows are grouped into time bins of the index, here two days each, and every bin collapses to one aggregate. Ten daily temperatures become five two-day averages labelled by each bin's start. resample needs a DatetimeIndex, or pass on= a date column.",
+    "tags": [
+      "pandas resample",
+      "time series",
+      "DatetimeIndex",
+      "downsampling",
+      "groupby time",
+      "pandas mean",
+      "python pandas",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.shape == (5, 1) and len(df) == 10  # hook\nassert out['temp'].iloc[0] == 13.25 and str(out.index[0].date()) == '2026-03-01'\nr = df.reset_index()\ntry:\n    r.resample('2D'); raise AssertionError('expected TypeError')\nexcept TypeError:\n    pass\nassert r.resample('2D', on='day')['temp'].mean().tolist() == out['temp'].tolist()"
+}

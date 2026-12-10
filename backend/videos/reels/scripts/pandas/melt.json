@@ -1,0 +1,81 @@
+{
+  "op": "melt",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a score table with a name column and three subject columns, four students. Melt it, keeping name. How many rows?",
+      "caption": "Watch to find out",
+      "question": "`df` has 4 rows: name, math, physics, chem. How many rows does `df.melt(id_vars='name')` have?",
+      "choices": [
+        "`12`",
+        "`4`",
+        "`16`",
+        "`3`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot melt, with i d vars equals name. var name is subject, value name is score.",
+      "caption": "`df.melt(id_vars='name', var_name='subject', value_name='score')`"
+    },
+    {
+      "id": "demo",
+      "text": "Wide becomes long. Take the math column: each student's math score becomes its own row, with the name copied and the word math written in the subject column. Then physics, then chem.",
+      "caption": "Each column becomes a block of rows"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by four columns go in. Twelve rows by three come out: four students times three subjects. No values are lost, they're just laid out long.",
+      "caption": "4 × 4 → 12 × 3"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Forget i d vars and pandas melts the name column too. You get sixteen rows, and the names end up as values.",
+      "caption": "Forget id_vars, lose the names",
+      "code": [
+        {
+          "code": "df.melt()",
+          "note": "(16, 2): name melted like a score",
+          "ok": false
+        },
+        {
+          "code": "df.melt(id_vars='name')",
+          "note": "(12, 3): one row per (name, subject)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: twelve. Four students times three subject columns.",
+      "caption": "Answer: A",
+      "why": "rows × value columns = 4 × 3"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas melt in 60 seconds: wide to long #Shorts",
+      "pandas melt visualized: 4×4 becomes 12×3 #Shorts",
+      "pandas melt: why you need id_vars #Shorts"
+    ],
+    "summary": "How df.melt works: every value column becomes a block of rows, with the id columns copied and the old column name written into a new column. A (4, 4) score table melts into (12, 3), one row per (name, subject). Without id_vars the name column is melted too.",
+    "tags": [
+      "pandas melt",
+      "wide to long",
+      "unpivot",
+      "id_vars",
+      "reshape data",
+      "tidy data",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.shape == (12, 3)  # hook: 12 rows\nassert df.melt().shape == (16, 2)\nassert df.melt(id_vars='name').shape == (12, 3)"
+}

@@ -1,0 +1,81 @@
+{
+  "op": "tail",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ten sales rows, labelled zero to nine. Take the tail, three. Which labels come back, and in what order?",
+      "caption": "Watch to find out",
+      "question": "`df` has 10 rows labelled 0 to 9. Which index labels does `df.tail(3)` keep?",
+      "choices": [
+        "`0, 1, 2`",
+        "`9, 8, 7`",
+        "`7, 8, 9`",
+        "`1, 2, 3`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot tail, three.",
+      "caption": "`df.tail(3)`"
+    },
+    {
+      "id": "demo",
+      "text": "The last three rows move across, each as one piece. Tokyo cake on January twelfth, Paris tea on the thirteenth, Lima cake on the fourteenth. Their index labels, seven, eight and nine, travel with them, in the same order.",
+      "caption": "The last rows move, labels and all"
+    },
+    {
+      "id": "shape",
+      "text": "Ten rows by five columns in, three rows by five out. Every column is kept; tail only chooses rows, by position, from the bottom.",
+      "caption": "10 × 5 → 3 × 5"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A negative n flips the meaning. Tail of minus three is not three rows: it is every row except the first three, so seven rows.",
+      "caption": "tail(-3) is all but the first 3",
+      "code": [
+        {
+          "code": "df.tail(-3)",
+          "note": "7 rows: labels 3 to 9",
+          "ok": null
+        },
+        {
+          "code": "df.tail(3)",
+          "note": "3 rows: labels 7, 8, 9",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: seven, eight, nine. Tail keeps the original order and the original labels.",
+      "caption": "Answer: C",
+      "why": "same order, same labels"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas tail in 60 seconds: which rows come back? #Shorts",
+      "pandas tail visualized: the last n rows #Shorts",
+      "pandas tail(-3) is not what you think #Shorts"
+    ],
+    "summary": "How df.tail works: it returns the last n rows by position, in their original order, with their index labels unchanged. A negative n means every row except the first n.",
+    "tags": [
+      "pandas tail",
+      "df.tail",
+      "pandas head",
+      "DataFrame rows",
+      "pandas index",
+      "python pandas",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert list(out.index) == [7, 8, 9] and out.shape == (3, 5)  # hook\nassert list(out['city']) == ['Tokyo', 'Paris', 'Lima'] and list(out['product']) == ['cake', 'tea', 'cake']\nassert list(df.tail(-3).index) == list(range(3, 10)) and len(df.tail(-3)) == 7"
+}

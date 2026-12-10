@@ -1,0 +1,81 @@
+{
+  "op": "mask",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four students, three scores each. Mask the scores over eighty. Ben scored exactly eighty in chem. What does that cell become?",
+      "caption": "Watch to find out",
+      "question": "Ben's chem score is 80. What is `df.mask(df > 80).loc['Ben', 'chem']`?",
+      "choices": [
+        "`NaN`",
+        "`0.0`",
+        "`80.0`",
+        "`True`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot mask, df greater than eighty.",
+      "caption": "`df.mask(df > 80)`"
+    },
+    {
+      "id": "demo",
+      "text": "The table stays put. Each score is tested against eighty. Where it's above, like Ana's ninety, the cell turns into not a number. Every other cell is copied unchanged. All three of Chen's scores vanish.",
+      "caption": "Hide where True, keep the rest"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by three columns in, four by three out. Mask never drops anything, it only blanks cells.",
+      "caption": "4 × 3 → 4 × 3"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Blanking a cell makes the whole column float, so seventy two becomes seventy two point zero. Pass a replacement value to keep integers.",
+      "caption": "NaN turns ints into floats",
+      "code": [
+        {
+          "code": "df.mask(df > 80)",
+          "note": "float64: 72 shows as 72.0",
+          "ok": null
+        },
+        {
+          "code": "df.mask(df > 80, 0)",
+          "note": "int64: hidden scores become 0",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: eighty point zero. Eighty is not greater than eighty, so it's kept, now as a float.",
+      "caption": "Answer: C",
+      "why": "80 > 80 is False"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas mask in 60 seconds: hide what's True #Shorts",
+      "pandas df.mask visualized: is 80 greater than 80? #Shorts",
+      "pandas mask turns ints into floats #Shorts"
+    ],
+    "summary": "How DataFrame.mask works: each cell is tested by the condition; cells where it is True become NaN and the rest are copied unchanged. The shape never changes. The NaN makes integer columns float; pass a replacement value to keep integers.",
+    "tags": [
+      "pandas mask",
+      "pandas where",
+      "conditional replace",
+      "NaN",
+      "boolean mask",
+      "data cleaning",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.loc['Ben', 'chem'] == 80.0  # hook\nassert out.loc['Ben', 'chem'] != 0 and not np.isnan(out.loc['Ben', 'chem'])\nassert out.loc['Chen'].isna().all() and np.isnan(out.loc['Ana', 'math'])\nassert out.shape == df.shape == (4, 3)\nassert (df.mask(df > 80).dtypes == 'float64').all() and out.loc['Ben', 'math'] == 72.0\nm = df.mask(df > 80, 0)\nassert (m.dtypes == 'int64').all() and m.loc['Ana', 'math'] == 0"
+}

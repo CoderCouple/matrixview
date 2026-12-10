@@ -1,0 +1,81 @@
+{
+  "op": "iloc",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a six by five sales table. Take rows one to four and columns one to four by position. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "`df` is (6, 5). What is `df.iloc[1:4, 1:4].shape`?",
+      "choices": [
+        "`(3, 3)`",
+        "`(4, 4)`",
+        "`(3, 4)`",
+        "`(4, 3)`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot i loc, one to four, one to four.",
+      "caption": "`df.iloc[1:4, 1:4]`"
+    },
+    {
+      "id": "demo",
+      "text": "Rows one, two and three light up, and the columns city, product and units. Everything else dims, and only the nine cells where they cross fly into the output, keeping their labels.",
+      "caption": "Rows and columns by position"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in. Three by three out. One to four means positions one, two and three: the stop is left out on both axes.",
+      "caption": "6 × 5 → 3 × 3"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. I loc only takes positions. Give it a column name and it raises. Use the column's number, or switch to loc.",
+      "caption": "iloc rejects names",
+      "code": [
+        {
+          "code": "df.iloc[1:4, 'city']",
+          "note": "ValueError: positions only",
+          "ok": false
+        },
+        {
+          "code": "df.iloc[1:4, 1]",
+          "note": "city: column position 1",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: three by three. Like Python slices, the stop, four, is excluded.",
+      "caption": "Answer: A",
+      "why": "iloc slices exclude the stop"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas iloc in 60 seconds: slice by position #Shorts",
+      "pandas .iloc visualized: what shape comes out? #Shorts",
+      "pandas iloc slices exclude the end, loc includes it #Shorts"
+    ],
+    "summary": "How df.iloc works: rows and columns are picked by integer position, and the cells where they cross are returned with their labels. Slices work like Python's: the stop is excluded. iloc rejects column names; use positions or loc.",
+    "tags": [
+      "pandas iloc",
+      "loc vs iloc",
+      "position indexing",
+      "slice DataFrame",
+      "select rows",
+      "python slicing",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.shape == (3, 3)  # hook\nassert list(out.index) == [1, 2, 3] and list(out.columns) == ['city', 'product', 'units']\ntry:\n    df.iloc[1:4, 'city']; raise AssertionError('iloc took a name')\nexcept ValueError:\n    pass\nassert df.iloc[1:4, 1].name == 'city' and df.iloc[1:4, 1].tolist() == ['Tokyo', 'Paris', 'Lima']"
+}

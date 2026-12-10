@@ -1,0 +1,81 @@
+{
+  "op": "sort_index",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six sales rows, indexed by product: tea, coffee, cake. Sort by the index. Which product comes first?",
+      "caption": "Watch to find out",
+      "question": "`df` is indexed by product: tea, coffee, coffee, tea, tea, cake. What is the first label after `df.sort_index()`?",
+      "choices": [
+        "`cake`",
+        "`coffee`",
+        "`tea`",
+        "an error"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot sort index, axis zero, ascending, with a stable sort.",
+      "caption": "`df.sort_index(axis=0, ascending=True, kind='stable')`"
+    },
+    {
+      "id": "demo",
+      "text": "This time the values don't decide the order, the labels do. Each row moves as one piece: cake to the top, then the two coffee rows, then the three tea rows. Rows with the same label keep their original order, because the sort is stable.",
+      "caption": "Rows move by their index label"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by four columns in, six by four out. Duplicate labels are fine: sorting only changes the order, never the shape.",
+      "caption": "Same shape, new order"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Labels sort as text, so capital letters come before lowercase. A capital Tea lands above cake. Pass a key that lowercases them.",
+      "caption": "Capitals sort first",
+      "code": [
+        {
+          "code": "df.sort_index()",
+          "note": "'Tea' sorts before 'cake'",
+          "ok": false
+        },
+        {
+          "code": "key=lambda i: i.str.lower()",
+          "note": "cake, tea, Tea",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: cake. In alphabetical order, c a k comes before c o f.",
+      "caption": "Answer: A",
+      "why": "c-a sorts before c-o"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas sort_index in 60 seconds: sort by labels #Shorts",
+      "pandas sort_index vs sort_values, visualized #Shorts",
+      "pandas sort_index: why capitals come first #Shorts"
+    ],
+    "summary": "How df.sort_index works: rows are reordered by their index labels instead of their values, and each row moves whole. Duplicate labels are allowed and keep their original order with a stable sort. Labels sort as text, so uppercase comes before lowercase; pass a key to sort case-insensitively.",
+    "tags": [
+      "pandas sort_index",
+      "sort by index",
+      "sort_values",
+      "stable sort",
+      "index labels",
+      "case insensitive sort",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.index[0] == 'cake'  # hook\nassert list(out.index) == ['cake', 'coffee', 'coffee', 'tea', 'tea', 'tea'] and out.shape == df.shape == (6, 4)\nassert list(out.loc['tea', 'units']) == [3, 7, 4]  # ties keep their order\nd = pd.DataFrame({'x': [1, 2, 3]}, index=['tea', 'Tea', 'cake'])\nassert list(d.sort_index().index) == ['Tea', 'cake', 'tea']\nassert list(d.sort_index(key=lambda i: i.str.lower()).index) == ['cake', 'tea', 'Tea']"
+}

@@ -1,0 +1,81 @@
+{
+  "op": "stack",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four students by three subjects, indexed by name. Call stack. What comes back?",
+      "caption": "Watch to find out",
+      "question": "`df` is 4 students × 3 subjects (index: name). What does `df.stack()` return?",
+      "choices": [
+        "a 4×3 DataFrame",
+        "a Series of 12 values",
+        "a 3×4 DataFrame",
+        "a Series of 4 values"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot stack.",
+      "caption": "`df.stack()`"
+    },
+    {
+      "id": "demo",
+      "text": "Each row is laid out tall. Ana's ninety, eighty two and seventy five fly down one under another. The column names math, physics and chem fly in from the headers in gold, becoming a second index level.",
+      "caption": "Columns fold into the index"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by three columns in. Out: one Series of twelve values, four times three, with a two level index of name and subject.",
+      "caption": "4 × 3 → 12 values"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Old tutorials say stack drops missing values. In pandas three it keeps them. Chain drop n a if you want them gone.",
+      "caption": "pandas 3 stack keeps NaN",
+      "code": [
+        {
+          "code": "d.stack()",
+          "note": "12 values, NaN kept",
+          "ok": null
+        },
+        {
+          "code": "d.stack().dropna()",
+          "note": "11 values, NaN gone",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: a Series of twelve values. Every cell gets its own row.",
+      "caption": "Answer: B",
+      "why": "4 rows × 3 columns = 12 values"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas stack in 60 seconds: wide to tall #Shorts",
+      "pandas stack visualized: columns become an index level #Shorts",
+      "pandas 3 stack keeps NaN now #Shorts"
+    ],
+    "summary": "How df.stack works: the column labels fold into a new inner index level, so a 4 by 3 frame becomes a Series of 12 values indexed by name and subject. In pandas 3 stack keeps missing values; chain dropna() to remove them.",
+    "tags": [
+      "pandas stack",
+      "unstack",
+      "MultiIndex",
+      "reshape data",
+      "wide to long",
+      "pandas 3",
+      "NaN",
+      "data analysis"
+    ]
+  },
+  "verify": "assert isinstance(out, pd.Series) and out.shape == (12,)  # hook\nassert out[('Ana', 'math')] == 90 and out.index.nlevels == 2\nd = df.astype(float); d.iloc[0, 0] = np.nan\nassert d.stack().shape == (12,) and d.stack().isna().sum() == 1\nassert d.stack().dropna().shape == (11,)"
+}

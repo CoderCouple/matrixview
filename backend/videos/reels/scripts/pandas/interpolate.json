@@ -1,0 +1,81 @@
+{
+  "op": "interpolate",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: temperature goes twelve, gap, gap, fifteen. Fill the gaps with a straight line. What lands on April second?",
+      "caption": "Watch to find out",
+      "question": "`temp` is 12, NaN, NaN, 15. After `df.interpolate()`, what is temp on 2026-04-02?",
+      "choices": [
+        "`12.0`",
+        "`13.5`",
+        "`15.0`",
+        "`13.0`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot interpolate, method equals linear, limit direction forward.",
+      "caption": "`df.interpolate(method='linear', limit_direction='forward')`"
+    },
+    {
+      "id": "demo",
+      "text": "The table stays put. The two gaps between twelve and fifteen become thirteen and fourteen, evenly spaced. Humidity between sixty six and sixty three gets sixty four point five. Every other cell is copied unchanged.",
+      "caption": "Gaps fill along a straight line"
+    },
+    {
+      "id": "shape",
+      "text": "Seven days by two columns in, seven by two out. Only the holes change. Trailing gaps copy the last value, and the leading gap stays missing.",
+      "caption": "7 × 2 → 7 × 2"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Linear treats every row as equally spaced, even across the missing April fourth. Method equals time uses the real dates, and gives twelve point seven five.",
+      "caption": "linear ignores the dates",
+      "code": [
+        {
+          "code": "df.interpolate()",
+          "note": "13.0: rows equally spaced",
+          "ok": null
+        },
+        {
+          "code": "df.interpolate(method='time')",
+          "note": "12.75: uses the real dates",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: thirteen. Twelve to fifteen in three equal steps: thirteen, fourteen, fifteen.",
+      "caption": "Answer: D",
+      "why": "three equal steps from 12 to 15"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas interpolate in 60 seconds: fill gaps with a line #Shorts",
+      "pandas interpolate visualized: linear vs time #Shorts",
+      "pandas interpolate ignores your dates (unless you ask) #Shorts"
+    ],
+    "summary": "How df.interpolate works: each gap is filled on a straight line between the valid values around it, and every other cell is copied unchanged. Linear treats rows as equally spaced; method='time' uses the real dates in a DatetimeIndex.",
+    "tags": [
+      "pandas interpolate",
+      "missing values",
+      "linear interpolation",
+      "time series",
+      "NaN",
+      "DatetimeIndex",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out['temp'].iloc[1] == 13.0 and out['temp'].iloc[2] == 14.0  # hook\nassert out['humid'].iloc[3] == 64.5 and pd.isna(out['humid'].iloc[0])\nassert out['temp'].iloc[-1] == 17.5 and out['humid'].iloc[-1] == 63.0 and out.shape == (7, 2)\nassert df.interpolate()['temp'].iloc[1] == 13.0\nassert df.interpolate(method='time')['temp'].iloc[1] == 12.75"
+}

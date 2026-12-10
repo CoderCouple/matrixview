@@ -1,0 +1,81 @@
+{
+  "op": "dt_day_name",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a week of dates starting Monday, January fifth, twenty twenty six. What day is January tenth?",
+      "caption": "Watch to find out",
+      "question": "`s` runs 2026-01-05 (a Monday) to 2026-01-11. What does `s.dt.day_name()` give for 2026-01-10?",
+      "choices": [
+        "`Saturday`",
+        "`Friday`",
+        "`Sunday`",
+        "`Monday`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: s dot dt dot day name.",
+      "caption": "`s.dt.day_name()`"
+    },
+    {
+      "id": "demo",
+      "text": "The table stays put and each date transforms in place into its weekday. January fifth: Monday. Sixth: Tuesday. On through the week, to the eleventh: Sunday. The dates become plain text.",
+      "caption": "Each date becomes its weekday"
+    },
+    {
+      "id": "shape",
+      "text": "Seven dates in, seven day names out, same index. The type changes, from datetime to string, but the shape doesn't.",
+      "caption": "7 dates → 7 names"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Dot dt only works on real datetimes. Dates read from a file are often just strings. Parse them with to datetime first.",
+      "caption": ".dt needs datetimes",
+      "code": [
+        {
+          "code": "s.astype(str).dt.day_name()",
+          "note": "AttributeError: not datetimes",
+          "ok": false
+        },
+        {
+          "code": "pd.to_datetime(s).dt.day_name()",
+          "note": "parse first, then .dt",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: Saturday. Five days after Monday the fifth.",
+      "caption": "Answer: A",
+      "why": "Monday + 5 days = Saturday"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas dt.day_name in 60 seconds: dates to weekdays #Shorts",
+      "pandas .dt accessor visualized: day_name #Shorts",
+      "pandas: Can only use .dt accessor with datetimelike values #Shorts"
+    ],
+    "summary": "How Series.dt.day_name works: the .dt accessor reads each datetime and returns its weekday as text, keeping the same index and length, so a week from Monday 2026-01-05 gives Monday through Sunday. .dt only works on real datetimes; parse strings with pd.to_datetime first.",
+    "tags": [
+      "pandas dt",
+      "day_name",
+      "weekday",
+      "datetime",
+      "to_datetime",
+      "dt accessor",
+      "time series",
+      "pandas Series"
+    ]
+  },
+  "verify": "assert out.iloc[5] == 'Saturday' and s.iloc[5] == pd.Timestamp('2026-01-10')  # hook\nassert out.tolist() == ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']\ntry:\n    s.astype(str).dt.day_name(); raise AssertionError('.dt worked on strings')\nexcept AttributeError:\n    pass\nassert pd.to_datetime(s.astype(str)).dt.day_name().tolist() == out.tolist()"
+}

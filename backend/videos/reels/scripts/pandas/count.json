@@ -1,0 +1,81 @@
+{
+  "op": "count",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six sales rows, but the units column has one hole. What does count give for units?",
+      "caption": "Watch to find out",
+      "question": "6 rows; `units` has one NaN. What is `df.count()['units']`?",
+      "choices": [
+        "`6`",
+        "`5`",
+        "`4`",
+        "`1`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot count, axis equals index. df is six sales, with two missing cells.",
+      "caption": "`df.count(axis='index')`"
+    },
+    {
+      "id": "demo",
+      "text": "For each column, only the filled cells light up and fly in. Date, city and product are full: six each. Units is missing row two, so five. Price is missing row four, also five. Holes are simply skipped.",
+      "caption": "Only filled cells are counted"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in, a Series of five counts out, one per column. Count never looks at the values themselves, only whether they exist.",
+      "caption": "(6, 5) → 5 counts"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Count is not the number of rows. It skips missing values. For rows, holes included, use size or len.",
+      "caption": "count skips NaN; size doesn't",
+      "code": [
+        {
+          "code": "df['units'].count()",
+          "note": "5: the hole is skipped",
+          "ok": null
+        },
+        {
+          "code": "df['units'].size",
+          "note": "6: every row",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: five. Six rows, minus one missing unit.",
+      "caption": "Answer: B",
+      "why": "count = non-missing cells"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas count in 60 seconds: why it isn't the row count #Shorts",
+      "pandas count vs size vs len, visualized #Shorts",
+      "pandas count skips NaN #Shorts"
+    ],
+    "summary": "How df.count works: for each column it counts the cells that are not missing, so a six-row table with one hole in units gives 5 for units and 6 for full columns. To count rows including missing values, use size or len.",
+    "tags": [
+      "pandas count",
+      "count",
+      "size",
+      "missing values",
+      "NaN",
+      "DataFrame",
+      "python pandas",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out['units'] == 5 and out['price'] == 5 and out['date'] == 6 and out.shape == (5,)  # hook\nassert df['units'].isna().tolist() == [False, False, True, False, False, False]\nassert df['units'].count() == 5 and df['units'].size == 6 == len(df)"
+}

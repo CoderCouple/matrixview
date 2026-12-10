@@ -1,0 +1,81 @@
+{
+  "op": "pivot",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a long table of scores, one row per student and subject. Pivot it, names by subjects. What lands in the Ben, math cell?",
+      "caption": "Watch to find out",
+      "question": "Ben scored chem 80, math 72, physics 68. In `df.pivot(index='name', columns='subject', values='score')`, what is at (Ben, math)?",
+      "choices": [
+        "`72`",
+        "`80`",
+        "`68`",
+        "`NaN`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot pivot. Index is name, columns is subject, values is score.",
+      "caption": "`df.pivot(index='name', columns='subject', values='score')`"
+    },
+    {
+      "id": "demo",
+      "text": "Each name becomes a row, each subject a column. Then every score lands in the cell of its two keys: Ana's chem seventy five, Ana's math ninety, and so on, until all six cells are full.",
+      "caption": "Each score lands at (name, subject)"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by three columns in. Out: two names by three subjects, two by three. The same six scores, laid out wide instead of long.",
+      "caption": "6 × 3 → 2 × 3"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Pivot can't combine. If one name and subject pair appears twice, it raises a value error. Use pivot table, which aggregates.",
+      "caption": "Duplicate pairs raise",
+      "code": [
+        {
+          "code": "df.pivot(...)",
+          "note": "ValueError: duplicate entries",
+          "ok": false
+        },
+        {
+          "code": "df.pivot_table(..., aggfunc='sum')",
+          "note": "duplicates are added up",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: seventy two. Ben's math row lands in Ben's row, math column.",
+      "caption": "Answer: A",
+      "why": "each value lands at (row key, column key)"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas pivot in 60 seconds: long to wide #Shorts",
+      "pandas pivot visualized: where each value lands #Shorts",
+      "pandas pivot vs pivot_table: duplicate entries #Shorts"
+    ],
+    "summary": "How df.pivot works: values of the index column become rows, values of the columns column become columns, and each value lands in the cell of its two keys. Six long rows become a 2 by 3 table. Duplicate key pairs raise ValueError; pivot_table aggregates them instead.",
+    "tags": [
+      "pandas pivot",
+      "pivot_table",
+      "long to wide",
+      "reshape data",
+      "ValueError",
+      "duplicate entries",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.loc['Ben', 'math'] == 72 and out.shape == (2, 3)  # hook\nassert out.loc['Ben', 'chem'] == 80 and out.loc['Ben', 'physics'] == 68 and not out.isna().any().any()\nd = pd.concat([df, df.iloc[[0]]])\ntry:\n    d.pivot(index='name', columns='subject', values='score'); raise AssertionError('no ValueError')\nexcept ValueError as e:\n    assert 'duplicate entries' in str(e)\nassert d.pivot_table(index='name', columns='subject', values='score', aggfunc='sum').loc['Ana', 'chem'] == 150"
+}

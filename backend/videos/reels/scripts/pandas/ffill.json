@@ -1,0 +1,81 @@
+{
+  "op": "ffill",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a weather table with gaps. Forward fill copies the last value down. What does humidity on April first become?",
+      "caption": "Watch to find out",
+      "question": "`humid` starts NaN, 68, 66, NaN. After `df.ffill()`, what is humid on 2026-04-01?",
+      "choices": [
+        "`NaN`",
+        "`68.0`",
+        "`0.0`",
+        "`63.0`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot F fill, limit equals none.",
+      "caption": "`df.ffill(limit=None)`"
+    },
+    {
+      "id": "demo",
+      "text": "The table stays put. Each gap takes the last value above it: temperature twelve flies down twice, seventeen point five fills the last day, and humidity sixty six and sixty three fill their gaps. Every other cell is copied unchanged.",
+      "caption": "Each gap copies the value above"
+    },
+    {
+      "id": "shape",
+      "text": "Seven days by two columns in, seven by two out. F fill only fills holes, it never adds or drops rows.",
+      "caption": "7 × 2 → 7 × 2"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Old tutorials say fill N A with method equals F fill. In pandas three that argument is gone, and it raises a type error. Call F fill directly.",
+      "caption": "fillna(method=) is gone",
+      "code": [
+        {
+          "code": "df.fillna(method='ffill')",
+          "note": "TypeError: no keyword 'method'",
+          "ok": false
+        },
+        {
+          "code": "df.ffill()",
+          "note": "the same fill, the modern way",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: not a number. The first row has nothing above it, so forward fill leaves it missing. Chain B fill to cover it.",
+      "caption": "Answer: A",
+      "why": "nothing above row one to copy"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas ffill in 60 seconds: why the first gap stays NaN #Shorts",
+      "pandas forward fill visualized #Shorts",
+      "pandas 3: fillna(method='ffill') is gone, use ffill #Shorts"
+    ],
+    "summary": "How df.ffill works: each missing cell takes the last valid value above it in the same column, so the shape never changes. A gap in the first row has nothing above it and stays NaN. In pandas 3, fillna(method='ffill') raises; call ffill directly.",
+    "tags": [
+      "pandas ffill",
+      "forward fill",
+      "missing values",
+      "NaN",
+      "fillna",
+      "time series",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert pd.isna(out['humid'].iloc[0])  # hook\nassert out['humid'].isna().sum() == 1 and out['temp'].tolist() == [12, 12, 12, 15, 16, 17.5, 17.5]\nassert out['humid'].iloc[1:].tolist() == [68, 66, 66, 63, 63, 63]\ntry:\n    df.fillna(method='ffill'); raise AssertionError('method worked')\nexcept TypeError:\n    pass\nassert df.ffill().equals(out)"
+}

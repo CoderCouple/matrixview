@@ -5,7 +5,12 @@ nothing retries into a loop. Reels that are already voiced at 1080p and newer
 than their script are skipped, and unchanged narration always comes from the
 voice cache, so re-running only pays for what is new.
 
+Never run voiced renders in parallel: every render rewrites the voice cache index
+(reels/voice_cache/cache.json, gitignored and the only copy), and concurrent writes corrupt it,
+which makes already-paid narration bill again.
+
   uv run --group video python videos/reels_batch.py --first 60
+  uv run --group video python videos/reels_batch.py --backend pandas     # every op of one track, catalog order
 """
 
 from __future__ import annotations
@@ -43,9 +48,18 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--first", type=int, default=60)
     ap.add_argument("--force", nargs="*", default=[], help="backend/op to re-render even if current")
+    ap.add_argument("--backend", help="voice every op of this track that has a script (instead of the schedule)")
+    ap.add_argument("--only", nargs="*", help="with --backend: just these ops")
     args = ap.parse_args()
 
-    todo = scheduled(args.first)
+    if args.backend:
+        sys.path.insert(0, str(HERE.parent))
+        from flowviz.backends import get_backends
+
+        todo = [(args.backend, op) for op in get_backends()[args.backend].ops if (SCRIPTS / args.backend / f"{op}.json").exists()
+                and (not args.only or op in args.only)]
+    else:
+        todo = scheduled(args.first)
     cache = HERE / "reels" / "voice_cache"
     before = len(list(cache.glob("*.mp3")))
     for i, (backend, op) in enumerate(todo, 1):
@@ -59,7 +73,8 @@ def main() -> None:
                            cwd=HERE.parent, capture_output=True, text=True, check=False)
         if r.returncode != 0:
             print(f"STOPPED at {key} (exit {r.returncode}). Last output:\n" + "\n".join((r.stdout + r.stderr).splitlines()[-15:]))
-            break
+            print(f"New voice clips generated this run: {len(list(cache.glob('*.mp3'))) - before}")
+            sys.exit(1)
         print(f"    done in {time.time() - t0:.0f}s", flush=True)
     print(f"New voice clips generated this run: {len(list(cache.glob('*.mp3'))) - before}")
 

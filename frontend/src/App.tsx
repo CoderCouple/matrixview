@@ -14,6 +14,8 @@ import {
 import { TensorView } from "./components/TensorView";
 import { Logo, ThemeToggle, isNarrow, usePersistentState } from "./components/Chrome";
 import { PrivacyView } from "./components/Privacy";
+// dev server only: production builds drop the admin page entirely
+const AdminReels = import.meta.env.DEV ? lazy(() => import("./components/AdminReels").then((m) => ({ default: m.AdminReels }))) : null;
 import { TermsView } from "./components/Terms";
 import { ReelsView, useReels } from "./components/Reels";
 import { FlashcardsView, ReviewView, dueCount, useCardStates } from "./components/Flashcards";
@@ -130,7 +132,7 @@ export default function App() {
 
   useEffect(() => {
     document.title =
-      route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : route.kind === "review" ? "Review · MatrixView" : route.kind === "reels" ? "Reels · MatrixView" : route.kind === "privacy" ? "Privacy · MatrixView" : route.kind === "terms" ? "Terms · MatrixView" : `MatrixView — Visual ${TRACK_LABEL[route.track]}`;
+      route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : route.kind === "review" ? "Review · MatrixView" : route.kind === "reels" ? "Reels · MatrixView" : route.kind === "privacy" ? "Privacy · MatrixView" : route.kind === "terms" ? "Terms · MatrixView" : route.kind === "admin" ? "Reels admin · MatrixView" : `MatrixView — Visual ${TRACK_LABEL[route.track]}`;
   }, [route, opName]);
 
   const reels = useReels();
@@ -476,6 +478,11 @@ export default function App() {
         {route.kind === "home" && <Home track={route.track} ops={ops} videoOps={videoOps} progress={Object.fromEntries(Object.entries(progress).filter(([k]) => k.startsWith(`${backend}/`)).map(([k, v]) => [k.slice(k.indexOf("/") + 1), v]))} />}
         {route.kind === "privacy" && <PrivacyView />}
         {route.kind === "terms" && <TermsView />}
+        {route.kind === "admin" && AdminReels && (
+          <Suspense fallback={null}>
+            <AdminReels />
+          </Suspense>
+        )}
         {route.kind === "reels" && backend && (
           <ReelsView backend={backend} label={TRACK_LABEL[route.track]} start={route.op} onOpenOp={(n) => goOp(n)} />
         )}

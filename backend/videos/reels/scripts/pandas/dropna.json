@@ -1,0 +1,81 @@
+{
+  "op": "dropna",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six sales rows, three of them have a missing cell. Drop the rows with gaps. Which index labels survive?",
+      "caption": "Watch to find out",
+      "question": "`df` has NaN in rows 2, 4 and 5. What is `list(df.dropna().index)`?",
+      "choices": [
+        "`[0, 1, 2]`",
+        "`[3, 4, 5]`",
+        "`[0, 1, 3]`",
+        "`[0, 1, 2, 3, 4]`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot drop N A, how equals any, subset equals none.",
+      "caption": "`df.dropna(how='any', subset=None)`"
+    },
+    {
+      "id": "demo",
+      "text": "First, the missing cells are boxed: units in row two, price in row four, and both in row five. Any row with a box is dropped and fades out. The other rows move as one piece, carrying their labels.",
+      "caption": "Any NaN drops the whole row"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in, three by five out. Drop N A removes whole rows, never columns, unless you ask for axis one.",
+      "caption": "6 × 5 → 3 × 5"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. By default, a gap in any column kills the row. If only units matters, pass subset, and row four stays.",
+      "caption": "Check only the columns you need",
+      "code": [
+        {
+          "code": "df.dropna()",
+          "note": "3 rows: any NaN drops it",
+          "ok": null
+        },
+        {
+          "code": "df.dropna(subset=['units'])",
+          "note": "4 rows: only units is checked",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: zero, one and three. The labels aren't renumbered, so there's a gap where row two was.",
+      "caption": "Answer: C",
+      "why": "kept rows keep their labels"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas dropna in 60 seconds: which rows survive? #Shorts",
+      "pandas dropna visualized: whole rows drop #Shorts",
+      "pandas dropna: use subset to keep more rows #Shorts"
+    ],
+    "summary": "How df.dropna works: any row with a missing cell is dropped whole, and the kept rows keep their original index labels. The columns are untouched. Pass subset to check only the columns that matter.",
+    "tags": [
+      "pandas dropna",
+      "missing values",
+      "NaN",
+      "subset",
+      "clean data",
+      "index labels",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert list(out.index) == [0, 1, 3] and out.shape == (3, 5)  # hook\nassert list(df.dropna().index) == [0, 1, 3]\nassert list(df.dropna(subset=['units']).index) == [0, 1, 3, 4]"
+}

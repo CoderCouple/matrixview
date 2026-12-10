@@ -1,0 +1,81 @@
+{
+  "op": "shift",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four daily temperatures, shifted down one row. What sits in the last row?",
+      "caption": "Watch to find out",
+      "question": "`df.temp` is 12.0, 14.5, 13.0, 17.5. What is the last row of `df.shift(1)`?",
+      "choices": [
+        "`17.5`",
+        "`NaN`",
+        "`14.5`",
+        "`13.0`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot shift, one. df is four daily temperatures, indexed by day.",
+      "caption": "`df.shift(1)`"
+    },
+    {
+      "id": "demo",
+      "text": "A gold box frames the row each output row reads: the one just above. March second gets twelve, March third gets fourteen point five. The first row has nothing above it, so it becomes not a number.",
+      "caption": "Each row reads the row above"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows in, four rows out. The dates stay where they are, the values slide down one, and the last value, seventeen point five, falls off the end.",
+      "caption": "Same shape, values slide down"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Shift moves the values, not the dates. To move the dates instead and lose nothing, pass a frequency.",
+      "caption": "shift moves values, not labels",
+      "code": [
+        {
+          "code": "df.shift(1)",
+          "note": "17.5 falls off the end",
+          "ok": null
+        },
+        {
+          "code": "df.shift(1, freq='D')",
+          "note": "dates move; all 4 values kept",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: thirteen. The value from March third moved down to March fourth.",
+      "caption": "Answer: D",
+      "why": "every value moves down one row"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas shift in 60 seconds: where did my last value go? #Shorts",
+      "pandas shift visualized: lag a column by one row #Shorts",
+      "pandas shift vs shift with freq #Shorts"
+    ],
+    "summary": "How df.shift works: values move down by the given number of rows while the index stays put, so each row holds the previous row's value. The first row becomes NaN and the last value falls off. Pass freq to shift the dates instead and keep every value.",
+    "tags": [
+      "pandas shift",
+      "lag",
+      "time series",
+      "previous row",
+      "shift freq",
+      "window functions",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out['temp'].iloc[-1] == 13.0  # hook\nassert pd.isna(out['temp'].iloc[0]) and out['temp'].tolist()[1:] == [12.0, 14.5, 13.0]\nassert list(out.index) == list(df.index) and 17.5 not in out['temp'].tolist()\nf = df.shift(1, freq='D')\nassert f['temp'].tolist() == df['temp'].tolist() and f.index[0] == df.index[1]"
+}

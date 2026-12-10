@@ -1,0 +1,81 @@
+{
+  "op": "join",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four people, three contacts. Left join on the i d index. How many rows come out?",
+      "caption": "Watch to find out",
+      "question": "`people` has ids 1–4, `contacts` has 2, 3, 5. How many rows does `people.join(contacts, how='left')` have?",
+      "choices": [
+        "`2`",
+        "`5`",
+        "`4`",
+        "`3`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: people dot join, contacts, how equals left.",
+      "caption": "`people.join(contacts, how='left')`"
+    },
+    {
+      "id": "demo",
+      "text": "The i d index lights up gold on both sides. Ben and Chen match, so each pair gets the same colour and becomes one row. Ana and Dev have no contact, so they flash and get not a number. Contact five is dropped.",
+      "caption": "Every left row stays"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by three, and three by two. A left join keeps every person, so four rows, with three plus two columns. Four by five.",
+      "caption": "4 × 3 + 3 × 2 → 4 × 5"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. If both tables share a column name, join raises a value error: columns overlap. Pass suffixes to rename the right side.",
+      "caption": "Overlapping names raise",
+      "code": [
+        {
+          "code": "people.join(people)",
+          "note": "ValueError: columns overlap",
+          "ok": false
+        },
+        {
+          "code": "suffixes=('', '_r')",
+          "note": "name_r, city_r, age_r",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: four. A left join keeps every person, matched or not.",
+      "caption": "Answer: C",
+      "why": "left join keeps every left row"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas join in 60 seconds: how many rows? #Shorts",
+      "pandas join visualized: left join on the index #Shorts",
+      "pandas join: columns overlap error explained #Shorts"
+    ],
+    "summary": "How df.join works: rows are matched on the index, and a left join keeps every left row; unmatched ones get NaN, and right rows with no partner are dropped. Shared column names raise a ValueError unless you pass suffixes.",
+    "tags": [
+      "pandas join",
+      "left join",
+      "join on index",
+      "merge",
+      "suffixes",
+      "NaN",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert len(out) == 4 and out.shape == (4, 5)  # hook\nassert out['email'].isna().sum() == 2 and 5 not in out.index\ntry:\n    people.join(people); raise AssertionError('no ValueError')\nexcept ValueError:\n    pass\nassert list(people.join(people, suffixes=('', '_r')).columns) == ['name', 'city', 'age', 'name_r', 'city_r', 'age_r']"
+}

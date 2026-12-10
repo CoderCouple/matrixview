@@ -1,0 +1,81 @@
+{
+  "op": "clip",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: five students, three subjects. Clip every score to between seventy and eighty five. How many cells change?",
+      "caption": "Watch to find out",
+      "question": "`df` is a 5 × 3 score table. How many cells does `df.clip(lower=70, upper=85)` change?",
+      "choices": [
+        "`4`",
+        "`5`",
+        "`6`",
+        "`7`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot clip, lower seventy, upper eighty five.",
+      "caption": "`df.clip(lower=70, upper=85)`"
+    },
+    {
+      "id": "demo",
+      "text": "The table stays put. Scores above eighty five drop to eighty five: Ana's ninety, Chen's ninety one and eighty eight. Scores below seventy rise to seventy: Ben's sixty eight, Dev's sixty four and fifty nine. Every other cell is copied unchanged.",
+      "caption": "Out-of-range cells snap to a bound"
+    },
+    {
+      "id": "shape",
+      "text": "Five rows by three columns in, five by three out. Clip never drops a row; it moves values back inside the range.",
+      "caption": "Same shape, values capped"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The first argument is the lower bound. Clip eighty five on its own raises every score to at least eighty five. Name upper if that's what you mean.",
+      "caption": "The first argument is lower",
+      "code": [
+        {
+          "code": "df.clip(85)",
+          "note": "every score becomes ≥ 85",
+          "ok": false
+        },
+        {
+          "code": "df.clip(upper=85)",
+          "note": "caps scores at 85",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: six. Three cells were too high and three were too low.",
+      "caption": "Answer: C",
+      "why": "3 capped at 85 + 3 raised to 70"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas clip in 60 seconds: cap values to a range #Shorts",
+      "pandas clip visualized: which cells change? #Shorts",
+      "pandas clip: the first argument is the lower bound #Shorts"
+    ],
+    "summary": "How df.clip works: values below the lower bound are raised to it and values above the upper bound are lowered to it; every other cell is unchanged and the shape stays the same. Here six scores move into 70 to 85. A single positional argument is the lower bound, so use upper= to cap.",
+    "tags": [
+      "pandas clip",
+      "cap values",
+      "outliers",
+      "winsorize",
+      "lower upper bound",
+      "data cleaning",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert int((out != df).sum().sum()) == 6  # hook\nassert out.shape == df.shape and out.min().min() == 70 and out.max().max() == 85\nassert df.clip(85).min().min() == 85 and (df.clip(85) >= 85).all().all()\nassert df.clip(upper=85).max().max() == 85 and df.clip(upper=85).min().min() == 59"
+}

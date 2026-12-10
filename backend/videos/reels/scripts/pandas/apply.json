@@ -1,0 +1,81 @@
+{
+  "op": "apply",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four students, three subjects. For each subject, take the top score minus the lowest. What does chem get?",
+      "caption": "Watch to find out",
+      "question": "`df.apply(lambda s: s.max() - s.min())` on a 4 × 3 score table. What is the value for `chem`?",
+      "choices": [
+        "`13`",
+        "`16`",
+        "`88`",
+        "`29`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot apply, with a lambda that returns s dot max minus s dot min, axis zero.",
+      "caption": "`df.apply(lambda s: s.max() - s.min(), axis=0)`"
+    },
+    {
+      "id": "demo",
+      "text": "With axis zero, each column goes into the function as one Series. Math: ninety minus sixty four, twenty six. Physics: ninety one minus sixty eight, twenty three. The four scores of each column fly in and merge into a single number.",
+      "caption": "Each column collapses to one value"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by three columns in. Out comes a Series of three values, one per subject, indexed by the old column names. The student names are gone.",
+      "caption": "4 × 3 → 3 values"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Axis zero means the function gets each column, not each row. For one result per student, pass axis equals one.",
+      "caption": "axis=0 is per column",
+      "code": [
+        {
+          "code": "df.apply(f)",
+          "note": "f gets each column: 3 results",
+          "ok": null
+        },
+        {
+          "code": "df.apply(f, axis=1)",
+          "note": "f gets each row: 4 results",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: twenty nine. Chem runs from fifty nine up to eighty eight.",
+      "caption": "Answer: D",
+      "why": "88 − 59 = 29"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas apply in 60 seconds: one value per column #Shorts",
+      "pandas apply axis=0 vs axis=1, visualized #Shorts",
+      "What does df.apply return? pandas quiz #Shorts"
+    ],
+    "summary": "How df.apply works: with axis=0 each column is passed to your function as a Series, and a function that returns one number gives one value per column. Here the range of each subject's scores: math 26, physics 23, chem 29. Pass axis=1 to get one value per row instead.",
+    "tags": [
+      "pandas apply",
+      "apply axis",
+      "lambda",
+      "DataFrame apply",
+      "column aggregation",
+      "pandas Series",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out['chem'] == 29 and out['math'] == 26 and out['physics'] == 23  # hook\nassert len(out) == 3 and list(out.index) == ['math', 'physics', 'chem']\nf = lambda s: s.max() - s.min()\nassert len(df.apply(f)) == 3 and len(df.apply(f, axis=1)) == 4\nassert list(df.apply(f, axis=1).index) == list(df.index)"
+}

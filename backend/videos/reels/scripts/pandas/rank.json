@@ -1,0 +1,81 @@
+{
+  "op": "rank",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six prices, and three of them tie at two point five. Rank them, smallest first. What rank do the tied ones get?",
+      "caption": "Watch to find out",
+      "question": "`s` is 2.5, 4.0, 4.0, 2.5, 2.5, 6.0. What rank does each 2.5 get from `s.rank()`?",
+      "choices": [
+        "`1`",
+        "`2`",
+        "`1.5`",
+        "`3`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: s dot rank, method average, ascending equals true.",
+      "caption": "`s.rank(method='average', ascending=True)`"
+    },
+    {
+      "id": "demo",
+      "text": "The table stays put; each price becomes its place in the order. The three two point fives would take places one, two and three, so each gets the average, two. The two fours share places four and five: four point five. Six is last.",
+      "caption": "Each value becomes its rank"
+    },
+    {
+      "id": "shape",
+      "text": "Six values in, six ranks out, same index. The ranks are floats, because an average of ties can land on a half.",
+      "caption": "6 values → 6 ranks"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Ties share an average rank, and the ranks skip ahead after them. For one, two, three with no gaps, use method dense.",
+      "caption": "Ties average, then skip",
+      "code": [
+        {
+          "code": "s.rank()",
+          "note": "2, 4.5, 4.5, 2, 2, 6",
+          "ok": null
+        },
+        {
+          "code": "s.rank(method='dense')",
+          "note": "1, 2, 2, 1, 1, 3",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two. Places one, two and three, averaged.",
+      "caption": "Answer: B",
+      "why": "(1 + 2 + 3) / 3 = 2"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas rank in 60 seconds: how ties are ranked #Shorts",
+      "pandas rank method average vs dense, visualized #Shorts",
+      "Why pandas rank gives 4.5 #Shorts"
+    ],
+    "summary": "How Series.rank works: each value is replaced by its position in sorted order, keeping the same index. With the default method='average', tied values share the mean of the places they cover, so three ties at the bottom all get 2. Use method='dense' or 'min' for whole-number ranks.",
+    "tags": [
+      "pandas rank",
+      "rank ties",
+      "method dense",
+      "method average",
+      "ranking data",
+      "pandas Series",
+      "pandas tutorial",
+      "data analysis"
+    ]
+  },
+  "verify": "assert (out[s == 2.5] == 2.0).all()  # hook\nassert out.tolist() == [2.0, 4.5, 4.5, 2.0, 2.0, 6.0] and out.dtype == 'float64'\nassert s.rank(method='dense').tolist() == [1, 2, 2, 1, 1, 3]"
+}

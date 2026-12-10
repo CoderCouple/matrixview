@@ -1,0 +1,81 @@
+{
+  "op": "rename_columns",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: rename the units column to Q T Y. Where does the new column end up?",
+      "caption": "Watch to find out",
+      "question": "`df` has columns date, city, product, units, price. What is `out.columns.get_loc('qty')`?",
+      "choices": [
+        "`0`",
+        "`4`",
+        "`5`",
+        "`3`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot rename, columns equals a dict, units to Q T Y.",
+      "caption": "`df.rename(columns=dict(units='qty'))`"
+    },
+    {
+      "id": "demo",
+      "text": "Every cell flies straight across from the cell it came from. Nothing moves sideways. Only one header changes: units becomes Q T Y, and its values three, five, two and seven come along.",
+      "caption": "Only the header changes"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by five columns in, four by five out. Rename changes labels only, never the data or the shape.",
+      "caption": "4 × 5 → 4 × 5"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A typo in the old name is silently ignored, and nothing is renamed. Pass errors equals raise to get a key error instead.",
+      "caption": "A typo renames nothing, silently",
+      "code": [
+        {
+          "code": "rename(columns={'unit': 'qty'})",
+          "note": "no error, nothing renamed",
+          "ok": false
+        },
+        {
+          "code": "errors='raise'",
+          "note": "KeyError: 'unit' not found",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: three. Q T Y keeps the spot units had, the fourth column, counting from zero.",
+      "caption": "Answer: D",
+      "why": "rename keeps the column order"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas rename columns in 60 seconds: where does it go? #Shorts",
+      "pandas rename visualized: only the header changes #Shorts",
+      "pandas rename: typos fail silently #Shorts"
+    ],
+    "summary": "How df.rename(columns=...) works: each old name in the mapping is swapped for the new one, in place in the column order, and the data is copied unchanged. A name that doesn't exist is silently ignored; pass errors='raise' to catch typos.",
+    "tags": [
+      "pandas rename",
+      "rename columns",
+      "column names",
+      "errors raise",
+      "KeyError",
+      "clean data",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.columns.get_loc('qty') == 3 and 'units' not in out.columns  # hook\nassert out['qty'].tolist() == [3, 5, 2, 7]\nassert list(df.rename(columns={'unit': 'qty'}).columns) == list(df.columns)\ntry:\n    df.rename(columns={'unit': 'qty'}, errors='raise'); raise AssertionError('no KeyError')\nexcept KeyError:\n    pass"
+}

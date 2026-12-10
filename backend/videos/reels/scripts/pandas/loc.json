@@ -1,0 +1,81 @@
+{
+  "op": "loc",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four people indexed by name. Slice the labels Ben to Dev with loc. How many rows come back?",
+      "caption": "Watch to find out",
+      "question": "`df` is indexed Ana, Ben, Chen, Dev. How many rows does `df.loc['Ben':'Dev', ['city', 'age']]` have?",
+      "choices": [
+        "`1`",
+        "`2`",
+        "`4`",
+        "`3`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot loc, Ben to Dev, city and age.",
+      "caption": "`df.loc['Ben':'Dev', ['city', 'age']]`"
+    },
+    {
+      "id": "demo",
+      "text": "The labels Ben, Chen and Dev light up as rows. The city and age headers light up as columns. Everything else dims, and only the cells where they cross fly into the output.",
+      "caption": "Rows by label, columns by name"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by three columns in. Three rows by two columns out: three labels picked, two columns picked. The name index comes along.",
+      "caption": "4 × 3 → 3 × 2"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Loc means labels. This index holds names, so loc zero is not the first row, it's a key error. For positions, use i loc.",
+      "caption": "loc takes labels, not positions",
+      "code": [
+        {
+          "code": "df.loc[0]",
+          "note": "KeyError: 0 is not a label",
+          "ok": false
+        },
+        {
+          "code": "df.iloc[0]",
+          "note": "Ana's row: position 0",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: three. A label slice includes its end, so Dev is in.",
+      "caption": "Answer: D",
+      "why": "loc slices include the stop label"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas loc in 60 seconds: label slices include the end #Shorts",
+      "pandas .loc visualized: rows by label, columns by name #Shorts",
+      "pandas loc vs iloc: why loc[0] fails #Shorts"
+    ],
+    "summary": "How df.loc works: rows are picked by index label and columns by name, and only the cells where they cross are returned. A label slice like 'Ben':'Dev' includes both ends. loc[0] looks for the label 0, not the first row; use iloc for positions.",
+    "tags": [
+      "pandas loc",
+      "loc vs iloc",
+      "label indexing",
+      "select rows",
+      "slice DataFrame",
+      "index labels",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert len(out) == 3 and list(out.index) == ['Ben', 'Chen', 'Dev']  # hook\nassert out.shape == (3, 2) and list(out.columns) == ['city', 'age']\ntry:\n    df.loc[0]; raise AssertionError('loc[0] worked')\nexcept KeyError:\n    pass\nassert df.iloc[0].name == 'Ana'"
+}

@@ -1,0 +1,81 @@
+{
+  "op": "explode",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four blog posts, each with a list of tags. One, two, three, and an empty list. Explode the tags. How many rows?",
+      "caption": "Watch to find out",
+      "question": "Tag lists have lengths 1, 2, 3 and 0. How many rows does `df.explode('tags')` have?",
+      "choices": [
+        "`4`",
+        "`6`",
+        "`3`",
+        "`7`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot explode, tags, ignore index false.",
+      "caption": "`df.explode('tags', ignore_index=False)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each list is unpacked into its own rows. Intro has one tag, one row. Pandas has two, so its row is copied twice. Numpy has three. Plots has an empty list, and still keeps a row, with not a number for its tag.",
+      "caption": "One row per list element"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by two columns in. Seven rows by two out: one plus two plus three, plus one for the empty list. Same columns, just more rows.",
+      "caption": "4 × 2 → 7 × 2"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Exploded rows keep their old labels, so labels repeat, and loc two returns three rows. Pass ignore index equals true for zero to six.",
+      "caption": "Index labels repeat",
+      "code": [
+        {
+          "code": "out.loc[2]",
+          "note": "3 rows, all labelled 2",
+          "ok": null
+        },
+        {
+          "code": "ignore_index=True",
+          "note": "fresh labels 0 to 6",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: seven. The empty list still keeps its row.",
+      "caption": "Answer: D",
+      "why": "1 + 2 + 3 + 1 for the empty list"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas explode in 60 seconds: one row per list item #Shorts",
+      "pandas explode visualized: lists become rows #Shorts",
+      "pandas explode: empty lists and repeated labels #Shorts"
+    ],
+    "summary": "How df.explode works: every element of a list cell gets its own row, with the other columns copied, and an empty list keeps one row with NaN. The exploded rows keep their original index labels, so pass ignore_index=True for a fresh 0 to n index.",
+    "tags": [
+      "pandas explode",
+      "list column",
+      "explode",
+      "ignore_index",
+      "NaN",
+      "pandas index",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert len(out) == 7 and out.shape == (7, 2)  # hook\nassert list(out.index) == [0, 1, 1, 2, 2, 2, 3] and pd.isna(out.loc[3, 'tags'])\nassert len(out.loc[2]) == 3\nassert list(df.explode('tags', ignore_index=True).index) == list(range(7))"
+}

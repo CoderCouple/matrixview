@@ -1,0 +1,81 @@
+{
+  "op": "sum",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four students, three subjects. Sum the table down each column. What is the math total?",
+      "caption": "Watch to find out",
+      "question": "4 students, 3 subjects. What is `df.sum()['math']`?",
+      "choices": [
+        "`247`",
+        "`302`",
+        "`311`",
+        "`77.75`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot sum, axis equals index. df is four students' scores in math, physics and chem.",
+      "caption": "`df.sum(axis='index')`"
+    },
+    {
+      "id": "demo",
+      "text": "Each column collapses to one number. For math, the four scores light up and fly in: ninety plus seventy two plus eighty five plus sixty four, three hundred eleven. Physics also makes three eleven, and chem three oh two.",
+      "caption": "Each column collapses to one total"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by three columns in. Out comes a Series of three values, one per subject. Axis index means sum down the rows, so the rows disappear.",
+      "caption": "(4, 3) → 3 values"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A column with nothing in it sums to zero, not missing. Pass min count equals one to get not a number back instead.",
+      "caption": "An empty sum is 0, not NaN",
+      "code": [
+        {
+          "code": "pd.Series([np.nan]).sum()",
+          "note": "0.0: looks like real data",
+          "ok": false
+        },
+        {
+          "code": ".sum(min_count=1)",
+          "note": "NaN when nothing was added",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: three hundred eleven. Ninety plus seventy two plus eighty five plus sixty four.",
+      "caption": "Answer: C",
+      "why": "axis='index' adds down each column"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas sum in 60 seconds: which way does axis go? #Shorts",
+      "pandas df.sum(axis) visualized #Shorts",
+      "Why pandas sums an empty column to 0 (min_count) #Shorts"
+    ],
+    "summary": "How df.sum works: with axis='index' each column's values are added down the rows, so a four by three score table becomes three totals, one per subject. A column with no values sums to 0; pass min_count=1 to get NaN instead.",
+    "tags": [
+      "pandas sum",
+      "axis",
+      "min_count",
+      "aggregation",
+      "NaN",
+      "DataFrame",
+      "python pandas",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out['math'] == 311 and out.shape == (3,)  # hook\nassert df.sum(axis='columns')['Ana'] == 247 and out['chem'] == 302\nassert df.mean()['math'] == 77.75\nassert pd.Series([np.nan]).sum() == 0.0\nassert np.isnan(pd.Series([np.nan]).sum(min_count=1))"
+}

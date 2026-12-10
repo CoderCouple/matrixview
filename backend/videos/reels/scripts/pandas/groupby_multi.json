@@ -1,0 +1,81 @@
+{
+  "op": "groupby_multi",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ten sales rows, three cities, three products. Group by city and product together. How many rows come back?",
+      "caption": "Watch to find out",
+      "question": "10 rows, 3 cities × 3 products. How many rows does `df.groupby(['city', 'product']).agg(...)` give?",
+      "choices": [
+        "`10`",
+        "`3`",
+        "`6`",
+        "`9`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot group by city and product, then a g g: units is the sum of units, price is the mean of price.",
+      "caption": "`df.groupby(['city', 'product']).agg(units=('units', 'sum'), price=('price', 'mean'))`"
+    },
+    {
+      "id": "demo",
+      "text": "Each output cell collects the rows with its city and product pair. Most pairs have one row. Paris tea has two: units three plus five, eight, and the price average stays two point five. Pairs come out sorted.",
+      "caption": "One row per (city, product) pair"
+    },
+    {
+      "id": "shape",
+      "text": "Ten rows by five columns in. Nine rows by two columns out, units and price, indexed by a two level index of city and product.",
+      "caption": "10 rows → 9 pairs"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. City and product now live in the index, not in columns, so asking for the city column raises a key error. Call reset index to get them back.",
+      "caption": "Keys move into the index",
+      "code": [
+        {
+          "code": "out['city']",
+          "note": "KeyError: city is in the index",
+          "ok": false
+        },
+        {
+          "code": "out.reset_index()",
+          "note": "city, product are columns again",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: nine. Three times three pairs, and only Paris tea has two rows.",
+      "caption": "Answer: D",
+      "why": "one row per distinct key pair"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas groupby two columns in 60 seconds #Shorts",
+      "pandas groupby multiple columns + named agg, visualized #Shorts",
+      "pandas groupby MultiIndex: use reset_index #Shorts"
+    ],
+    "summary": "How grouping by two columns works: each distinct (city, product) pair becomes one group, and named aggregation sums units and averages price per group. Ten rows give nine pairs. The keys end up in a MultiIndex, so use reset_index to turn them back into columns.",
+    "tags": [
+      "pandas groupby",
+      "multiple columns",
+      "named aggregation",
+      "MultiIndex",
+      "reset_index",
+      "pandas agg",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.shape == (9, 2) and len(df) == 10  # hook\nassert isinstance(out.index, pd.MultiIndex)\nassert out.loc[('Paris', 'tea'), 'units'] == 8 and out.loc[('Paris', 'tea'), 'price'] == 2.5\ntry:\n    out['city']; raise AssertionError('expected KeyError')\nexcept KeyError:\n    pass\nassert list(out.reset_index().columns[:2]) == ['city', 'product']"
+}

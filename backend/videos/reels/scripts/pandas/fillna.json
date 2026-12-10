@@ -1,0 +1,81 @@
+{
+  "op": "fillna",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a six by five sales table with two missing cells. Fill them with zero. What is the shape afterwards?",
+      "caption": "Watch to find out",
+      "question": "`df` is (6, 5) with two NaN cells. What is `df.fillna(0.0).shape`?",
+      "choices": [
+        "`(4, 5)`",
+        "`(6, 4)`",
+        "`(5, 5)`",
+        "`(6, 5)`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot fill n a, with zero point zero.",
+      "caption": "`df.fillna(0.0)`"
+    },
+    {
+      "id": "demo",
+      "text": "First, find the missing cells: units in row two, price in row four. Each one is set to zero point zero. Every other cell is copied unchanged.",
+      "caption": "Only missing cells change"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in, six by five out. Fill n a never adds or drops anything, it only replaces the holes.",
+      "caption": "Same shape, holes filled"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A missing value turns an integer column into floats, so units reads three point zero. Fill first, then cast it back with as type.",
+      "caption": "NaN makes ints into floats",
+      "code": [
+        {
+          "code": "df.fillna(0)['units']",
+          "note": "float64: still floats",
+          "ok": false
+        },
+        {
+          "code": ".astype({'units': int})",
+          "note": "units is int64 again",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: six by five. To remove rows with gaps, you'd use drop n a instead.",
+      "caption": "Answer: D",
+      "why": "fillna replaces cells; dropna removes rows"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas fillna in 60 seconds: fill the holes, keep the shape #Shorts",
+      "pandas fillna vs dropna visualized #Shorts",
+      "Why NaN turns pandas ints into floats #Shorts"
+    ],
+    "summary": "How df.fillna works: every missing cell (NaN, None, NaT) is replaced by the value you pass, and every other cell is copied unchanged, so the shape stays the same. A missing value had already made an integer column float; cast it back with astype after filling.",
+    "tags": [
+      "pandas fillna",
+      "missing values",
+      "NaN",
+      "dropna",
+      "astype",
+      "clean data",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.shape == (6, 5) == df.shape  # hook\nassert df.fillna(0)['units'].dtype == 'float64'\nassert df.fillna(0).astype({'units': int})['units'].dtype == 'int64'"
+}

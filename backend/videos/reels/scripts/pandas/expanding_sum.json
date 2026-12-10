@@ -1,0 +1,81 @@
+{
+  "op": "expanding_sum",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: seven daily temperatures, an expanding sum. What does the last row show?",
+      "caption": "Watch to find out",
+      "question": "`df.temp` is 12, 14.5, 13, 17.5, 16, 19, 18.5. What is the last row of `df.expanding().sum()`?",
+      "choices": [
+        "`18.5`",
+        "`37.5`",
+        "`92.0`",
+        "`110.5`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot expanding, min periods one, dot sum.",
+      "caption": "`df.expanding(min_periods=1).sum()`"
+    },
+    {
+      "id": "demo",
+      "text": "Unlike a rolling window, this gold box never slides. Its top stays pinned at row one and it grows down. Row one: twelve. Row two: twelve plus fourteen point five, twenty six point five. Then thirty nine point five, fifty seven, all the way down.",
+      "caption": "The window grows, never slides"
+    },
+    {
+      "id": "shape",
+      "text": "Seven rows in, seven rows out, same dates. Each row is the sum of everything so far.",
+      "caption": "Same shape, a growing window"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Min periods sets how many rows the window needs before it answers. Ask for three and the first two rows are not a number.",
+      "caption": "min_periods makes leading NaN",
+      "code": [
+        {
+          "code": "df.expanding(3).sum()",
+          "note": "NaN, NaN, 39.5, …",
+          "ok": null
+        },
+        {
+          "code": "df.expanding(1).sum()",
+          "note": "12.0, 26.5, 39.5, …",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: one hundred ten point five. The last window holds all seven days.",
+      "caption": "Answer: D",
+      "why": "the last row sums every row"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas expanding sum in 60 seconds: a window that grows #Shorts",
+      "pandas expanding vs rolling, visualized #Shorts",
+      "pandas expanding min_periods explained #Shorts"
+    ],
+    "summary": "How df.expanding().sum() works: the window starts at the first row and grows by one row each step, so every row holds the sum of everything so far and the last row is the total, 110.5. min_periods sets how many rows are needed before a result; larger values give leading NaN.",
+    "tags": [
+      "pandas expanding",
+      "expanding sum",
+      "running total",
+      "rolling vs expanding",
+      "min_periods",
+      "window functions",
+      "time series",
+      "DataFrame"
+    ]
+  },
+  "verify": "assert out['temp'].iloc[-1] == 110.5 == df['temp'].sum()  # hook\nassert out['temp'].tolist()[:4] == [12.0, 26.5, 39.5, 57.0] and out.shape == df.shape\ne = df.expanding(3).sum()['temp']\nassert e.isna().sum() == 2 and e.iloc[2] == 39.5\nassert df.expanding(1).sum()['temp'].tolist() == out['temp'].tolist()"
+}

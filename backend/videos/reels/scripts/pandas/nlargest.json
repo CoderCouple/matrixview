@@ -1,0 +1,81 @@
+{
+  "op": "nlargest",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six sales rows with units three, five, two, seven, four, one. Take the three largest. Which labels, in order?",
+      "caption": "Watch to find out",
+      "question": "`df` has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What is `list(df.nlargest(3, 'units').index)`?",
+      "choices": [
+        "`[3, 1, 4]`",
+        "`[1, 3, 4]`",
+        "`[0, 1, 2]`",
+        "`[4, 1, 3]`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot n largest, three, by units, keep first.",
+      "caption": "`df.nlargest(3, 'units', keep='first')`"
+    },
+    {
+      "id": "demo",
+      "text": "The units column lights up. The three biggest, seven, five and four, are found. Each of those rows moves as one piece into the output, biggest first, and its index label travels with it.",
+      "caption": "Top 3 rows by units, whole rows move"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in. Three rows by five out. N largest keeps n rows and every column.",
+      "caption": "6 × 5 → 3 × 5"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap: ties. Two rows cost four, so the top two prices tie for second place. Keep first silently cuts one. Keep all returns every tie.",
+      "caption": "Ties get cut silently",
+      "code": [
+        {
+          "code": "df.nlargest(2, 'price')",
+          "note": "rows 5, 1: row 2 ties, cut",
+          "ok": false
+        },
+        {
+          "code": "keep='all'",
+          "note": "rows 5, 1, 2: 3 rows for n=2",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: three, one, four. Seven, five, four units, with their original labels.",
+      "caption": "Answer: A",
+      "why": "largest first, labels kept"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas nlargest in 60 seconds: top n rows #Shorts",
+      "pandas nlargest visualized: which labels come back? #Shorts",
+      "pandas nlargest drops ties silently #Shorts"
+    ],
+    "summary": "How df.nlargest works: the n rows with the biggest values in a column are returned, largest first, each whole row with its original label. With ties at the cut, keep='first' drops some silently; keep='all' returns every tied row.",
+    "tags": [
+      "pandas nlargest",
+      "top n rows",
+      "sort_values",
+      "ties",
+      "ranking",
+      "index labels",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert list(out.index) == [3, 1, 4]  # hook\nassert out['units'].tolist() == [7, 5, 4] and out.shape == (3, 5)\nassert list(df.nlargest(2, 'price').index) == [5, 1]\nassert list(df.nlargest(2, 'price', keep='all').index) == [5, 1, 2]\nassert df.loc[1, 'price'] == df.loc[2, 'price'] == 4.0"
+}

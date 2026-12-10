@@ -1,0 +1,81 @@
+{
+  "op": "isin",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ten sales rows in Paris, Tokyo and Lima. Keep the rows whose city is Paris or Lima. How many rows stay?",
+      "caption": "Watch to find out",
+      "question": "`df` has 10 rows: 4 Paris, 3 Tokyo, 3 Lima. How many rows does `df[df['city'].isin(['Paris', 'Lima'])]` have?",
+      "choices": [
+        "`4`",
+        "`3`",
+        "`6`",
+        "`7`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df, indexed by df city dot is in, Paris and Lima.",
+      "caption": "`df[df['city'].isin(['Paris', 'Lima'])]`"
+    },
+    {
+      "id": "demo",
+      "text": "Each city is checked against the list, and a true or false column appears beside the table. Paris and Lima rows are true. The three Tokyo rows dim, and the rest close up, keeping their labels.",
+      "caption": "Is each city in the list?"
+    },
+    {
+      "id": "shape",
+      "text": "Ten rows by five columns in. Seven rows by five out. Is in builds the mask; indexing drops rows, never columns.",
+      "caption": "10 × 5 → 7 × 5"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Is in wants a list, even for one value. Pass a bare string and pandas raises a type error.",
+      "caption": "isin needs a list",
+      "code": [
+        {
+          "code": "df.city.isin('Paris')",
+          "note": "TypeError: only list-like",
+          "ok": false
+        },
+        {
+          "code": "df.city.isin(['Paris'])",
+          "note": "works: a one-item list",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: seven: four Paris rows plus three Lima rows. Only Tokyo is dropped.",
+      "caption": "Answer: D",
+      "why": "4 Paris + 3 Lima"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas isin in 60 seconds: filter by a list of values #Shorts",
+      "pandas isin visualized: how many rows stay? #Shorts",
+      "pandas isin needs a list, not a string #Shorts"
+    ],
+    "summary": "How Series.isin works: each value is checked against a list, giving a True/False mask; indexing the DataFrame with it keeps only the matching rows, with their labels. Pass a list even for one value; a bare string raises TypeError.",
+    "tags": [
+      "pandas isin",
+      "filter rows",
+      "boolean mask",
+      "SQL IN",
+      "pandas filtering",
+      "TypeError",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert len(out) == 7 and list(out.index) == [0, 2, 3, 5, 6, 8, 9]  # hook\nassert (df['city'] == 'Tokyo').sum() == 3 and 'Tokyo' not in set(out['city'])\ntry:\n    df.city.isin('Paris'); raise AssertionError('string worked')\nexcept TypeError:\n    pass\nassert df.city.isin(['Paris']).sum() == 4"
+}

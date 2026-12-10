@@ -1,0 +1,81 @@
+{
+  "op": "isna",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six sales rows with a few holes. Call is n a. How many cells come back true?",
+      "caption": "Watch to find out",
+      "question": "How many `True` cells are in `df.isna()`?",
+      "choices": [
+        "`2`",
+        "`3`",
+        "`30`",
+        "`4`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot is n a. df is six sales: date, city, product, units, price.",
+      "caption": "`df.isna()`"
+    },
+    {
+      "id": "demo",
+      "text": "Every cell changes in place. Filled cells turn false. Holes turn true: units in row two, price in row four, and both units and price in row five. Dates, cities and products are all false.",
+      "caption": "Each cell: is it missing?"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in, six by five out. Same index, same columns, but every value is now just true or false.",
+      "caption": "Same shape, all booleans"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Never compare with equals equals not a number. Not a number isn't equal to anything, even itself, so you get all false. Use is n a.",
+      "caption": "== np.nan is always False",
+      "code": [
+        {
+          "code": "df['units'] == np.nan",
+          "note": "all False, even the holes",
+          "ok": false
+        },
+        {
+          "code": "df['units'].isna()",
+          "note": "True in rows 2 and 5",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: four. Two holes in units, two in price.",
+      "caption": "Answer: D",
+      "why": "one True per missing cell"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas isna in 60 seconds: find missing values #Shorts",
+      "pandas isna visualized: a mask of missing cells #Shorts",
+      "Why == np.nan never works in pandas #Shorts"
+    ],
+    "summary": "How df.isna works: every cell is replaced by True if it is missing and False otherwise, so the shape stays the same. Here six by five with four True cells. Comparing with == np.nan never finds anything, because NaN is not equal to itself.",
+    "tags": [
+      "pandas isna",
+      "isnull",
+      "missing values",
+      "NaN",
+      "boolean mask",
+      "data cleaning",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert int(out.to_numpy().sum()) == 4 and out.shape == (6, 5)  # hook\nassert out['units'].sum() == 2 and out['price'].sum() == 2\nassert (df['units'] == np.nan).sum() == 0\nassert df['units'].isna().pipe(lambda m: list(m[m].index)) == [2, 5]"
+}

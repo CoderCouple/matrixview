@@ -11,6 +11,8 @@ value — that morph into one another (flowviz/exprtex.py tokens), with numbers
 flying out of the source matrix entries and the result flying into the output.
 Each tensor keeps one colour in matrices and equations alike.
 
+pandas ops play table scenes (videos/pandas_scenes.py), one per family of what the op does to rows and cells.
+
 Output: frontend/public/videos/<backend>/<op>.mp4 (+ .jpg poster), 720p30 for --quality high.
 
 NumPy ops reuse the scene of their PyTorch twin (NUMPY_ARCHETYPE: `multiply` plays mul's
@@ -93,6 +95,9 @@ from manim import (  # noqa: E402
 
 from flowviz.backends import get_backends  # noqa: E402
 from flowviz.exprtex import element_tex, num_tex, symbol, tokens  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pandas_scenes import PandasScenes  # noqa: E402
 
 PILOT = ["matmul", "add", "sum", "reshape", "conv2d"]
 VIDEO_ROOT = ROOT / "frontend" / "public" / "videos"
@@ -179,7 +184,10 @@ def tex_escape(text: str) -> str:
 UNICODE_MATH = {"Σ": r"$\Sigma$", "Π": r"$\Pi$", "·": r"$\cdot$", "≤": r"$\le$", "≥": r"$\ge$", "√": r"$\surd$",
                 "ε": r"$\varepsilon$", "×": r"$\times$", "−": "-", "…": r"\dots{}", "→": r"$\to$", "²": r"$^2$",
                 "—": "---", "–": "--", "ₖ": r"$_k$", "ⱼ": r"$_j$", "ᵢ": r"$_i$", "ₙ": r"$_n$", "ₒ": r"$_o$",
-                "σ": r"$\sigma$", "⌊": r"$\lfloor$", "⌋": r"$\rfloor$", "∞": r"$\infty$", "ᵀ": r"$^{\mathsf T}$"}
+                "σ": r"$\sigma$", "↔": r"$\leftrightarrow$", "⌊": r"$\lfloor$", "⌋": r"$\rfloor$", "∞": r"$\infty$", "ᵀ": r"$^{\mathsf T}$"}
+
+
+CODE_ASCII = str.maketrans({"−": "-", "…": "...", "×": "x", "→": "->", "—": "--", "–": "-", "’": "'"})  # `code` is typewriter, not math
 
 
 def md_to_tex(text: str, angles: bool = False) -> str:
@@ -187,12 +195,15 @@ def md_to_tex(text: str, angles: bool = False) -> str:
 
     angles=True also typesets < and > as math (text-mode < and > print as ¡ and ¿); NumPy videos use it."""
     table = {**UNICODE_MATH, "<": "$<$", ">": "$>$"} if angles else UNICODE_MATH
+    # x̄ (a letter + combining macron, or precomposed ā) -> $\bar{x}$, kept as math by the split below
+    text = re.sub(r"(\w)\u0304", lambda m: "$\\bar{" + m.group(1) + "}$", text.replace("ā", "a\u0304"))
     out = []
     for part in re.split(r"(\$[^$]+\$|`[^`]+`)", text):
         if len(part) > 1 and part[0] == part[-1] == "$":
             out.append(part)
         elif len(part) > 1 and part[0] == part[-1] == "`":
-            out.append(r"\texttt{" + tex_escape(part[1:-1]) + "}")
+            code = part[1:-1].translate(CODE_ASCII)
+            out.append(r"\texttt{" + tex_escape(code) + "}")
         else:
             out.append("".join(table.get(c, c) for c in tex_escape(part.replace("**", ""))))
     return "".join(out)
@@ -202,6 +213,8 @@ def rule_parts(op: str, result: dict, lib: str = "torch", kw: dict | None = None
     """The op's rule as colourable MathTex parts: (tex, tensor name or None).
 
     `op` is the scene archetype; for NumPy, `kw` holds the call's own arguments (axis, ddof, ...)."""
+    if lib == "pandas":  # tables: the explanation's plain-text rule (op names like sum would match torch's rules)
+        return []
     ins = {t["name"]: t for t in result["tensors"] if t["role"] == "input"}
     out = r"\mathrm{out}"
     kw = kw or {}
@@ -722,7 +735,7 @@ class TensorMatrix(VGroup):
 # ---- the scene ---------------------------------------------------------------------------
 
 
-class OpVideo(Scene):
+class OpVideo(PandasScenes, Scene):
     def __init__(self, op: str, result: dict, note: str, summary: str, lib: str = "torch", kw: dict | None = None, **kwargs):
         super().__init__(**kwargs)
         self.lib = lib
@@ -753,7 +766,7 @@ class OpVideo(Scene):
     # ---- shared pieces -------------------------------------------------------------
 
     def md(self, text: str) -> str:
-        return md_to_tex(text, angles=self.np)
+        return md_to_tex(text, angles=self.lib != "torch")
 
     def nm(self, torch_tex: str) -> str:
         """An op's name for captions (TeX): as written for torch, or NumPy's real call name (np.expand_dims)."""
@@ -1022,6 +1035,9 @@ class OpVideo(Scene):
 
     def setup_fn(self):
         """The op's function graph spec (elementwise functions), or None."""
+        if self.lib == "pandas":
+            self.fn = None
+            return
         self.fn = function_spec(self.op, self.params(), self.lib)
         if self.fn is not None and self.np:
             self.fn = fit_window(self.fn, [float(v) for v in self.inputs[0]["data"]],
@@ -1035,7 +1051,9 @@ class OpVideo(Scene):
 
     def body(self):
         """The op's animation (everything between intro and outro)."""
-        if self.fn is not None:
+        if self.lib == "pandas":
+            self.body_pandas()
+        elif self.fn is not None:
             self.body_function()
         elif self.op in BROADCAST_OPS:
             self.body_broadcast()
@@ -4222,7 +4240,7 @@ def main() -> None:
     global OUT_DIR
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("ops", nargs="*")
-    ap.add_argument("--backend", choices=["torch", "numpy"], default="torch", help="which library's ops to render")
+    ap.add_argument("--backend", choices=["torch", "numpy", "pandas"], default="torch", help="which library's ops to render")
     ap.add_argument("--all-pilot", action="store_true", help=f"render {', '.join(PILOT)} (torch)")
     ap.add_argument("--all", action="store_true", help="render every op of the backend")
     ap.add_argument("--quality", choices=["low", "high"], default="high")

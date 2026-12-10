@@ -211,6 +211,587 @@
       "caption": "c = [True, False]. What is np.where(c, [1, 2], [8, 9])?"
     },
     {
+      "backend": "pandas",
+      "op": "Series",
+      "duration": 72.4,
+      "title": "pd.Series",
+      "caption": "s = pd.Series([3, 5, 2, 7], index=['Paris', 'Tokyo', 'Lima', 'Oslo']). What is s.iloc[2]?"
+    },
+    {
+      "backend": "pandas",
+      "op": "agg",
+      "duration": 68.23,
+      "title": "df.agg",
+      "caption": "df is (4, 3). What is df.agg(['sum', 'mean']).shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "apply",
+      "duration": 71.1,
+      "title": "df.apply",
+      "caption": "df.apply(lambda s: s.max() - s.min()) on a 4 \u00d7 3 score table. What is the value for chem?"
+    },
+    {
+      "backend": "pandas",
+      "op": "assign",
+      "duration": 69.23,
+      "title": "df.assign",
+      "caption": "Row 0 has units 3 and price 2.5. With revenue = units * price and with_tax = revenue * 1.1, what is row 0's with_tax?"
+    },
+    {
+      "backend": "pandas",
+      "op": "astype",
+      "duration": 64.0,
+      "title": "df.astype",
+      "caption": "units is int64: 3, 5, 2, 7. What is out['units'].tolist() after astype(float64)?"
+    },
+    {
+      "backend": "pandas",
+      "op": "at",
+      "duration": 57.4,
+      "title": "df.at",
+      "caption": "df is indexed by name, columns id, city, age. What does df.at['Chen', 'age'] return?"
+    },
+    {
+      "backend": "pandas",
+      "op": "between",
+      "duration": 62.57,
+      "title": "s.between",
+      "caption": "s is units 3, 5, 2, 7, 4, 1. How many True values does s.between(2, 5) give?"
+    },
+    {
+      "backend": "pandas",
+      "op": "clip",
+      "duration": 68.17,
+      "title": "df.clip",
+      "caption": "df is a 5 \u00d7 3 score table. How many cells does df.clip(lower=70, upper=85) change?"
+    },
+    {
+      "backend": "pandas",
+      "op": "combine_first",
+      "duration": 58.93,
+      "title": "df.combine_first",
+      "caption": "sales units row 2 is NaN; estimates has 3.0 there. What is out.loc[2, 'units']?"
+    },
+    {
+      "backend": "pandas",
+      "op": "concat_columns",
+      "duration": 70.4,
+      "title": "pd.concat",
+      "caption": "people has index 1\u20134, contacts has 2, 3, 5. How many rows does pd.concat([people, contacts], axis=1) have?"
+    },
+    {
+      "backend": "pandas",
+      "op": "concat_rows",
+      "duration": 65.3,
+      "title": "pd.concat",
+      "caption": "people is (4, 4), newcomers is (3, 4), with 3 shared columns. What is pd.concat([people, newcomers]).shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "corr",
+      "duration": 69.7,
+      "title": "df.corr",
+      "caption": "df is (4, 3): math, physics, chem. What is df.corr().shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "count",
+      "duration": 64.53,
+      "title": "df.count",
+      "caption": "6 rows; units has one NaN. What is df.count()['units']?"
+    },
+    {
+      "backend": "pandas",
+      "op": "crosstab",
+      "duration": 65.83,
+      "title": "pd.crosstab",
+      "caption": "What is pd.crosstab(df['city'], df['product']).loc['Paris', 'tea']?"
+    },
+    {
+      "backend": "pandas",
+      "op": "cummax",
+      "duration": 65.1,
+      "title": "df.cummax",
+      "caption": "df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. What is the March 3 row of df.cummax()?"
+    },
+    {
+      "backend": "pandas",
+      "op": "cumsum",
+      "duration": 63.43,
+      "title": "s.cumsum",
+      "caption": "df['units'] is 3, 5, 2, 7, 4, 1. What is the last value of df['units'].cumsum()?"
+    },
+    {
+      "backend": "pandas",
+      "op": "cut",
+      "duration": 76.67,
+      "title": "pd.cut",
+      "caption": "Ages 34, 28, 45, 23, 39, 31. How many fall in (30, 40]?"
+    },
+    {
+      "backend": "pandas",
+      "op": "describe",
+      "duration": 70.5,
+      "title": "df.describe",
+      "caption": "df is 4 students: name, math, physics, chem. What is df.describe().shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "diff",
+      "duration": 63.4,
+      "title": "df.diff",
+      "caption": "df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. With df.diff(1), what is the March 4 row?"
+    },
+    {
+      "backend": "pandas",
+      "op": "drop_columns",
+      "duration": 56.87,
+      "title": "df.drop",
+      "caption": "df is (4, 5). What is df.drop(columns=['date', 'price']).shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "drop_duplicates",
+      "duration": 67.93,
+      "title": "df.drop_duplicates",
+      "caption": "Rows 0 and 2 are both Ana, Paris, free. How many rows does df.drop_duplicates() keep?"
+    },
+    {
+      "backend": "pandas",
+      "op": "drop_rows",
+      "duration": 54.77,
+      "title": "df.drop",
+      "caption": "df is indexed Ana, Ben, Chen, Dev. What is list(df.drop(index=['Ben', 'Dev']).index)?"
+    },
+    {
+      "backend": "pandas",
+      "op": "dropna",
+      "duration": 65.4,
+      "title": "df.dropna",
+      "caption": "df has NaN in rows 2, 4 and 5. What is list(df.dropna().index)?"
+    },
+    {
+      "backend": "pandas",
+      "op": "dt_day_name",
+      "duration": 58.87,
+      "title": "s.dt.day_name",
+      "caption": "s runs 2026-01-05 (a Monday) to 2026-01-11. What does s.dt.day_name() give for 2026-01-10?"
+    },
+    {
+      "backend": "pandas",
+      "op": "dtypes",
+      "duration": 63.77,
+      "title": "df.dtypes",
+      "caption": "In pandas 3, df['name'] holds Ana, Ben, Chen, Dev. What is its entry in df.dtypes?"
+    },
+    {
+      "backend": "pandas",
+      "op": "duplicated",
+      "duration": 69.8,
+      "title": "df.duplicated",
+      "caption": "Ana-Paris is in rows 0, 2 and 5. How many True values does df.duplicated() return?"
+    },
+    {
+      "backend": "pandas",
+      "op": "expanding_sum",
+      "duration": 60.57,
+      "title": "df.expanding",
+      "caption": "df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. What is the last row of df.expanding().sum()?"
+    },
+    {
+      "backend": "pandas",
+      "op": "explode",
+      "duration": 68.17,
+      "title": "df.explode",
+      "caption": "Tag lists have lengths 1, 2, 3 and 0. How many rows does df.explode('tags') have?"
+    },
+    {
+      "backend": "pandas",
+      "op": "ffill",
+      "duration": 68.73,
+      "title": "df.ffill",
+      "caption": "humid starts NaN, 68, 66, NaN. After df.ffill(), what is humid on 2026-04-01?"
+    },
+    {
+      "backend": "pandas",
+      "op": "fillna",
+      "duration": 58.83,
+      "title": "df.fillna",
+      "caption": "df is (6, 5) with two NaN cells. What is df.fillna(0.0).shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "filter_rows",
+      "duration": 62.2,
+      "title": "df[mask]",
+      "caption": "df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What labels does df[df['units'] > 3] have?"
+    },
+    {
+      "backend": "pandas",
+      "op": "from_dict",
+      "duration": 64.83,
+      "title": "df.from_dict",
+      "caption": "Three keys, each a list of 3 values. What is pd.DataFrame.from_dict(d).shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "get_dummies",
+      "duration": 66.7,
+      "title": "pd.get_dummies",
+      "caption": "df has 5 columns; city is Paris, Tokyo or Lima. How many columns does pd.get_dummies(df, columns=['city']) have?"
+    },
+    {
+      "backend": "pandas",
+      "op": "groupby_agg",
+      "duration": 73.6,
+      "title": "df.groupby",
+      "caption": "6 sales rows, 3 cities. How many rows does df.groupby('city')['units'].sum() return?"
+    },
+    {
+      "backend": "pandas",
+      "op": "groupby_multi",
+      "duration": 72.23,
+      "title": "df.groupby(...).agg",
+      "caption": "10 rows, 3 cities \u00d7 3 products. How many rows does df.groupby(['city', 'product']).agg(...) give?"
+    },
+    {
+      "backend": "pandas",
+      "op": "groupby_size",
+      "duration": 55.07,
+      "title": "df.groupby(...).size",
+      "caption": "What is df.groupby('city').size()['Paris']?"
+    },
+    {
+      "backend": "pandas",
+      "op": "groupby_transform",
+      "duration": 67.6,
+      "title": "df.groupby(...)[col].transform",
+      "caption": "6 rows, 3 cities. How long is df.groupby('city')['units'].transform('mean')?"
+    },
+    {
+      "backend": "pandas",
+      "op": "head",
+      "duration": 71.03,
+      "title": "df.head",
+      "caption": "df is (6, 5). What is df.head(3).shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "iloc",
+      "duration": 61.5,
+      "title": "df.iloc",
+      "caption": "df is (6, 5). What is df.iloc[1:4, 1:4].shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "interpolate",
+      "duration": 72.0,
+      "title": "df.interpolate",
+      "caption": "temp is 12, NaN, NaN, 15. After df.interpolate(), what is temp on 2026-04-02?"
+    },
+    {
+      "backend": "pandas",
+      "op": "isin",
+      "duration": 62.67,
+      "title": "s.isin",
+      "caption": "df has 10 rows: 4 Paris, 3 Tokyo, 3 Lima. How many rows does df[df['city'].isin(['Paris', 'Lima'])] have?"
+    },
+    {
+      "backend": "pandas",
+      "op": "isna",
+      "duration": 66.47,
+      "title": "df.isna",
+      "caption": "How many True cells are in df.isna()?"
+    },
+    {
+      "backend": "pandas",
+      "op": "join",
+      "duration": 63.23,
+      "title": "df.join",
+      "caption": "people has ids 1\u20134, contacts has 2, 3, 5. How many rows does people.join(contacts, how='left') have?"
+    },
+    {
+      "backend": "pandas",
+      "op": "loc",
+      "duration": 60.97,
+      "title": "df.loc",
+      "caption": "df is indexed Ana, Ben, Chen, Dev. How many rows does df.loc['Ben':'Dev', ['city', 'age']] have?"
+    },
+    {
+      "backend": "pandas",
+      "op": "map",
+      "duration": 66.93,
+      "title": "s.map",
+      "caption": "s is Paris, Tokyo, Paris, Lima. With s.map(dict(Paris='France', Tokyo='Japan')), what does Lima become?"
+    },
+    {
+      "backend": "pandas",
+      "op": "mask",
+      "duration": 65.03,
+      "title": "df.mask",
+      "caption": "Ben's chem score is 80. What is df.mask(df > 80).loc['Ben', 'chem']?"
+    },
+    {
+      "backend": "pandas",
+      "op": "mean",
+      "duration": 68.9,
+      "title": "df.mean",
+      "caption": "Math scores 90, 72, 85, 64. What is df.mean()['math']?"
+    },
+    {
+      "backend": "pandas",
+      "op": "median",
+      "duration": 73.7,
+      "title": "df.median",
+      "caption": "Math scores 90, 72, 85, 64. What is df.median()['math']?"
+    },
+    {
+      "backend": "pandas",
+      "op": "melt",
+      "duration": 66.97,
+      "title": "df.melt",
+      "caption": "df has 4 rows: name, math, physics, chem. How many rows does df.melt(id_vars='name') have?"
+    },
+    {
+      "backend": "pandas",
+      "op": "merge",
+      "duration": 75.0,
+      "title": "pd.merge",
+      "caption": "Ben has 2 orders, Chen has 0, Ana and Dev 1 each. How many rows does pd.merge(left, right, on='id') give?"
+    },
+    {
+      "backend": "pandas",
+      "op": "merge_left_right_on",
+      "duration": 70.77,
+      "title": "pd.merge",
+      "caption": "people has 4 columns, cities has 2. How many columns does pd.merge(people, cities, left_on='city', right_on='town') have?"
+    },
+    {
+      "backend": "pandas",
+      "op": "nlargest",
+      "duration": 64.9,
+      "title": "df.nlargest",
+      "caption": "df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What is list(df.nlargest(3, 'units').index)?"
+    },
+    {
+      "backend": "pandas",
+      "op": "notna",
+      "duration": 66.57,
+      "title": "df.notna",
+      "caption": "df is (6, 5) with 4 NaN cells. What is df.notna().shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "nsmallest",
+      "duration": 63.73,
+      "title": "df.nsmallest",
+      "caption": "df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What is list(df.nsmallest(3, 'units').index)?"
+    },
+    {
+      "backend": "pandas",
+      "op": "nunique",
+      "duration": 68.33,
+      "title": "df.nunique",
+      "caption": "units is 3, 5, NaN, 7, 4, 1. What is df.nunique()['units']?"
+    },
+    {
+      "backend": "pandas",
+      "op": "pct_change",
+      "duration": 65.53,
+      "title": "df.pct_change",
+      "caption": "df.temp starts 12.0, 14.5, \u2026 What is the March 2 row of df.pct_change()?"
+    },
+    {
+      "backend": "pandas",
+      "op": "pivot",
+      "duration": 68.67,
+      "title": "df.pivot",
+      "caption": "Ben scored chem 80, math 72, physics 68. In df.pivot(index='name', columns='subject', values='score'), what is at (Ben, math)?"
+    },
+    {
+      "backend": "pandas",
+      "op": "pivot_table",
+      "duration": 68.27,
+      "title": "df.pivot_table",
+      "caption": "Lima only sold tea. In df.pivot_table(index='city', columns='product', values='units', aggfunc='sum'), what is at (Lima, cake)?"
+    },
+    {
+      "backend": "pandas",
+      "op": "query",
+      "duration": 63.8,
+      "title": "df.query",
+      "caption": "df has 10 rows. How many rows does df.query(\"units >= 3 and city != 'Lima'\") keep?"
+    },
+    {
+      "backend": "pandas",
+      "op": "rank",
+      "duration": 65.1,
+      "title": "s.rank",
+      "caption": "s is 2.5, 4.0, 4.0, 2.5, 2.5, 6.0. What rank does each 2.5 get from s.rank()?"
+    },
+    {
+      "backend": "pandas",
+      "op": "rename_columns",
+      "duration": 62.77,
+      "title": "df.rename",
+      "caption": "df has columns date, city, product, units, price. What is out.columns.get_loc('qty')?"
+    },
+    {
+      "backend": "pandas",
+      "op": "replace",
+      "duration": 56.77,
+      "title": "df.replace",
+      "caption": "df is (4, 5); city is Paris, Tokyo, Paris, Lima. How many cells does df.replace('Paris', 'Rome') change?"
+    },
+    {
+      "backend": "pandas",
+      "op": "resample",
+      "duration": 67.53,
+      "title": "df.resample",
+      "caption": "10 daily rows. How many rows does df.resample('2D').mean() give?"
+    },
+    {
+      "backend": "pandas",
+      "op": "reset_index",
+      "duration": 67.2,
+      "title": "df.reset_index",
+      "caption": "df is indexed by (city, name) with columns id, age. Which column is first in df.reset_index(level='name')?"
+    },
+    {
+      "backend": "pandas",
+      "op": "rolling_mean",
+      "duration": 67.3,
+      "title": "df.rolling",
+      "caption": "7 daily temperatures. How many NaN rows does df.rolling(3).mean() start with?"
+    },
+    {
+      "backend": "pandas",
+      "op": "round",
+      "duration": 63.43,
+      "title": "df.round",
+      "caption": "weight holds 0.125. What does df.round(2) turn it into?"
+    },
+    {
+      "backend": "pandas",
+      "op": "sample",
+      "duration": 61.33,
+      "title": "df.sample",
+      "caption": "df is (6, 5). What is df.sample(n=3, random_state=0).shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "select_columns",
+      "duration": 58.87,
+      "title": "df.loc",
+      "caption": "df is (4, 5). What is df[['city', 'units']].shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "set_index",
+      "duration": 62.73,
+      "title": "df.set_index",
+      "caption": "df is (4, 4): id, name, city, age. What is df.set_index('name').shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "shift",
+      "duration": 61.7,
+      "title": "df.shift",
+      "caption": "df.temp is 12.0, 14.5, 13.0, 17.5. What is the last row of df.shift(1)?"
+    },
+    {
+      "backend": "pandas",
+      "op": "sort_index",
+      "duration": 69.17,
+      "title": "df.sort_index",
+      "caption": "df is indexed by product: tea, coffee, coffee, tea, tea, cake. What is the first label after df.sort_index()?"
+    },
+    {
+      "backend": "pandas",
+      "op": "sort_values",
+      "duration": 58.37,
+      "title": "df.sort_values",
+      "caption": "df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. After out = df.sort_values('units'), what is out.index[0]?"
+    },
+    {
+      "backend": "pandas",
+      "op": "stack",
+      "duration": 58.27,
+      "title": "df.stack",
+      "caption": "df is 4 students \u00d7 3 subjects (index: name). What does df.stack() return?"
+    },
+    {
+      "backend": "pandas",
+      "op": "str_contains",
+      "duration": 72.83,
+      "title": "s.str.contains",
+      "caption": "s is tea, coffee, coffee, tea, tea, cake. How many True values does s.str.contains('e$') give?"
+    },
+    {
+      "backend": "pandas",
+      "op": "str_upper",
+      "duration": 63.9,
+      "title": "s.str.upper",
+      "caption": "s is Ana, Ben, Chen, Dev. Which call returns ANA, BEN, CHEN, DEV?"
+    },
+    {
+      "backend": "pandas",
+      "op": "sum",
+      "duration": 70.93,
+      "title": "df.sum",
+      "caption": "4 students, 3 subjects. What is df.sum()['math']?"
+    },
+    {
+      "backend": "pandas",
+      "op": "swaplevel",
+      "duration": 69.6,
+      "title": "s.swaplevel",
+      "caption": "s is indexed by (name, subject). What is s.swaplevel().sort_index(level='subject').index[0]?"
+    },
+    {
+      "backend": "pandas",
+      "op": "tail",
+      "duration": 65.27,
+      "title": "df.tail",
+      "caption": "df has 10 rows labelled 0 to 9. Which index labels does df.tail(3) keep?"
+    },
+    {
+      "backend": "pandas",
+      "op": "transpose",
+      "duration": 61.43,
+      "title": "df.T",
+      "caption": "df has Chen's row: math 85, physics 91, chem 88. In out = df.T, what is out.loc['physics', 'Chen']?"
+    },
+    {
+      "backend": "pandas",
+      "op": "unique",
+      "duration": 67.63,
+      "title": "s.unique",
+      "caption": "city is Paris, Tokyo, Paris, Lima, Tokyo, Paris. What does df['city'].unique() give?"
+    },
+    {
+      "backend": "pandas",
+      "op": "unstack",
+      "duration": 65.8,
+      "title": "s.unstack",
+      "caption": "s has 6 scores indexed by (name, subject): 2 names, 3 subjects. What is s.unstack(level='subject').shape?"
+    },
+    {
+      "backend": "pandas",
+      "op": "value_counts",
+      "duration": 61.87,
+      "title": "s.value_counts",
+      "caption": "s is 6 cities: Paris \u00d73, Tokyo \u00d72, Lima \u00d71. What is the first row of s.value_counts()?"
+    },
+    {
+      "backend": "pandas",
+      "op": "where",
+      "duration": 58.33,
+      "title": "df.where",
+      "caption": "df holds 12 scores. How many cells of df.where(df > 80) are not NaN?"
+    },
+    {
       "backend": "torch",
       "op": "abs",
       "duration": 67.83,

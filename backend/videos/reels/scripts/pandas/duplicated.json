@@ -1,0 +1,81 @@
+{
+  "op": "duplicated",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: Ana in Paris appears three times, Ben twice. Mark the duplicate rows. How many trues do you get?",
+      "caption": "Watch to find out",
+      "question": "Ana-Paris is in rows 0, 2 and 5. How many `True` values does `df.duplicated()` return?",
+      "choices": [
+        "`3`",
+        "`2`",
+        "`1`",
+        "`0`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot duplicated, subset equals none, keep equals first.",
+      "caption": "`df.duplicated(subset=None, keep='first')`"
+    },
+    {
+      "id": "demo",
+      "text": "Input on the left, a true or false column on the right. For each output cell, its whole source row lights up and is compared with the rows above. Only row two matches row zero exactly, so only it says true.",
+      "caption": "Each row checks the rows above"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by three columns in. Out: one true or false per row, a series of six. The columns collapse into one answer.",
+      "caption": "6 × 3 → 6 flags"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The first copy is never marked. Keep equals false flags every copy, rows zero and two. Subset equals name flags rows two, four and five.",
+      "caption": "the first copy is never True",
+      "code": [
+        {
+          "code": "df.duplicated(keep=False)",
+          "note": "rows 0 and 2: both copies",
+          "ok": null
+        },
+        {
+          "code": "df.duplicated('name')",
+          "note": "rows 2, 4, 5: name only",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: one. Row five has the pro plan and row four is in Lima, so neither is an exact copy.",
+      "caption": "Answer: C",
+      "why": "every column must match"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas duplicated in 60 seconds: count the True flags #Shorts",
+      "pandas duplicated visualized: which rows are copies? #Shorts",
+      "pandas duplicated: the first copy is never True #Shorts"
+    ],
+    "summary": "How df.duplicated works: each row is compared with the rows above it, and you get one True or False per row. The first copy is never flagged; keep=False flags every copy, and subset compares only some columns.",
+    "tags": [
+      "pandas duplicated",
+      "duplicates",
+      "boolean mask",
+      "keep",
+      "subset",
+      "clean data",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.sum() == 1 and out.tolist() == [False, False, True, False, False, False]  # hook\nassert out.shape == (6,)\nassert list(df.index[df.duplicated(keep=False)]) == [0, 2]\nassert list(df.index[df.duplicated('name')]) == [2, 4, 5]"
+}

@@ -27,6 +27,12 @@ app.add_middleware(
 )
 
 
+if os.environ.get("FLOWVIZ_ADMIN") == "1":  # local-only reel admin (never set on the public server)
+    from .admin import router as admin_router
+
+    app.include_router(admin_router)
+
+
 class ExecuteRequest(BaseModel):
     backend: str = "torch"
     code: str
@@ -119,7 +125,9 @@ def run(req: RunRequest) -> dict:
 def main() -> None:
     import uvicorn
 
-    uvicorn.run("flowviz.server:app", host="127.0.0.1", port=8000, reload=True)
+    # watch only the package: videos/ next to it gets thousands of files written while reels render
+    uvicorn.run("flowviz.server:app", host="127.0.0.1", port=8000, reload=True,
+                reload_dirs=[os.path.dirname(os.path.abspath(__file__))])
 
 
 @app.get("/healthz")

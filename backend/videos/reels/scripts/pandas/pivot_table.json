@@ -1,0 +1,81 @@
+{
+  "op": "pivot_table",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: Lima only ever sold tea. In a pivot table of units, city by product, what is in the Lima, cake cell?",
+      "caption": "Watch to find out",
+      "question": "Lima only sold tea. In `df.pivot_table(index='city', columns='product', values='units', aggfunc='sum')`, what is at (Lima, cake)?",
+      "choices": [
+        "`0`",
+        "`7`",
+        "an error",
+        "`NaN`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot pivot table. Index is city, columns is product, values is units, and the aggregate is sum.",
+      "caption": "`df.pivot_table(index='city', columns='product', values='units', aggfunc='sum')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every city becomes a row, every product a column. Then each sale's units land in the cell of its city and its product, and cells that get several sales add them up. Lima sold no cake and no coffee, so those cells stay empty.",
+      "caption": "Each value lands at (row key, column key)"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in. Out: three cities by three products. The shape comes from how many distinct keys there are, not from how many rows you had.",
+      "caption": "6 × 5 → 3 cities × 3 products"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Leave out agg func and pivot table averages, it doesn't add. Pass agg func equals sum for totals.",
+      "caption": "The default aggfunc is mean",
+      "code": [
+        {
+          "code": "df.pivot_table(...)",
+          "note": "no aggfunc: each cell is a mean",
+          "ok": false
+        },
+        {
+          "code": "aggfunc='sum'",
+          "note": "each cell is a total",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: not a number. No rows had Lima and cake, so there's nothing to sum.",
+      "caption": "Answer: D",
+      "why": "no rows for that pair of keys → NaN"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas pivot_table in 60 seconds: where does each value land? #Shorts",
+      "pandas pivot_table visualized: city × product #Shorts",
+      "pivot_table's default aggfunc is mean, not sum #Shorts"
+    ],
+    "summary": "How df.pivot_table works: one row per value of the index column, one column per value of the columns column, and each cell aggregates the values of the rows with that pair of keys. Pairs with no rows are NaN. The default aggfunc is mean, so pass aggfunc='sum' for totals.",
+    "tags": [
+      "pandas pivot_table",
+      "pivot table",
+      "pandas pivot",
+      "aggfunc",
+      "reshape data",
+      "NaN",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert np.isnan(out.loc['Lima', 'cake'])  # hook: NaN\nd = pd.concat([df, df.iloc[[0]]])  # two Paris/tea rows: the default aggfunc averages them\nassert d.pivot_table(index='city', columns='product', values='units').loc['Paris', 'tea'] == 3\nassert d.pivot_table(index='city', columns='product', values='units', aggfunc='sum').loc['Paris', 'tea'] == 6"
+}

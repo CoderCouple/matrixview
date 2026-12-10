@@ -1,0 +1,81 @@
+{
+  "op": "drop_rows",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four people indexed Ana, Ben, Chen, Dev. Drop Ben and Dev. Which labels are left?",
+      "caption": "Watch to find out",
+      "question": "`df` is indexed Ana, Ben, Chen, Dev. What is `list(df.drop(index=['Ben', 'Dev']).index)`?",
+      "choices": [
+        "`[0, 1]`",
+        "`['Ben', 'Dev']`",
+        "`['Ana', 'Chen']`",
+        "`['Ana', 'Ben']`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot drop, index equals Ben and Dev.",
+      "caption": "`df.drop(index=['Ben', 'Dev'])`"
+    },
+    {
+      "id": "demo",
+      "text": "The rows Ben and Dev are marked for removal. Ana and Chen each move as one whole row into the output, and their name labels travel with them. Nothing is renumbered.",
+      "caption": "Named rows go; the rest keep labels"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by three columns in. Two rows by three out. Drop with index removes rows only; every column stays.",
+      "caption": "4 × 3 → 2 × 3"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Drop returns a new table. The original df still has all four rows, unless you assign the result back.",
+      "caption": "drop doesn't change df",
+      "code": [
+        {
+          "code": "df.drop(index=['Ben'])",
+          "note": "df itself still has 4 rows",
+          "ok": false
+        },
+        {
+          "code": "df = df.drop(index=['Ben'])",
+          "note": "now df has 3 rows",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: Ana and Chen. Drop works by label, and the survivors keep theirs.",
+      "caption": "Answer: C",
+      "why": "labels, not positions"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas drop rows in 60 seconds: remove by label #Shorts",
+      "pandas df.drop(index=...) visualized #Shorts",
+      "pandas drop doesn't change your DataFrame #Shorts"
+    ],
+    "summary": "How df.drop(index=...) works: the rows with those labels are removed and the rest move up whole, keeping their labels. Columns are untouched. drop returns a new DataFrame; assign it back to keep the change.",
+    "tags": [
+      "pandas drop",
+      "drop rows",
+      "remove rows",
+      "index labels",
+      "inplace",
+      "data cleaning",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert list(out.index) == ['Ana', 'Chen']  # hook\nassert out.shape == (2, 3) and list(out.columns) == list(df.columns)\nd0 = df\n_ = df.drop(index=['Ben'])\nassert len(df) == 4 and 'Ben' in df.index\ndf = df.drop(index=['Ben'])\nassert len(df) == 3 and 'Ben' not in df.index and len(d0) == 4"
+}

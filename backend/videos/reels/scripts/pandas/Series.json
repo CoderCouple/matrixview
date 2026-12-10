@@ -1,0 +1,81 @@
+{
+  "op": "Series",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four numbers, labelled with four cities. Ask for position two with i loc. What comes back?",
+      "caption": "Watch to find out",
+      "question": "`s = pd.Series([3, 5, 2, 7], index=['Paris', 'Tokyo', 'Lima', 'Oslo'])`. What is `s.iloc[2]`?",
+      "choices": [
+        "`2`",
+        "`5`",
+        "`'Lima'`",
+        "`KeyError`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: p d dot Series, with the values three, five, two, seven, an index of four cities, and d type int sixty four.",
+      "caption": "`pd.Series([3, 5, 2, 7], index=['Paris', 'Tokyo', 'Lima', 'Oslo'], dtype='int64')`"
+    },
+    {
+      "id": "demo",
+      "text": "Each value appears next to its label, one by one. Paris gets three, Tokyo five, Lima two, Oslo seven. The labels are not the positions: Lima sits at position two, but its label is Lima.",
+      "caption": "Every value gets a label"
+    },
+    {
+      "id": "shape",
+      "text": "Four values in, a one dimensional Series of four out. One column of values, plus an index of four labels riding alongside.",
+      "caption": "4 values → shape (4,)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. With text labels, s of two no longer means position two. In pandas three it raises a key error. Use i loc for positions, loc for labels.",
+      "caption": "s[2] is a label lookup now",
+      "code": [
+        {
+          "code": "s[2]",
+          "note": "KeyError: no label 2",
+          "ok": false
+        },
+        {
+          "code": "s.iloc[2]",
+          "note": "2: the value at position 2",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: two. Position two is Lima, and Lima holds two.",
+      "caption": "Answer: A",
+      "why": "iloc counts positions from 0"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas Series in 60 seconds: labels vs positions #Shorts",
+      "pandas Series visualized: values with an index #Shorts",
+      "Why s[2] raises KeyError in pandas 3 #Shorts"
+    ],
+    "summary": "How pd.Series works: a one-dimensional array of values where every value carries an index label. Labels and positions are different things, so use iloc for positions and loc for labels; in pandas 3, s[2] on a text index raises KeyError.",
+    "tags": [
+      "pandas Series",
+      "pd.Series",
+      "pandas index",
+      "iloc",
+      "loc",
+      "KeyError",
+      "pandas 3",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.iloc[2] == 2 and out['Lima'] == 2  # hook\nassert out.iloc[2] != 5 and list(out.index) == ['Paris', 'Tokyo', 'Lima', 'Oslo'] and out.shape == (4,)\ntry:\n    out[2]; raise AssertionError('no KeyError')\nexcept KeyError:\n    pass"
+}

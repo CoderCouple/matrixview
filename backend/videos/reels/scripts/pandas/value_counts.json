@@ -1,0 +1,81 @@
+{
+  "op": "value_counts",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six orders from three cities. Count them with value counts. Which row comes first?",
+      "caption": "Watch to find out",
+      "question": "`s` is 6 cities: Paris ×3, Tokyo ×2, Lima ×1. What is the first row of `s.value_counts()`?",
+      "choices": [
+        "`Lima 1`",
+        "`Paris 3`",
+        "`Paris 1`",
+        "`Tokyo 2`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: s dot value counts, normalize false, ascending false.",
+      "caption": "`s.value_counts(normalize=False, ascending=False)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each city gets a colour, and the values split into buckets. The Paris bucket has three rows, so it collapses to three. Tokyo collapses to two, Lima to one. One row per distinct city.",
+      "caption": "Bucket by value, then count"
+    },
+    {
+      "id": "shape",
+      "text": "Six values in, three counts out: one per distinct city. The cities become the index, and the counts become the values, sorted from most to least.",
+      "caption": "6 values → 3 counts"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Missing values are not counted by default, so the counts can add up to less than the length. Pass drop n a equals false to count them.",
+      "caption": "NaN is skipped by default",
+      "code": [
+        {
+          "code": "s.value_counts()",
+          "note": "a missing city is not counted",
+          "ok": false
+        },
+        {
+          "code": "s.value_counts(dropna=False)",
+          "note": "NaN gets its own count",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: Paris, three. The biggest count comes first.",
+      "caption": "Answer: B",
+      "why": "sorted by count, largest first"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas value_counts in 60 seconds: count every value #Shorts",
+      "pandas value_counts visualized: bucket and count #Shorts",
+      "pandas value_counts skips NaN (dropna=False) #Shorts"
+    ],
+    "summary": "How s.value_counts works: equal values are bucketed together and each bucket is counted, giving one row per distinct value, sorted from most to least frequent. Missing values are skipped unless you pass dropna=False.",
+    "tags": [
+      "pandas value_counts",
+      "value_counts",
+      "count values",
+      "frequency table",
+      "dropna",
+      "NaN",
+      "pandas Series",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.index[0] == 'Paris' and out.iloc[0] == 3  # hook\nassert out['Tokyo'] == 2 and out['Lima'] == 1 and len(out) == 3\nt = s.copy(); t[1] = None\nassert t.value_counts().sum() == 5 and t.value_counts().index.isna().sum() == 0\nassert t.value_counts(dropna=False).sum() == 6 and t.value_counts(dropna=False).index.isna().sum() == 1"
+}

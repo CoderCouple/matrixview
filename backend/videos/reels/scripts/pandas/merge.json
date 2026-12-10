@@ -1,0 +1,81 @@
+{
+  "op": "merge",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four people, five orders. Ben has two orders, Chen has none. How many rows does an inner merge give?",
+      "caption": "Watch to find out",
+      "question": "Ben has 2 orders, Chen has 0, Ana and Dev 1 each. How many rows does `pd.merge(left, right, on='id')` give?",
+      "choices": [
+        "`5`",
+        "`3`",
+        "`4`",
+        "`6`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: p d dot merge, of left and right, on i d, how equals inner. Left is four people, right is five orders.",
+      "caption": "`pd.merge(left, right, on='id', how='inner')`"
+    },
+    {
+      "id": "demo",
+      "text": "Rows whose keys are equal pair up. Ana matches one order. Ben matches two, so he pairs twice. Chen has no orders and order one oh five has no person, so an inner join drops both. Each pair becomes one row.",
+      "caption": "Matching keys pair up"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by four, and five rows by three. Out: one row per matching pair, so four rows. The shared key i d appears once, so six columns.",
+      "caption": "One row per matching pair"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A key that repeats multiplies rows, silently. If you expect one match each, pass validate equals one to one, and pandas raises instead.",
+      "caption": "Duplicate keys multiply rows",
+      "code": [
+        {
+          "code": "pd.merge(left, right, on='id')",
+          "note": "Ben's 2 orders → 2 Ben rows",
+          "ok": null
+        },
+        {
+          "code": "validate='one_to_one'",
+          "note": "MergeError: keys not unique in right",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: four. Ana one, Ben two, Dev one. Chen has no match, so he's gone.",
+      "caption": "Answer: C",
+      "why": "one row per matching pair: 1 + 2 + 0 + 1"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas merge in 60 seconds: why Ben appears twice #Shorts",
+      "pd.merge visualized: inner join row by row #Shorts",
+      "pandas merge: duplicate keys multiply rows #Shorts"
+    ],
+    "summary": "How pd.merge works: rows whose key columns are equal pair up, and each pair becomes one output row. A key that repeats on one side repeats its partner too, and an inner join drops rows with no match. Use validate='one_to_one' to catch unexpected duplicates.",
+    "tags": [
+      "pandas merge",
+      "pd.merge",
+      "inner join",
+      "join DataFrames",
+      "SQL join",
+      "validate",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert len(out) == 4  # hook\nassert (out['name'] == 'Ben').sum() == 2 and 'Chen' not in set(out['name'])\ntry:\n    pd.merge(left, right, on='id', validate='one_to_one'); raise AssertionError('no MergeError')\nexcept pd.errors.MergeError:\n    pass"
+}

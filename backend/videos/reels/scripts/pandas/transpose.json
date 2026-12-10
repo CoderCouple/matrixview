@@ -1,0 +1,81 @@
+{
+  "op": "transpose",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four students by three subjects. Transpose it with dot T. What sits at physics, Chen?",
+      "caption": "Watch to find out",
+      "question": "`df` has Chen's row: math 85, physics 91, chem 88. In `out = df.T`, what is `out.loc['physics', 'Chen']`?",
+      "choices": [
+        "`85`",
+        "`88`",
+        "`91`",
+        "`68`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot T. Short for transpose.",
+      "caption": "`df.T`"
+    },
+    {
+      "id": "demo",
+      "text": "Rows become columns and columns become rows. Each cell flies across the diagonal: Chen's physics, ninety one, moves from Chen's row into the physics row, Chen column. The subject names fly in as the new row labels.",
+      "caption": "Rows and columns swap"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by three columns in. Three rows by four columns out. Same twelve values, the shape just flips.",
+      "caption": "4 × 3 → 3 × 4"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Transpose a frame that mixes text and numbers, and every column becomes object, because each new column now mixes types.",
+      "caption": "Mixed types become object",
+      "code": [
+        {
+          "code": "df.reset_index().T",
+          "note": "every column is object",
+          "ok": false
+        },
+        {
+          "code": "df.T",
+          "note": "all numbers: stays int64",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: ninety one. The same value, now at physics, Chen.",
+      "caption": "Answer: C",
+      "why": "out.loc[r, c] == df.loc[c, r]"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas transpose in 60 seconds: rows become columns #Shorts",
+      "pandas .T visualized: 4×3 becomes 3×4 #Shorts",
+      "pandas transpose turns mixed columns into object #Shorts"
+    ],
+    "summary": "How df.T works: rows and columns swap, so a 4 by 3 frame becomes 3 by 4 and the value at row r, column c moves to row c, column r. If the frame mixes text and numbers, every transposed column becomes object dtype.",
+    "tags": [
+      "pandas transpose",
+      "df.T",
+      "transpose",
+      "rows and columns",
+      "object dtype",
+      "reshape data",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.loc['physics', 'Chen'] == 91 and out.shape == (3, 4)  # hook\nassert out.loc['math', 'Chen'] == 85 and out.loc['chem', 'Chen'] == 88 and out.loc['physics', 'Ben'] == 68\nassert all(str(t) == 'object' for t in df.reset_index().T.dtypes)\nassert all(str(t) == 'int64' for t in df.T.dtypes)"
+}

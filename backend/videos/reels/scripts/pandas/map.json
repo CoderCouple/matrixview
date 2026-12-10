@@ -1,0 +1,81 @@
+{
+  "op": "map",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: map four cities to their countries with a dictionary that only knows Paris and Tokyo. What does Lima become?",
+      "caption": "Watch to find out",
+      "question": "`s` is Paris, Tokyo, Paris, Lima. With `s.map(dict(Paris='France', Tokyo='Japan'))`, what does Lima become?",
+      "choices": [
+        "`'Lima'`",
+        "`'Peru'`",
+        "`NaN`",
+        "`KeyError`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: s dot map, with a dictionary: Paris to France, Tokyo to Japan.",
+      "caption": "`s.map(dict(Paris='France', Tokyo='Japan'))`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value is looked up in the dictionary. Paris becomes France, Tokyo becomes Japan, the second Paris becomes France too. Lima is not a key, so its cell turns into not a number. No error, just a gap.",
+      "caption": "Each value is looked up"
+    },
+    {
+      "id": "shape",
+      "text": "Four values in, four values out. Same index, same name, city. Map changes values one by one; it never adds or drops a row.",
+      "caption": "4 values → 4 values"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Map with a dictionary blanks out every value that has no key. To keep those values as they are, use replace instead.",
+      "caption": "Missing keys become NaN",
+      "code": [
+        {
+          "code": "s.map(d)",
+          "note": "Lima → NaN",
+          "ok": false
+        },
+        {
+          "code": "s.replace(d)",
+          "note": "Lima stays Lima",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: not a number. Lima isn't in the dictionary, so map has nothing to put there.",
+      "caption": "Answer: C",
+      "why": "values without a key become NaN"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas map in 60 seconds: why you get NaN #Shorts",
+      "pandas map vs replace, visualized #Shorts",
+      "pandas Series.map with a dict: missing keys become NaN #Shorts"
+    ],
+    "summary": "How Series.map works with a dictionary: each value is looked up and replaced by its match, keeping the same index and length. A value with no key becomes NaN, so Lima turns into NaN here. Use replace to leave unmatched values unchanged.",
+    "tags": [
+      "pandas map",
+      "Series.map",
+      "dictionary mapping",
+      "pandas replace",
+      "NaN",
+      "recode values",
+      "pandas tutorial",
+      "data cleaning"
+    ]
+  },
+  "verify": "assert out.tolist()[:3] == ['France', 'Japan', 'France'] and pd.isna(out[3])  # hook: Lima -> NaN\nassert len(out) == len(s) == 4 and out.name == 'city'\nd = dict(Paris='France', Tokyo='Japan')\nassert pd.isna(s.map(d)[3]) and s.replace(d).tolist() == ['France', 'Japan', 'France', 'Lima']"
+}

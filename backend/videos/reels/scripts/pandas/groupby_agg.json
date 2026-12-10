@@ -1,0 +1,81 @@
+{
+  "op": "groupby_agg",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six sales rows, three cities. Group by city and sum the units. How many rows come back?",
+      "caption": "Watch to find out",
+      "question": "6 sales rows, 3 cities. How many rows does `df.groupby('city')['units'].sum()` return?",
+      "choices": [
+        "`6`",
+        "`3`",
+        "`1`",
+        "`5`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot group by city, pick the units column, and aggregate with sum. df is six sales: date, city, product, units, price.",
+      "caption": "`df.groupby('city')['units'].agg('sum')`"
+    },
+    {
+      "id": "demo",
+      "text": "Split, apply, combine. First, rows with the same city form a group: Lima has one row, Paris three, Tokyo two. Then each group's units are summed: Paris is three plus two plus one, six. Finally, one row per city, with the keys sorted.",
+      "caption": "Split, apply, combine"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns go in. One row per group comes out: three rows, indexed by city. The other columns are gone, because you only asked for units.",
+      "caption": "6 rows → 3 groups"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Rows whose key is missing vanish from the result. Pass drop n a equals false to keep them as their own group.",
+      "caption": "Missing keys are dropped",
+      "code": [
+        {
+          "code": "df.groupby('city').sum()",
+          "note": "a NaN city disappears",
+          "ok": false
+        },
+        {
+          "code": "df.groupby('city', dropna=False)",
+          "note": "NaN gets its own group",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: three. One row for each distinct city.",
+      "caption": "Answer: B",
+      "why": "one output row per distinct key"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas groupby in 60 seconds: split, apply, combine #Shorts",
+      "How many rows does groupby return? pandas visualized #Shorts",
+      "pandas groupby drops NaN keys (dropna=False) #Shorts"
+    ],
+    "summary": "How df.groupby works: rows with the same key form a group, each group's values are aggregated (here summed), and the result has one row per distinct key, sorted. Six sales in three cities give three rows. Rows with a missing key are dropped unless you pass dropna=False.",
+    "tags": [
+      "pandas groupby",
+      "groupby",
+      "split apply combine",
+      "pandas agg",
+      "pandas sum",
+      "dropna",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert len(out) == 3  # hook: 3 rows\nd = df.copy(); d.loc[1, 'city'] = None\nassert d.groupby('city')['units'].sum().index.isna().sum() == 0\nassert d.groupby('city', dropna=False)['units'].sum().index.isna().sum() == 1"
+}

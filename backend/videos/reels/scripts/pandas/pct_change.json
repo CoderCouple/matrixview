@@ -1,0 +1,81 @@
+{
+  "op": "pct_change",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: the temperature goes from twelve to fourteen point five. What does percent change show for that day?",
+      "caption": "Watch to find out",
+      "question": "`df.temp` starts 12.0, 14.5, … What is the March 2 row of `df.pct_change()`?",
+      "choices": [
+        "`2.5`",
+        "`20.83`",
+        "`0.2083`",
+        "`1.2083`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot percent change, periods equals one.",
+      "caption": "`df.pct_change(periods=1)`"
+    },
+    {
+      "id": "demo",
+      "text": "A gold box frames this row and the one above. March second: fourteen point five divided by twelve, minus one: zero point two zero eight. March third drops to thirteen, so it's negative. The first row has no earlier day, so it's not a number.",
+      "caption": "New over old, minus one"
+    },
+    {
+      "id": "shape",
+      "text": "Seven rows in, seven rows out, same dates. Each row holds its change from the day before.",
+      "caption": "Same shape, one change per row"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Since pandas three, gaps are no longer filled for you. A missing value spoils both changes around it. Forward fill first if you want them.",
+      "caption": "Gaps are not filled any more",
+      "code": [
+        {
+          "code": "s.pct_change()",
+          "note": "10, NaN, 12 → NaN, NaN, NaN",
+          "ok": false
+        },
+        {
+          "code": "s.ffill().pct_change()",
+          "note": "NaN, 0.0, 0.2",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: zero point two zero eight. It's a fraction, not a percent: times one hundred gives twenty point eight percent.",
+      "caption": "Answer: C",
+      "why": "a fraction: × 100 for percent"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas pct_change in 60 seconds: fraction, not percent #Shorts",
+      "pandas pct_change visualized: day-over-day growth #Shorts",
+      "pandas 3 pct_change no longer fills gaps #Shorts"
+    ],
+    "summary": "How df.pct_change works: each row is its value divided by the previous row's value, minus one, so 12 to 14.5 gives 0.2083 (a fraction; multiply by 100 for percent). The first row is NaN. Since pandas 3 missing values are not forward-filled first, so call ffill yourself if you need that.",
+    "tags": [
+      "pandas pct_change",
+      "percent change",
+      "growth rate",
+      "time series",
+      "ffill",
+      "pandas 3",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert round(out.loc['2026-03-02', 'temp'], 4) == 0.2083  # hook\nassert pd.isna(out['temp'].iloc[0]) and out['temp'].iloc[2] < 0 and out.shape == df.shape\ng = pd.Series([10, None, 12.0])\nassert g.pct_change().isna().all()\nh = g.ffill().pct_change()\nassert pd.isna(h[0]) and h[1] == 0.0 and round(h[2], 6) == 0.2"
+}

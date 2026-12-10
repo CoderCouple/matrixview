@@ -1,0 +1,81 @@
+{
+  "op": "reset_index",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a table indexed by city and name, with columns i d and age. Reset just the name level. Which column comes first?",
+      "caption": "Watch to find out",
+      "question": "`df` is indexed by (city, name) with columns id, age. Which column is first in `df.reset_index(level='name')`?",
+      "choices": [
+        "`id`",
+        "`city`",
+        "`age`",
+        "`name`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot reset index, level equals name, drop equals false.",
+      "caption": "`df.reset_index(level='name', drop=False)`"
+    },
+    {
+      "id": "demo",
+      "text": "The name level leaves the index. Its labels, Ana, Ben, Chen and Dev, fly in from the index as a new column. City stays behind as the only index level. The id and age cells fly across unchanged.",
+      "caption": "An index level becomes a column"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by two columns in, with two index levels. Four rows by three columns out, with one index level. Name moved from the labels into the table.",
+      "caption": "4 × 2 → 4 × 3"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Drop equals true throws the labels away instead of keeping them as columns. With no level, both city and name are gone.",
+      "caption": "drop=True deletes the labels",
+      "code": [
+        {
+          "code": "df.reset_index(drop=True)",
+          "note": "city and name are gone",
+          "ok": false
+        },
+        {
+          "code": "df.reset_index()",
+          "note": "both levels become columns",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: name. Reset index inserts the level as the first column.",
+      "caption": "Answer: D",
+      "why": "the level is inserted at the front"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas reset_index in 60 seconds: labels become a column #Shorts",
+      "pandas reset_index visualized: one MultiIndex level #Shorts",
+      "pandas reset_index(drop=True) deletes your labels #Shorts"
+    ],
+    "summary": "How df.reset_index works: the chosen index level leaves the row labels and is inserted as the first column, so a frame indexed by city and name becomes indexed by city alone. With drop=True the labels are thrown away instead.",
+    "tags": [
+      "pandas reset_index",
+      "MultiIndex",
+      "pandas index",
+      "set_index",
+      "drop=True",
+      "index level",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.columns[0] == 'name' and list(out.columns) == ['name', 'id', 'age']  # hook\nassert out.shape == (4, 3) and out.index.name == 'city' and df.shape == (4, 2)\nd = df.reset_index(drop=True)\nassert list(d.columns) == ['id', 'age'] and list(d.index) == [0, 1, 2, 3]\nassert list(df.reset_index().columns) == ['city', 'name', 'id', 'age']"
+}

@@ -1,0 +1,81 @@
+{
+  "op": "groupby_transform",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six sales rows in three cities. Group by city and transform the units with mean. How many rows come back?",
+      "caption": "Watch to find out",
+      "question": "6 rows, 3 cities. How long is `df.groupby('city')['units'].transform('mean')`?",
+      "choices": [
+        "`6`",
+        "`3`",
+        "`4`",
+        "`1`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot group by city, pick the units column, dot transform, mean.",
+      "caption": "`df.groupby('city')['units'].transform('mean')`"
+    },
+    {
+      "id": "demo",
+      "text": "Each output cell pulls in the units of its whole city. Paris: three plus two plus one, over three, is two. Tokyo: five and four, four point five. Lima has one row, seven. Every row gets its city's average.",
+      "caption": "Each row gets its group's mean"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows in, six values out, with the same index as df. Nothing collapses: the group result is broadcast back to every member row.",
+      "caption": "6 rows → 6 values"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Use a g g instead and you get three rows, one per city. Assign that as a new column and it won't line up: every cell is missing.",
+      "caption": "agg collapses; transform keeps rows",
+      "code": [
+        {
+          "code": "df['avg'] = g.agg('mean')",
+          "note": "all NaN: the index is city",
+          "ok": false
+        },
+        {
+          "code": "df['avg'] = g.transform('mean')",
+          "note": "lines up row by row",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: six. One value per original row, not one per city.",
+      "caption": "Answer: A",
+      "why": "transform keeps the input's shape"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas groupby transform in 60 seconds #Shorts",
+      "pandas transform vs agg, visualized #Shorts",
+      "Add a group average column in pandas #Shorts"
+    ],
+    "summary": "How groupby transform works: each group's result is computed once and copied back to every row of that group, so six rows stay six. Paris rows all get 2.0. Using agg instead returns one row per city, which does not line up when assigned as a column.",
+    "tags": [
+      "pandas transform",
+      "groupby transform",
+      "pandas groupby",
+      "pandas agg",
+      "group mean",
+      "feature engineering",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert len(out) == 6 and out.index.equals(df.index)  # hook\nassert out.tolist() == [2.0, 4.5, 2.0, 7.0, 4.5, 2.0]\ng = df.groupby('city')['units']\nassert len(g.agg('mean')) == 3\nd = df.copy(); d['avg'] = g.agg('mean')\nassert d['avg'].isna().all()\nd['avg'] = g.transform('mean')\nassert d['avg'].tolist() == out.tolist()"
+}

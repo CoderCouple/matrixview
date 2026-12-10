@@ -1,0 +1,81 @@
+{
+  "op": "crosstab",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ten sales rows. Cross tab city against product. What number lands in the Paris tea cell?",
+      "caption": "Watch to find out",
+      "question": "What is `pd.crosstab(df['city'], df['product']).loc['Paris', 'tea']`?",
+      "choices": [
+        "`1`",
+        "`2`",
+        "`8`",
+        "`3`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: p d dot cross tab, of the city column and the product column, margins false.",
+      "caption": "`pd.crosstab(df['city'], df['product'], margins=False)`"
+    },
+    {
+      "id": "demo",
+      "text": "Cities become rows, products become columns. Each sales row drops into the cell of its city and product, and the cell counts them. Paris tea receives two rows. Every other pair receives exactly one.",
+      "caption": "Each row lands in its (city, product) cell"
+    },
+    {
+      "id": "shape",
+      "text": "Ten rows by five columns in. Three rows by three columns out: three cities by three products. All nine cells add up to ten.",
+      "caption": "(10, 5) → (3, 3)"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Cross tab counts rows by default. To add up units instead, pass values and an a g g func. Values alone raises a value error.",
+      "caption": "crosstab counts unless you aggregate",
+      "code": [
+        {
+          "code": "values=df['units']",
+          "note": "ValueError without aggfunc",
+          "ok": false
+        },
+        {
+          "code": "aggfunc='sum'",
+          "note": "Paris/tea: 3 + 5 = 8",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two. Paris sold tea on two days.",
+      "caption": "Answer: B",
+      "why": "each cell counts rows with that pair"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas crosstab in 60 seconds: count pairs in a grid #Shorts",
+      "pandas crosstab visualized #Shorts",
+      "pandas crosstab: values needs aggfunc #Shorts"
+    ],
+    "summary": "How pd.crosstab works: one key becomes the rows, the other the columns, and each cell counts the rows with that pair. Ten sales give a three by three grid where Paris/tea is 2. To sum a column instead, pass values together with aggfunc.",
+    "tags": [
+      "pandas crosstab",
+      "crosstab",
+      "contingency table",
+      "frequency table",
+      "pivot table",
+      "aggfunc",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.loc['Paris', 'tea'] == 2 and out.shape == (3, 3)  # hook\nassert out.to_numpy().sum() == 10 == len(df)\ntry:\n    pd.crosstab(df['city'], df['product'], values=df['units']); raise AssertionError('expected ValueError')\nexcept ValueError:\n    pass\nt = pd.crosstab(df['city'], df['product'], values=df['units'], aggfunc='sum')\nassert t.loc['Paris', 'tea'] == 8"
+}

@@ -1,0 +1,81 @@
+{
+  "op": "round",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: round a weight of zero point one two five to two decimals. What does pandas give?",
+      "caption": "Watch to find out",
+      "question": "`weight` holds 0.125. What does `df.round(2)` turn it into?",
+      "choices": [
+        "`0.13`",
+        "`0.12`",
+        "`0.1`",
+        "`0.125`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot round, two.",
+      "caption": "`df.round(2)`"
+    },
+    {
+      "id": "demo",
+      "text": "The table stays put. Every number cell is rounded to two decimals: three point one four one five nine becomes three point one four, twelve point three four five six becomes twelve point three five. The sensor letters are text, copied unchanged.",
+      "caption": "Number cells round in place"
+    },
+    {
+      "id": "shape",
+      "text": "Five rows by three columns in, five by three out. Round never drops a column; text just passes through.",
+      "caption": "Same shape, fewer decimals"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Floats aren't exact, so halves don't always round the way you expect. Two point six seven five gives two point six seven in plain Python, but two point six eight in pandas.",
+      "caption": "Halves can surprise you",
+      "code": [
+        {
+          "code": "round(2.675, 2)",
+          "note": "2.67 in plain Python",
+          "ok": null
+        },
+        {
+          "code": "df.round(2)",
+          "note": "2.68 for that weight in pandas",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: zero point one two. An exact half rounds to the even digit, not up.",
+      "caption": "Answer: B",
+      "why": "ties round to even: 0.12"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas round in 60 seconds: why 0.125 becomes 0.12 #Shorts",
+      "pandas round visualized: round half to even #Shorts",
+      "pandas round vs Python round: 2.675 #Shorts"
+    ],
+    "summary": "How df.round works: every numeric cell is rounded to the given number of decimals in place, text columns pass through, and the shape stays the same. Exact halves round to even, so 0.125 becomes 0.12. Because floats are inexact, pandas and plain Python can disagree: 2.675 gives 2.68 in pandas but 2.67 with round().",
+    "tags": [
+      "pandas round",
+      "rounding",
+      "round half to even",
+      "bankers rounding",
+      "floating point",
+      "decimals",
+      "DataFrame",
+      "data cleaning"
+    ]
+  },
+  "verify": "assert out.loc[0, 'weight'] == 0.12  # hook\nassert out.loc[0, 'weight'] not in (0.13, 0.1, 0.125)\nassert out.shape == df.shape and out['sensor'].tolist() == df['sensor'].tolist()\nassert out.loc[0, 'value'] == 3.14 and out.loc[3, 'value'] == 12.35\nassert round(2.675, 2) == 2.67 and df.loc[1, 'weight'] == 2.675 and out.loc[1, 'weight'] == 2.68"
+}

@@ -80,17 +80,21 @@ from manim.animation.animation import Wait  # noqa: E402
 from manim_voiceover import VoiceoverScene  # noqa: E402
 
 from flowviz.backends import get_backends  # noqa: E402
+from pandas_scenes import TABLE_COLORS, TableMob  # noqa: E402
+from pandas_scenes import api_name as pandas_api_name  # noqa: E402
 
 REELS = HERE / "reels"
 SCRIPTS = REELS / "scripts"
 VOICE_CACHE = REELS / "voice_cache"
 OUT_ROOT = R.ROOT / "frontend" / "public" / "reels"
 PILOT = {"torch": ["matmul", "sum", "reshape", "add", "transpose", "cat", "argmax", "unsqueeze"],
-         "numpy": ["where", "repeat"]}
+         "numpy": ["where", "repeat"],
+         "pandas": ["groupby_agg", "merge", "pivot_table", "melt", "filter_rows", "sort_values", "fillna", "rolling_mean"]}
 ORDER = ["hook", "call", "demo", "shape", "gotcha", "reveal", "outro"]  # hook = quiz question, reveal = its answer
 
 VOICES = {"torch": "onwK4e9ZLuTAKqWW03F9",  # Daniel: British male
-          "numpy": "onwK4e9ZLuTAKqWW03F9"}  # Daniel for every reel (male voice only)
+          "numpy": "onwK4e9ZLuTAKqWW03F9",
+          "pandas": "onwK4e9ZLuTAKqWW03F9"}  # Daniel for every reel (male voice only)
 VOICE_MODEL = "eleven_multilingual_v2"
 WPS, MIN_SEG = 2.6, 2.5  # silent mode: estimated speech rate, shortest segment
 GAP = 0.35  # breath after each segment
@@ -320,6 +324,8 @@ R.TensorMatrix = ReelTensorMatrix  # the op scenes build their matrices through 
 class ReelVideo(VoiceoverScene, R.OpVideo):
     """OpVideo laid out for a phone, narrated segment by segment.
 
+    pandas reels play the table scenes of pandas_scenes.py stacked vertically (portrait), in the stage band.
+
     Mobjects that must survive the op scene's "fade out the stage" steps (brand, call, caption) live in
     one group, `self.title`, which those steps already leave alone; `self.rule` sits in the top band."""
 
@@ -341,6 +347,13 @@ class ReelVideo(VoiceoverScene, R.OpVideo):
         self.view = (1.0, 0.0, 0.0)
         self.snapshots: dict = {}  # seg -> ([(name, box)] chrome, [(name, box)] stage) at the segment's end
         self.stage_top = RULE_Y - 1.0
+
+    portrait = True  # pandas table scenes stack their tables
+
+    def pd_band(self) -> tuple[float, float, float]:
+        """pandas scenes: the stage band between the rule and the caption."""
+        top, bottom = self.stage_top - 0.2 * U, STAGE_BOTTOM + 0.2 * U
+        return TEXT_W, top - bottom, (top + bottom) / 2
 
     # ---- timing ----------------------------------------------------------------------------
 
@@ -816,6 +829,8 @@ class ReelVideo(VoiceoverScene, R.OpVideo):
             self.run_segment(seg)
 
     def api_name(self) -> str:
+        if self.lib == "pandas":
+            return pandas_api_name(self.name)
         if self.np:
             from flowviz.backends.numpy_backend import API_NAMES
 
@@ -890,7 +905,10 @@ class ReelVideo(VoiceoverScene, R.OpVideo):
         if len(self.rule):
             self.play(Write(self.rule), run_time=1.2)
         # the inputs, with their shapes
-        mats = [R.TensorMatrix(t, self.colors[t["id"]]) for t in self.inputs]
+        if self.lib == "pandas":
+            mats = [TableMob(t, TABLE_COLORS[i % 3]) for i, t in enumerate(self.inputs)]
+        else:
+            mats = [R.TensorMatrix(t, self.colors[t["id"]]) for t in self.inputs]
         if not mats:  # creation ops (zeros, arange, eye, ...) take no input tensor: say so, under the rule
             note = Tex(r"no input tensor --- only arguments", font_size=SMALL_FONT, color=TEXT_DIM)
             if note.width > TEXT_W:
@@ -901,7 +919,9 @@ class ReelVideo(VoiceoverScene, R.OpVideo):
             self.play(FadeOut(note), run_time=0.5)
             return
         row = VGroup(*mats).arrange(RIGHT, buff=0.9)
-        if len(mats) > 2 and row.width > TEXT_W:  # three inputs: two rows read bigger on a phone
+        if self.lib == "pandas" and len(mats) > 1:  # tables are wide: one under the other
+            row = VGroup(*mats).arrange(DOWN, buff=0.7)
+        elif len(mats) > 2 and row.width > TEXT_W:  # three inputs: two rows read bigger on a phone
             row = VGroup(*mats).arrange_in_grid(cols=2, buff=(0.9, 0.6))
         row.scale(min(1.8, TEXT_W / row.width, 6.0 / row.height)).move_to([0, (self.stage_top + STAGE_BOTTOM) / 2, 0])
         self.play(LaggedStart(*[FadeIn(m, shift=0.3 * DOWN) for m in mats], lag_ratio=0.3), run_time=1.0)
@@ -1064,6 +1084,9 @@ class ReelVideo(VoiceoverScene, R.OpVideo):
         self.clear_stage()
         self.set_caption(self.seg["shape"]["caption"])
         self.set_view((1.0, 0.0, 0.0))
+        if self.lib == "pandas":
+            self.pd_shape_stage()
+            return
         verb, eq_tex, numbers = self.card_plan()
         band_top, band_bottom = self.stage_top - 0.1, STAGE_BOTTOM + 0.1
         fills = [PASTEL[i % len(PASTEL)] for i in range(len(self.inputs))]
@@ -1387,8 +1410,9 @@ def poster(video: Path, timeline: dict) -> Path:
 
 YOUTUBE = REELS / "youtube"
 SITE = "https://matrixview-puce.vercel.app"
-TRACK = {"torch": "pytorch", "numpy": "numpy"}
+TRACK = {"torch": "pytorch", "numpy": "numpy", "pandas": "pandas"}
 HASHTAGS = {"torch": "#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+            "pandas": "#Shorts #pandas #Python #DataScience #DataAnalysis",
             "numpy": "#Shorts #NumPy #Python #DataScience #MachineLearning"}
 
 
@@ -1420,10 +1444,10 @@ def youtube_data(backend: str, op: str) -> dict:
     gotcha_line = plain(gotcha["caption"]).rstrip(".") + "."
     if gotcha.get("code"):
         gotcha_line += " " + "; ".join(f"{c['code']} -> {plain(c['note'])}" if c.get("note") else c["code"] for c in gotcha["code"]) + "."
-    lib = "PyTorch" if backend == "torch" else "NumPy"
+    lib = {"torch": "PyTorch", "numpy": "NumPy", "pandas": "pandas"}[backend]
     titles = yt.get("titles") or [f"{R.tex_escape(op)} in 60 seconds #Shorts"]
     tags, total = [], 0
-    for t in yt.get("tags", []) + [lib, "tensor shapes" if backend == "torch" else "array shapes", "Python", "machine learning",
+    for t in yt.get("tags", []) + [lib, {"torch": "tensor shapes", "numpy": "array shapes", "pandas": "DataFrame"}[backend], "Python", "machine learning",
                                    "MatrixView", "visualization", f"{lib} tutorial"]:
         if t not in tags and total + len(t) + 2 <= 500:
             tags.append(t)
@@ -1493,7 +1517,9 @@ def write_index() -> Path:
         except (OSError, SystemExit, StopIteration):
             caption = ""
         title = (f"np.{op}" if backend == "numpy" else f"torch.{op}")
-        if backend == "numpy":
+        if backend == "pandas":
+            title = pandas_api_name(op)
+        elif backend == "numpy":
             try:
                 from flowviz.backends.numpy_backend import API_NAMES
 
@@ -1510,7 +1536,7 @@ def write_index() -> Path:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--backend", choices=["torch", "numpy"], default="torch")
+    ap.add_argument("--backend", choices=["torch", "numpy", "pandas"], default="torch")
     ap.add_argument("--ops", nargs="*", default=[])
     ap.add_argument("--all-pilot", action="store_true", help="every pilot reel, both backends")
     ap.add_argument("--quality", choices=["low", "high"], default="high")

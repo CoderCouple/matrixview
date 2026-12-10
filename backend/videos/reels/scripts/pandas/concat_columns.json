@@ -1,0 +1,81 @@
+{
+  "op": "concat_columns",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: people has i d one to four, contacts has two, three and five. Glue them side by side. How many rows?",
+      "caption": "Watch to find out",
+      "question": "`people` has index 1–4, `contacts` has 2, 3, 5. How many rows does `pd.concat([people, contacts], axis=1)` have?",
+      "choices": [
+        "`4`",
+        "`5`",
+        "`3`",
+        "`7`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: p d dot concat, people and contacts, axis equals one, join outer.",
+      "caption": "`pd.concat([people, contacts], axis=1, join='outer')`"
+    },
+    {
+      "id": "demo",
+      "text": "Rows are matched by index label, not position. Every cell flies in from its source. Ben and Chen get their emails. Ana and Dev have no contact, and i d five has no person, so those cells appear as not a number.",
+      "caption": "Rows line up by index label"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by three, and three by two. Out: the union of labels, five rows, and three plus two columns. Five by five.",
+      "caption": "4 × 3 + 3 × 2 → 5 × 5"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Those gaps quietly turn age into floats: thirty four point zero. Join equals inner keeps only the shared ids, two and three.",
+      "caption": "NaN turns age into floats",
+      "code": [
+        {
+          "code": "out['age'].dtype",
+          "note": "float64: id 5 has no age",
+          "ok": null
+        },
+        {
+          "code": "join='inner'",
+          "note": "2 rows: ids 2 and 3 only",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: five. Labels one to four, plus five from contacts. Outer keeps every label.",
+      "caption": "Answer: B",
+      "why": "outer keeps every index label"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas concat axis=1 in 60 seconds: how many rows? #Shorts",
+      "pd.concat side by side visualized #Shorts",
+      "pandas concat axis=1 aligns on the index #Shorts"
+    ],
+    "summary": "How pd.concat(axis=1) works: tables are placed side by side and rows are matched by index label, not position. Labels missing on one side get NaN, which can turn int columns into floats. join='inner' keeps only shared labels.",
+    "tags": [
+      "pandas concat",
+      "pd.concat",
+      "axis=1",
+      "index alignment",
+      "outer join",
+      "NaN",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert len(out) == 5 and out.shape == (5, 5)  # hook\nassert sorted(out.index) == [1, 2, 3, 4, 5]\nassert out['age'].dtype == 'float64' and out.loc[1, 'age'] == 34.0\nassert list(pd.concat([people, contacts], axis=1, join='inner').index) == [2, 3]"
+}

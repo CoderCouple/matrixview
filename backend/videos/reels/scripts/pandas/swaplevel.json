@@ -1,0 +1,81 @@
+{
+  "op": "swaplevel",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: scores indexed by name, then subject. Swap the two levels and sort by subject. What is the first label?",
+      "caption": "Watch to find out",
+      "question": "`s` is indexed by (name, subject). What is `s.swaplevel().sort_index(level='subject').index[0]`?",
+      "choices": [
+        "`('Ana', 'chem')`",
+        "`('chem', 'Ana')`",
+        "`('math', 'Ana')`",
+        "`('chem', 'Ben')`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: s dot swap level, then sort index, by the subject level.",
+      "caption": "`s.swaplevel().sort_index(level='subject')`"
+    },
+    {
+      "id": "demo",
+      "text": "Each score flies to its new row. Subject moves to the outer level and name to the inner one. After sorting, chem, math and physics each hold Ana then Ben, so Ana's seventy five lands first.",
+      "caption": "Levels swap; each score moves with its pair"
+    },
+    {
+      "id": "shape",
+      "text": "Six values in, six out, still two index levels. Swap level only reorders the levels of each label; no score is added, lost or changed.",
+      "caption": "6 values → 6 values, 2 levels"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Swap level alone doesn't re-sort, so subjects stay scattered: chem, math, physics, then chem again. Chain sort index to group them.",
+      "caption": "swaplevel doesn't sort",
+      "code": [
+        {
+          "code": "s.swaplevel()",
+          "note": "chem, math, physics, chem, …",
+          "ok": false
+        },
+        {
+          "code": "s.swaplevel().sort_index()",
+          "note": "chem, chem, math, math, …",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: chem, Ana. Subject now comes first, and chem sorts before math and physics.",
+      "caption": "Answer: B",
+      "why": "outer level is now subject"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas swaplevel in 60 seconds: flip a MultiIndex #Shorts",
+      "pandas swaplevel visualized: which label comes first? #Shorts",
+      "pandas swaplevel doesn't sort: chain sort_index #Shorts"
+    ],
+    "summary": "How swaplevel works: the two levels of a MultiIndex trade places, and every value moves with its label pair. Nothing is added or lost. swaplevel alone keeps the old order, so chain sort_index to group the new outer level.",
+    "tags": [
+      "pandas swaplevel",
+      "MultiIndex",
+      "hierarchical index",
+      "sort_index",
+      "index levels",
+      "pandas Series",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.index[0] == ('chem', 'Ana') and out.iloc[0] == 75  # hook\nassert ('Ana', 'chem') not in out.index and out.index[1] == ('chem', 'Ben')\nassert len(out) == len(s) == 6 and out.index.nlevels == 2\nassert [i[0] for i in s.swaplevel().index] == ['chem', 'math', 'physics', 'chem', 'math', 'physics']\nassert [i[0] for i in s.swaplevel().sort_index().index] == ['chem', 'chem', 'math', 'math', 'physics', 'physics']"
+}

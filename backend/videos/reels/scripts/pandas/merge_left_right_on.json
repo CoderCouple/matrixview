@@ -1,0 +1,81 @@
+{
+  "op": "merge_left_right_on",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: merge people on city with a cities table on town. How many columns does the result have?",
+      "caption": "Watch to find out",
+      "question": "`people` has 4 columns, `cities` has 2. How many columns does `pd.merge(people, cities, left_on='city', right_on='town')` have?",
+      "choices": [
+        "`6`",
+        "`5`",
+        "`4`",
+        "`7`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: p d dot merge, people and cities, left on city, right on town, how equals inner.",
+      "caption": "`pd.merge(people, cities, left_on='city', right_on='town', how='inner')`"
+    },
+    {
+      "id": "demo",
+      "text": "City and town light up gold. Paris matches Ana and Chen, Lima matches Dev, each pair in its own colour. Ben in Tokyo and Oslo have no partner, so they dim. Each matching pair becomes one row.",
+      "caption": "Different names, same keys"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by four, and three rows by two. Three matching pairs, so three rows. Both key columns are kept, so six columns. Three by six.",
+      "caption": "4 × 4 + 3 × 2 → 3 × 6"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The keys must share a type. Merge an integer i d with a text town and pandas raises a value error. Cast them first.",
+      "caption": "Key dtypes must match",
+      "code": [
+        {
+          "code": "left_on='id', right_on='town'",
+          "note": "ValueError: int64 vs str keys",
+          "ok": false
+        },
+        {
+          "code": ".astype(str)",
+          "note": "cast keys to one dtype first",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: six. With different key names, both city and town are kept. Drop one if you don't need it.",
+      "caption": "Answer: A",
+      "why": "both key columns are kept"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas merge left_on right_on in 60 seconds #Shorts",
+      "pd.merge with different key names visualized #Shorts",
+      "pandas merge: why you get two key columns #Shorts"
+    ],
+    "summary": "How pd.merge with left_on and right_on works: rows pair up when the two key columns are equal, even though they have different names. Both key columns stay in the result. Keys must share a dtype, or pandas raises a ValueError.",
+    "tags": [
+      "pandas merge",
+      "left_on",
+      "right_on",
+      "inner join",
+      "pd.merge",
+      "join keys",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.shape[1] == 6 and list(out.columns) == ['id', 'name', 'city', 'age', 'town', 'country']  # hook\nassert len(out) == 3 and sorted(out['name']) == ['Ana', 'Chen', 'Dev']\ntry:\n    pd.merge(people, cities, left_on='id', right_on='town'); raise AssertionError('no ValueError')\nexcept ValueError:\n    pass\nassert len(pd.merge(people.astype({'id': str}), cities, left_on='id', right_on='town')) == 0"
+}

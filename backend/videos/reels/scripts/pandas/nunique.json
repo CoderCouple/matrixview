@@ -1,0 +1,81 @@
+{
+  "op": "nunique",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six units, one of them missing: three, five, not a number, seven, four, one. How many unique values does n unique count?",
+      "caption": "Watch to find out",
+      "question": "`units` is 3, 5, NaN, 7, 4, 1. What is `df.nunique()['units']`?",
+      "choices": [
+        "`6`",
+        "`4`",
+        "`5`",
+        "`1`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot n unique, drop n a equals true.",
+      "caption": "`df.nunique(dropna=True)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each column collapses into one number. Every value in the column lights up and flies in. City has Paris, Tokyo and Lima: three. Units has five real numbers, and the missing one is ignored: five.",
+      "caption": "One count per column"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in. Out: a Series of five numbers, one per column. The rows are gone; each column became a single count.",
+      "caption": "6 × 5 → 5 counts"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Length of unique and n unique can disagree. Unique keeps not a number as a value, so it gives six, while n unique gives five.",
+      "caption": "len(unique()) counts NaN",
+      "code": [
+        {
+          "code": "len(df['units'].unique())",
+          "note": "6: NaN is included",
+          "ok": null
+        },
+        {
+          "code": "df['units'].nunique()",
+          "note": "5: NaN is skipped",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: five. The missing value is not counted.",
+      "caption": "Answer: C",
+      "why": "dropna=True skips NaN"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas nunique in 60 seconds: NaN doesn't count #Shorts",
+      "pandas nunique visualized: one count per column #Shorts",
+      "pandas nunique vs len(unique()) #Shorts"
+    ],
+    "summary": "How df.nunique works: each column collapses to the number of distinct values in it, so a 6 by 5 table gives five counts. Missing values are skipped by default, which is why len(unique()) can be one larger.",
+    "tags": [
+      "pandas nunique",
+      "unique values",
+      "pandas unique",
+      "distinct count",
+      "NaN",
+      "dropna",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out['units'] == 5 and out['city'] == 3 and out.shape == (5,)  # hook\nassert df['units'].isna().sum() == 1 and df.nunique(dropna=False)['units'] == 6\nassert len(df['units'].unique()) == 6 and df['units'].nunique() == 5"
+}

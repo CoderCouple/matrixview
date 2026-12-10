@@ -1,0 +1,81 @@
+{
+  "op": "cummax",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: seven daily temperatures. Track the highest so far. On March third it's thirteen degrees. What does the running max show?",
+      "caption": "Watch to find out",
+      "question": "`df.temp` is 12, 14.5, 13, 17.5, 16, 19, 18.5. What is the March 3 row of `df.cummax()`?",
+      "choices": [
+        "`14.5`",
+        "`13.0`",
+        "`12.0`",
+        "`27.5`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot cum max. df is seven daily temperatures, indexed by day.",
+      "caption": "`df.cummax()`"
+    },
+    {
+      "id": "demo",
+      "text": "A gold box frames every row so far. Each output row is the biggest value inside it. Twelve, then fourteen point five. Thirteen is lower, so the max stays fourteen point five. Then seventeen point five, again, then nineteen, and nineteen again.",
+      "caption": "The highest value so far"
+    },
+    {
+      "id": "shape",
+      "text": "Seven rows in, seven rows out, same dates. The output can only go up or stay flat, never down.",
+      "caption": "Same shape, never goes down"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Cum max remembers forever. If you want the max of just the last few days, use a rolling window instead.",
+      "caption": "cummax never forgets",
+      "code": [
+        {
+          "code": "df.cummax()",
+          "note": "…, 19.0, 19.0 forever",
+          "ok": null
+        },
+        {
+          "code": "df.rolling(3).max()",
+          "note": "max of the last 3 rows only",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: fourteen point five. Thirteen didn't beat the earlier high.",
+      "caption": "Answer: A",
+      "why": "max(12, 14.5, 13) = 14.5"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas cummax in 60 seconds: the running maximum #Shorts",
+      "pandas cummax visualized: highest value so far #Shorts",
+      "pandas cummax vs rolling max #Shorts"
+    ],
+    "summary": "How df.cummax works: each row holds the largest value seen from the top down to that row, so the result only rises or stays flat. Seven temperatures give seven running highs. For the maximum of a recent window only, use rolling(n).max() instead.",
+    "tags": [
+      "pandas cummax",
+      "running maximum",
+      "cumulative max",
+      "rolling max",
+      "time series",
+      "window functions",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.loc['2026-03-03', 'temp'] == 14.5  # hook\nassert out['temp'].tolist() == [12.0, 14.5, 14.5, 17.5, 17.5, 19.0, 19.0] and out['temp'].is_monotonic_increasing\nr = df.rolling(3).max()['temp']\nassert r.iloc[4] == 17.5 and r.iloc[6] == 19.0 and pd.isna(r.iloc[0])\nassert df.rolling(2).max()['temp'].iloc[4] == 17.5 and (df.rolling(3).max()['temp'].dropna() <= out['temp'].iloc[2:]).all()"
+}

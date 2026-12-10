@@ -1,0 +1,81 @@
+{
+  "op": "str_contains",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six products: tea, coffee, coffee, tea, tea, cake. Which ones end in the letter e? How many trues?",
+      "caption": "Watch to find out",
+      "question": "`s` is tea, coffee, coffee, tea, tea, cake. How many True values does `s.str.contains('e$')` give?",
+      "choices": [
+        "`6`",
+        "`0`",
+        "`2`",
+        "`3`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: s dot str dot contains, with the pattern e, then a dollar sign, which means: ends in e.",
+      "caption": "`s.str.contains('e$')`"
+    },
+    {
+      "id": "demo",
+      "text": "The pattern is a regular expression: e, then the end of the string. Each cell is tested in place. Coffee ends in e: true. Cake: true. Tea has an e, but it ends in a: false.",
+      "caption": "Each cell becomes True or False"
+    },
+    {
+      "id": "shape",
+      "text": "Six strings in, six booleans out, same index. That makes it a ready-made mask for filtering rows.",
+      "caption": "6 strings → 6 True/False"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The pattern is a regex by default, so a dot matches any character and every row is true. Pass regex equals false to search for a real dot.",
+      "caption": "Patterns are regex by default",
+      "code": [
+        {
+          "code": "s.str.contains('.')",
+          "note": "True for every row",
+          "ok": false
+        },
+        {
+          "code": "contains('.', regex=False)",
+          "note": "only a real dot matches",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: three. Coffee, coffee and cake end in e. Dollar means end of string, so tea doesn't match.",
+      "caption": "Answer: D",
+      "why": "$ anchors to the end"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas str.contains in 60 seconds: it's a regex #Shorts",
+      "pandas str.contains visualized: a True/False mask #Shorts",
+      "pandas str.contains: regex=False for literal dots #Shorts"
+    ],
+    "summary": "How Series.str.contains works: each string is tested against a pattern and becomes True or False, giving a mask with the same index. The pattern is a regular expression by default, so 'e$' means ends with e and '.' matches anything; pass regex=False to search for the literal text.",
+    "tags": [
+      "pandas str.contains",
+      "regex",
+      "string matching",
+      "boolean mask",
+      "filter rows",
+      "text data",
+      "pandas Series",
+      "data cleaning"
+    ]
+  },
+  "verify": "assert int(out.sum()) == 3 and out.tolist() == [False, True, True, False, False, True]  # hook\nassert int(s.str.contains('e').sum()) == 6 and out.dtype == bool\nassert s.str.contains('.').all()\nassert not s.str.contains('.', regex=False).any()\nassert pd.Series(['a.b']).str.contains('.', regex=False).all()"
+}

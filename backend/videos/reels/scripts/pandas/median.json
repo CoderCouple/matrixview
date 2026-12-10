@@ -1,0 +1,81 @@
+{
+  "op": "median",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: math scores ninety, seventy two, eighty five and sixty four. What is the median?",
+      "caption": "Watch to find out",
+      "question": "Math scores 90, 72, 85, 64. What is `df.median()['math']`?",
+      "choices": [
+        "`85`",
+        "`77.75`",
+        "`78.5`",
+        "`72`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot median, axis equals index. df is four students' scores in math, physics and chem.",
+      "caption": "`df.median(axis='index')`"
+    },
+    {
+      "id": "demo",
+      "text": "Each column's scores light up and fly in, sorted. Math: sixty four, seventy two, eighty five, ninety. Four values, so there are two middles, seventy two and eighty five, and the median is their average: seventy eight point five.",
+      "caption": "Sort, then take the middle"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by three columns in, a Series of three out: seventy eight point five, seventy six, and seventy seven point five. One middle value per subject.",
+      "caption": "(4, 3) → 3 medians"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. With an even count, the median is an average, so it may not be a real score at all. Need an actual value? Use quantile with interpolation lower.",
+      "caption": "Even count → average of two middles",
+      "code": [
+        {
+          "code": "df['math'].median()",
+          "note": "78.5: nobody scored that",
+          "ok": null
+        },
+        {
+          "code": "quantile(.5,interpolation='lower')",
+          "note": "72: a real score",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: seventy eight point five, halfway between seventy two and eighty five.",
+      "caption": "Answer: C",
+      "why": "even count: mean of the two middle values"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas median in 60 seconds: the middle of four values #Shorts",
+      "pandas median vs mean, visualized #Shorts",
+      "Why pandas median returns a value not in your data #Shorts"
+    ],
+    "summary": "How df.median works: each column is sorted and the middle value kept; with an even count, the two middle values are averaged. Math scores 64, 72, 85, 90 give 78.5, which no student scored. Use quantile with interpolation='lower' for a real value.",
+    "tags": [
+      "pandas median",
+      "median",
+      "quantile",
+      "statistics",
+      "aggregation",
+      "DataFrame",
+      "python pandas",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out['math'] == 78.5 and out['physics'] == 76.0 and out['chem'] == 77.5  # hook\nassert out.shape == (3,) and 78.5 not in df['math'].tolist()\nassert df['math'].mean() == 77.75\nassert df['math'].quantile(.5, interpolation='lower') == 72"
+}

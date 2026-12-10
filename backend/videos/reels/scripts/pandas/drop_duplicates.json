@@ -1,0 +1,81 @@
+{
+  "op": "drop_duplicates",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six sign ups. Ana in Paris on the free plan appears twice. Drop duplicate rows. How many rows are left?",
+      "caption": "Watch to find out",
+      "question": "Rows 0 and 2 are both Ana, Paris, free. How many rows does `df.drop_duplicates()` keep?",
+      "choices": [
+        "`3`",
+        "`5`",
+        "`4`",
+        "`6`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot drop duplicates, subset equals none, keep equals first.",
+      "caption": "`df.drop_duplicates(subset=None, keep='first')`"
+    },
+    {
+      "id": "demo",
+      "text": "Row two is an exact copy of row zero, so it fades out. Row five is Ana in Paris too, but on the pro plan, so it stays. The kept rows move up as one piece, carrying their labels.",
+      "caption": "Exact copies fade out"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by three columns in, five by three out. Only whole matching rows are dropped, and every column stays.",
+      "caption": "6 × 3 → 5 × 3"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Without subset, every column must match. Pass subset equals name and you keep one row per name. Keep equals false drops both Ana copies.",
+      "caption": "subset decides what counts as a copy",
+      "code": [
+        {
+          "code": "df.drop_duplicates('name')",
+          "note": "3 rows: one per name",
+          "ok": null
+        },
+        {
+          "code": "keep=False",
+          "note": "4 rows: both copies of Ana go",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: five. Only row two is an exact copy. Ana on the pro plan differs in one cell, so she stays.",
+      "caption": "Answer: B",
+      "why": "all columns must match by default"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas drop_duplicates in 60 seconds: how many rows stay? #Shorts",
+      "pandas drop_duplicates visualized: subset and keep #Shorts",
+      "pandas drop_duplicates: every column must match #Shorts"
+    ],
+    "summary": "How df.drop_duplicates works: a row is dropped when every column matches an earlier row, and the kept rows keep their labels. Pass subset to compare only some columns, and keep=False to drop every copy.",
+    "tags": [
+      "pandas drop_duplicates",
+      "duplicates",
+      "remove duplicates",
+      "subset",
+      "keep",
+      "clean data",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert len(out) == 5 and list(out.index) == [0, 1, 3, 4, 5]  # hook\nassert len(df.drop_duplicates('name')) == 3\nassert list(df.drop_duplicates(keep=False).index) == [1, 3, 4, 5]"
+}

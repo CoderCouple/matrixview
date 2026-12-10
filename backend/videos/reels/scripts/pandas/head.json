@@ -1,0 +1,81 @@
+{
+  "op": "head",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a sales table with six rows and five columns. Take the head, three. What shape comes back?",
+      "caption": "Watch to find out",
+      "question": "`df` is (6, 5). What is `df.head(3).shape`?",
+      "choices": [
+        "`(3, 5)`",
+        "`(6, 3)`",
+        "`(3, 3)`",
+        "`(5, 3)`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot head, three. df is six sales: date, city, product, units, price.",
+      "caption": "`df.head(3)`"
+    },
+    {
+      "id": "demo",
+      "text": "Whole rows move as one piece. Row zero, Paris tea, slides into the output, then row one, Tokyo coffee, then row two, Paris coffee. The index labels zero, one and two travel with their rows. Rows three to five stay behind.",
+      "caption": "The first 3 rows, whole"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in. Three rows by five columns out. Head only cuts rows, so every column survives, and the index is kept, not renumbered.",
+      "caption": "3 rows × 5 columns"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Head means first, not biggest. It keeps the current order, so the units are three, five, two. For the top three, use n largest.",
+      "caption": "head is first rows, not top rows",
+      "code": [
+        {
+          "code": "df.head(3)['units']",
+          "note": "3, 5, 2: just the first rows",
+          "ok": false
+        },
+        {
+          "code": "df.nlargest(3, 'units')",
+          "note": "7, 5, 4: the biggest units",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: three by five. Three rows, and all five columns.",
+      "caption": "Answer: A",
+      "why": "head cuts rows, never columns"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas head in 60 seconds: what shape comes back? #Shorts",
+      "pandas head vs nlargest, visualized #Shorts",
+      "df.head(3) is not the top 3 rows #Shorts"
+    ],
+    "summary": "How df.head(n) works: the first n rows are copied whole, with their index labels, and every column is kept. Six rows by five columns become three by five. head follows the current order, so use nlargest for the biggest values.",
+    "tags": [
+      "pandas head",
+      "head",
+      "nlargest",
+      "DataFrame",
+      "pandas basics",
+      "python pandas",
+      "data analysis",
+      "pandas tutorial"
+    ]
+  },
+  "verify": "assert out.shape == (3, 5)  # hook\nassert list(out.index) == [0, 1, 2]\nassert df.head(3)['units'].tolist() == [3, 5, 2]\nassert df.nlargest(3, 'units')['units'].tolist() == [7, 5, 4]"
+}

@@ -20,6 +20,8 @@ One-time setup (you, in a browser):
 Usage (from backend/):
   uv run --group video python videos/youtube_upload.py --dry-run     # show the plan, no sign-in
   uv run --group video python videos/youtube_upload.py --max 6       # upload the next 6
+  uv run --group video python videos/youtube_upload.py --only numpy/matmul [--at 2026-12-15T18:00:00-08:00]
+      # one reel, into the given slot (default: the next free one); what the admin page's Upload button runs
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import date, datetime, time, timedelta
@@ -53,6 +56,12 @@ PRIORITY = [
     "numpy/transpose", "torch/permute", "numpy/stack", "torch/stack", "numpy/linspace",
     "torch/einsum", "numpy/einsum", "torch/gather", "numpy/unique", "torch/relu", "numpy/clip",
     "torch/mean", "numpy/dot", "torch/squeeze", "numpy/squeeze", "torch/max", "numpy/sort",
+]
+# pandas reels come after every PyTorch / NumPy one (their slots start once those run out), most-used first.
+PANDAS_FIRST = [
+    "groupby_agg", "merge", "pivot_table", "loc", "iloc", "filter_rows", "sort_values", "fillna", "dropna",
+    "value_counts", "apply", "concat_rows", "melt", "rolling_mean", "drop_duplicates", "isna", "query", "describe",
+    "astype", "map", "join", "set_index", "reset_index", "agg", "cumsum", "shift", "get_dummies", "crosstab",
 ]
 
 
@@ -85,7 +94,7 @@ def all_ops() -> set[str]:
     from flowviz.backends import get_backends
 
     b = get_backends()
-    return {f"{n}/{o}" for n in ("torch", "numpy") for o in b[n].ops}
+    return {f"{n}/{o}" for n in ("torch", "numpy", "pandas") for o in b[n].ops}
 
 
 def ready_reels(everything: bool = False) -> list[str]:
@@ -100,6 +109,9 @@ def ready_reels(everything: bool = False) -> list[str]:
         for pool in (torch_rest, numpy_rest):
             if pool:
                 ordered.append(pool.pop(0))
+    pandas = sorted(k for k in rest if k.startswith("pandas/"))
+    ordered += [f"pandas/{op}" for op in PANDAS_FIRST if f"pandas/{op}" in pandas]
+    ordered += [k for k in pandas if k.split("/")[1] not in PANDAS_FIRST]
     return ordered
 
 
@@ -146,19 +158,23 @@ def save_ledger(ledger: dict) -> None:
 
 def plan(ledger: dict, start: date, times: list[time], tz: ZoneInfo, now: datetime,
          weekends: bool = False, everything: bool = False) -> list[tuple[str, datetime]]:
-    """Give every ready reel without a slot the next free future slot (existing slots never move)."""
-    taken = {datetime.fromisoformat(v["publish_at"]) for v in ledger.values()}
+    """Give every ready reel without an upload its slot: the one SCHEDULE.md promised (if still ahead),
+    else the next free future slot. Promised and used slots never move or get reused."""
+    promised = planned_slots()
+    taken = {datetime.fromisoformat(v["publish_at"]) for v in ledger.values()} | set(promised.values())
     gen = slots(start, times, tz, weekends)
     out = []
     for key in ready_reels(everything):
         if key in ledger:
             continue
-        slot = next(gen)
-        while slot in taken or slot <= now + timedelta(hours=1):
+        slot = promised.get(key)
+        if slot is None or slot <= now + timedelta(hours=1):
             slot = next(gen)
-        taken.add(slot)
+            while slot in taken or slot <= now + timedelta(hours=1):
+                slot = next(gen)
+            taken.add(slot)
         out.append((key, slot))
-    return out
+    return sorted(out, key=lambda kv: kv[1])
 
 
 def youtube_client(interactive: bool = True):
@@ -229,6 +245,102 @@ def upload(yt, key: str, publish_at: datetime) -> str:
     return response["id"]
 
 
+SCHEDULE_MD = YT_DIR / "SCHEDULE.md"
+
+
+def planned_slots() -> dict[str, datetime]:
+    """Slots promised in SCHEDULE.md (reels not yet uploaded keep them): key -> publish time."""
+    out: dict[str, datetime] = {}
+    if not SCHEDULE_MD.exists():
+        return out
+    tz = local_zone()
+    week = None
+    for line in SCHEDULE_MD.read_text().splitlines():
+        m = re.match(r"\| \| \*\*Week of (\d\d \w{3} \d{4})\*\*", line)
+        if m:
+            week = datetime.strptime(m.group(1), "%d %b %Y").date()
+            continue
+        m = re.match(r"\| \d+ \| \w{3} (\d\d \w{3}), (\d\d:\d\d) \| [^|]*`(torch\.|np\.|)([\w.]+)`", line)
+        if not m or week is None:
+            continue
+        day = next(week + timedelta(days=k) for k in range(7) if f"{week + timedelta(days=k):%d %b}" == m.group(1))
+        track = {"torch.": "torch", "np.": "numpy", "": "pandas"}[m.group(3)]
+        key = f"{track}/{m.group(4).split('.')[-1]}"
+        out[key] = datetime.combine(day, time.fromisoformat(m.group(2)), tz)
+    return out
+
+
+def next_free_slot(ledger: dict, now: datetime, times: list[time] | None = None) -> datetime:
+    """The first future weekday slot not taken by an upload or promised in SCHEDULE.md."""
+    tz = local_zone()
+    taken = {datetime.fromisoformat(v["publish_at"]) for v in ledger.values()} | set(planned_slots().values())
+    for slot in slots(now.date() + timedelta(days=1), times or [time(9), time(18)], tz):
+        if slot not in taken and slot > now + timedelta(hours=1):
+            return slot
+    raise RuntimeError("no free slot")
+
+
+def mark_uploaded_in_schedule(key: str, video_id: str) -> None:
+    """Fill the YouTube column of the reel's SCHEDULE.md row (the row stays where it was planned)."""
+    if not SCHEDULE_MD.exists():
+        return
+    backend, op = key.split("/")
+    call = {"torch": f"`torch.{op}`", "numpy": f"`np.{op}`", "pandas": f"pandas · `{op}`"}[backend]
+    lines = SCHEDULE_MD.read_text().splitlines()
+    for i, line in enumerate(lines):
+        if call in line and line.rstrip().endswith("| — |"):
+            lines[i] = line.rstrip()[: -len("| — |")] + f"| [uploaded](https://youtu.be/{video_id}) |"
+            break
+    SCHEDULE_MD.write_text("\n".join(lines) + "\n")
+
+
+def upload_one(key: str, at: datetime | None, channel: str) -> None:
+    """--only: upload one finished reel into `at` (or the next free slot), never opening a browser."""
+    tz = local_zone()
+    now = datetime.now(tz)
+    ledger = load_ledger()
+    if key in ledger:
+        sys.exit(f"{key} is already uploaded: https://youtu.be/{ledger[key]['video_id']}")
+    backend, op = key.split("/")
+    mp4 = REELS / backend / f"{op}.mp4"
+    if not mp4.exists() or not is_final(mp4) or not (REELS / backend / f"{op}.youtube.json").exists():
+        sys.exit(f"{key} is not a finished reel (voiced, 1080x1920, with its YouTube text).")
+    slot = at or next_free_slot(ledger, now)
+    if slot <= now + timedelta(hours=1):
+        sys.exit(f"Slot {slot:%a %d %b %H:%M} has passed (or is within the hour); leave --at out for the next free slot.")
+    taken = {k for k, v in ledger.items() if datetime.fromisoformat(v["publish_at"]) == slot}
+    if taken:
+        sys.exit(f"Slot {slot:%a %d %b %H:%M} is already used by {taken.pop()}.")
+    yt = youtube_client(interactive=False)
+    signed_in = channel_title(yt)
+    if signed_in != channel:
+        sys.exit(f"Signed in to channel {signed_in!r}, not {channel!r}. Delete {TOKEN.name} and sign in again.")
+    vid = upload(yt, key, slot)
+    ledger[key] = {"video_id": vid, "publish_at": slot.isoformat(), "uploaded_at": datetime.now(tz).isoformat()}
+    save_ledger(ledger)
+    mark_uploaded_in_schedule(key, vid)
+    print(json.dumps({"key": key, "video_id": vid, "publish_at": slot.isoformat()}))
+
+
+def append_track(backend: str) -> None:
+    """Add a track's reels to SCHEDULE.md after every slot already promised (rows already there never move)."""
+    tz = local_zone()
+    now = datetime.now(tz)
+    ledger = load_ledger()
+    rows = {k: datetime.fromisoformat(v["publish_at"]).astimezone(tz) for k, v in ledger.items()}
+    rows.update({k: v for k, v in planned_slots().items() if k not in rows})
+    new = [k for k in ready_reels(everything=True) if k.startswith(f"{backend}/") and k not in rows]
+    last = max(rows.values())
+    gen = slots(last.date(), [time(9), time(18)], tz)
+    for key in new:
+        slot = next(gen)
+        while slot <= last or slot in rows.values() or slot <= now + timedelta(hours=1):
+            slot = next(gen)
+        rows[key] = slot
+    write_plan_md(SCHEDULE_MD, sorted(rows.items(), key=lambda kv: kv[1]), tz, ledger)
+    print(f"Appended {len(new)} {backend} reels; last slot {max(rows.values()):%a %d %b %Y %H:%M}.")
+
+
 def write_plan_md(path: Path, todo: list[tuple[str, datetime]], tz: ZoneInfo, ledger: dict | None = None) -> None:
     ledger = ledger or {}
     rows, week = [], None
@@ -240,8 +352,8 @@ def write_plan_md(path: Path, todo: list[tuple[str, datetime]], tz: ZoneInfo, le
         if wk != week:
             rows.append(f"| | **Week of {slot - timedelta(days=slot.weekday()):%d %b %Y}** | | | |")
             week = wk
-        lib = "PyTorch" if backend == "torch" else "NumPy"
-        call = f"torch.{op}" if backend == "torch" else f"np.{op}"
+        lib = {"torch": "PyTorch", "numpy": "NumPy", "pandas": "pandas"}[backend]
+        call = {"torch": f"torch.{op}", "numpy": f"np.{op}", "pandas": op}[backend]
         vid = ledger.get(key, {}).get("video_id")
         status = f"[uploaded](https://youtu.be/{vid})" if vid else "—"
         rows.append(f"| {i} | {slot:%a %d %b, %H:%M} | {lib} · `{call}` | {title} | {status} |")
@@ -269,12 +381,21 @@ def main() -> None:
     ap.add_argument("--plan-md", help="with --dry-run: also write the plan as a markdown table to this path")
     ap.add_argument("--min-ready", type=int, default=30,
                     help="don't start the schedule until this many voiced reels exist (first run only)")
+    ap.add_argument("--only", help="upload just this reel (backend/op), e.g. numpy/matmul")
+    ap.add_argument("--append-track", help="add this track's reels (e.g. pandas) to SCHEDULE.md after the last slot")
+    ap.add_argument("--at", help="with --only: publish time, ISO 8601 with offset (default: next free slot)")
     ap.add_argument("--channel", default="ContextZeroAI",
                     help="exact channel name to upload to; refuse if the signed-in channel differs (default: ContextZeroAI)")
     args = ap.parse_args()
 
     if args.whoami:
         print(f"Signed in to channel: {channel_title(youtube_client())!r}")
+        return
+    if args.append_track:
+        append_track(args.append_track)
+        return
+    if args.only:
+        upload_one(args.only, datetime.fromisoformat(args.at) if args.at else None, args.channel)
         return
 
     tz = local_zone()

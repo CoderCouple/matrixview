@@ -1,0 +1,81 @@
+{
+  "op": "at",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four people indexed by name, with id, city and age. Ask at for Chen's age. What comes back?",
+      "caption": "Watch to find out",
+      "question": "`df` is indexed by name, columns id, city, age. What does `df.at['Chen', 'age']` return?",
+      "choices": [
+        "`3`",
+        "`Paris`",
+        "a one-row DataFrame",
+        "`45`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot at, Chen, age.",
+      "caption": "`df.at['Chen', 'age']`"
+    },
+    {
+      "id": "demo",
+      "text": "Chen's label lights up as the row, and the age header as the column. Everything else dims. Only the single cell where they cross, forty five, flies out, as a plain value.",
+      "caption": "One row label, one column, one cell"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by three columns in. Out comes one value, a scalar, with no shape at all. At always returns exactly one cell.",
+      "caption": "4 × 3 → one scalar"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. At takes labels, like loc. This index holds names, so at two raises a key error. For positions, use i at.",
+      "caption": "at uses labels; iat uses positions",
+      "code": [
+        {
+          "code": "df.at[2, 'age']",
+          "note": "KeyError: 2",
+          "ok": false
+        },
+        {
+          "code": "df.iat[2, 2]",
+          "note": "45: row 2, column 2",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: forty five. Just the number, not a row or a table.",
+      "caption": "Answer: D",
+      "why": "at returns one scalar"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas at in 60 seconds: get one cell fast #Shorts",
+      "pandas .at visualized: what comes back? #Shorts",
+      "pandas at vs iat: labels vs positions #Shorts"
+    ],
+    "summary": "How df.at works: one row label and one column name pick exactly one cell, returned as a plain scalar. at uses labels like loc; for integer positions use iat.",
+    "tags": [
+      "pandas at",
+      "pandas iat",
+      "get a cell",
+      "loc vs iloc",
+      "scalar",
+      "index labels",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out == 45 and np.isscalar(out)  # hook\nassert df.loc['Chen', 'id'] == 3 and df.loc['Chen', 'city'] == 'Paris'\ntry:\n    df.at[2, 'age']; raise AssertionError('at took a position')\nexcept KeyError:\n    pass\nassert df.iat[2, 2] == 45 and df.columns[2] == 'age'"
+}

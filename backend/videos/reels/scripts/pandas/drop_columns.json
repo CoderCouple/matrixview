@@ -1,0 +1,81 @@
+{
+  "op": "drop_columns",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a four by five sales table. Drop the date and price columns. What is the shape now?",
+      "caption": "Watch to find out",
+      "question": "`df` is (4, 5). What is `df.drop(columns=['date', 'price']).shape`?",
+      "choices": [
+        "`(4, 3)`",
+        "`(2, 5)`",
+        "`(4, 2)`",
+        "`(4, 5)`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot drop, columns equals date and price.",
+      "caption": "`df.drop(columns=['date', 'price'])`"
+    },
+    {
+      "id": "demo",
+      "text": "All four row labels light up, and so do the kept headers: city, product and units. Date and price dim. Then the kept cells fly into the output, in their original order.",
+      "caption": "Kept columns light up; the rest dim"
+    },
+    {
+      "id": "shape",
+      "text": "Four rows by five columns in. Four rows by three columns out. Dropping columns never touches the rows.",
+      "caption": "4 × 5 → 4 × 3"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Without columns equals, drop looks for row labels, and raises a key error. Name the axis, or pass axis equals one.",
+      "caption": "drop removes rows by default",
+      "code": [
+        {
+          "code": "df.drop(['date', 'price'])",
+          "note": "KeyError: looks for row labels",
+          "ok": false
+        },
+        {
+          "code": "df.drop(columns=['date', 'price'])",
+          "note": "drops the two columns",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: four by three. Same four rows, five columns minus two.",
+      "caption": "Answer: A",
+      "why": "columns go, rows stay"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas drop columns in 60 seconds: what's the shape? #Shorts",
+      "pandas df.drop visualized: columns vs rows #Shorts",
+      "pandas drop: why you get a KeyError #Shorts"
+    ],
+    "summary": "How df.drop(columns=...) works: the named columns are removed and every row is kept, so the shape loses columns only. Without columns= (or axis=1), drop looks for row labels and raises a KeyError.",
+    "tags": [
+      "pandas drop",
+      "drop columns",
+      "KeyError",
+      "axis",
+      "select columns",
+      "clean data",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.shape == (4, 3) and list(out.columns) == ['city', 'product', 'units']  # hook\ntry:\n    df.drop(['date', 'price']); raise AssertionError('no KeyError')\nexcept KeyError:\n    pass\nassert df.drop(columns=['date', 'price']).equals(out)"
+}

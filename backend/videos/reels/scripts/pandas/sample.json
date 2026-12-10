@@ -1,0 +1,81 @@
+{
+  "op": "sample",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six sales rows, five columns. Sample three rows at random. What shape comes back?",
+      "caption": "Watch to find out",
+      "question": "`df` is (6, 5). What is `df.sample(n=3, random_state=0).shape`?",
+      "choices": [
+        "`(6, 5)`",
+        "`(3, 3)`",
+        "`(6, 3)`",
+        "`(3, 5)`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot sample, n equals three, random state zero, replace false.",
+      "caption": "`df.sample(n=3, random_state=0, replace=False)`"
+    },
+    {
+      "id": "demo",
+      "text": "Three rows are picked at random and move across whole. First the row labelled five, then two, then one. Their labels travel with them, and they keep the random order they were drawn in.",
+      "caption": "Random rows move, labels and all"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in, three by five out. Sample picks rows, never columns. Random state zero makes the same three rows come back every run.",
+      "caption": "6 × 5 → 3 × 5"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Ask for more rows than you have and sample raises a value error. To draw ten from six, pass replace equals true, so rows can repeat.",
+      "caption": "n bigger than len(df) raises",
+      "code": [
+        {
+          "code": "df.sample(n=10)",
+          "note": "ValueError: larger than population",
+          "ok": false
+        },
+        {
+          "code": "df.sample(n=10, replace=True)",
+          "note": "10 rows, some repeated",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: three by five. Three rows, every column.",
+      "caption": "Answer: D",
+      "why": "sample picks rows, keeps every column"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas sample in 60 seconds: random rows, same shape #Shorts",
+      "pandas sample visualized: random_state and replace #Shorts",
+      "pandas sample: n bigger than the frame raises #Shorts"
+    ],
+    "summary": "How df.sample works: it draws n whole rows at random, keeping their index labels and every column, and random_state makes the draw repeatable. Asking for more rows than the frame has raises ValueError unless you pass replace=True.",
+    "tags": [
+      "pandas sample",
+      "random sample",
+      "random_state",
+      "replace",
+      "ValueError",
+      "pandas rows",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.shape == (3, 5)  # hook\nassert list(out.index) == [5, 2, 1] and df.sample(n=3, random_state=0).equals(out)\ntry:\n    df.sample(n=10); raise AssertionError('no ValueError')\nexcept ValueError:\n    pass\nr = df.sample(n=10, replace=True, random_state=0)\nassert len(r) == 10 and r.index.duplicated().any()"
+}

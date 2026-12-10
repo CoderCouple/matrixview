@@ -1,0 +1,81 @@
+{
+  "op": "groupby_size",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six sales rows. Group by city and take the size. What number does Paris get?",
+      "caption": "Watch to find out",
+      "question": "What is `df.groupby('city').size()['Paris']`?",
+      "choices": [
+        "`3`",
+        "`1`",
+        "`2`",
+        "`6`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot group by city, dot size.",
+      "caption": "`df.groupby('city').size()`"
+    },
+    {
+      "id": "demo",
+      "text": "Each row is coloured by its city and drops into that city's bucket. Lima gets one row, Paris three, Tokyo two. Then each bucket collapses to a single number: how many rows it holds. Cities come out sorted.",
+      "caption": "Buckets collapse to row counts"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in. A Series of three counts out, one per city. The counts add back up to six.",
+      "caption": "6 rows → 3 counts"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Size counts rows, holes included. Count skips missing values, column by column, and gives a whole table back.",
+      "caption": "size counts rows; count skips NaN",
+      "code": [
+        {
+          "code": "g.size()",
+          "note": "Series: every row",
+          "ok": true
+        },
+        {
+          "code": "g.count()",
+          "note": "DataFrame: non-missing cells",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: three. Paris has three sales rows.",
+      "caption": "Answer: A",
+      "why": "size = rows in each group"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas groupby size in 60 seconds: rows per group #Shorts",
+      "pandas groupby size vs count, visualized #Shorts",
+      "Count rows per category in pandas #Shorts"
+    ],
+    "summary": "How groupby size works: rows are sorted into buckets by key and each bucket reports how many rows it holds, so six sales become Lima 1, Paris 3, Tokyo 2. size counts every row; count skips missing values and returns one column per field.",
+    "tags": [
+      "pandas groupby",
+      "groupby size",
+      "pandas count",
+      "value counts",
+      "missing values",
+      "DataFrame",
+      "python pandas",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out['Paris'] == 3 and out.shape == (3,) and out.sum() == 6  # hook\nassert out.to_dict() == {'Lima': 1, 'Paris': 3, 'Tokyo': 2}\nd = df.copy(); d['units'] = d['units'].astype(float); d.loc[0, 'units'] = np.nan\ng = d.groupby('city')\nassert isinstance(g.size(), pd.Series) and g.size()['Paris'] == 3\nc = g.count()\nassert isinstance(c, pd.DataFrame) and c.loc['Paris', 'units'] == 2"
+}

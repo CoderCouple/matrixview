@@ -7,6 +7,7 @@
 //   /pytorch/reels[?op=sum]             vertical 60-second explainer feed
 //   /pytorch/<category>/<op>[?tab=...]  op page
 //   /numpy/...                          same pages for the NumPy track
+//   /admin/reels                        reel status + YouTube upload (dev server only)
 
 import { useEffect, useState } from "react";
 import type { OpSpec } from "./api";
@@ -22,6 +23,7 @@ export type Route = { track: Track } & (
   | { kind: "home" }
   | { kind: "privacy" }
   | { kind: "terms" }
+  | { kind: "admin" }
   | { kind: "playground" }
   | { kind: "review" }
   | { kind: "reels"; op: string | null }
@@ -37,6 +39,8 @@ export function parseRoute(path = location.pathname, search = location.search): 
   const track: Track = parts[0] === "numpy" || parts[0] === "pandas" ? parts[0] : "pytorch";
   if (parts[0] === "privacy") return { track, kind: "privacy" };
   if (parts[0] === "terms") return { track, kind: "terms" };
+  // the admin page exists only in `npm run dev` (uploads need this machine's YouTube sign-in)
+  if (parts[0] === "admin" && import.meta.env.DEV) return { track, kind: "admin" };
   if (!TRACKS.includes(parts[0] as Track)) return { track, kind: "home" };
   if (parts[1] === "playground") return { track, kind: "playground" };
   if (parts[1] === "review") return { track, kind: "review" };

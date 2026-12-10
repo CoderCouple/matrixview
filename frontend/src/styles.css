@@ -6120,3 +6120,138 @@ button.top-link.on {
   min-width: 1.5em;
   display: inline-block;
 }
+
+/* ==========================================================================
+   Reels admin (local only: /admin/reels)
+   ========================================================================== */
+.admin-reels {
+  max-width: 1180px;
+}
+
+.adm-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.adm-stat {
+  min-width: 108px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.adm-stat-n {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-stat-k {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.adm-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.adm-filters select,
+.adm-chip,
+.adm-btn {
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.adm-chip.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.adm-btn:hover:not(:disabled),
+.adm-chip:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.adm-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.adm-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.adm-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.adm-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.adm-table th,
+.adm-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.adm-table tr.ready td:first-child {
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+
+.adm-table tr.done td:first-child {
+  box-shadow: inset 3px 0 0 var(--ok);
+}
+
+.adm-mark.yes {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.adm-mark.no {
+  color: var(--muted);
+}
+
+.adm-late {
+  color: var(--warn);
+}
+
+.adm-action {
+  min-width: 150px;
+}
+
+.adm-confirm {
+  display: inline-flex;
+  gap: 6px;
+}

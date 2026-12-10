@@ -1,0 +1,81 @@
+{
+  "op": "concat_rows",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four people with a city, three newcomers with an email. Stack them. What shape comes out?",
+      "caption": "Watch to find out",
+      "question": "`people` is (4, 4), `newcomers` is (3, 4), with 3 shared columns. What is `pd.concat([people, newcomers]).shape`?",
+      "choices": [
+        "`(7, 4)`",
+        "`(4, 5)`",
+        "`(7, 8)`",
+        "`(7, 5)`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: p d dot concat, a list of people and newcomers, ignore index false, join outer.",
+      "caption": "`pd.concat([people, newcomers], ignore_index=False, join='outer')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every cell flies in from where it came from: people on top, newcomers below, lined up by column name. People have no email and newcomers no city, so those cells appear as not a number.",
+      "caption": "Stacked by column name"
+    },
+    {
+      "id": "shape",
+      "text": "Four plus three is seven rows. Columns are the union: i d, name, city, age and email, five in all. So seven by five.",
+      "caption": "4 + 3 rows; columns unioned"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The old labels are kept, so zero, one and two appear twice, and loc zero returns two rows. Pass ignore index to renumber.",
+      "caption": "Labels repeat after concat",
+      "code": [
+        {
+          "code": "out.loc[0]",
+          "note": "2 rows: Ana and Gus",
+          "ok": false
+        },
+        {
+          "code": "ignore_index=True",
+          "note": "labels 0 to 6, all unique",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: seven by five. Rows add up, and the columns are the union of both tables.",
+      "caption": "Answer: D",
+      "why": "rows add up; columns union"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas concat in 60 seconds: stacking rows #Shorts",
+      "pd.concat visualized: where do the NaNs come from? #Shorts",
+      "pandas concat: duplicate index labels #Shorts"
+    ],
+    "summary": "How pd.concat stacks rows: the tables are placed one under the other and lined up by column name. Columns only one side has are filled with NaN on the other. The old index labels are kept, so pass ignore_index=True to renumber.",
+    "tags": [
+      "pandas concat",
+      "pd.concat",
+      "append rows",
+      "stack DataFrames",
+      "ignore_index",
+      "NaN",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.shape == (7, 5)  # hook\nassert out['email'].isna().sum() == 4 and out['city'].isna().sum() == 3\nassert len(out.loc[0]) == 2 and set(out.loc[0, 'name']) == {'Ana', 'Gus'}\nassert list(pd.concat([people, newcomers], ignore_index=True).index) == list(range(7))"
+}

@@ -233,7 +233,29 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+/** One reel's state on the local admin page (backend/flowviz/admin.py). */
+export interface AdminReel {
+  key: string;
+  backend: string;
+  op: string;
+  category: string;
+  script: boolean;
+  video: boolean;
+  height: number | null;
+  seconds: number | null;
+  voiced: boolean;
+  complete: boolean;
+  slot: string | null;
+  slotPassed: boolean;
+  videoId: string | null;
+  publishAt: string | null;
+}
+
 export const api = {
+  /** Local admin only (FLOWVIZ_ADMIN=1 on this machine). */
+  adminReels: () => request<{ rows: AdminReel[]; now: string; channel: string }>("/api/admin/reels"),
+  uploadReel: (backend: string, op: string) =>
+    request<{ key: string; video_id: string; publish_at: string }>(`/api/admin/reels/${backend}/${op}/upload`, { method: "POST" }),
   backends: () => request<BackendInfo[]>("/api/backends"),
   ops: (backend: string) => request<OpSpec[]>(`/api/backends/${backend}/ops`),
   /** Ops with a rendered video, from the manifest videos/render.py writes next to the mp4s. */

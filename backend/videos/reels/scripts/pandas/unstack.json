@@ -1,0 +1,81 @@
+{
+  "op": "unstack",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six scores, indexed by name and subject. Two names, three subjects. Unstack the subject level. What shape comes back?",
+      "caption": "Watch to find out",
+      "question": "`s` has 6 scores indexed by (name, subject): 2 names, 3 subjects. What is `s.unstack(level='subject').shape`?",
+      "choices": [
+        "`(2, 3)`",
+        "`(3, 2)`",
+        "`(6, 1)`",
+        "`(1, 6)`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: s dot unstack, level equals subject.",
+      "caption": "`s.unstack(level='subject')`"
+    },
+    {
+      "id": "demo",
+      "text": "The subject level leaves the index and becomes the column headers: chem, math, physics. Then each score flies to the cell of its name and subject. Ana's ninety lands at Ana, math.",
+      "caption": "An index level becomes columns"
+    },
+    {
+      "id": "shape",
+      "text": "A Series of six values in, with two index levels. Out: a two by three DataFrame. Two names become rows, three subjects become columns.",
+      "caption": "6 values → 2 × 3"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. If a pair is missing, its cell becomes not a number, and the whole column turns into floats. Ben without math gives math as float sixty four.",
+      "caption": "A missing pair makes NaN",
+      "code": [
+        {
+          "code": "s.drop(('Ben', 'math'))",
+          "note": "drop one pair, then unstack",
+          "ok": null
+        },
+        {
+          "code": ".unstack('subject')",
+          "note": "(Ben, math) is NaN, floats",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: two by three. Names down, subjects across.",
+      "caption": "Answer: A",
+      "why": "outer level → rows, unstacked level → columns"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas unstack in 60 seconds: tall to wide #Shorts",
+      "pandas unstack visualized: an index level becomes columns #Shorts",
+      "pandas unstack: missing pairs turn ints into floats #Shorts"
+    ],
+    "summary": "How s.unstack works: one index level moves up to become the column headers, and each value lands in the cell of its remaining row key and its new column key, so six scores become a 2 by 3 table. Missing pairs become NaN, which turns integer columns into floats.",
+    "tags": [
+      "pandas unstack",
+      "pandas stack",
+      "MultiIndex",
+      "reshape data",
+      "long to wide",
+      "NaN",
+      "pandas Series",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.shape == (2, 3) and out.loc['Ana', 'math'] == 90  # hook\nassert list(out.columns) == ['chem', 'math', 'physics'] and list(out.index) == ['Ana', 'Ben']\nu = s.drop(('Ben', 'math')).unstack('subject')\nassert np.isnan(u.loc['Ben', 'math']) and u['math'].dtype == 'float64' and out['math'].dtype == 'int64'"
+}

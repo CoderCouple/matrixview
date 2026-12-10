@@ -1,0 +1,81 @@
+{
+  "op": "nsmallest",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: six sales rows with units three, five, two, seven, four, one. Take the three smallest. Which labels, in order?",
+      "caption": "Watch to find out",
+      "question": "`df` has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What is `list(df.nsmallest(3, 'units').index)`?",
+      "choices": [
+        "`[0, 1, 2]`",
+        "`[5, 2, 0]`",
+        "`[0, 2, 5]`",
+        "`[5, 3, 1]`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot n smallest, three, by units, keep first.",
+      "caption": "`df.nsmallest(3, 'units', keep='first')`"
+    },
+    {
+      "id": "demo",
+      "text": "The units column lights up. The three smallest, one, two and three, are found. Each of those rows moves as one piece into the output, smallest first, carrying its index label with it.",
+      "caption": "Bottom 3 rows by units, whole rows move"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in. Three rows by five out. N smallest keeps n rows and every column.",
+      "caption": "6 × 5 → 3 × 5"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. N smallest only works on numbers and dates. On a text column like city it raises a type error. Sort, then take the head instead.",
+      "caption": "Numbers only, not text",
+      "code": [
+        {
+          "code": "df.nsmallest(2, 'city')",
+          "note": "TypeError: dtype str",
+          "ok": false
+        },
+        {
+          "code": "df.sort_values('city').head(2)",
+          "note": "works for text",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: five, two, zero. One, two, three units, and the labels came along.",
+      "caption": "Answer: B",
+      "why": "smallest first, labels kept"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas nsmallest in 60 seconds: bottom n rows #Shorts",
+      "pandas nsmallest visualized: which labels come back? #Shorts",
+      "pandas nsmallest fails on text columns #Shorts"
+    ],
+    "summary": "How df.nsmallest works: the n rows with the smallest values in a column are returned, smallest first, each whole row with its original label. It needs a numeric or date column; for text, use sort_values then head.",
+    "tags": [
+      "pandas nsmallest",
+      "bottom n rows",
+      "sort_values",
+      "head",
+      "ranking",
+      "index labels",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert list(out.index) == [5, 2, 0]  # hook\nassert out['units'].tolist() == [1, 2, 3] and out.shape == (3, 5)\ntry:\n    df.nsmallest(2, 'city'); raise AssertionError('text worked')\nexcept TypeError:\n    pass\nassert df.sort_values('city').head(2)['city'].tolist() == ['Lima', 'Paris']\nassert list(df.nsmallest(2, 'date').index) == [0, 1]"
+}

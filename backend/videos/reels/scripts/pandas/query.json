@@ -1,0 +1,81 @@
+{
+  "op": "query",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ten sales rows. Keep units of three or more, but not Lima. How many rows survive?",
+      "caption": "Watch to find out",
+      "question": "`df` has 10 rows. How many rows does `df.query(\"units >= 3 and city != 'Lima'\")` keep?",
+      "choices": [
+        "`4`",
+        "`5`",
+        "`7`",
+        "`3`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot query, units at least three and city is not Lima, written as one string.",
+      "caption": "`df.query(\"units >= 3 and city != 'Lima'\")`"
+    },
+    {
+      "id": "demo",
+      "text": "The condition is tested on every row, and a true or false column appears beside the table. Seven rows have three or more units, but three of them are Lima. False rows dim, and the kept rows close up, keeping their labels.",
+      "caption": "One string, tested on every row"
+    },
+    {
+      "id": "shape",
+      "text": "Ten rows by five columns in. Four rows by five out. Query only drops rows, every column stays.",
+      "caption": "10 × 5 → 4 × 5"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A bare name in the string means a column. To use a Python variable, put an at sign in front, or pandas raises.",
+      "caption": "Use @ for Python variables",
+      "code": [
+        {
+          "code": "df.query('units >= n')",
+          "note": "UndefinedVariableError: n",
+          "ok": false
+        },
+        {
+          "code": "df.query('units >= @n')",
+          "note": "uses the variable n",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: four: rows zero, one, four and eight. Their labels stay as they were.",
+      "caption": "Answer: A",
+      "why": "7 rows pass units, 3 are Lima"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas query in 60 seconds: filter with a string #Shorts",
+      "pandas df.query visualized: how many rows survive? #Shorts",
+      "pandas query: use @ for Python variables #Shorts"
+    ],
+    "summary": "How df.query works: the string is evaluated on every row, giving a True/False mask, and only True rows are kept with their original labels. Inside the string, and/or work and bare names are columns; prefix Python variables with @.",
+    "tags": [
+      "pandas query",
+      "filter rows",
+      "boolean mask",
+      "df.query",
+      "pandas filtering",
+      "index labels",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert len(out) == 4 and list(out.index) == [0, 1, 4, 8]  # hook\nassert (df['units'] >= 3).sum() == 7 and ((df['units'] >= 3) & (df['city'] == 'Lima')).sum() == 3\nn = 3\ntry:\n    df.query('units >= n'); raise AssertionError('bare variable worked')\nexcept pd.errors.UndefinedVariableError:\n    pass\nassert list(df.query('units >= @n').index) == list(df[df['units'] >= 3].index)"
+}

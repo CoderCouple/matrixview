@@ -1,0 +1,81 @@
+{
+  "op": "get_dummies",
+  "backend": "pandas",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: one hot encode the city column of a six row sales table. How many columns come out?",
+      "caption": "Watch to find out",
+      "question": "`df` has 5 columns; city is Paris, Tokyo or Lima. How many columns does `pd.get_dummies(df, columns=['city'])` have?",
+      "choices": [
+        "`5`",
+        "`8`",
+        "`7`",
+        "`3`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: p d dot get dummies, of df, columns city, d type int.",
+      "caption": "`pd.get_dummies(df, columns=['city'], dtype='int', drop_first=False)`"
+    },
+    {
+      "id": "demo",
+      "text": "City is split into three new columns, one per city: Lima, Paris, Tokyo. Each row gets a one under its own city and zeros elsewhere. Date, product, units and price fly across unchanged.",
+      "caption": "One column per city, a 1 marks the row"
+    },
+    {
+      "id": "shape",
+      "text": "Six rows by five columns in. Six rows by seven out. City is removed, and three distinct cities add three columns. Rows never change.",
+      "caption": "6 × 5 → 6 × 7"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Without a d type, the new columns are true and false, not ones and zeros. Pass d type int if your model wants numbers.",
+      "caption": "Default dummies are bool",
+      "code": [
+        {
+          "code": "get_dummies(df, columns=['city'])",
+          "note": "city_Paris is bool: True/False",
+          "ok": null
+        },
+        {
+          "code": "dtype='int'",
+          "note": "0s and 1s instead",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: seven. Four columns kept, city dropped, plus one column for each of three cities.",
+      "caption": "Answer: C",
+      "why": "5 − 1 + 3 = 7"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas get_dummies in 60 seconds: one-hot encoding visualized #Shorts",
+      "pd.get_dummies: how many columns come out? #Shorts",
+      "pandas get_dummies gives True/False, not 0/1 #Shorts"
+    ],
+    "summary": "How pd.get_dummies works: a category column is replaced by one new column per distinct value, with a 1 in the row's own category. The rows never change; the column count grows. By default the dummies are True/False; pass dtype=int for 0 and 1.",
+    "tags": [
+      "pandas get_dummies",
+      "one-hot encoding",
+      "dummy variables",
+      "categorical data",
+      "feature engineering",
+      "machine learning",
+      "DataFrame",
+      "data analysis"
+    ]
+  },
+  "verify": "assert out.shape == (6, 7) and len(out.columns) == 7  # hook\nassert 'city' not in out.columns and [c for c in out.columns if c.startswith('city_')] == ['city_Lima', 'city_Paris', 'city_Tokyo']\nd = pd.get_dummies(df, columns=['city'])\nassert d['city_Paris'].dtype == bool\nassert pd.get_dummies(df, columns=['city'], dtype='int')['city_Paris'].tolist() == [1, 0, 1, 0, 0, 1]"
+}
