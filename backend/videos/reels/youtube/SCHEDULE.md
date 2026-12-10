@@ -15,12 +15,12 @@ Channel: **ContextZeroAI** · started Thu 10 Dec 2026. Reels not yet uploaded ke
 | 5 | Mon 14 Dec, 09:00 | PyTorch · `torch.softmax` | F.softmax in 60 seconds: scores to probabilities, visualized #Shorts | [uploaded](https://youtu.be/cU6WIczALiE) |
 | 6 | Mon 14 Dec, 18:00 | NumPy · `np.reshape` | np.reshape in 60 seconds: which reshape fails? #Shorts | [uploaded](https://youtu.be/EqKTkUcHZkA) |
 | 7 | Tue 15 Dec, 09:00 | PyTorch · `torch.sum` | torch.sum in 60 seconds: does dim=1 sum rows or columns? #Shorts | [uploaded](https://youtu.be/p90yU4WjU1Q) |
-| 8 | Tue 15 Dec, 18:00 | NumPy · `np.matmul` | np.matmul in 60 seconds: why (2,3) @ (3,2) = (2,2) #Shorts | — |
-| 9 | Wed 16 Dec, 09:00 | PyTorch · `torch.transpose` | torch.transpose in 60 seconds: rows become columns #Shorts | — |
-| 10 | Wed 16 Dec, 18:00 | NumPy · `np.arange` | np.arange in 60 seconds: why 10 is never included #Shorts | — |
-| 11 | Thu 17 Dec, 09:00 | PyTorch · `torch.cat` | torch.cat in 60 seconds: sizes add along the dim #Shorts | — |
-| 12 | Thu 17 Dec, 18:00 | NumPy · `np.concatenate` | np.concatenate in 60 seconds: sizes add along the axis #Shorts | — |
-| 13 | Fri 18 Dec, 09:00 | PyTorch · `torch.argmax` | torch.argmax in 60 seconds: the position, not the value #Shorts | — |
+| 8 | Tue 15 Dec, 18:00 | NumPy · `np.matmul` | np.matmul in 60 seconds: why (2,3) @ (3,2) = (2,2) #Shorts | [uploaded](https://youtu.be/H4ubsf07izA) |
+| 9 | Wed 16 Dec, 09:00 | PyTorch · `torch.transpose` | torch.transpose in 60 seconds: rows become columns #Shorts | [uploaded](https://youtu.be/UrWYShk-qVA) |
+| 10 | Wed 16 Dec, 18:00 | NumPy · `np.arange` | np.arange in 60 seconds: why 10 is never included #Shorts | [uploaded](https://youtu.be/O9-hfadpjzY) |
+| 11 | Thu 17 Dec, 09:00 | PyTorch · `torch.cat` | torch.cat in 60 seconds: sizes add along the dim #Shorts | [uploaded](https://youtu.be/P8AaMYbHbVY) |
+| 12 | Thu 17 Dec, 18:00 | NumPy · `np.concatenate` | np.concatenate in 60 seconds: sizes add along the axis #Shorts | [uploaded](https://youtu.be/VzfFG8M6eNw) |
+| 13 | Fri 18 Dec, 09:00 | PyTorch · `torch.argmax` | torch.argmax in 60 seconds: the position, not the value #Shorts | [uploaded](https://youtu.be/eE6K9zn2AKw) |
 | 14 | Fri 18 Dec, 18:00 | NumPy · `np.argmax` | np.argmax in 60 seconds: the position, not the value #Shorts | — |
 | | **Week of 21 Dec 2026** | | | |
 | 15 | Mon 21 Dec, 09:00 | PyTorch · `torch.unsqueeze` | torch.unsqueeze in 60 seconds: (3,) to (3, 1) #Shorts | — |

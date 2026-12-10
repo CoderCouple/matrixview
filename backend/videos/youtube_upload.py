@@ -433,6 +433,7 @@ def main() -> None:
             break
         ledger[key] = {"video_id": vid, "publish_at": slot.isoformat(), "uploaded_at": datetime.now(tz).isoformat()}
         save_ledger(ledger)
+        mark_uploaded_in_schedule(key, vid)
         print(f"  uploaded {key} → https://youtu.be/{vid}  (publishes {slot:%a %d %b %H:%M})")
     left = len(todo) - min(len(todo), args.max)
     if left:

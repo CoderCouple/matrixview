@@ -39,5 +39,35 @@
     "video_id": "hW_Thx_7mcU",
     "publish_at": "2027-01-11T18:00:00-08:00",
     "uploaded_at": "2026-12-10T10:35:31.086780-08:00"
+  },
+  "numpy/matmul": {
+    "video_id": "H4ubsf07izA",
+    "publish_at": "2026-12-15T18:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:33:05.774762-08:00"
+  },
+  "torch/transpose": {
+    "video_id": "UrWYShk-qVA",
+    "publish_at": "2026-12-16T09:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:33:07.527886-08:00"
+  },
+  "numpy/arange": {
+    "video_id": "O9-hfadpjzY",
+    "publish_at": "2026-12-16T18:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:33:09.751418-08:00"
+  },
+  "torch/cat": {
+    "video_id": "P8AaMYbHbVY",
+    "publish_at": "2026-12-17T09:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:33:12.428545-08:00"
+  },
+  "numpy/concatenate": {
+    "video_id": "VzfFG8M6eNw",
+    "publish_at": "2026-12-17T18:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:33:16.082602-08:00"
+  },
+  "torch/argmax": {
+    "video_id": "eE6K9zn2AKw",
+    "publish_at": "2026-12-18T09:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:33:18.400457-08:00"
   }
 }
