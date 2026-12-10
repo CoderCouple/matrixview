@@ -49,7 +49,7 @@ Channel: **ContextZeroAI** · started Thu 10 Dec 2026. Reels not yet uploaded ke
 | 36 | Fri 08 Jan, 18:00 | PyTorch · `torch.abs` | torch.abs in 60 seconds: negatives flip, positives stay #Shorts | — |
 | | **Week of 11 Jan 2027** | | | |
 | 37 | Mon 11 Jan, 09:00 | NumPy · `np.abs` | np.abs in 60 seconds: negatives flip, positives stay #Shorts | — |
-| 38 | Mon 11 Jan, 18:00 | PyTorch · `torch.arange` | torch.arange in 60 seconds: why 10 is NOT included #Shorts | — |
+| 38 | Mon 11 Jan, 18:00 | PyTorch · `torch.arange` | torch.arange in 60 seconds: why 10 is NOT included #Shorts | [uploaded](https://youtu.be/hW_Thx_7mcU) |
 | 39 | Tue 12 Jan, 09:00 | NumPy · `np.add` | np.add in 60 seconds: broadcasting (3,4) + (4,) #Shorts | — |
 | 40 | Tue 12 Jan, 18:00 | PyTorch · `torch.avg_pool2d` | avg_pool2d in 60 seconds: why 4x4 becomes 2x2 #Shorts | — |
 | 41 | Wed 13 Jan, 09:00 | NumPy · `np.all` | np.all in 60 seconds: one False makes the row False #Shorts | — |
