@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 import numpy as np
 import pytest
@@ -33,9 +34,18 @@ def test_every_mark_sits_inside_the_figure(op):
     assert fig["svg"].startswith("<svg") and fig["frame"].startswith("<svg")
     W, H = fig["width"], fig["height"]
     for m in fig["marks"]:
+        if m.get("clipped"):  # outside its axes on purpose (set_xlim / set_ylim)
+            continue
         b = m["box"]
-        x, y = (b["x"], b["y"]) if "x" in b else (b["cx"], b["cy"])
-        assert -1 <= x <= W + 1 and -1 <= y <= H + 1, (op, m)
+        if "d" in b:
+            nums = [float(v) for v in re.findall(r"-?[\d.]+", b["d"])]
+            pts = list(zip(nums[0::2], nums[1::2]))
+        else:
+            pts = [(b["x"], b["y"])] if "x" in b else [(b["cx"], b["cy"])]
+        if "d" in b:  # an outline may poke out where the axes clip it (edge hexagons): its centre must be inside
+            pts = [(sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))]
+        for x, y in pts:
+            assert -1 <= x <= W + 1 and -1 <= y <= H + 1, (op, m["kind"], x, y)
     assert len(r["tensors"][-1]["data"]) == len(fig["marks"])
 
 
@@ -83,3 +93,23 @@ def test_subplots_grid_and_bad_grid():
 def test_figsize_times_dpi_is_pixels():
     _, fig = run("bar")
     assert fig["pixels"] == [round(fig["figsize"][0] * fig["dpi"]), round(fig["figsize"][1] * fig["dpi"])]
+
+
+def test_marks_cut_off_by_set_xlim_are_flagged_clipped():
+    _, fig = run("set_xlim")
+    clipped = [m for m in fig["marks"] if m.get("clipped")]
+    assert clipped and all(not (2 <= m["x"] <= 7) for m in clipped)
+
+
+def test_colorbar_axes_add_no_marks():
+    _, fig = run("colorbar")
+    assert len(fig["marks"]) == 20 and len(fig["axes"]) == 2  # 4 × 5 image cells; the colorbar is not data
+
+
+def test_pandas_plot_traces_table_cells():
+    r, fig = run("df_plot_scatter")
+    n = len(fig["marks"])
+    df = r["tensors"][0]
+    ncols = len(df["columns"])
+    units, price = [c["name"] for c in df["columns"]].index("units"), [c["name"] for c in df["columns"]].index("price")
+    assert sources(r) == {k: {("i0", k * ncols + units), ("i0", k * ncols + price)} for k in range(n)}

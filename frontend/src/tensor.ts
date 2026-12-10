@@ -28,10 +28,13 @@ export interface TensorData {
 }
 
 /** A box in the figure's SVG (points, y down): a rect, or a centre and radius. */
-export type MarkBox = { x: number; y: number; w: number; h: number } | { cx: number; cy: number; r: number };
+export type MarkBox =
+  | { x: number; y: number; w: number; h: number }
+  | { cx: number; cy: number; r: number }
+  | { d: string }; // any outline (wedge, filled band, hexagon, contour level, segment), SVG path data
 
 export interface FigureMark {
-  kind: "bar" | "point" | "vertex" | "cell";
+  kind: "bar" | "point" | "vertex" | "cell" | "shape" | "area" | "text";
   ax: number;
   group: number; // the artist it belongs to (one line, one bar container, ...)
   value: number;
@@ -41,6 +44,9 @@ export interface FigureMark {
   y?: number;
   row?: number;
   col?: number;
+  text?: string;
+  name?: string; // what the mark is: wedge, span, level, hexagon, segment, area (default: its kind)
+  clipped?: boolean; // outside its axes (set_xlim cut it off), so matplotlib doesn't draw it
 }
 
 export interface FigureData {
@@ -103,8 +109,9 @@ export function label(t: TensorData, flat: number): string {
     const m = t.figure.marks[flat];
     if (!m) return `mark ${flat}`;
     if (m.kind === "cell") return `cell (${m.row}, ${m.col})`;
+    if (m.kind === "text") return `label "${m.text}"`;
     const n = t.figure.marks.slice(0, flat).filter((o) => o.kind === m.kind && o.group === m.group).length;
-    return `${m.kind} ${n}`;
+    return `${m.name ?? m.kind} ${n}`;
   }
   if (t.index && t.columns) {
     const ncol = t.kind === "series" ? 1 : t.columns.length;

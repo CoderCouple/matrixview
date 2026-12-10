@@ -19,6 +19,15 @@ const CATEGORY_INFO: Record<string, { blurb: string; icon: string }> = {
   Aggregate: { blurb: "Group rows and summarise them: sums, means, counts, pivots.", icon: "Σ" },
   Combine: { blurb: "Join tables on keys or stack them together.", icon: "⋈" },
   Reshape: { blurb: "Wide ↔ long, pivot and melt, index in and out.", icon: "⬚" },
+  // matplotlib
+  "Basic plots": { blurb: "Lines, points, bars, pies and areas: one mark per value.", icon: "📈" },
+  Distributions: { blurb: "Histograms, boxes, violins and density: many values, one shape.", icon: "▥" },
+  "Grids & images": { blurb: "2-D arrays as coloured cells, meshes and contours.", icon: "▦" },
+  "Figure & layout": { blurb: "Figures, axes grids, twin axes and sizes in pixels.", icon: "⊞" },
+  "Axes setup": { blurb: "Limits, scales, ticks, grids, legends and reference lines.", icon: "⊹" },
+  "Text & annotation": { blurb: "Titles, text and arrows that point at the data.", icon: "✎" },
+  Colour: { blurb: "Colormaps, norms, colorbars, transparency and styles.", icon: "◐" },
+  "pandas plotting": { blurb: "df.plot: pandas drives matplotlib straight from a table.", icon: "⊟" },
 };
 
 const ORDER = Object.keys(CATEGORY_INFO);

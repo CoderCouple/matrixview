@@ -457,8 +457,13 @@ function Tensor({
 /** "5 bars", "24 vertices": what a figure drew, by kind. */
 function markSummary(t: TensorData): string {
   const counts = new Map<string, number>();
-  t.figure!.marks.forEach((m) => counts.set(m.kind, (counts.get(m.kind) ?? 0) + 1));
-  const word: Record<string, [string, string]> = { bar: ["bar", "bars"], point: ["point", "points"], vertex: ["vertex", "vertices"], cell: ["cell", "cells"] };
+  t.figure!.marks.forEach((m) => counts.set(m.name ?? m.kind, (counts.get(m.name ?? m.kind) ?? 0) + 1));
+  const word: Record<string, [string, string]> = {
+    bar: ["bar", "bars"], point: ["point", "points"], vertex: ["vertex", "vertices"], cell: ["cell", "cells"],
+    shape: ["shape", "shapes"], area: ["area", "areas"], text: ["label", "labels"], wedge: ["wedge", "wedges"],
+    span: ["span", "spans"], polygon: ["polygon", "polygons"], level: ["level", "levels"], hexagon: ["hexagon", "hexagons"],
+    segment: ["segment", "segments"],
+  };
   return [...counts].map(([k, n]) => `${n} ${(word[k] ?? [k, `${k}s`])[n === 1 ? 0 : 1]}`).join(", ");
 }
 
@@ -487,6 +492,12 @@ function FigureGlyph({ l, x, y, fill }: { l: Layout; x: number; y: number; fill:
       {fig.marks.map((m, f) => {
         const b = m.box;
         const c = `color-mix(in oklab, ${fill(f)} 70%, var(--surface))`;
+        if (m.clipped || m.kind === "text") return null;
+        if ("d" in b)
+          return (
+            <path key={f} d={b.d} transform={`translate(${fx} ${y}) scale(${k})`} fill={m.kind === "area" || m.kind === "shape" ? c : "none"}
+                  stroke={m.kind === "area" || m.kind === "shape" ? "var(--text)" : c} strokeWidth={0.6 / k} />
+          );
         return "w" in b ? (
           <rect key={f} x={fx + b.x * k} y={y + b.y * k} width={Math.max(b.w * k, 1)} height={Math.max(b.h * k, 1)}
                 fill={c} stroke="var(--text)" strokeWidth={0.4} />

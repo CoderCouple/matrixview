@@ -6346,3 +6346,21 @@ button.top-link.on {
   box-shadow: none;
   opacity: 1;
 }
+
+.fig-path {
+  fill: transparent;
+}
+
+.fig-path.mark-focus {
+  fill: rgba(245, 158, 11, 0.22);
+}
+
+.fig-fade {
+  animation: fig-fade 0.35s ease-out;
+}
+
+@keyframes fig-fade {
+  from {
+    opacity: 0;
+  }
+}
