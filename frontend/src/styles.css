@@ -6255,3 +6255,10 @@ button.top-link.on {
   display: inline-flex;
   gap: 6px;
 }
+
+.adm-title {
+  max-width: 320px;
+  white-space: normal !important;
+  font-size: 12px;
+  color: var(--text-2);
+}

@@ -12,8 +12,10 @@ POST /api/admin/reels/{backend}/{op}/upload upload one finished reel into its sl
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -46,7 +48,10 @@ def _uploader():
 
 
 def probe(mp4: Path) -> dict:
-    """{height, audio, seconds} of a video, cached by modification time."""
+    """{height, audio, seconds, loudness} of a video, cached by modification time.
+
+    `loudness` is the audio's mean volume in dB (ffmpeg volumedetect), so a reel counts as voiced only
+    when its audio is actually audible, not merely present."""
     key = (str(mp4), mp4.stat().st_mtime)
     if key not in _probe_cache:
         out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,height:format=duration",
@@ -57,12 +62,28 @@ def probe(mp4: Path) -> dict:
             data = {}
         streams = data.get("streams", [])
         video = [s for s in streams if s.get("codec_type") == "video"]
+        audio = any(s.get("codec_type") == "audio" for s in streams)
+        loudness = None
+        if audio:
+            err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(mp4), "-map", "0:a", "-af", "volumedetect",
+                                  "-f", "null", "-"], capture_output=True, text=True, check=False).stderr
+            m = re.search(r"mean_volume: (-?[\d.]+) dB", err)
+            loudness = float(m.group(1)) if m else None
         _probe_cache[key] = {
             "height": video[0].get("height") if video else None,
-            "audio": any(s.get("codec_type") == "audio" for s in streams),
+            "audio": audio,
+            "loudness": loudness,
             "seconds": round(float(data.get("format", {}).get("duration") or 0), 1),
         }
     return _probe_cache[key]
+
+
+def _youtube_meta(path: Path) -> dict:
+    """The reel's upload text (titles, description, tags) written by reels.py, or {} if absent/broken."""
+    try:
+        return json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError):
+        return {}
 
 
 @router.get("/reels")
@@ -72,6 +93,9 @@ def reels(request: Request) -> dict:
     ledger = json.loads(LEDGER.read_text()) if LEDGER.exists() else {}
     planned = yu.planned_slots()
     now = datetime.now(yu.local_zone())
+    mp4s = [p for p in REELS.glob("*/*.mp4")]
+    with ThreadPoolExecutor(8) as pool:  # first load measures every reel's audio; later loads hit the cache
+        list(pool.map(probe, mp4s))
     rows = []
     for track in TRACKS:
         backend = get_backends()[track]
@@ -79,15 +103,32 @@ def reels(request: Request) -> dict:
             key = f"{track}/{op}"
             mp4 = REELS / track / f"{op}.mp4"
             info = probe(mp4) if mp4.exists() else None
-            final = bool(info and info["audio"] and info["height"] == 1920)
+            audible = bool(info and info["audio"] and info["loudness"] is not None and info["loudness"] > -60)
+            voice = "voiced" if audible else ("silent" if info else "none")  # silent: a preview rendered without voice
+            meta = _youtube_meta(REELS / track / f"{op}.youtube.json")
+            # complete = ready to upload: every piece the upload needs is there
+            missing = [name for name, ok in (
+                ("script", (SCRIPTS / track / f"{op}.json").exists()),
+                ("video", bool(info)),
+                ("voice", audible),
+                ("1080×1920", bool(info and info["height"] == 1920)),
+                ("title", bool(meta.get("titles"))),
+                ("description", bool(meta.get("description"))),
+                ("tags", bool(meta.get("tags"))),
+            ) if not ok]
             up = ledger.get(key)
             slot = planned.get(key)
             rows.append({
                 "key": key, "backend": track, "op": op, "category": spec.category,
                 "script": (SCRIPTS / track / f"{op}.json").exists(),
                 "video": bool(info), "height": info and info["height"], "seconds": info and info["seconds"],
-                "voiced": bool(info and info["audio"]),
-                "complete": final and (REELS / track / f"{op}.youtube.json").exists(),
+                "voiced": audible,
+                "voice": voice,
+                "loudness": info and info["loudness"],
+                "complete": not missing,
+                "missing": missing,
+                "title": (meta.get("titles") or [None])[0],
+                "description": meta.get("description"),
                 "slot": slot.isoformat() if slot else None,
                 "slotPassed": bool(slot and slot <= now + timedelta(hours=1)),
                 "videoId": up and up["video_id"],

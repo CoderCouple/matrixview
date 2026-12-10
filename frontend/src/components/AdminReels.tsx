@@ -7,7 +7,7 @@ import { api, type AdminReel } from "../api";
  */
 
 const TRACK_NAME: Record<string, string> = { torch: "PyTorch", numpy: "NumPy", pandas: "pandas" };
-type Filter = "all" | "complete" | "ready" | "uploaded" | "missing";
+type Filter = "all" | "complete" | "ready" | "uploaded" | "missing" | "voiced" | "novoice";
 
 const fmtSlot = (iso: string | null) =>
   iso
@@ -58,7 +58,8 @@ export function AdminReels() {
     return {
       total: rs.length,
       script: rs.filter((r) => r.script).length,
-      voiced: rs.filter((r) => r.voiced).length,
+      voiced: rs.filter((r) => r.voice === "voiced").length,
+      silent: rs.filter((r) => r.voice !== "voiced").length,
       complete: rs.filter((r) => r.complete).length,
       uploaded: rs.filter((r) => r.videoId).length,
     };
@@ -71,7 +72,9 @@ export function AdminReels() {
         (filter === "complete" && r.complete) ||
         (filter === "ready" && r.complete && !r.videoId) ||
         (filter === "uploaded" && !!r.videoId) ||
-        (filter === "missing" && !r.complete)),
+        (filter === "missing" && !r.complete) ||
+        (filter === "voiced" && r.voice === "voiced") ||
+        (filter === "novoice" && r.voice !== "voiced")),
   );
 
   if (error)
@@ -88,8 +91,9 @@ export function AdminReels() {
     <div className="admin-reels">
       <h1 className="op-name">Reels admin</h1>
       <p className="muted">
-        Local only. Upload schedules a finished reel (voiced, 1080×1920) as private on <b>ContextZeroAI</b>, published
-        at its planned slot (or the next free one).
+        Local only. <b>Complete</b> means ready to upload: script, a voiced 1080×1920 video (audio measured, not just
+        present), and a YouTube title, description and tags. Upload schedules it as private on <b>ContextZeroAI</b>,
+        published at its planned slot (or the next free one).
       </p>
 
       <div className="adm-stats">
@@ -97,6 +101,7 @@ export function AdminReels() {
           ["Reels", counts.total],
           ["Scripts", counts.script],
           ["Voiced", counts.voiced],
+          ["No voice", counts.silent],
           ["Complete", counts.complete],
           ["Uploaded", counts.uploaded],
         ].map(([k, v]) => (
@@ -116,9 +121,10 @@ export function AdminReels() {
             </option>
           ))}
         </select>
-        {(["all", "complete", "ready", "uploaded", "missing"] as Filter[]).map((f) => (
+        {(["all", "voiced", "novoice", "complete", "ready", "uploaded", "missing"] as Filter[]).map((f) => (
           <button key={f} className={`adm-chip${filter === f ? " on" : ""}`} onClick={() => setFilter(f)}>
-            {{ all: "All", complete: "Complete", ready: "Ready to upload", uploaded: "Uploaded", missing: "Not complete" }[f]}
+            {{ all: "All", voiced: "Has voice", novoice: "No voice", complete: "Complete", ready: "Ready to upload",
+               uploaded: "Uploaded", missing: "Not complete" }[f]}
           </button>
         ))}
         <button className="adm-chip" onClick={load} disabled={!rows}>
@@ -138,6 +144,7 @@ export function AdminReels() {
                 <th>Script</th>
                 <th>Video</th>
                 <th>Voice</th>
+                <th>YouTube title</th>
                 <th>Complete</th>
                 <th>Slot</th>
                 <th>YouTube</th>
@@ -162,8 +169,25 @@ export function AdminReels() {
                       <Mark ok={false} />
                     )}
                   </td>
-                  <td><Mark ok={r.voiced} /></td>
-                  <td><Mark ok={r.complete} /></td>
+                  <td>
+                    {r.voice === "voiced" ? (
+                      <span className="adm-mark yes">✓ Voiced</span>
+                    ) : r.voice === "silent" ? (
+                      <span className="adm-late">No voice (silent preview)</span>
+                    ) : (
+                      <span className="muted">No video</span>
+                    )}
+                  </td>
+                  <td className="adm-title" title={r.description ?? undefined}>
+                    {r.title ?? <span className="muted">—</span>}
+                  </td>
+                  <td>
+                    {r.complete ? (
+                      <span className="adm-mark yes">✓ Ready</span>
+                    ) : (
+                      <span className="adm-late small">missing: {r.missing.join(", ")}</span>
+                    )}
+                  </td>
                   <td className={r.slotPassed && !r.videoId ? "adm-late" : ""}>
                     {fmtSlot(r.publishAt ?? r.slot)}
                     {r.slotPassed && !r.videoId && <div className="small">slot passed</div>}

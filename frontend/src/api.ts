@@ -244,7 +244,14 @@ export interface AdminReel {
   height: number | null;
   seconds: number | null;
   voiced: boolean;
+  /** voiced: audible narration · silent: a preview rendered without voice · none: no video yet */
+  voice: "voiced" | "silent" | "none";
+  loudness: number | null;
+  /** ready to upload: script, voiced 1080×1920 video, title, description and tags all present */
   complete: boolean;
+  missing: string[];
+  title: string | null;
+  description: string | null;
   slot: string | null;
   slotPassed: boolean;
   videoId: string | null;
