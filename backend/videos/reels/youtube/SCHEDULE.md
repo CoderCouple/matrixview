@@ -21,26 +21,26 @@ Channel: **ContextZeroAI** · started Thu 10 Dec 2026. Reels not yet uploaded ke
 | 11 | Thu 17 Dec, 09:00 | PyTorch · `torch.cat` | torch.cat in 60 seconds: sizes add along the dim #Shorts | [uploaded](https://youtu.be/P8AaMYbHbVY) |
 | 12 | Thu 17 Dec, 18:00 | NumPy · `np.concatenate` | np.concatenate in 60 seconds: sizes add along the axis #Shorts | [uploaded](https://youtu.be/VzfFG8M6eNw) |
 | 13 | Fri 18 Dec, 09:00 | PyTorch · `torch.argmax` | torch.argmax in 60 seconds: the position, not the value #Shorts | [uploaded](https://youtu.be/eE6K9zn2AKw) |
-| 14 | Fri 18 Dec, 18:00 | NumPy · `np.argmax` | np.argmax in 60 seconds: the position, not the value #Shorts | — |
+| 14 | Fri 18 Dec, 18:00 | NumPy · `np.argmax` | np.argmax in 60 seconds: the position, not the value #Shorts | [uploaded](https://youtu.be/EAv_so3nnrk) |
 | | **Week of 21 Dec 2026** | | | |
-| 15 | Mon 21 Dec, 09:00 | PyTorch · `torch.unsqueeze` | torch.unsqueeze in 60 seconds: (3,) to (3, 1) #Shorts | — |
-| 16 | Mon 21 Dec, 18:00 | NumPy · `np.mean` | np.mean in 60 seconds: what does axis=1 average? #Shorts | — |
-| 17 | Tue 22 Dec, 09:00 | PyTorch · `torch.add` | torch.add in 60 seconds: broadcasting (3,4) + (4,) #Shorts | — |
-| 18 | Tue 22 Dec, 18:00 | NumPy · `np.repeat` | np.repeat in 60 seconds: [a, b] becomes [a, a, b, b] #Shorts | — |
-| 19 | Wed 23 Dec, 09:00 | NumPy · `np.transpose` | np.transpose in 60 seconds: rows become columns #Shorts | — |
-| 20 | Wed 23 Dec, 18:00 | PyTorch · `torch.permute` | torch.permute in 60 seconds: why (2,3,4) becomes (4,2,3) #Shorts | — |
+| 15 | Mon 21 Dec, 09:00 | PyTorch · `torch.unsqueeze` | torch.unsqueeze in 60 seconds: (3,) to (3, 1) #Shorts | [uploaded](https://youtu.be/rOtihBjr7tA) |
+| 16 | Mon 21 Dec, 18:00 | NumPy · `np.mean` | np.mean in 60 seconds: what does axis=1 average? #Shorts | [uploaded](https://youtu.be/Suzf4XpEU6U) |
+| 17 | Tue 22 Dec, 09:00 | PyTorch · `torch.add` | torch.add in 60 seconds: broadcasting (3,4) + (4,) #Shorts | [uploaded](https://youtu.be/Qd7dMYbhrT4) |
+| 18 | Tue 22 Dec, 18:00 | NumPy · `np.repeat` | np.repeat in 60 seconds: [a, b] becomes [a, a, b, b] #Shorts | [uploaded](https://youtu.be/qBzhQaq7TXA) |
+| 19 | Wed 23 Dec, 09:00 | NumPy · `np.transpose` | np.transpose in 60 seconds: rows become columns #Shorts | [uploaded](https://youtu.be/RLkrFfbl_3s) |
+| 20 | Wed 23 Dec, 18:00 | PyTorch · `torch.permute` | torch.permute in 60 seconds: why (2,3,4) becomes (4,2,3) #Shorts | [uploaded](https://youtu.be/oV5x0xyZBYk) |
 | | **Week of 28 Dec 2026** | | | |
-| 21 | Mon 28 Dec, 09:00 | NumPy · `np.stack` | np.stack in 60 seconds: why two (2,3) arrays give (2,2,3) #Shorts | — |
-| 22 | Mon 28 Dec, 18:00 | PyTorch · `torch.stack` | torch.stack in 60 seconds: where does the new axis go? #Shorts | — |
-| 23 | Tue 29 Dec, 09:00 | NumPy · `np.linspace` | np.linspace in 60 seconds: count the points, not the gaps #Shorts | — |
-| 24 | Tue 29 Dec, 18:00 | PyTorch · `torch.einsum` | torch.einsum in 60 seconds: which letters get summed? #Shorts | — |
-| 25 | Wed 30 Dec, 09:00 | NumPy · `np.einsum` | np.einsum in 60 seconds: which letters get summed? #Shorts | — |
-| 26 | Wed 30 Dec, 18:00 | PyTorch · `torch.gather` | torch.gather in 60 seconds: each row picks its own columns #Shorts | — |
+| 21 | Mon 28 Dec, 09:00 | NumPy · `np.stack` | np.stack in 60 seconds: why two (2,3) arrays give (2,2,3) #Shorts | [uploaded](https://youtu.be/EPx4NpLEnhA) |
+| 22 | Mon 28 Dec, 18:00 | PyTorch · `torch.stack` | torch.stack in 60 seconds: where does the new axis go? #Shorts | [uploaded](https://youtu.be/EuG3dDnwyws) |
+| 23 | Tue 29 Dec, 09:00 | NumPy · `np.linspace` | np.linspace in 60 seconds: count the points, not the gaps #Shorts | [uploaded](https://youtu.be/i-1h8HN95cE) |
+| 24 | Tue 29 Dec, 18:00 | PyTorch · `torch.einsum` | torch.einsum in 60 seconds: which letters get summed? #Shorts | [uploaded](https://youtu.be/wdsez4cAY8Q) |
+| 25 | Wed 30 Dec, 09:00 | NumPy · `np.einsum` | np.einsum in 60 seconds: which letters get summed? #Shorts | [uploaded](https://youtu.be/mTKdc6AXCf8) |
+| 26 | Wed 30 Dec, 18:00 | PyTorch · `torch.gather` | torch.gather in 60 seconds: each row picks its own columns #Shorts | [uploaded](https://youtu.be/8hAm5TNfHcI) |
 | | **Week of 04 Jan 2027** | | | |
-| 27 | Mon 04 Jan, 09:00 | NumPy · `np.unique` | np.unique in 60 seconds: drop duplicates, then sort #Shorts | — |
-| 28 | Mon 04 Jan, 18:00 | PyTorch · `torch.relu` | ReLU in 60 seconds: what happens to negative numbers? #Shorts | — |
-| 29 | Tue 05 Jan, 09:00 | NumPy · `np.clip` | np.clip in 60 seconds: a floor and a ceiling for every value #Shorts | — |
-| 30 | Tue 05 Jan, 18:00 | PyTorch · `torch.mean` | torch.mean in 60 seconds: what does dim=1 average? #Shorts | — |
+| 27 | Mon 04 Jan, 09:00 | NumPy · `np.unique` | np.unique in 60 seconds: drop duplicates, then sort #Shorts | [uploaded](https://youtu.be/lED4CbCV3A4) |
+| 28 | Mon 04 Jan, 18:00 | PyTorch · `torch.relu` | ReLU in 60 seconds: what happens to negative numbers? #Shorts | [uploaded](https://youtu.be/0UFGT7_4EiE) |
+| 29 | Tue 05 Jan, 09:00 | NumPy · `np.clip` | np.clip in 60 seconds: a floor and a ceiling for every value #Shorts | [uploaded](https://youtu.be/3IgS5A66PRg) |
+| 30 | Tue 05 Jan, 18:00 | PyTorch · `torch.mean` | torch.mean in 60 seconds: what does dim=1 average? #Shorts | [uploaded](https://youtu.be/O4Ovd0aex_I) |
 | 31 | Wed 06 Jan, 09:00 | NumPy · `np.dot` | np.dot in 60 seconds: multiply pairwise, then add #Shorts | — |
 | 32 | Wed 06 Jan, 18:00 | PyTorch · `torch.squeeze` | torch.squeeze in 60 seconds: (1, 3) to (3,) #Shorts | — |
 | 33 | Thu 07 Jan, 09:00 | NumPy · `np.squeeze` | np.squeeze in 60 seconds: (1, 4) to (4,) #Shorts | — |

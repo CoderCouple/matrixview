@@ -69,5 +69,90 @@
     "video_id": "eE6K9zn2AKw",
     "publish_at": "2026-12-18T09:00:00-08:00",
     "uploaded_at": "2026-12-10T12:33:18.400457-08:00"
+  },
+  "numpy/argmax": {
+    "video_id": "EAv_so3nnrk",
+    "publish_at": "2026-12-18T18:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:02.769083-08:00"
+  },
+  "torch/unsqueeze": {
+    "video_id": "rOtihBjr7tA",
+    "publish_at": "2026-12-21T09:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:05.392977-08:00"
+  },
+  "numpy/mean": {
+    "video_id": "Suzf4XpEU6U",
+    "publish_at": "2026-12-21T18:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:07.537935-08:00"
+  },
+  "torch/add": {
+    "video_id": "Qd7dMYbhrT4",
+    "publish_at": "2026-12-22T09:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:09.687796-08:00"
+  },
+  "numpy/repeat": {
+    "video_id": "qBzhQaq7TXA",
+    "publish_at": "2026-12-22T18:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:11.759198-08:00"
+  },
+  "numpy/transpose": {
+    "video_id": "RLkrFfbl_3s",
+    "publish_at": "2026-12-23T09:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:13.729654-08:00"
+  },
+  "torch/permute": {
+    "video_id": "oV5x0xyZBYk",
+    "publish_at": "2026-12-23T18:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:15.423069-08:00"
+  },
+  "numpy/stack": {
+    "video_id": "EPx4NpLEnhA",
+    "publish_at": "2026-12-28T09:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:17.935695-08:00"
+  },
+  "torch/stack": {
+    "video_id": "EuG3dDnwyws",
+    "publish_at": "2026-12-28T18:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:19.726255-08:00"
+  },
+  "numpy/linspace": {
+    "video_id": "i-1h8HN95cE",
+    "publish_at": "2026-12-29T09:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:21.838964-08:00"
+  },
+  "torch/einsum": {
+    "video_id": "wdsez4cAY8Q",
+    "publish_at": "2026-12-29T18:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:24.317875-08:00"
+  },
+  "numpy/einsum": {
+    "video_id": "mTKdc6AXCf8",
+    "publish_at": "2026-12-30T09:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:26.789999-08:00"
+  },
+  "torch/gather": {
+    "video_id": "8hAm5TNfHcI",
+    "publish_at": "2026-12-30T18:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:30.284810-08:00"
+  },
+  "numpy/unique": {
+    "video_id": "lED4CbCV3A4",
+    "publish_at": "2027-01-04T09:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:33.134544-08:00"
+  },
+  "torch/relu": {
+    "video_id": "0UFGT7_4EiE",
+    "publish_at": "2027-01-04T18:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:35.288984-08:00"
+  },
+  "numpy/clip": {
+    "video_id": "3IgS5A66PRg",
+    "publish_at": "2027-01-05T09:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:36.977377-08:00"
+  },
+  "torch/mean": {
+    "video_id": "O4Ovd0aex_I",
+    "publish_at": "2027-01-05T18:00:00-08:00",
+    "uploaded_at": "2026-12-10T12:34:39.384941-08:00"
   }
 }
