@@ -1,0 +1,140 @@
+op: stem
+summary: Draws a vertical stem from the baseline to each value with a marker on top — a lollipop per value, plus one baseline.
+intuition: |
+  `ax.stem` shows a sequence of **separate** values — samples of a signal, coefficients, residuals — where a
+  line joining them would suggest values in between that don't exist. Each value gets a **stem** (a thin
+  vertical line from the baseline at y = 0) and a **marker** at its tip, at x = 0, 1, 2… when you pass
+  only `y`.
+
+  Positive values rise above the baseline and negative ones **hang below it**, so the sign is easy to see.
+  The baseline itself is one horizontal line under all the stems.
+
+  So a stem plot of n values is three kinds of mark: n stems, n tip markers and the baseline
+  (2 vertices, one at each end).
+formula: |
+  Stem $i$ is the vertical segment
+  $$(i,\, b) \;\to\; (i,\, y_i)$$
+  with a marker at $(i,\, y_i)$; the baseline is the line $y = b$, with $b$ = `bottom` (0 by default).
+shape_rule: |
+  `y` of shape `(n,)` draws **n stems + n markers + 1 baseline**. MatrixView counts each stem as one mark
+  (valued at half its length, |y[i]| / 2), each marker as one mark (valued y[i]) and the baseline as its
+  2 end vertices (valued 0): **2n + 2 marks** in all.
+
+  The figure's size doesn't depend on the data: `plt.subplots()` makes a 6.4 × 4.8 in figure (640 × 480 px
+  at 100 dpi); MatrixView draws 5 × 3.4 in = 500 × 340 px.
+worked: |
+  With `y = np.array([3, -1, 2, 4, -2])`:
+
+  - **stems 0–4** at x = 0…4: up to 3, **down** to −1, up to 2, up to 4, **down** to −2
+    (marks 0–4, valued 1.5, 0.5, 1, 2, 1 — half of each length)
+  - **markers** at the tips: **3, −1, 2, 4, −2** (marks 5–9)
+  - **baseline** along y = 0 from x = 0 to x = 4 (marks 10–11, both 0)
+
+  Five values → 5 + 5 + 2 = **12 marks**.
+pitfalls:
+  - "`ax.stem(y)` puts the stems at x = 0, 1, 2… — pass `ax.stem(x, y)` (x **first**) for real positions."
+  - "Negative values hang **down** from the baseline; use `bottom=` to move the baseline (e.g. `bottom=1`)."
+  - "`use_line_collection=` was removed in matplotlib 3.8: `ax.stem(y, use_line_collection=True)` now raises a `TypeError`."
+  - "The return value is a `StemContainer` of `(markerline, stemlines, baseline)` — style them separately, e.g. `markerline.set_markersize(4)`."
+  - "Stem plots get crowded fast: past a hundred or so values, `plot` or `bar` reads better."
+related: [bar, plot, axhline, scatter]
+example:
+  note: Five values, five lollipops — negatives hang below the baseline.
+  inputs:
+    y: {values: [3, -1, 2, 4, -2], shape: [5]}
+  params: {}
+presets:
+  - label: All positive
+    note: Every stem rises from the baseline.
+    inputs:
+      y: {values: [1, 4, 2, 5, 3, 2], shape: [6]}
+    params: {}
+  - label: A decaying signal
+    note: Samples of a damped oscillation — the classic stem plot.
+    inputs:
+      y: {values: [1, -0.7, 0.5, -0.35, 0.25, -0.18, 0.12, -0.08], shape: [8]}
+    params: {}
+  - label: Random samples
+    note: Twelve random values — 12 stems, 12 markers and the baseline.
+    inputs:
+      y: {shape: [12], init: randn}
+    params: {}
+challenges:
+  - prompt: Draw **6 stems**. How many marks is that, baseline included?
+    hint: "n stems + n markers + 2 baseline vertices = 2n + 2."
+    goal: {shape: [14]}
+    solution:
+      inputs:
+        y: {shape: [6], init: randn}
+      params: {}
+  - prompt: Draw three stems whose markers sit at **1, 2, 3**.
+    hint: "Stems come first (valued at half their length), then the markers, then the baseline's two zeros."
+    goal: {shape: [8], values: [0.5, 1, 1.5, 1, 2, 3, 0, 0]}
+    solution:
+      inputs:
+        y: {values: [1, 2, 3], shape: [3]}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "`ax.stem([5, 2, 7])` — no x given. Where are the stems?"
+    choices:
+      - "At x = 5, 2, 7"
+      - "At x = 0, 1, 2"
+      - "At x = 1, 2, 3"
+      - "It raises an error — stem needs x"
+    answer: 1
+    explain: "With only `y`, stems go at the index positions 0, 1, 2 — just like `plot(y)`."
+  - type: mcq
+    prompt: "`ax.stem([2, -3, 1])`. What does the middle stem look like?"
+    choices:
+      - "A stem of length 3 going up"
+      - "A stem from 0 down to −3, with a marker at −3"
+      - "Nothing — negative values are skipped"
+      - "A marker at −3 with no stem"
+    answer: 1
+    explain: "Stems run from the baseline (0) to the value, so a negative value hangs **below** the baseline."
+  - type: shape
+    prompt: |
+      How many marks does this draw? Count every stem, every marker and the baseline's 2 end vertices.
+      ```python
+      y = np.array([4, -2, 5, 1, 3])
+      fig, ax = plt.subplots()
+      ax.stem(y)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        y: {values: [4, -2, 5, 1, 3], shape: [5]}
+      params: {}
+    answer: [12]
+    explain: "5 stems + 5 markers + 2 baseline vertices = 2·5 + 2 = 12 marks."
+  - type: value
+    prompt: |
+      The marks come in order: 5 stems (marks 0–4), then 5 markers (marks 5–9), then the baseline.
+      What is the value of **mark 7** — the marker of stem 2?
+      ```python
+      y = np.array([4, -2, 5, 1, 3])
+      ax.stem(y)
+      ```
+    setup:
+      inputs:
+        y: {values: [4, -2, 5, 1, 3], shape: [5]}
+      params: {}
+    index: [7]
+    answer: 5
+    explain: "Markers start at mark 5, so mark 7 is the marker of stem 2, sitting at (2, `y[2]`) = (2, 5)."
+  - type: code
+    prompt: "Which call draws stems that rise from **y = 1** instead of 0?"
+    choices:
+      - "`ax.stem(y, baseline=1)`"
+      - "`ax.stem(y, bottom=1)`"
+      - "`ax.stem(y - 1)`"
+      - "`ax.stem(y, use_line_collection=True)`"
+    answer: 1
+    explain: "`bottom` sets the baseline's y. `baseline=` isn't a stem argument (TypeError), subtracting 1 shifts the markers too, and `use_line_collection` no longer exists (TypeError since matplotlib 3.8)."
+cards:
+  - front: "When is a stem plot better than a line plot?"
+    back: "For **discrete** samples: a line suggests values between the points; stems show each value standing on its own."
+  - front: "What three artists does `ax.stem` return?"
+    back: "A `StemContainer`: the marker line, the stem lines and the baseline."
+    backCode: "markerline, stemlines, baseline = ax.stem(y)"

@@ -1,0 +1,145 @@
+op: twinx
+summary: Adds a second y-axis on the right that shares the same x — two quantities with different units on one chart.
+intuition: |
+  Units sold (0–10) and temperature (18–26 °C) don't fit on one y scale: plot them together and one of
+  them is squashed flat. `ax.twinx()` makes a **twin axes**: a second, transparent `Axes` stacked exactly on
+  top of the first, with the **same x-axis** but its **own y-axis on the right**.
+
+  So the bars are measured against the left scale, the line against the right one, and both line up at
+  the same x positions. The figure now has **2 axes** occupying one grid cell.
+formula: |
+  One shared x, two independent y mappings:
+  $$\text{bar } i:\ (i,\ \text{units}_i) \text{ on the left axis} \qquad \text{vertex } i:\ (i,\ \text{temp}_i) \text{ on the right axis}$$
+shape_rule: |
+  `units` and `temp` must have the **same length n** (one x position each). The chart draws **n bars** on
+  the left axes and **n vertices** on the right axes — **2n marks** in a 1 × 1 grid that holds **2 axes**.
+
+  The twin takes no extra room: both axes share one box in the 5 × 3.4 in (**500 × 340 px**) figure; only
+  the right-hand tick labels are new.
+worked: |
+  With `units = [3, 5, 2, 6, 4, 7]` and `temp = [18, 21, 19, 24, 22, 26]`:
+
+  - marks 0–5 are the **bars** 3, 5, 2, 6, 4, 7, read on the left axis (about 0 … 7.35)
+  - marks 6–11 are the **line's vertices** 18, 21, 19, 24, 22, 26, read on the right axis (about 17.6 … 26.4)
+
+  Six x positions, two series → **12 marks**. Without the twin, the temperatures would push the bars down
+  to a thin strip at the bottom.
+pitfalls:
+  - "The twin starts its **own colour cycle**, so its first line is also blue (`C0`) — pass a colour (e.g. `color='C1'`) to tell the series apart."
+  - "`ax.legend()` only lists artists on `ax`; lines drawn on `ax2` are missing. Collect handles from both axes, or use `fig.legend()`."
+  - "`twinx` shares **x** and adds a **y**-axis on the right; `twiny` is the opposite — shared y, a second x-axis on top."
+  - "Two y scales can suggest a relationship that isn't there: the crossing point of the two series depends only on how each axis is scaled."
+related: [subplots, sharex, bar, plot, set_labels]
+example:
+  note: Bars on the left axis, a line on the right axis, one shared x.
+  inputs:
+    units: {values: [3, 5, 2, 6, 4, 7], shape: [6]}
+    temp: {values: [18, 21, 19, 24, 22, 26], shape: [6]}
+  params: {}
+presets:
+  - label: Very different scales
+    note: Units near 5, revenue near 1000 — only a second axis shows both.
+    inputs:
+      units: {values: [4, 6, 5, 8], shape: [4]}
+      temp: {values: [800, 1200, 1000, 1600], shape: [4]}
+    params: {}
+  - label: Random week
+    note: Seven days of random units and temperatures.
+    inputs:
+      units: {shape: [7], init: randint, low: 1, high: 10}
+      temp: {shape: [7], init: randn}
+    params: {}
+  - label: Opposite trends
+    note: Units rise while temperature falls — each read on its own axis.
+    inputs:
+      units: {values: [1, 2, 3, 4, 5], shape: [5]}
+      temp: {values: [30, 27, 24, 21, 18], shape: [5]}
+    params: {}
+challenges:
+  - prompt: Draw **4 bars and 4 line points** (8 marks).
+    hint: "Both arrays need one value per x position."
+    goal: {shape: [8]}
+    solution:
+      inputs:
+        units: {shape: [4], init: randint, low: 1, high: 10}
+        temp: {shape: [4], init: randn}
+      params: {}
+  - prompt: Make the bars read **1, 2, 3** and the line on the right axis read **10, 20, 30**.
+    hint: "Bars come first in mark order, then the twin's line."
+    goal: {shape: [6], values: [1, 2, 3, 10, 20, 30]}
+    solution:
+      inputs:
+        units: {values: [1, 2, 3], shape: [3]}
+        temp: {values: [10, 20, 30], shape: [3]}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "After `ax2 = ax.twinx()`, what do `ax` and `ax2` share?"
+    choices:
+      - "Both axes — they are the same Axes"
+      - "The x-axis; each has its own y-axis"
+      - "The y-axis; each has its own x-axis"
+      - "Nothing — ax2 is a new subplot beside ax"
+    answer: 1
+    explain: "`twinx` = twin with a shared **x**. ax2 sits on top of ax with its y-axis on the right; setting x limits on one changes both."
+  - type: mcq
+    prompt: "You plot one line on `ax` and one on `ax2 = ax.twinx()`, without choosing colours. What colours are they?"
+    choices:
+      - "Blue and orange — the cycle continues"
+      - "Both blue — the twin restarts the colour cycle"
+      - "Both black"
+      - "The second line is invisible"
+    answer: 1
+    explain: "Every Axes has its own property cycle, so the first line on ax2 is `C0` (blue) again. Pass `color=` to keep them apart."
+  - type: shape
+    prompt: |
+      How many marks are drawn (bars + line vertices)?
+      ```python
+      units = np.array([2, 4, 3, 5, 1])
+      temp = np.array([20, 22, 21, 25, 19])
+      fig, ax = plt.subplots()
+      ax.bar(range(5), units)
+      ax2 = ax.twinx()
+      ax2.plot(range(5), temp, marker='o')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        units: {values: [2, 4, 3, 5, 1], shape: [5]}
+        temp: {values: [20, 22, 21, 25, 19], shape: [5]}
+      params: {}
+    answer: [10]
+    explain: "5 bars on the left axes + 5 vertices on the right axes = 10 marks. The twin adds an axes, not extra data."
+  - type: value
+    prompt: |
+      Bars come first (marks 0–3), then the twin's line. What is the value of **mark 5**?
+      ```python
+      units = np.array([6, 2, 8, 4])
+      temp = np.array([15, 18, 16, 21])
+      ax.bar(range(4), units)
+      ax2 = ax.twinx()
+      ax2.plot(range(4), temp, marker='o')
+      ```
+    setup:
+      inputs:
+        units: {values: [6, 2, 8, 4], shape: [4]}
+        temp: {values: [15, 18, 16, 21], shape: [4]}
+      params: {}
+    index: [5]
+    answer: 18
+    explain: "Marks 0–3 are the bars. Mark 4 is the line's vertex 0, so mark 5 is vertex 1: `temp[1]` = **18**, read on the right axis."
+  - type: code
+    prompt: "Which code puts a **second y-axis on the right** for `temp`?"
+    choices:
+      - "`ax.plot(x, temp, yaxis='right')`"
+      - "`ax2 = ax.twiny()` then `ax2.plot(x, temp)`"
+      - "`ax2 = ax.twinx()` then `ax2.plot(x, temp)`"
+      - "`fig, ax2 = plt.subplots()` then `ax2.plot(x, temp)`"
+    answer: 2
+    explain: "`ax.twinx()` shares x and adds a right-hand y-axis. `twiny` adds a second x-axis on top, and a new `plt.subplots()` makes a separate figure."
+cards:
+  - front: "`twinx` vs `twiny`?"
+    back: "`twinx` shares **x** and adds a y-axis on the right; `twiny` shares **y** and adds an x-axis on top."
+  - front: "How do you get one legend for lines on `ax` and its twin `ax2`?"
+    back: "Combine both axes' handles, or call `fig.legend()`."
+    backCode: "h1, l1 = ax.get_legend_handles_labels()\nh2, l2 = ax2.get_legend_handles_labels()\nax.legend(h1 + h2, l1 + l2)"

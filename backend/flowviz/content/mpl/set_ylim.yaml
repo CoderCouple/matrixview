@@ -1,0 +1,138 @@
+op: set_ylim
+summary: Fixes the visible y range to [ymin, ymax] instead of fitting it to the data — values outside it are clipped, not changed.
+intuition: |
+  matplotlib normally **autoscales** y: the axis runs a little past the smallest and largest value so every point
+  fits. `ax.set_ylim(ymin, ymax)` replaces that with a fixed window.
+
+  Points with a value above `ymax` or below `ymin` are still in the line, but they sit outside the axes box and are
+  **clipped** — the line runs off the top or bottom edge. Nothing is rounded or squashed onto the edge. Fixed limits
+  are how you keep several plots on the **same scale**, so they can be compared by eye.
+formula: |
+  A value $y$ lands at the fraction
+  $$p = \frac{y - y_{min}}{y_{max} - y_{min}}$$
+  of the axes height (0 = bottom, 1 = top). It is visible only when $y_{min} \le y \le y_{max}$.
+shape_rule: |
+  `y` of shape `(n,)` draws **n points** at x = 0 … n−1 — the limits never change that count.
+
+  `set_ylim` only decides which are visible: values outside [ymin, ymax] are flagged as clipped, and the mark count
+  stays n.
+worked: |
+  With `y = [0.5, -0.3, 1.8, 0.2, -1.4, 0.9, -0.6, 0.4]` and `ax.set_ylim(-1, 1)`:
+
+  - **point 2** (1.8) is above the top edge — clipped
+  - **point 4** (−1.4) is below the bottom edge — clipped
+  - the other **6 points** are inside the window and drawn
+
+  The line still has **8 points**; the segments to points 2 and 4 run off the edge of the axes.
+pitfalls:
+  - "Limits **don't change values**: a point at 1.8 isn't moved to 1 — it's drawn outside the axes and clipped."
+  - "Once you set limits, autoscaling is **off**: anything you plot afterwards won't widen the range."
+  - "`ax.set_ylim(bottom=0)` fixes one edge only — handy for bar charts and counts that must start at 0."
+  - "A y range that doesn't start at 0 exaggerates differences: bars of 10, 11, 12 look 1 : 2 : 3 tall with `set_ylim(9, 12.5)`."
+  - "Bigger number first (`ax.set_ylim(1, -1)`) **flips** the axis — that's how `invert_yaxis` works under the hood."
+related: [set_xlim, invert_yaxis, set_yscale, axhline]
+example:
+  note: Eight values, window y = −1…1 — the 1.8 and −1.4 are clipped.
+  inputs:
+    y: {values: [0.5, -0.3, 1.8, 0.2, -1.4, 0.9, -0.6, 0.4], shape: [8]}
+  params: {ymin: -1.0, ymax: 1.0}
+presets:
+  - label: Fit everything
+    note: A window of −2…2 contains all eight values.
+    inputs:
+      y: {values: [0.5, -0.3, 1.8, 0.2, -1.4, 0.9, -0.6, 0.4], shape: [8]}
+    params: {ymin: -2.0, ymax: 2.0}
+  - label: Positives only
+    note: y = 0…1 hides everything below zero.
+    inputs:
+      y: {values: [0.5, -0.3, 1.8, 0.2, -1.4, 0.9, -0.6, 0.4], shape: [8]}
+    params: {ymin: 0.0, ymax: 1.0}
+  - label: Flipped
+    note: ymin > ymax turns the axis upside down — 1 at the bottom, −1 at the top.
+    inputs:
+      y: {values: [0.5, -0.3, 1.8, 0.2, -1.4, 0.9, -0.6, 0.4], shape: [8]}
+    params: {ymin: 1.0, ymax: -1.0}
+  - label: Random data, fixed scale
+    note: Re-roll the data and the axis stays put — good for comparing plots.
+    inputs:
+      y: {shape: [12], init: randn}
+    params: {ymin: -3.0, ymax: 3.0}
+challenges:
+  - prompt: Plot **6 points** that read **0.2, 0.4, 0.6, 0.8, 1.0, 1.2** with the window at y = 0…1.
+    hint: "Type the values into `y`. The 1.2 will be clipped — but it's still a point."
+    goal: {shape: [6], values: [0.2, 0.4, 0.6, 0.8, 1.0, 1.2]}
+    solution:
+      inputs:
+        y: {values: [0.2, 0.4, 0.6, 0.8, 1.0, 1.2], shape: [6]}
+      params: {ymin: 0.0, ymax: 1.0}
+  - prompt: Draw a line of **15 points** on a fixed −3…3 scale.
+    hint: "The number of points is the length of `y`."
+    goal: {shape: [15]}
+    solution:
+      inputs:
+        y: {shape: [15], init: randn}
+      params: {ymin: -3.0, ymax: 3.0}
+quiz:
+  - type: mcq
+    prompt: "`ax.plot([0.5, 1.8, 0.2])` then `ax.set_ylim(-1, 1)`. Where is the 1.8 drawn?"
+    choices:
+      - "At y = 1, squashed onto the top edge"
+      - "Above the top edge — outside the axes, so it's clipped"
+      - "Nowhere: it is removed from the data"
+      - "At y = 0.8, wrapped around"
+    answer: 1
+    explain: "The value is unchanged; it simply lies outside the window, so the line runs off the top of the axes and that point isn't drawn."
+  - type: mcq
+    prompt: "`ax.plot(a)`, `ax.set_ylim(0, 3)`, then `ax.plot(b)` where `b` reaches 20. What is the y range?"
+    choices:
+      - "0 … 3 — fixed limits turn autoscaling off"
+      - "0 … 20 — the new line widens it"
+      - "About −1 … 21, refitted to both lines"
+      - "An error: b doesn't fit"
+    answer: 0
+    explain: "Setting limits switches autoscaling off for that axis, so later plots don't change the range. Call `set_ylim` last, or `ax.autoscale()` to turn fitting back on."
+  - type: shape
+    prompt: |
+      How many points does the line have — counting clipped ones?
+      ```python
+      y = np.array([0.5, -0.3, 1.8, 0.2, -1.4, 0.9, -0.6, 0.4])
+      fig, ax = plt.subplots()
+      ax.plot(y, marker='o')
+      ax.set_ylim(-1, 1)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        y: {values: [0.5, -0.3, 1.8, 0.2, -1.4, 0.9, -0.6, 0.4], shape: [8]}
+      params: {ymin: -1.0, ymax: 1.0}
+    answer: [8]
+    explain: "`y` has shape `(8,)` → **8** points. Two of them (1.8 and −1.4) are outside the window and clipped, but they're still marks."
+  - type: value
+    prompt: |
+      Point 4 falls below the window. What is its value?
+      ```python
+      y = np.array([0.5, -0.3, 1.8, 0.2, -1.4, 0.9, -0.6, 0.4])
+      ax.plot(y, marker='o')
+      ax.set_ylim(-1, 1)
+      ```
+    setup:
+      inputs:
+        y: {values: [0.5, -0.3, 1.8, 0.2, -1.4, 0.9, -0.6, 0.4], shape: [8]}
+      params: {ymin: -1.0, ymax: 1.0}
+    index: [4]
+    answer: -1.4
+    explain: "Limits never change values: point 4 is `y[4]` = −1.4, drawn below the bottom edge (−1) and clipped."
+  - type: code
+    prompt: "Which line makes the y-axis start at 0 but keeps the top automatic?"
+    choices:
+      - "`ax.set_yscale(0)`"
+      - "`ax.set_ylim(bottom=0)`"
+      - "`ax.set_yticks([0])`"
+      - "`ax.ylim(0, None)`"
+    answer: 1
+    explain: "`set_ylim(bottom=0)` fixes just the bottom edge. `set_yticks` only places ticks, `set_yscale` picks linear/log, and `ax.ylim` doesn't exist (`plt.ylim` is the pyplot spelling)."
+cards:
+  - front: "Does `ax.set_ylim(-1, 1)` change a value of 1.8?"
+    back: "No — 1.8 is drawn **outside** the axes and clipped. Limits pick the window; the data is untouched."
+  - front: "Why does my second `ax.plot` not show up after `set_ylim`?"
+    back: "Fixed limits switch autoscaling off, so the new line can fall outside the window. Set limits **last**."

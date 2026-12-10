@@ -1,0 +1,138 @@
+op: ecdf
+summary: Draws the empirical CDF — a staircase over the sorted values that climbs 1/n at each one, so its height at t is the fraction of values ≤ t.
+intuition: |
+  `ax.ecdf(x)` answers "what fraction of the data is at most t?" for every t at once. Sort the n values; walking
+  left to right, the line starts at **0** and jumps up by **1/n** each time it passes a value, reaching **1** at the
+  maximum. Flat stretches are gaps with no data; steep climbs are where values crowd together.
+
+  Unlike a histogram there are **no bins to choose** — every value gets its own step, and nothing is smoothed. Two
+  ECDFs on one axes compare distributions directly: the curve further right has larger values. Medians and
+  percentiles can be read off where the staircase crosses 0.5, 0.9, …
+formula: |
+  $$F(t) = \frac{\#\{\, i : x_i \le t \,\}}{n}$$
+  With the sorted values $x_{(1)} \le \dots \le x_{(n)}$, the line has vertices at heights $0, \tfrac1n, \tfrac2n, \dots, 1$,
+  joined as steps (`drawstyle='steps-post'`). `complementary=True` draws $1 - F(t)$ instead.
+shape_rule: |
+  One step per value: `x` of shape `(n,)` draws **n + 1 vertices** — a starting vertex at height 0 plus one for each
+  sorted value, at heights 1/n, 2/n, …, 1. Each step is **1/n** high, so more data means smaller steps.
+
+  Repeated values still get one vertex each; they share an x, so the staircase jumps 2/n (or more) at once there.
+worked: |
+  With `x = [3, 1, 4, 2]` (n = 4, so steps of 1/4):
+
+  - sorted: 1, 2, 3, 4
+  - **vertex 0** at x = 1, height **0** — the line starts on the axis
+  - at x = 1 it jumps to **0.25**, at 2 to **0.5**, at 3 to **0.75**, at 4 to **1.0**
+
+  5 vertices with heights 0, 0.25, 0.5, 0.75, 1. Reading it back: F(2.5) = 0.5 — half the values are ≤ 2.5.
+pitfalls:
+  - "The height is a **fraction** (0 … 1), not a count: every step is 1/n tall."
+  - "`ax.ecdf` raises `ValueError: ecdf() does not support NaNs` — drop them first with `x[~np.isnan(x)]`."
+  - "It plots the **original** values: there is no binning and no smoothing, so it never hides or invents structure."
+  - "`ax.ecdf` is new in matplotlib 3.8; older versions need `np.sort(x)` and `ax.step(..., where='post')`."
+  - "`complementary=True` draws the survival curve 1 − F(t), which steps **down** from 1 to 0."
+related: [hist, step, boxplot, violinplot]
+example:
+  note: Four values, steps of 1/4 — the staircase climbs from 0 to 1.
+  inputs:
+    x: {values: [3, 1, 4, 2], shape: [4]}
+  params: {}
+presets:
+  - label: Ties
+    note: Two 3s share an x, so the staircase jumps 2/5 there.
+    inputs:
+      x: {values: [3, 1, 3, 2, 5], shape: [5]}
+    params: {}
+  - label: Random normal
+    note: 12 values — an S-shaped staircase, steepest near 0.
+    inputs:
+      x: {shape: [12], init: randn}
+    params: {}
+  - label: Many values
+    note: 60 values — steps of 1/60 look almost like a smooth curve.
+    inputs:
+      x: {shape: [60], init: randn}
+    params: {}
+  - label: A gap in the data
+    note: Nothing between 3 and 10 — a long flat stretch.
+    inputs:
+      x: {values: [1, 2, 3, 10, 11, 12], shape: [6]}
+    params: {}
+challenges:
+  - prompt: Draw a staircase with exactly **9 vertices**.
+    hint: "n values give n + 1 vertices."
+    goal: {shape: [9]}
+    solution:
+      inputs:
+        x: {shape: [8], init: randn}
+      params: {}
+  - prompt: Make the steps exactly **0.5** tall.
+    hint: "Each step is 1/n."
+    goal: {shape: [3], values: [0, 0.5, 1]}
+    solution:
+      inputs:
+        x: {values: [1, 2], shape: [2]}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "`ax.ecdf(x)` with 20 values. How tall is each step?"
+    choices:
+      - "1"
+      - "1/20 = 0.05"
+      - "It depends on the bin width"
+      - "x[i] / sum(x)"
+    answer: 1
+    explain: "Each value lifts the fraction of data ≤ t by 1/n = 1/20."
+  - type: mcq
+    prompt: "On an ECDF, where can you read the **median**?"
+    choices:
+      - "At the highest step"
+      - "Where the curve crosses height 0.5"
+      - "At the steepest part"
+      - "At x = 0.5"
+    answer: 1
+    explain: "F(t) is the fraction of values ≤ t, so half the data is below the t where F reaches 0.5."
+  - type: shape
+    prompt: |
+      How many vertices does the staircase have?
+      ```python
+      x = np.array([5, 2, 8, 1, 9, 4, 7])
+      fig, ax = plt.subplots()
+      ax.ecdf(x)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        x: {values: [5, 2, 8, 1, 9, 4, 7], shape: [7]}
+      params: {}
+    answer: [8]
+    explain: "A starting vertex at height 0 plus one per value: 7 + 1 = 8."
+  - type: value
+    prompt: |
+      Vertex 0 is the start at height 0. What is the height of **vertex 3**?
+      ```python
+      x = np.array([10, 30, 20, 50, 40])
+      ax.ecdf(x)
+      ```
+    setup:
+      inputs:
+        x: {values: [10, 30, 20, 50, 40], shape: [5]}
+      params: {}
+    index: [3]
+    answer: 0.6
+    explain: "n = 5, so the heights are 0, 0.2, 0.4, 0.6, 0.8, 1. Vertex 3 sits at 3/5 = 0.6 — at x = 30, three of the five values are ≤ 30."
+  - type: code
+    prompt: "Which call draws the **survival curve** (the fraction of values greater than t)?"
+    choices:
+      - "`ax.ecdf(-x)`"
+      - "`ax.ecdf(x, complementary=True)`"
+      - "`ax.ecdf(x, reverse=True)`"
+      - "`ax.hist(x, cumulative=True)`"
+    answer: 1
+    explain: "`complementary=True` plots 1 − F(t), stepping down from 1 to 0. `ax.ecdf(-x)` mirrors the x-axis, `reverse` doesn't exist, and `hist(cumulative=True)` gives binned counts."
+cards:
+  - front: "Why prefer an ECDF over a histogram to compare two samples?"
+    back: "No bins to choose: every value is drawn, and two staircases on one axes show at a glance which sample is larger, and where."
+  - front: "How do you draw an ECDF without `ax.ecdf`?"
+    back: "Sort the values and step through heights 1/n … 1."
+    backCode: "xs = np.sort(x)\nax.step(xs, np.arange(1, len(xs) + 1) / len(xs), where='post')"

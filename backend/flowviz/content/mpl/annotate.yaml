@@ -1,0 +1,136 @@
+op: annotate
+summary: Text with an arrow — xy is the point being labelled, xytext is where the text sits, and arrowprops draws the arrow between them.
+intuition: |
+  `ax.text` writes a label *at* a point. `ax.annotate` separates the two: **xy** is the point you're
+  talking about, **xytext** is where the words go, and an **arrow** runs from the text to the point. That
+  keeps the label from covering the data.
+
+  Here we point at the maximum: `k = y.argmax()`, the arrow tip is at `xy=(k, y[k])`, and the text sits
+  below it at `xytext=(k, y[k] - …)`. The arrow only appears if you pass `arrowprops`, e.g.
+  `arrowprops=dict(arrowstyle='->')`.
+formula: |
+  $$\text{arrow: } \text{xytext} \longrightarrow \text{xy} = (k,\ y_k), \qquad k = \arg\max_i\, y_i$$
+shape_rule: |
+  `y` of shape `(n,)` draws **n vertices** plus **1 annotation**: **n + 1 marks** on a 1 × 1 grid
+  (500 × 340 px). The annotation mark counts as the number its text shows (0 for words like `'max'`); the
+  arrow is part of it, not a separate mark.
+worked: |
+  With `y = [1, 4, 2, 6, 3]`:
+
+  - the maximum is `y[3]` = 6, so the arrow tip is at **xy = (3, 6)**
+  - the text 'max' sits straight below it (same x, lower y), and the arrow points up to the peak
+  - marks 0–4 are the vertices 1, 4, 2, 6, 3; mark 5 is the annotation
+
+  Five values + one annotation = **6 marks**.
+pitfalls:
+  - "No `arrowprops`, no arrow: `ax.annotate('max', xy=(3, 6), xytext=(3, 4))` just writes text at (3, 4)."
+  - "Without `xytext` the text is placed right at `xy` — the same as `ax.text`."
+  - "The first argument is the **text**, then `xy`: `ax.annotate('max', xy=(k, y[k]))`."
+  - "`textcoords='offset points'` makes `xytext` an offset from `xy` in points, e.g. `xytext=(0, -20)` puts the text 20 pt below the point whatever the data scale."
+  - "Like `ax.text`, annotations don't extend the axis limits — text placed outside the data range may fall off the plot."
+related: [text, bar_label, axhline, axvline]
+example:
+  note: The arrow points at the highest value; the text sits below it.
+  inputs:
+    y: {values: [1, 4, 2, 6, 3], shape: [5]}
+  params: {label: max}
+presets:
+  - label: Value as the label
+    note: The annotation says the peak's value — its mark reads 6.
+    inputs:
+      y: {values: [1, 4, 2, 6, 3], shape: [5]}
+    params: {label: '6'}
+  - label: Peak at the end
+    note: The arrow follows argmax to the last point.
+    inputs:
+      y: {values: [1, 2, 3, 4, 8], shape: [5]}
+    params: {label: record}
+  - label: Random data
+    note: Ten random values; the arrow finds the largest.
+    inputs:
+      y: {shape: [10], init: randn}
+    params: {label: max}
+challenges:
+  - prompt: Plot **6 points** and one annotation (7 marks).
+    hint: "Marks = vertices + 1 annotation."
+    goal: {shape: [7]}
+    solution:
+      inputs:
+        y: {shape: [6], init: randn}
+      params: {label: max}
+  - prompt: Plot **2, 9, 4** and annotate the peak with its value **9**.
+    hint: "The annotation's mark is the number its text shows."
+    goal: {shape: [4], values: [2, 9, 4, 9]}
+    solution:
+      inputs:
+        y: {values: [2, 9, 4], shape: [3]}
+      params: {label: '9'}
+quiz:
+  - type: mcq
+    prompt: "In `ax.annotate('max', xy=(3, 6), xytext=(3, 4), arrowprops=dict(arrowstyle='->'))`, where does the arrow point?"
+    choices:
+      - "From (3, 6) to (3, 4)"
+      - "From the text at (3, 4) to the point (3, 6)"
+      - "From the origin to (3, 6)"
+      - "There is no arrow"
+    answer: 1
+    explain: "`xy` is the point being annotated (the arrow tip); `xytext` is where the text — and the arrow's tail — sits."
+  - type: mcq
+    prompt: "`ax.annotate('max', xy=(3, 6), xytext=(3, 4))` — no `arrowprops`. What is drawn?"
+    choices:
+      - "Text at (3, 4) with a default arrow"
+      - "Text at (3, 4) and no arrow"
+      - "Text at (3, 6) with an arrow"
+      - "A TypeError: arrowprops is required"
+    answer: 1
+    explain: "The arrow is drawn only when `arrowprops` is given; otherwise annotate is just text placed at `xytext`."
+  - type: shape
+    prompt: |
+      How many marks are drawn (vertices + annotations)?
+      ```python
+      y = np.array([5, 3, 8, 6, 2, 7, 4, 1, 0])
+      fig, ax = plt.subplots()
+      ax.plot(y, marker='o')
+      k = y.argmax()
+      ax.annotate('max', xy=(k, y[k]), xytext=(k, y[k] - 1),
+                  arrowprops=dict(arrowstyle='->'))
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        y: {values: [5, 3, 8, 6, 2, 7, 4, 1, 0], shape: [9]}
+      params: {label: max}
+    answer: [10]
+    explain: "9 vertices + 1 annotation = 10 marks; the arrow belongs to the annotation."
+  - type: value
+    prompt: |
+      What is the y-value of **vertex 2** — the point the arrow points at?
+      ```python
+      y = np.array([4, 6, 11, 5])
+      ax.plot(y, marker='o')
+      k = y.argmax()
+      ax.annotate('max', xy=(k, y[k]), xytext=(k, y[k] - 1),
+                  arrowprops=dict(arrowstyle='->'))
+      ```
+    setup:
+      inputs:
+        y: {values: [4, 6, 11, 5], shape: [4]}
+      params: {label: max}
+    index: [2]
+    answer: 11
+    explain: "`argmax` is 2, so the arrow tip is at xy = (2, 11); vertex 2 is `y[2]` = **11**."
+  - type: code
+    prompt: "Which call puts the label **20 points above** the point (2, 5), with an arrow down to it?"
+    choices:
+      - "`ax.annotate('here', xy=(2, 5), xytext=(2, 25), arrowprops=dict(arrowstyle='->'))`"
+      - "`ax.annotate('here', xy=(2, 5), xytext=(0, 20), textcoords='offset points', arrowprops=dict(arrowstyle='->'))`"
+      - "`ax.text(2, 5, 'here', arrow=True)`"
+      - "`ax.annotate(xy=(2, 5), 'here', offset=20)`"
+    answer: 1
+    explain: "With `textcoords='offset points'`, `xytext=(0, 20)` is measured from `xy` in points. The first option is 20 **data units** up, `ax.text` has no arrows, and positional text can't follow a keyword."
+cards:
+  - front: "`xy` vs `xytext` in `ax.annotate`?"
+    back: "`xy` is the point being labelled (the arrow tip); `xytext` is where the text sits (the arrow's tail)."
+  - front: "Why is there no arrow?"
+    back: "You need `arrowprops`; without it annotate only places text."
+    backCode: "ax.annotate('max', xy=(k, y[k]), xytext=(k, y[k] - 1),\n            arrowprops=dict(arrowstyle='->'))"

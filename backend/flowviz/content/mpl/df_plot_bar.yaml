@@ -1,0 +1,159 @@
+op: df_plot_bar
+summary: "`df.plot.bar(x='product', y='units')` draws one bar per **row** — the label comes from the `x` column, the height from the `y` column."
+intuition: |
+  `df.plot.bar` is `ax.bar` with the table doing the bookkeeping. Instead of passing positions and
+  heights yourself you name **columns**: `x='product'` says where the tick labels come from,
+  `y='units'` says how tall each bar is.
+
+  Every **row** becomes one bar, in row order. pandas places them at positions 0, 1, 2 … and writes
+  `df['product'][r]` under bar r. The column names become the labels: the x-axis is titled
+  **product** and the legend says **units**.
+
+  Bars are **not grouped**: if `tea` appears in three rows you get three separate `tea` bars. To get
+  one bar per product, aggregate first (`df.groupby('product')['units'].sum().plot.bar()`).
+formula: |
+  For each row $r$:
+  $$\text{bar}_r:\quad \text{position } r,\;\; \text{label } df[x][r],\;\; \text{height } df[y][r]$$
+  drawn from 0 up to $df[y][r]$, 0.5 units wide by default.
+shape_rule: |
+  A table of shape `[rows, cols]` with one `y` column draws **rows bars**: 6 sales rows → 6 bars,
+  10 rows → 10. The other columns (date, city, price) are ignored.
+
+  Give `y` a list of k columns (`y=['units', 'price']`) and you get **rows × k** bars, grouped side
+  by side per row.
+worked: |
+  The first 6 sales rows:
+
+  | | product | units |
+  |---|---|---|
+  | 0 | tea | 3 |
+  | 1 | coffee | 5 |
+  | 2 | coffee | 2 |
+  | 3 | tea | 7 |
+  | 4 | tea | 4 |
+  | 5 | cake | 1 |
+
+  `df.plot.bar(x='product', y='units', rot=0)` draws **6 bars** with heights `3, 5, 2, 7, 4, 1`,
+  labelled `tea, coffee, coffee, tea, tea, cake`. Bar 3 (the second `tea`) is the tallest at 7.
+  `tea` appears three times on the axis — one bar per row, not per product.
+pitfalls:
+  - "One bar per **row**, not per category: repeated labels give repeated bars. Group first: `df.groupby('product')['units'].sum().plot.bar()`."
+  - "Tick labels are rotated **90°** by default for bar plots; pass `rot=0` to keep them horizontal (as here)."
+  - "Without `x=` the **index** labels the bars, and without `y=` **every** numeric column gets a bar per row — in pandas 3 that includes the date column."
+  - "pandas' default bar width is **0.5**, not matplotlib's 0.8. Pass `width=0.8` for the usual look."
+  - "For horizontal bars use `df.plot.barh(x='product', y='units')` — same arguments, bars run sideways."
+related: [bar, barh, bar_label, df_plot, series_plot]
+example:
+  note: Six sales rows, six bars — labels from product, heights from units.
+  inputs:
+    df: {rows: 6}
+  params: {}
+presets:
+  - label: All ten rows
+    note: 10 rows → 10 bars; tea, coffee and cake each appear several times.
+    inputs:
+      df: {rows: 10}
+    params: {}
+  - label: First three rows
+    note: tea 3, coffee 5, coffee 2 — the two coffee bars stay separate.
+    inputs:
+      df: {rows: 3}
+    params: {}
+  - label: One row
+    note: A single row is a single bar.
+    inputs:
+      df: {rows: 1}
+    params: {}
+challenges:
+  - prompt: Draw exactly **8 bars**.
+    hint: "One bar per row of the table."
+    goal: {shape: [8]}
+    solution:
+      inputs:
+        df: {rows: 8}
+      params: {}
+  - prompt: Make the bars read **3, 5, 2, 7** — tea, coffee, coffee, tea.
+    hint: "The heights are the first rows of `units`."
+    goal: {shape: [4], values: [3, 5, 2, 7]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "Rows 0, 3 and 4 all have product `tea`. How does `df.plot.bar(x='product', y='units')` show them?"
+    choices:
+      - "One `tea` bar, the sum 3 + 7 + 4 = 14"
+      - "One `tea` bar, the last value 4"
+      - "Three separate bars, each labelled `tea`"
+      - "It raises an error about duplicate labels"
+    answer: 2
+    explain: "`plot.bar` draws one bar per **row** and never aggregates. Use `groupby('product')['units'].sum()` first to get one bar per product."
+  - type: mcq
+    prompt: "In `df.plot.bar(x='product', y='units')`, where does the text **units** appear?"
+    choices:
+      - "Under every bar"
+      - "In the legend"
+      - "As the figure title"
+      - "Nowhere"
+    answer: 1
+    explain: "The `y` column's name labels the bars in the **legend**; the `x` column's name (`product`) becomes the x-axis label, and its values the tick labels."
+  - type: shape
+    prompt: |
+      How many bars does this draw?
+
+      | | city | product | units |
+      |---|---|---|---|
+      | 0 | Paris | tea | 3 |
+      | 1 | Tokyo | coffee | 5 |
+      | 2 | Paris | coffee | 2 |
+      | 3 | Lima | tea | 7 |
+      | 4 | Tokyo | tea | 4 |
+
+      ```python
+      ax = df.plot.bar(x='product', y='units', rot=0)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {}
+    answer: [5]
+    explain: "One bar per row: 5 rows → 5 bars, even though only 2 products appear."
+  - type: value
+    prompt: |
+      Bars are counted from 0. How tall is **bar 3**?
+
+      | | city | product | units |
+      |---|---|---|---|
+      | 0 | Paris | tea | 3 |
+      | 1 | Tokyo | coffee | 5 |
+      | 2 | Paris | coffee | 2 |
+      | 3 | Lima | tea | 7 |
+      | 4 | Tokyo | tea | 4 |
+
+      ```python
+      ax = df.plot.bar(x='product', y='units', rot=0)
+      ```
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {}
+    index: [3]
+    answer: 7
+    explain: "Bar r is `units[r]` tall; row 3 (Lima, tea) has units **7**."
+  - type: code
+    prompt: "Which line draws **one bar per product**, with the total units of each?"
+    choices:
+      - "`df.plot.bar(x='product', y='units')`"
+      - "`df.groupby('product')['units'].sum().plot.bar()`"
+      - "`df.plot.bar(x='product', y='units', agg='sum')`"
+      - "`df['units'].plot.bar(by='product')`"
+    answer: 1
+    explain: "Aggregate first, then plot: the grouped Series has one row per product (index = product), so `.plot.bar()` draws one bar each. `plot.bar` itself has no `agg`."
+cards:
+  - front: "`df.plot.bar(x=..., y=...)` — what do x and y name?"
+    back: "**Columns**: `x` gives each bar's tick label, `y` its height. One bar per row."
+  - front: "Why do I see the same label several times on my bar chart?"
+    back: "`plot.bar` draws a bar per **row** and doesn't group. Aggregate first."
+    backCode: "df.groupby('product')['units'].sum().plot.bar(rot=0)"

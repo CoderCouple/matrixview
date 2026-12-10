@@ -327,7 +327,7 @@ export function QuizView({
             {(q.type === "shape" || q.type === "value") && (
               <div className="q-shape">
                 <div className="q-shape-label">
-                  {q.type === "shape" && !a.checked ? "Shape & size — what goes in the ? box" : "Shape & size"}
+                  {q.type === "shape" && !a.checked ? (backend === "mpl" ? "What gets drawn — how many marks go in the ? box" : "Shape & size — what goes in the ? box") : "Shape & size"}
                 </div>
                 <SetupShape backend={backend} op={lesson.op} setup={q.setup} mystery={q.type === "shape" && !a.checked} />
               </div>
@@ -354,12 +354,12 @@ export function QuizView({
             )}
             {(q.type === "shape" || q.type === "value") && (
               <div className="free-answer">
-                <span className="muted">{q.type === "shape" ? "shape =" : "value ="}</span>
+                <span className="muted">{q.type === "shape" ? (backend === "mpl" ? "marks =" : "shape =") : "value ="}</span>
                 <input
                   className="answer-input"
                   value={a.response}
                   disabled={a.checked}
-                  placeholder={q.type === "shape" ? "e.g. 2, 3" : "e.g. 4.5"}
+                  placeholder={q.type === "shape" ? (backend === "mpl" ? "e.g. 5" : "e.g. 2, 3") : "e.g. 4.5"}
                   onChange={(e) => set(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && a.response && !a.checked && check(i)}
                 />

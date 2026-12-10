@@ -1,0 +1,134 @@
+op: bar_label
+summary: Writes each bar's value on top of it, read from the bars themselves and formatted with fmt.
+intuition: |
+  A bar chart shows sizes, but readers often want the **exact** number. `ax.bar_label(bars)` takes the
+  container returned by `ax.bar` and writes one label per bar, at the bar's end, using the bar's own
+  height — so the labels can never disagree with the bars.
+
+  `fmt` controls how each number is written: `'%d'` → `7`, `'%.1f'` → `7.0`, `'{:.0f} kg'` → `7 kg`
+  (old `%` style and new `{}` style both work). Negative bars get their label **below** the bar end.
+formula: |
+  $$\text{label}_i = \text{fmt} \,\%\, h_i \quad\text{placed at the end of bar } i$$
+shape_rule: |
+  `height` of shape `(n,)` draws **n bars and n labels**: **2n marks** on a 1 × 1 grid (500 × 340 px) —
+  marks 0 … n−1 are the bars, marks n … 2n−1 their labels, in the same order. Label i records the number it
+  shows (0 if the text isn't a plain number, like `'7 kg'`).
+worked: |
+  With `height = [3, 7, 2, 5, 4]` and `fmt='%d'`:
+
+  - marks 0–4 are the **bars** 3, 7, 2, 5, 4
+  - marks 5–9 are the **labels** '3', '7', '2', '5', '4', each just above its bar
+
+  Five bars → **10 marks**. With `fmt='%.1f'` the labels read '3.0', '7.0', … — same numbers, more digits.
+pitfalls:
+  - "Pass the **container** from `ax.bar`, not the heights: `ax.bar_label([3, 7, 2])` raises an `AttributeError`."
+  - "`fmt` formats the bar's height; to write other text, pass `labels=[...]` with one string per bar."
+  - "Labels sit at the bar's end by default (`label_type='edge'`); `label_type='center'` puts them inside the bar."
+  - "Labels above the tallest bar can be clipped by the top of the axes — raise the y limit or use `padding`."
+related: [bar, barh, text, annotate]
+example:
+  note: Five bars, five labels — label i shows height[i].
+  inputs:
+    height: {values: [3, 7, 2, 5, 4], shape: [5]}
+  params: {fmt: '%d'}
+presets:
+  - label: One decimal
+    note: "fmt='%.1f' writes 3.0, 7.0, …"
+    inputs:
+      height: {values: [3, 7, 2, 5, 4], shape: [5]}
+    params: {fmt: '%.1f'}
+  - label: With units
+    note: "fmt='{:.0f} kg' writes '3 kg' — text, so the label marks read 0."
+    inputs:
+      height: {values: [3, 7, 2, 5, 4], shape: [5]}
+    params: {fmt: '{:.0f} kg'}
+  - label: Negative bars
+    note: Labels of bars below 0 sit under the bar end.
+    inputs:
+      height: {values: [4, -2, 3, -5], shape: [4]}
+    params: {fmt: '%d'}
+  - label: Eight bars
+    note: Eight bars → eight labels → 16 marks.
+    inputs:
+      height: {shape: [8], init: randint, low: 1, high: 10}
+    params: {fmt: '%d'}
+challenges:
+  - prompt: Label **6 bars** (12 marks in all).
+    hint: "Each bar gets one label, so marks = 2 × bars."
+    goal: {shape: [12]}
+    solution:
+      inputs:
+        height: {shape: [6], init: randint, low: 1, high: 10}
+      params: {fmt: '%d'}
+  - prompt: Draw bars **2, 4, 6** with their values written on top.
+    hint: "Bars first, then their labels in the same order."
+    goal: {shape: [6], values: [2, 4, 6, 2, 4, 6]}
+    solution:
+      inputs:
+        height: {values: [2, 4, 6], shape: [3]}
+      params: {fmt: '%d'}
+quiz:
+  - type: mcq
+    prompt: "What must you pass to `ax.bar_label`?"
+    choices:
+      - "The list of heights"
+      - "The container returned by `ax.bar`"
+      - "The axes"
+      - "The figure"
+    answer: 1
+    explain: "`bar_label` reads each rectangle from the `BarContainer` that `ax.bar` returns: `bars = ax.bar(x, h)` then `ax.bar_label(bars)`."
+  - type: mcq
+    prompt: "`bars = ax.bar(range(3), [3, 7, 2])` then `ax.bar_label(bars, fmt='{:.1f}')`. What do the labels read?"
+    choices:
+      - "'3', '7', '2'"
+      - "'3.0', '7.0', '2.0'"
+      - "'{:.1f}' three times"
+      - "A ValueError — fmt must use % style"
+    answer: 1
+    explain: "`fmt` accepts both styles: `'{:.1f}'` (format-string) and `'%.1f'` (%-style) both give one decimal."
+  - type: shape
+    prompt: |
+      How many marks are drawn (bars + labels)?
+      ```python
+      height = np.array([5, 2, 8, 1, 6, 3])
+      fig, ax = plt.subplots()
+      bars = ax.bar(range(6), height)
+      ax.bar_label(bars, fmt='%d')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        height: {values: [5, 2, 8, 1, 6, 3], shape: [6]}
+      params: {fmt: '%d'}
+    answer: [12]
+    explain: "6 bars + 6 labels = 12 marks."
+  - type: value
+    prompt: |
+      Bars are marks 0–3, labels marks 4–7. What number does **mark 6** show?
+      ```python
+      height = np.array([4, 9, 1, 6])
+      bars = ax.bar(range(4), height)
+      ax.bar_label(bars, fmt='%d')
+      ```
+    setup:
+      inputs:
+        height: {values: [4, 9, 1, 6], shape: [4]}
+      params: {fmt: '%d'}
+    index: [6]
+    answer: 1
+    explain: "Mark 6 is label 2 (6 − 4), which writes bar 2's height: `height[2]` = **1**."
+  - type: code
+    prompt: "Which code writes each value **inside** the middle of its bar?"
+    choices:
+      - "`ax.bar_label(bars, label_type='center')`"
+      - "`ax.bar_label(height, position='middle')`"
+      - "`ax.bar(x, height, label='center')`"
+      - "`ax.bar_label(bars, fmt='center')`"
+    answer: 0
+    explain: "`label_type='center'` centres the labels inside the bars ('edge' is the default). `bar_label` needs the bars, and `fmt` is a number format."
+cards:
+  - front: "Why does `ax.bar_label([3, 7, 2])` fail?"
+    back: "It needs the **bars**, not the numbers: `bars = ax.bar(x, h)`, then `ax.bar_label(bars)`."
+  - front: "How do you show '3 kg', '7 kg', … on the bars?"
+    back: "Give `fmt` a format string with the unit."
+    backCode: "ax.bar_label(bars, fmt='{:.0f} kg')"

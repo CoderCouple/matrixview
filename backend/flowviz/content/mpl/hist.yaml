@@ -1,0 +1,146 @@
+op: hist
+summary: Splits the range of x into equal-width bins and draws one bar per bin, as tall as the number of values that fall in it.
+intuition: |
+  `ax.hist` shows **how a set of numbers is distributed**. It doesn't draw your values directly — it first
+  **counts** them. The range from `min(x)` to `max(x)` is cut into `bins` equal-width intervals, each value
+  is dropped into the interval it falls in, and each interval becomes a bar whose height is its count.
+
+  So the number of bars is set by `bins`, **not** by the length of x: 1,000 values with `bins=6` still draw
+  6 bars. Few bins hide the shape (everything lumps together); too many make a noisy comb with gaps.
+  Each bin includes its left edge and excludes its right one — except the **last** bin, which includes
+  both, so `max(x)` is always counted.
+formula: |
+  With $k$ bins the edges are $e_j = \min x + j \cdot \frac{\max x - \min x}{k}$, $j = 0, \dots, k$, and
+  $$\text{count}_j = \#\{\, i : e_j \le x_i < e_{j+1} \,\}$$
+  (the last bin also counts $x_i = e_k$). The counts add up to `len(x)`.
+shape_rule: |
+  `x` of any length `(n,)` draws **`bins` bars** — `bins` intervals need `bins + 1` edges. The data's length
+  only changes how tall the bars are: the counts always sum to n.
+
+  A 2-D `x` of shape `(n, k)` is treated as **k datasets** (one per column), drawn side by side in every bin.
+  The figure's size doesn't depend on the data: `plt.subplots()` makes a 6.4 × 4.8 in figure (640 × 480 px
+  at 100 dpi); MatrixView draws 5 × 3.4 in = 500 × 340 px.
+worked: |
+  With `x = np.array([1, 2, 2, 3, 3, 3, 4, 4, 5, 9])` and `bins=4`, the range 1 … 9 is cut every 2 units:
+  edges **1, 3, 5, 7, 9**.
+
+  - **bar 0** [1, 3): 1, 2, 2 → **3**
+  - **bar 1** [3, 5): 3, 3, 3, 4, 4 → **5** — the tallest
+  - **bar 2** [5, 7): 5 → **1**
+  - **bar 3** [7, 9]: 9 → **1** (the last bin includes its right edge)
+
+  Ten values → four bars whose heights add up to 3 + 5 + 1 + 1 = 10.
+pitfalls:
+  - "`bins` is the number of **bins**, not edges: `bins=4` gives 5 edges and 4 bars. Pass a list (`bins=[0, 5, 10]`) to choose the edges yourself."
+  - "Matplotlib's default is `bins=10` — fine for some data, misleading for others. Always try a few values."
+  - "Bins are half-open `[a, b)`, except the **last**, which is closed `[a, b]`: a value equal to `max(x)` lands in the last bar."
+  - "A 2-D array is **k separate histograms** (one per column), not one histogram of all values — flatten with `x.ravel()` for that."
+  - "`density=True` scales the bars so their **area** sums to 1 — bar heights are then densities, not counts."
+  - "`ax.hist` returns `(counts, edges, patches)` — use the counts directly instead of recomputing them."
+related: [bar, hist2d, ecdf, boxplot, violinplot]
+example:
+  note: Ten values counted into four equal bins — bar k is how many fall in bin k.
+  inputs:
+    x: {values: [1, 2, 2, 3, 3, 3, 4, 4, 5, 9], shape: [10]}
+  params: {bins: 4}
+presets:
+  - label: Two bins
+    note: Too few bins — everything lumps together.
+    inputs:
+      x: {values: [1, 2, 2, 3, 3, 3, 4, 4, 5, 9], shape: [10]}
+    params: {bins: 2}
+  - label: Eight bins
+    note: Narrower bins — some come out empty.
+    inputs:
+      x: {values: [1, 2, 2, 3, 3, 3, 4, 4, 5, 9], shape: [10]}
+    params: {bins: 8}
+  - label: A bell curve
+    note: 200 normal samples in 12 bins — the familiar hump.
+    inputs:
+      x: {shape: [200], init: randn}
+    params: {bins: 12}
+  - label: Uniform values
+    note: 200 values from [0, 1) — the bars come out roughly level.
+    inputs:
+      x: {shape: [200], init: rand}
+    params: {bins: 8}
+challenges:
+  - prompt: Draw a histogram with exactly **5 bars**.
+    hint: "The number of bars is `bins`, whatever the length of x."
+    goal: {shape: [5]}
+    solution:
+      inputs:
+        x: {shape: [30], init: randn}
+      params: {bins: 5}
+  - prompt: Make three bars whose heights read **2, 1, 3**.
+    hint: "Try x = [0, 0, 1, 2, 2, 2] with 3 bins — the edges fall at 0, ⅔, 4⁄3 and 2."
+    goal: {shape: [3], values: [2, 1, 3]}
+    solution:
+      inputs:
+        x: {values: [0, 0, 1, 2, 2, 2], shape: [6]}
+      params: {bins: 3}
+quiz:
+  - type: mcq
+    prompt: "`ax.hist(x)` with 500 values and no `bins`. How many bars?"
+    choices:
+      - "500 — one per value"
+      - "10"
+      - "Depends on how many distinct values there are"
+      - "6"
+    answer: 1
+    explain: "Matplotlib's default is `bins=10`. The number of values only changes the bar heights."
+  - type: mcq
+    prompt: "`ax.hist([1, 2, 3, 4, 5], bins=2)`. The edges are 1, 3, 5. Which bar does the value **5** go in?"
+    choices:
+      - "The first bar"
+      - "The second bar — the last bin includes its right edge"
+      - "Neither — it's on the edge, so it's dropped"
+      - "Both"
+    answer: 1
+    explain: "Bins are `[1, 3)` and `[3, 5]`: the last one is closed, so the maximum is always counted. The counts are 2 and 3."
+  - type: shape
+    prompt: |
+      How many bars does this draw?
+      ```python
+      x = np.array([2.1, 3.5, 1.2, 4.8, 3.3, 2.9, 4.1, 1.7, 3.8, 2.4, 3.0, 4.4])
+      fig, ax = plt.subplots()
+      ax.hist(x, bins=5)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        x: {values: [2.1, 3.5, 1.2, 4.8, 3.3, 2.9, 4.1, 1.7, 3.8, 2.4, 3.0, 4.4], shape: [12]}
+      params: {bins: 5}
+    answer: [5]
+    explain: "One bar per bin: `bins=5` draws 5 bars, even though there are 12 values."
+  - type: value
+    prompt: |
+      How tall is **bar 3** (the last one)?
+      ```python
+      x = np.array([0, 1, 1, 2, 4, 5, 6, 6, 8, 8])
+      ax.hist(x, bins=4)   # edges: 0, 2, 4, 6, 8
+      ```
+    setup:
+      inputs:
+        x: {values: [0, 1, 1, 2, 4, 5, 6, 6, 8, 8], shape: [10]}
+      params: {bins: 4}
+    index: [3]
+    answer: 4
+    explain: "Bar 3 is the bin [6, 8] — closed on the right because it's the last — so it counts 6, 6, 8, 8 = 4."
+  - type: code
+    prompt: "Which call puts the values into exactly two bins, **[0, 5)** and **[5, 10]**?"
+    choices:
+      - "`ax.hist(x, bins=2)`"
+      - "`ax.hist(x, bins=[0, 5, 10])`"
+      - "`ax.hist(x, bins=(0, 10))`"
+      - "`ax.hist(x, range=5)`"
+    answer: 1
+    explain: "A sequence of edges defines the bins exactly. `bins=2` splits min(x)…max(x), which need not be 0…10; `(0, 10)` is a single bin."
+cards:
+  - front: "What decides how many bars `ax.hist` draws?"
+    back: "`bins` — **not** the number of values. 1,000 values with `bins=6` still give 6 bars."
+  - front: "How do you get the counts behind a histogram?"
+    back: "`ax.hist` returns them, along with the bin edges and the bar patches."
+    backCode: "counts, edges, bars = ax.hist(x, bins=6)"
+  - front: "Which bin does `max(x)` fall in?"
+    back: "The last one — every bin is `[a, b)` except the last, which is closed `[a, b]`."

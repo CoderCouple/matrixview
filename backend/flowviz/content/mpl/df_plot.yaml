@@ -1,0 +1,159 @@
+op: df_plot
+summary: "`df.plot()` draws a matplotlib line per numeric column against the **index** — one vertex per row — and names the axis and legend from the table."
+intuition: |
+  `DataFrame.plot` is pandas doing the matplotlib work for you. With no arguments it makes a **line
+  plot**: the **index** goes on the x-axis, each numeric **column** becomes one line, and every **row**
+  becomes one vertex on each line.
+
+  The table supplies the labels too: the index's name (`day`) becomes the x-axis label and the column
+  names (`temp`) go into the legend. A date index even gets date-aware ticks. Under the hood it is still
+  plain matplotlib — `df.plot()` returns the `Axes`, and any matplotlib keyword (`marker='o'`,
+  `color`, `linestyle`) is passed through to `ax.plot`.
+
+  So the table's **shape** is the picture's shape: rows → points along each line, columns → lines.
+formula: |
+  For each numeric column $c$ and each row $r$:
+  $$\text{vertex}_{c,r} = \big(\,\text{index}[r],\; df[c][r]\,\big)$$
+  and line $c$ joins its vertices in row order.
+shape_rule: |
+  A table of shape `[rows, cols]` with `cols` numeric columns draws **cols lines × rows vertices**.
+  The `temps` table has one column (`temp`), so 7 rows → **1 line of 7 vertices**; 10 rows → 10.
+
+  Text columns are skipped; a table with no numeric data at all raises `TypeError: no numeric data to plot`.
+worked: |
+  The first 7 rows of `temps` (index `day`):
+
+  | day | temp |
+  |---|---|
+  | 2026-03-01 | 12.0 |
+  | 2026-03-02 | 14.5 |
+  | 2026-03-03 | 13.0 |
+  | 2026-03-04 | 17.5 |
+  | 2026-03-05 | 16.0 |
+  | 2026-03-06 | 19.0 |
+  | 2026-03-07 | 18.5 |
+
+  `df.plot(marker='o')` draws one line, `temp`, through **7 vertices**: (Mar 1, 12.0), (Mar 2, 14.5), …,
+  (Mar 7, 18.5). The x-axis is labelled **day**, the legend says **temp**, and the y-axis runs a little
+  beyond 12 … 19 to fit them.
+pitfalls:
+  - "The x-axis is the **index**, not the first column. If your x values are in a column, use `df.plot(x='day', y='temp')` or `df.set_index('day').plot()`."
+  - "Every numeric column becomes a line — in pandas 3 even a **datetime** column is plotted. Pick columns with `y=['temp']` or `df[['temp']].plot()`."
+  - "`df.plot()` returns a matplotlib `Axes`, not a figure: keep it (`ax = df.plot()`) to add titles or more lines, or pass `ax=` to draw into an axes you made."
+  - "A DataFrame gets a **legend** by default (from the column names); a Series doesn't. Pass `legend=False` to drop it."
+  - "Without `marker='o'` the line has no dots — the vertices are still there, just not marked."
+related: [series_plot, plot, df_plot_bar, legend, set_labels]
+example:
+  note: A week of temperatures — 7 rows become 7 vertices on one line, x = the day index.
+  inputs:
+    df: {rows: 7}
+  params: {}
+presets:
+  - label: All ten days
+    note: More rows, more vertices — 10 rows draw 10 points.
+    inputs:
+      df: {rows: 10}
+    params: {}
+  - label: Three days
+    note: 12.0, 14.5, 13.0 — up then down.
+    inputs:
+      df: {rows: 3}
+    params: {}
+  - label: A single day
+    note: One row is one vertex — a lone marker, nothing to join.
+    inputs:
+      df: {rows: 1}
+    params: {}
+challenges:
+  - prompt: Plot **all 10** days of temperatures.
+    hint: "Each row of the table is one vertex on the line."
+    goal: {shape: [10]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {}
+  - prompt: Make the line read **12.0, 14.5, 13.0, 17.5** — the first four days.
+    hint: "Keep only 4 rows."
+    goal: {shape: [4], values: [12.0, 14.5, 13.0, 17.5]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "In `df.plot()`, what goes on the **x-axis** by default?"
+    choices:
+      - "The first column"
+      - "The row numbers 0, 1, 2 … always"
+      - "The DataFrame's index"
+      - "The column names"
+    answer: 2
+    explain: "Each column is drawn against the **index**. For `temps` that's the `day` dates, and the index name `day` becomes the x label."
+  - type: mcq
+    prompt: "A table has index `day` and numeric columns `temp`, `rain`, `wind`, with 5 rows. What does `df.plot()` draw?"
+    choices:
+      - "5 lines of 3 vertices"
+      - "3 lines of 5 vertices, with a legend temp / rain / wind"
+      - "One line of 15 vertices"
+      - "15 separate points"
+    answer: 1
+    explain: "Columns → lines, rows → vertices: 3 lines × 5 vertices, and the column names fill the legend."
+  - type: shape
+    prompt: |
+      How many vertices does this draw?
+
+      | day | temp |
+      |---|---|
+      | 2026-03-01 | 12.0 |
+      | 2026-03-02 | 14.5 |
+      | 2026-03-03 | 13.0 |
+      | 2026-03-04 | 17.5 |
+      | 2026-03-05 | 16.0 |
+
+      ```python
+      ax = df.plot(marker='o')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {}
+    answer: [5]
+    explain: "One numeric column → one line; 5 rows → 5 vertices."
+  - type: value
+    prompt: |
+      Vertices are counted from 0. What is the y of **vertex 3**?
+
+      | day | temp |
+      |---|---|
+      | 2026-03-01 | 12.0 |
+      | 2026-03-02 | 14.5 |
+      | 2026-03-03 | 13.0 |
+      | 2026-03-04 | 17.5 |
+      | 2026-03-05 | 16.0 |
+
+      ```python
+      ax = df.plot(marker='o')
+      ```
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {}
+    index: [3]
+    answer: 17.5
+    explain: "Vertex r is `(index[r], temp[r])`; row 3 is 2026-03-04 with temp **17.5**."
+  - type: code
+    prompt: "`df` has columns `day` and `temp` and a default 0, 1, 2 … index. Which call puts the **days** on the x-axis?"
+    choices:
+      - "`df.plot()`"
+      - "`df.plot(x='day', y='temp')`"
+      - "`df.plot(index='day')`"
+      - "`df['day'].plot(df['temp'])`"
+    answer: 1
+    explain: "`x=` names the column to use instead of the index, `y=` the column to draw. Plain `df.plot()` would use 0, 1, 2 … on x; there is no `index=` argument."
+cards:
+  - front: "What does `df.plot()` map rows and columns to?"
+    back: "**Columns → lines**, **rows → vertices**, the **index → x**. Column names go in the legend, the index name on the x-axis."
+  - front: "How do you add to a pandas plot with matplotlib?"
+    back: "Keep the Axes it returns, then use it like any other axes."
+    backCode: "ax = df.plot(marker='o')\nax.set_title('March')\nax.axhline(15, color='k')"

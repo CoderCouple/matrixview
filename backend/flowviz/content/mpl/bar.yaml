@@ -1,0 +1,138 @@
+op: bar
+summary: Draws one rectangle per value — bar i stands at x[i] and is height[i] tall, measured from 0 (or from bottom).
+intuition: |
+  `ax.bar` turns a list of numbers into **one mark per number**: a rectangle whose height *is* the value.
+  Five values make five bars — the array's length is the number of marks, so the data's shape decides
+  what you see.
+
+  Each bar is centred on its x position (`align='center'`) and is `width` data units wide (0.8 by default,
+  so neighbours leave a 0.2 gap; `width=1` makes them touch). Heights are measured from `bottom`, which
+  is 0 unless you pass it — so a **negative** value draws a bar that hangs *down* from 0.
+formula: |
+  Bar $i$ is the rectangle
+  $$[\,x_i - \tfrac{w}{2},\; x_i + \tfrac{w}{2}\,] \times [\,b_i,\; b_i + h_i\,]$$
+  with $h_i$ = `height[i]`, $w$ = `width` and $b_i$ = `bottom` (0 by default).
+shape_rule: |
+  One bar per value: `height` of shape `(n,)` draws **n bars** on one axes.
+
+  The figure's size doesn't depend on the data: `plt.subplots()` makes a 6.4 × 4.8 in figure by default
+  (640 × 480 px at 100 dpi); MatrixView draws 5 × 3.4 in = 500 × 340 px.
+worked: |
+  With `height = np.array([3, 7, 2, 5, 4])`:
+
+  - **bar 0** at x = 0, from y = 0 up to **3**
+  - **bar 1** at x = 1, up to **7** — the tallest, so the y-axis is scaled to fit it
+  - **bar 2** up to 2, **bar 3** up to 5, **bar 4** up to 4
+
+  Each is 0.8 wide, so bar 1 spans x = 0.6 … 1.4. Five values → five rectangles.
+pitfalls:
+  - "`ax.bar(x, height)` needs **both** arguments: `x` positions first, then heights. `ax.bar(height)` raises a `TypeError`."
+  - "Heights start at `bottom=0`: a negative value draws the bar **downwards**, not a shorter bar."
+  - "`width` is in **data units**, not pixels: `width=1` makes neighbours touch; more than 1 makes them overlap."
+  - "For **horizontal** bars use `ax.barh(y, width)` — its length argument is called `width`, and `height` is the thickness."
+  - "To put the value on each bar, keep the return value: `bars = ax.bar(...)`, then `ax.bar_label(bars)`."
+related: [barh, hist, bar_label, stackplot]
+example:
+  note: Five values, five bars — bar i is height[i] tall.
+  inputs:
+    height: {values: [3, 7, 2, 5, 4], shape: [5]}
+  params: {width: 0.8}
+presets:
+  - label: Bars that touch
+    note: width=1 fills each unit of x completely.
+    inputs:
+      height: {values: [3, 7, 2, 5, 4], shape: [5]}
+    params: {width: 1.0}
+  - label: Thin bars
+    note: width=0.3 leaves wide gaps between bars.
+    inputs:
+      height: {values: [3, 7, 2, 5, 4], shape: [5]}
+    params: {width: 0.3}
+  - label: Negative values
+    note: Bars below 0 hang down from the baseline.
+    inputs:
+      height: {values: [2, -1.5, 3, -0.5], shape: [4]}
+    params: {width: 0.8}
+  - label: Ten bars
+    note: More values, more marks — the shape of height is the number of bars.
+    inputs:
+      height: {shape: [10], init: randint, low: 1, high: 10}
+    params: {width: 0.8}
+challenges:
+  - prompt: Draw exactly **8 bars**.
+    hint: "The number of bars is the length of `height`."
+    goal: {shape: [8]}
+    solution:
+      inputs:
+        height: {shape: [8], init: randint, low: 1, high: 10}
+      params: {width: 0.8}
+  - prompt: Make the bars read **1, 2, 3, 4** from left to right.
+    hint: "Type the values into `height`."
+    goal: {shape: [4], values: [1, 2, 3, 4]}
+    solution:
+      inputs:
+        height: {values: [1, 2, 3, 4], shape: [4]}
+      params: {width: 0.8}
+quiz:
+  - type: mcq
+    prompt: "What does `width=0.8` mean in `ax.bar(x, height, width=0.8)`?"
+    choices:
+      - "Each bar is 0.8 pixels wide"
+      - "Each bar is 0.8 data units wide, centred on its x"
+      - "Bars cover 80% of the figure's width"
+      - "Bars are 0.8 inches wide"
+    answer: 1
+    explain: "`width` is measured in **data units** on the x-axis and bars are centred on x by default, so bar 1 spans 0.6 … 1.4 and neighbours keep a 0.2 gap."
+  - type: mcq
+    prompt: "`ax.bar(range(3), [2, -1, 3])`. What does the middle bar look like?"
+    choices:
+      - "A bar of height 1 going up"
+      - "Nothing — negative values are skipped"
+      - "A bar from 0 down to −1"
+      - "An error is raised"
+    answer: 2
+    explain: "Bars are drawn from `bottom` (0) to `bottom + height`, so a height of −1 hangs **down** to −1."
+  - type: shape
+    prompt: |
+      How many bars does this draw?
+      ```python
+      height = np.array([4, 1, 6, 2, 8, 3])
+      fig, ax = plt.subplots()
+      ax.bar(range(len(height)), height)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        height: {values: [4, 1, 6, 2, 8, 3], shape: [6]}
+      params: {width: 0.8}
+    answer: [6]
+    explain: "One bar per value: a `(6,)` array draws 6 bars."
+  - type: value
+    prompt: |
+      How tall is **bar 2** (the third bar)?
+      ```python
+      height = np.array([4, 1, 6, 2, 8, 3])
+      ax.bar(range(len(height)), height)
+      ```
+    setup:
+      inputs:
+        height: {values: [4, 1, 6, 2, 8, 3], shape: [6]}
+      params: {width: 0.8}
+    index: [2]
+    answer: 6
+    explain: "Bar i is `height[i]` tall, and counting starts at 0, so bar 2 is `height[2]` = 6."
+  - type: code
+    prompt: "Which call draws **horizontal** bars of lengths `[3, 5, 2]`?"
+    choices:
+      - "`ax.bar([0, 1, 2], [3, 5, 2], orientation='h')`"
+      - "`ax.barh([0, 1, 2], [3, 5, 2])`"
+      - "`ax.bar([3, 5, 2])`"
+      - "`ax.hbar([0, 1, 2], [3, 5, 2])`"
+    answer: 1
+    explain: "`ax.barh(y, width)` draws horizontal bars: y positions first, then lengths. `ax.bar` needs x and height, and there is no `hbar`."
+cards:
+  - front: "Why does `ax.bar([4, 2, 7])` fail?"
+    back: "`ax.bar` needs **two** arguments — x positions and heights: `ax.bar(range(3), [4, 2, 7])`."
+  - front: "How do you write each bar's value on top of it?"
+    back: "Keep the bars and label them: `bars = ax.bar(x, h)` then `ax.bar_label(bars)`."
+    frontCode: "bars = ax.bar(range(3), [4, 2, 7])"

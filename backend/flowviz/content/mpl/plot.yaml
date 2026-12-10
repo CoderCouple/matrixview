@@ -1,0 +1,153 @@
+op: plot
+summary: Draws y against x as one vertex per (x[i], y[i]) pair, joined in order by straight lines.
+intuition: |
+  `ax.plot` is the workhorse line chart. It takes two arrays of the **same length** and pairs them up:
+  vertex i sits at `(x[i], y[i])`, and the line walks from vertex 0 to vertex 1 to vertex 2… in array order.
+  Five pairs make five vertices and four line segments, so the data's length is the number of marks.
+
+  `marker` decides what is drawn **at** each vertex (`'o'` dots, `'s'` squares, `'^'` triangles, `'none'`)
+  and `linestyle` decides how neighbours are **joined** (`'-'` solid, `'--'` dashed, `':'` dotted, `'none'`).
+  Turn the line off and keep the markers and you get a scatter-like picture; turn the markers off and you
+  get a bare curve.
+formula: |
+  Vertex $i$ is the point $(x_i,\, y_i)$, and segment $i$ joins
+  $$(x_i,\, y_i) \;\to\; (x_{i+1},\, y_{i+1}), \qquad i = 0, \dots, n-2$$
+  so $n$ points give $n$ vertices and $n-1$ segments.
+shape_rule: |
+  `x` and `y` must have the **same shape**: `(n,)` and `(n,)` draw **one line with n vertices**.
+
+  A 2-D `y` of shape `(n, k)` draws **k lines** (one per column), each with n vertices. The figure's size
+  doesn't depend on the data: `plt.subplots()` makes a 6.4 × 4.8 in figure (640 × 480 px at 100 dpi);
+  MatrixView draws 5 × 3.4 in = 500 × 340 px.
+worked: |
+  With `x = np.array([0, 1, 2, 3, 4])` and `y = np.array([1, 3, 2, 5, 4])`:
+
+  - **vertex 0** at (0, **1**), **vertex 1** at (1, **3**), **vertex 2** at (2, **2**)
+  - **vertex 3** at (3, **5**) — the highest, so the y-axis is scaled to fit it
+  - **vertex 4** at (4, **4**)
+
+  The line goes up, down, up, down: 4 segments between 5 vertices. Five pairs → five marks.
+pitfalls:
+  - "`x` and `y` must be the same length: `ax.plot([0, 1, 2], [1, 2])` raises `ValueError: x and y must have same first dimension`."
+  - "`ax.plot(y)` with **one** array uses x = 0, 1, 2, … — handy, but it's the index, not your real x values."
+  - "Points are joined **in array order**, not sorted by x: unsorted x gives a line that zig-zags back on itself."
+  - "A 2-D `y` draws **one line per column**, not per row — transpose with `y.T` if your series are rows."
+  - "`linestyle='none'` keeps only the markers; `marker='none'` keeps only the line. Both `'none'` draws nothing visible."
+related: [scatter, step, fill_between, errorbar, subplots]
+example:
+  note: Five (x, y) pairs, five vertices joined in order.
+  inputs:
+    x: {values: [0, 1, 2, 3, 4], shape: [5]}
+    y: {values: [1, 3, 2, 5, 4], shape: [5]}
+  params: {marker: o, linestyle: '-'}
+presets:
+  - label: Dashed, no markers
+    note: A bare dashed curve — the vertices are still there, just not drawn as dots.
+    inputs:
+      x: {values: [0, 1, 2, 3, 4], shape: [5]}
+      y: {values: [1, 3, 2, 5, 4], shape: [5]}
+    params: {marker: none, linestyle: '--'}
+  - label: Markers only
+    note: linestyle='none' removes the joins — it looks like a scatter plot.
+    inputs:
+      x: {values: [0, 1, 2, 3, 4], shape: [5]}
+      y: {values: [1, 3, 2, 5, 4], shape: [5]}
+    params: {marker: s, linestyle: none}
+  - label: A parabola
+    note: y = x² sampled at 7 points — more pairs, more vertices.
+    inputs:
+      x: {values: [-3, -2, -1, 0, 1, 2, 3], shape: [7]}
+      y: {values: [9, 4, 1, 0, 1, 4, 9], shape: [7]}
+    params: {marker: o, linestyle: '-'}
+  - label: Random walk
+    note: Twelve random y values against x = 0…11.
+    inputs:
+      x: {shape: [12], init: arange}
+      y: {shape: [12], init: randn}
+    params: {marker: '^', linestyle: ':'}
+challenges:
+  - prompt: Draw a line with exactly **10 vertices**.
+    hint: "One vertex per (x, y) pair — both arrays need length 10."
+    goal: {shape: [10]}
+    solution:
+      inputs:
+        x: {shape: [10], init: arange}
+        y: {shape: [10], init: randn}
+      params: {marker: o, linestyle: '-'}
+  - prompt: Plot **y = x²** for x = 0, 1, 2, 3 — the vertices should read **0, 1, 4, 9**.
+    hint: "Each vertex's value is its y. Type x = [0, 1, 2, 3] and y = [0, 1, 4, 9]."
+    goal: {shape: [4], values: [0, 1, 4, 9]}
+    solution:
+      inputs:
+        x: {values: [0, 1, 2, 3], shape: [4]}
+        y: {values: [0, 1, 4, 9], shape: [4]}
+      params: {marker: o, linestyle: '-'}
+quiz:
+  - type: mcq
+    prompt: "`ax.plot([5, 6, 7])` — only one array. Where are the three points drawn?"
+    choices:
+      - "At (5, 5), (6, 6), (7, 7)"
+      - "At (0, 5), (1, 6), (2, 7)"
+      - "At (5, 0), (6, 0), (7, 0)"
+      - "Nothing — `plot` needs both x and y"
+    answer: 1
+    explain: "With a single array, `plot` treats it as **y** and uses the index 0, 1, 2 as x."
+  - type: mcq
+    prompt: "What does `ax.plot(x, y, marker='o', linestyle='none')` draw?"
+    choices:
+      - "A solid line with no dots"
+      - "Nothing at all"
+      - "A dot at each (x[i], y[i]) and no lines between them"
+      - "An error — linestyle can't be 'none'"
+    answer: 2
+    explain: "`marker` draws the vertices, `linestyle` draws the joins. Keep the markers and drop the line and you get a scatter-like plot."
+  - type: shape
+    prompt: |
+      How many vertices does this line have?
+      ```python
+      x = np.array([0, 1, 2, 3, 4, 5, 6])
+      y = np.array([2, 0, 3, 1, 4, 2, 5])
+      fig, ax = plt.subplots()
+      ax.plot(x, y, marker='o')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        x: {values: [0, 1, 2, 3, 4, 5, 6], shape: [7]}
+        y: {values: [2, 0, 3, 1, 4, 2, 5], shape: [7]}
+      params: {marker: o, linestyle: '-'}
+    answer: [7]
+    explain: "One vertex per (x, y) pair: 7 pairs → 7 vertices (and 6 segments between them)."
+  - type: value
+    prompt: |
+      What is the y of **vertex 3** (the fourth point)?
+      ```python
+      x = np.array([0, 1, 2, 3, 4, 5, 6])
+      y = np.array([2, 0, 3, 1, 4, 2, 5])
+      ax.plot(x, y, marker='o')
+      ```
+    setup:
+      inputs:
+        x: {values: [0, 1, 2, 3, 4, 5, 6], shape: [7]}
+        y: {values: [2, 0, 3, 1, 4, 2, 5], shape: [7]}
+      params: {marker: o, linestyle: '-'}
+    index: [3]
+    answer: 1
+    explain: "Vertex i sits at (x[i], y[i]), counting from 0, so vertex 3 is at (3, `y[3]`) = (3, 1)."
+  - type: code
+    prompt: "Which call raises a `ValueError`?"
+    choices:
+      - "`ax.plot([4, 2, 7])`"
+      - "`ax.plot([0, 1, 2], [4, 2, 7], 'ro--')`"
+      - "`ax.plot([0, 1, 2], [4, 2])`"
+      - "`ax.plot([0, 1, 2], [4, 2, 7], marker='none')`"
+    answer: 2
+    explain: "x has 3 values and y has 2, so there's no way to pair them: `x and y must have same first dimension`. The others are fine — `'ro--'` is the shorthand for red circles with a dashed line."
+cards:
+  - front: "What does `ax.plot(y)` use for x?"
+    back: "The index: x = 0, 1, …, len(y) − 1. Pass x explicitly when your points aren't evenly spaced."
+  - front: "What does the format string `'ro--'` mean?"
+    back: "Colour **r**ed, **o** circle markers, **--** dashed line — the same as `color='r', marker='o', linestyle='--'`."
+    frontCode: "ax.plot(x, y, 'ro--')"
+  - front: "Why does my line zig-zag back and forth?"
+    back: "`plot` joins points in **array order**. Sort first: `i = np.argsort(x); ax.plot(x[i], y[i])`."

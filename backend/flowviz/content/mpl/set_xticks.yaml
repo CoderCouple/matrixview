@@ -1,0 +1,135 @@
+op: set_xticks
+summary: Chooses where the x ticks go and what they say — positions and labels are two separate lists, matched up one to one.
+intuition: |
+  A tick has two parts: a **position** (a number on the axis) and a **label** (the text printed under it). By
+  default matplotlib picks round-number positions and prints the numbers themselves.
+
+  `ax.set_xticks(positions, labels=...)` takes both over. Bars drawn at x = 0, 1, 2, 3, 4 get a tick each, and
+  the labels list renames them `'Mon'`, `'Tue'`, … — the bars don't move, the axis just **reads** differently.
+  Extra keyword arguments such as `rotation=45` style the label text, which helps when long labels overlap.
+formula: |
+  Tick $i$ is placed at $x = \text{ticks}[i]$ and prints $\text{labels}[i]$, so the two lists must have the same
+  length:
+  $$\text{len(ticks)} = \text{len(labels)}$$
+shape_rule: |
+  `y` of shape `(n,)` draws **n bars** at x = 0 … n−1, and MatrixView puts one tick under each, labelled by
+  weekday (`Mon` … `Sun`, then repeating).
+
+  Ticks and labels are axis decoration, not marks: the mark count is n with or without them.
+worked: |
+  With `y = np.array([4, 7, 3, 6, 5])` and
+  `ax.set_xticks(range(5), labels=['Mon', 'Tue', 'Wed', 'Thu', 'Fri'])`:
+
+  - tick 0 at x = 0 reads **Mon** — under the bar of height 4
+  - tick 1 at x = 1 reads **Tue** — under the tallest bar, 7
+  - **Wed** → 3, **Thu** → 6, **Fri** → 5
+
+  Five values → five bars and five ticks. With `rotation=45` the same labels are drawn slanted.
+pitfalls:
+  - "The lists must match: `ax.set_xticks(range(5), labels=['a', 'b', 'c'])` raises `ValueError` (5 locations, 3 labels)."
+  - "Text options like `rotation=45` are only allowed **with** `labels=`; `ax.set_xticks(range(5), rotation=45)` raises `ValueError`. Use `ax.tick_params(axis='x', labelrotation=45)` instead."
+  - "Positions are **numbers on the axis**: `ax.set_xticks(['Mon', 'Tue'])` on a numeric axis fails to convert. Strings go in `labels=`."
+  - "`ax.set_xticklabels(...)` on its own warns — it only makes sense after the positions are fixed. Prefer one `set_xticks(pos, labels=...)` call."
+  - "Ticks outside the data **stretch the axis**: `ax.set_xticks([0, 10])` widens the x range to reach 10. `ax.set_xticks([])` removes all ticks."
+related: [bar, set_xlim, set_labels, grid]
+example:
+  note: Five bars, five ticks — tick i sits at x = i and reads a weekday.
+  inputs:
+    y: {values: [4, 7, 3, 6, 5], shape: [5]}
+  params: {rotation: 0}
+presets:
+  - label: Slanted labels
+    note: rotation=45 tilts the label text; the ticks stay where they are.
+    inputs:
+      y: {values: [4, 7, 3, 6, 5], shape: [5]}
+    params: {rotation: 45}
+  - label: Vertical labels
+    note: rotation=90 stands the labels on end.
+    inputs:
+      y: {values: [4, 7, 3, 6, 5], shape: [5]}
+    params: {rotation: 90}
+  - label: A whole week
+    note: Seven values → seven bars, labelled Mon … Sun.
+    inputs:
+      y: {values: [4, 7, 3, 6, 5, 2, 8], shape: [7]}
+    params: {rotation: 0}
+challenges:
+  - prompt: Draw a bar for every day of a week — **7 bars**, labelled Mon … Sun.
+    hint: "One bar (and one tick) per value — `y` needs 7 values."
+    goal: {shape: [7]}
+    solution:
+      inputs:
+        y: {shape: [7], init: randint, low: 1, high: 10}
+      params: {rotation: 0}
+  - prompt: "Make the bars read **Mon = 2, Tue = 4, Wed = 6, Thu = 8, Fri = 10**, with slanted labels."
+    hint: "Label i belongs to bar i, so type the values in weekday order; set rotation to 45."
+    goal: {shape: [5], values: [2, 4, 6, 8, 10]}
+    solution:
+      inputs:
+        y: {values: [2, 4, 6, 8, 10], shape: [5]}
+      params: {rotation: 45}
+quiz:
+  - type: mcq
+    prompt: "What does `ax.set_xticks(range(5), labels=['a', 'b', 'c'])` do?"
+    choices:
+      - "Labels the first three ticks and leaves two blank"
+      - "Repeats the labels: a, b, c, a, b"
+      - "Raises `ValueError`: 5 tick locations but 3 labels"
+      - "Keeps only three ticks"
+    answer: 2
+    explain: "Each position needs exactly one label. matplotlib checks the lengths and raises `ValueError` when they differ."
+  - type: mcq
+    prompt: "What does `rotation=45` in `ax.set_xticks(range(5), labels=days, rotation=45)` rotate?"
+    choices:
+      - "The bars"
+      - "The whole x-axis"
+      - "The label text under each tick"
+      - "The tick marks themselves"
+    answer: 2
+    explain: "Keyword arguments after `labels=` are text properties of the labels, so only the label text tilts. The ticks and bars don't move."
+  - type: shape
+    prompt: |
+      How many bars are drawn?
+      ```python
+      y = np.array([4, 7, 3, 6, 5, 2, 8])
+      fig, ax = plt.subplots()
+      ax.bar(range(7), y)
+      ax.set_xticks(range(7), labels=['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        y: {values: [4, 7, 3, 6, 5, 2, 8], shape: [7]}
+      params: {rotation: 0}
+    answer: [7]
+    explain: "One bar per value: `(7,)` → **7** bars. The ticks label them but add no marks."
+  - type: value
+    prompt: |
+      How tall is the bar labelled **Wed**?
+      ```python
+      y = np.array([4, 7, 3, 6, 5])
+      ax.bar(range(5), y)
+      ax.set_xticks(range(5), labels=['Mon', 'Tue', 'Wed', 'Thu', 'Fri'])
+      ```
+    setup:
+      inputs:
+        y: {values: [4, 7, 3, 6, 5], shape: [5]}
+      params: {rotation: 0}
+    index: [2]
+    answer: 3
+    explain: "`'Wed'` is `labels[2]`, placed at x = 2 — under bar 2, which is `y[2]` = 3."
+  - type: code
+    prompt: "Which line labels five bars at x = 0…4 as Mon … Fri?"
+    choices:
+      - "`ax.set_xticks(labels=['Mon', 'Tue', 'Wed', 'Thu', 'Fri'])`"
+      - "`ax.set_xticks(range(5), labels=['Mon', 'Tue', 'Wed', 'Thu', 'Fri'])`"
+      - "`ax.xticks(range(5), ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'])`"
+      - "`ax.set_xticks(['Mon', 'Tue', 'Wed', 'Thu', 'Fri'])`"
+    answer: 1
+    explain: "Positions first, then `labels=`. Without positions it's a `TypeError`, `ax.xticks` doesn't exist (`plt.xticks` does), and strings aren't positions on a numeric axis."
+cards:
+  - front: "Tick positions vs tick labels?"
+    back: "Positions are **numbers on the axis**; labels are the **text** printed there. `set_xticks(pos, labels=...)` sets both, one label per position."
+    frontCode: "ax.set_xticks(range(5), labels=days)"
+  - front: "How do you remove all x ticks?"
+    back: "`ax.set_xticks([])` — an empty list of positions."

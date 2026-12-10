@@ -1,0 +1,149 @@
+op: contour
+summary: Draws lines of equal height through a 2-D grid Z, like the contour lines on a map — one line (set) per level.
+intuition: |
+  Think of `Z` as a landscape: `Z[r, c]` is the height at the grid point x = c, y = r. `ax.contour(Z)` picks a
+  few **levels** — heights such as 2, 4, 6, 8 — and for each one traces the curve where the surface is exactly that
+  high, interpolating between grid points. Closely packed lines mean a steep slope; a ring of rings is a hill.
+
+  `levels=4` is only a **hint**: matplotlib chooses about that many **round** numbers spanning the data (with
+  `MaxNLocator`), so you may get 4 levels or 5. Only levels the surface actually crosses produce a line. Pass a
+  list such as `levels=[2, 5, 8]` to get exactly those heights.
+formula: |
+  The line for level $\ell$ is the set
+  $$\{\, (x, y) : \tilde Z(x, y) = \ell \,\}$$
+  where $\tilde Z$ interpolates linearly between the grid values $Z_{rc}$ placed at $(x, y) = (c, r)$.
+shape_rule: |
+  `Z` must be 2-D, at least `(2, 2)`: an `(M, N)` grid spans x = 0 … N − 1 and y = 0 … M − 1 (row 0 at the
+  **bottom**), with one height per **grid point** — not per cell.
+
+  The number of lines comes from the **levels**, not the grid size: one mark per level that the surface crosses.
+  A bigger grid only makes each line smoother.
+worked: |
+  A hill, `Z = [[1, 4, 5, 4, 1], [4, 7, 8, 7, 4], [5, 8, 9, 8, 5], [4, 7, 8, 7, 4], [1, 4, 5, 4, 1]]`, with `levels=4`:
+
+  - the data runs 1 … 9, and matplotlib picks the round levels **0, 2, 4, 6, 8, 10**
+  - 0 and 10 lie outside 1 … 9, so the surface never reaches them — no line
+  - **2, 4, 6, 8** each give a closed ring around the peak at the centre (2, 2): 2 is the widest, near the corners;
+    8 is a small ring just around the 9
+
+  **4 lines**, values 2, 4, 6, 8.
+pitfalls:
+  - "`levels=n` is a **hint**: matplotlib picks round numbers, so `levels=3` on data from 1 to 9 gives lines at 2, 4, 6, 8 — four, not three. Pass a list for exact levels."
+  - "Like pcolormesh, **row 0 is at the bottom**: `Z[r, c]` sits at x = c, y = r. imshow of the same Z is upside down by comparison."
+  - "`Z` must be at least `(2, 2)`: a single row raises `TypeError: Input z must be at least a (2, 2) shaped array`."
+  - "A list of levels must be **increasing**: `levels=[5, 2]` raises `ValueError: Contour levels must be increasing`."
+  - "contour draws **lines only**; use `contourf` to fill the bands between them, and `ax.clabel(cs)` to write the level on each line."
+related: [contourf, pcolormesh, imshow, colorbar]
+example:
+  note: A hill from 1 to 9 — levels=4 gives rings at 2, 4, 6 and 8.
+  inputs:
+    Z: {values: [[1, 4, 5, 4, 1], [4, 7, 8, 7, 4], [5, 8, 9, 8, 5], [4, 7, 8, 7, 4], [1, 4, 5, 4, 1]], shape: [5, 5]}
+  params: {levels: 4}
+presets:
+  - label: Fewer levels
+    note: levels=2 asks for coarser steps — lines at 3 and 6.
+    inputs:
+      Z: {values: [[1, 2, 3, 4, 5], [2, 3, 4, 5, 6], [3, 4, 5, 6, 7], [4, 5, 6, 7, 8], [5, 6, 7, 8, 9]], shape: [5, 5]}
+    params: {levels: 2}
+  - label: A slope
+    note: Z = r + c + 1 rises to the top-right — straight, evenly spaced lines.
+    inputs:
+      Z: {values: [[1, 2, 3, 4, 5], [2, 3, 4, 5, 6], [3, 4, 5, 6, 7], [4, 5, 6, 7, 8], [5, 6, 7, 8, 9]], shape: [5, 5]}
+    params: {levels: 5}
+  - label: Random surface
+    note: Random heights on a 6 × 6 grid — wiggly lines, some split into several pieces.
+    inputs:
+      Z: {shape: [6, 6], init: randn}
+    params: {levels: 5}
+  - label: Many levels
+    note: levels=8 on the hill — a line at every whole number it crosses.
+    inputs:
+      Z: {values: [[1, 4, 5, 4, 1], [4, 7, 8, 7, 4], [5, 8, 9, 8, 5], [4, 7, 8, 7, 4], [1, 4, 5, 4, 1]], shape: [5, 5]}
+    params: {levels: 8}
+challenges:
+  - prompt: On the slope `Z = r + c + 1` (values 1 … 9), draw exactly **2 lines**.
+    hint: "Ask for fewer levels — matplotlib rounds them to steps of 3."
+    goal: {shape: [2], values: [3, 6]}
+    solution:
+      inputs:
+        Z: {values: [[1, 2, 3, 4, 5], [2, 3, 4, 5, 6], [3, 4, 5, 6, 7], [4, 5, 6, 7, 8], [5, 6, 7, 8, 9]], shape: [5, 5]}
+      params: {levels: 2}
+  - prompt: On the same slope, draw lines at **1.5, 3, 4.5, 6 and 7.5**.
+    hint: "Try levels=5."
+    goal: {shape: [5], values: [1.5, 3, 4.5, 6, 7.5]}
+    solution:
+      inputs:
+        Z: {values: [[1, 2, 3, 4, 5], [2, 3, 4, 5, 6], [3, 4, 5, 6, 7], [4, 5, 6, 7, 8], [5, 6, 7, 8, 9]], shape: [5, 5]}
+      params: {levels: 5}
+quiz:
+  - type: mcq
+    prompt: "Contour lines are bunched tightly together in one corner of the plot. What does that mean?"
+    choices:
+      - "Z is constant there"
+      - "Z changes quickly there — a steep slope"
+      - "There are more grid points there"
+      - "The colormap is darker there"
+    answer: 1
+    explain: "Each line is one fixed step in height; many lines in a short distance means the height changes fast."
+  - type: mcq
+    prompt: "`ax.contour(Z, levels=3)` on data from 1 to 9 draws lines at 2, 4, 6 and 8. Why four?"
+    choices:
+      - "It's a bug"
+      - "`levels=3` is a hint: matplotlib picks round level values spanning the data"
+      - "contour always adds one extra level"
+      - "The grid has 4 rows"
+    answer: 1
+    explain: "An integer `levels` goes to a `MaxNLocator`, which prefers round steps — here 0, 2, …, 10 — and only 2, 4, 6, 8 lie inside the data. Pass a list for exact levels."
+  - type: shape
+    prompt: |
+      matplotlib picks the levels **0, 2, 4, 6, 8, 10** for this data. How many contour lines are drawn?
+      ```python
+      Z = np.array([[1, 2, 3, 4, 5],
+                    [2, 3, 4, 5, 6],
+                    [3, 4, 5, 6, 7],
+                    [4, 5, 6, 7, 8],
+                    [5, 6, 7, 8, 9]])
+      fig, ax = plt.subplots()
+      ax.contour(Z, levels=3)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        Z: {values: [[1, 2, 3, 4, 5], [2, 3, 4, 5, 6], [3, 4, 5, 6, 7], [4, 5, 6, 7, 8], [5, 6, 7, 8, 9]], shape: [5, 5]}
+      params: {levels: 3}
+    answer: [4]
+    explain: "Z runs from 1 to 9, so it never reaches 0 or 10. Only 2, 4, 6 and 8 are crossed: 4 lines."
+  - type: value
+    prompt: |
+      Lines are listed from the lowest level up, and a line's value is its level. matplotlib picks the levels
+      0, 2, 4, 6, 8, 10 here. What is the value of **mark 0**, the lowest line actually drawn?
+      ```python
+      Z = np.array([[1, 4, 5, 4, 1],
+                    [4, 7, 8, 7, 4],
+                    [5, 8, 9, 8, 5],
+                    [4, 7, 8, 7, 4],
+                    [1, 4, 5, 4, 1]])
+      ax.contour(Z, levels=4)
+      ```
+    setup:
+      inputs:
+        Z: {values: [[1, 4, 5, 4, 1], [4, 7, 8, 7, 4], [5, 8, 9, 8, 5], [4, 7, 8, 7, 4], [1, 4, 5, 4, 1]], shape: [5, 5]}
+      params: {levels: 4}
+    index: [0]
+    answer: 2
+    explain: "The hill's lowest point is 1, so the level 0 is never reached. The first line drawn is the ring at height 2."
+  - type: code
+    prompt: "Which call draws contour lines at exactly the heights 2, 5 and 8?"
+    choices:
+      - "`ax.contour(Z, levels=3)`"
+      - "`ax.contour(Z, levels=[2, 5, 8])`"
+      - "`ax.contour(Z, levels=[8, 5, 2])`"
+      - "`ax.contour([2, 5, 8], Z)`"
+    answer: 1
+    explain: "A list gives the exact levels, and it must be increasing — `[8, 5, 2]` raises a `ValueError`. `levels=3` lets matplotlib pick round values, and positional arguments before Z are x/y coordinates."
+cards:
+  - front: "`levels=5` — why don't I get exactly 5 lines?"
+    back: "An integer is a hint to a locator that picks **round** levels across the data's range; only levels the surface crosses are drawn. Pass a list for exact heights."
+  - front: "How do you write each line's height on it?"
+    back: "Keep the contour set and label it."
+    backCode: "cs = ax.contour(Z, levels=[2, 4, 6])\nax.clabel(cs)"

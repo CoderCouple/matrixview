@@ -1,0 +1,147 @@
+op: df_plot_hist
+summary: "`df['units'].plot.hist(bins=4)` splits the column's range into equal bins and draws one bar per bin, as tall as the number of rows that fall in it."
+intuition: |
+  A histogram answers "**how often** does each size of value occur?". pandas takes one column —
+  `df['units']` — and hands its values to matplotlib's `hist`:
+
+  1. find the range, smallest to largest value;
+  2. cut it into `bins` equal-width intervals;
+  3. **count** how many rows land in each interval and draw a bar that tall.
+
+  So the bars are **not** the rows. Ten rows of `units` with `bins=4` give **4 bars**, and the bar
+  heights add up to 10. The y-axis is labelled **Frequency** — it counts rows, it doesn't show units.
+  Change `bins` and the same data tells a coarser or finer story.
+formula: |
+  With $m = \min$, $M = \max$ and $b$ bins of width $w = (M - m)/b$, bin $k$ covers
+  $$[\,m + k w,\; m + (k + 1) w\,)$$
+  (the last bin also includes $M$), and
+  $$\text{bar}_k = \#\{\,r : \text{units}_r \in \text{bin}_k\,\}$$
+shape_rule: |
+  `bins=b` draws **b bars**, whatever the number of rows: the table's length decides the **heights**
+  (they sum to the number of rows), `bins` decides the **count** of bars.
+
+  Only the `units` column is used; the other four sales columns are ignored. Without `bins=` pandas
+  uses **10** bins.
+worked: |
+  All 10 sales rows: `units = [3, 5, 2, 7, 4, 1, 6, 2, 5, 3]`, from 1 to 7. With `bins=4` the width is
+  (7 − 1) / 4 = **1.5**:
+
+  | bin | interval | values in it | count |
+  |---|---|---|---|
+  | 0 | 1 … 2.5 | 2, 1, 2 | **3** |
+  | 1 | 2.5 … 4 | 3, 3 | **2** |
+  | 2 | 4 … 5.5 | 5, 4, 5 | **3** |
+  | 3 | 5.5 … 7 | 7, 6 | **2** |
+
+  Four bars, heights `3, 2, 3, 2` — they add up to the 10 rows. Note the 4 lands in bin 2, not bin 1:
+  each interval includes its left edge and excludes its right one (except the last).
+pitfalls:
+  - "Bar heights are **counts of rows**, not values — the y-axis says Frequency. Use `plot.bar` if you want one bar per row."
+  - "The default is **10 bins** spread over min … max, which can leave empty gaps with few distinct values. Pick `bins` to suit the data, or pass explicit edges: `bins=[0, 2, 4, 6, 8]`."
+  - "A value exactly on an edge goes into the bin on its **right** (intervals are `[left, right)`), except the maximum, which stays in the last bin."
+  - "`df.plot.hist()` on the **whole** table overlays one histogram per numeric column on shared bins — select the column first: `df['units'].plot.hist()`."
+  - "`df['units'].hist()` (no `.plot`) is a different function that also turns the **grid on**; `.plot.hist()` follows the normal plot defaults."
+related: [hist, bar, df_plot_bar, series_plot, ecdf]
+example:
+  note: Ten rows of units in 4 bins — 4 bars that count 3, 2, 3, 2 rows.
+  inputs:
+    df: {rows: 10}
+  params: {bins: 4}
+presets:
+  - label: Three wide bins
+    note: Bins 1–3, 3–5, 5–7 count 3, 3, 4 rows.
+    inputs:
+      df: {rows: 10}
+    params: {bins: 3}
+  - label: Six narrow bins
+    note: Width 1 — each bin holds just one or two values (1, 2, 2, 1, 2, 2).
+    inputs:
+      df: {rows: 10}
+    params: {bins: 6}
+  - label: First six rows
+    note: "units 3, 5, 2, 7, 4, 1 → counts 2, 1, 2, 1 — still 4 bars, but only 6 rows to count."
+    inputs:
+      df: {rows: 6}
+    params: {bins: 4}
+  - label: Ten bins
+    note: pandas' default — with only 7 distinct values some bins stay empty.
+    inputs:
+      df: {rows: 10}
+    params: {bins: 10}
+challenges:
+  - prompt: Draw a histogram with exactly **5 bars**.
+    hint: "The number of bars is `bins`, not the number of rows."
+    goal: {shape: [5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {bins: 5}
+  - prompt: Make the bars count **3, 3, 4** rows.
+    hint: "Use all 10 rows and fewer, wider bins."
+    goal: {shape: [3], values: [3, 3, 4]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {bins: 3}
+quiz:
+  - type: mcq
+    prompt: "What does the height of a bar in `df['units'].plot.hist()` mean?"
+    choices:
+      - "The units of one row"
+      - "How many rows have units in that bar's interval"
+      - "The total units in that interval"
+      - "The average units in that interval"
+    answer: 1
+    explain: "A histogram **counts**: each bar is the number of rows whose value falls in its bin. That's why the y-axis is labelled Frequency."
+  - type: mcq
+    prompt: "`df['units'].plot.hist()` with no `bins` argument — how many bars?"
+    choices:
+      - "One per row"
+      - "One per distinct value"
+      - "10"
+      - "4"
+    answer: 2
+    explain: "The default is `bins=10`, equally spaced between the min and max, whatever the number of rows or distinct values."
+  - type: shape
+    prompt: |
+      How many bars does this draw?
+      ```python
+      # df['units'] = [3, 5, 2, 7, 4, 1, 6, 2, 5, 3]
+      ax = df['units'].plot.hist(bins=6)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {bins: 6}
+    answer: [6]
+    explain: "`bins=6` → 6 bars. The 10 rows decide how tall they are, not how many there are."
+  - type: value
+    prompt: |
+      Bars are counted from 0. How tall is **bar 2**?
+      ```python
+      # df['units'] = [3, 5, 2, 7, 4, 1, 6, 2, 5, 3]
+      ax = df['units'].plot.hist(bins=4)
+      ```
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {bins: 4}
+    index: [2]
+    answer: 3
+    explain: "Range 1 … 7 in 4 bins of width 1.5: bin 2 is 4 … 5.5 and holds 5, 4, 5 → **3** rows."
+  - type: code
+    prompt: "Which line draws a histogram of the **units** column only, with bin edges 0, 2, 4, 6, 8?"
+    choices:
+      - "`df.plot.hist(bins=[0, 2, 4, 6, 8])`"
+      - "`df['units'].plot.hist(bins=[0, 2, 4, 6, 8])`"
+      - "`df['units'].plot.hist(bins=4, range=8)`"
+      - "`df.plot.bar(x='units', bins=4)`"
+    answer: 1
+    explain: "Select the column, then pass the edges as a list. On the whole table, `plot.hist` overlays every numeric column; `range` must be a (min, max) pair, and `plot.bar` doesn't bin."
+cards:
+  - front: "In a histogram, what decides the **number** of bars, and what decides their **heights**?"
+    back: "`bins` decides how many bars; the **rows** decide how tall — the heights add up to the number of rows."
+  - front: "Why did my histogram of a 10-row column come out with mostly empty bars?"
+    back: "Default `bins=10` over min … max. With few distinct values, choose fewer bins or explicit edges."
+    backCode: "df['units'].plot.hist(bins=[0, 2, 4, 6, 8])"

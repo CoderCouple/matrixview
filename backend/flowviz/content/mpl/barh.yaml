@@ -1,0 +1,143 @@
+op: barh
+summary: Draws one horizontal bar per value — bar i sits at y = i and reaches width[i] along x, measured from 0 (or from left).
+intuition: |
+  `ax.barh` is `ax.bar` turned on its side: **one bar per number**, but the value is now the bar's
+  **length along x**. Five values make five bars stacked up the y-axis — the array's length is the number
+  of marks.
+
+  Horizontal bars shine when the categories have long names (they read left-to-right on the y-axis) or when
+  there are many of them. Watch the order, though: bar 0 sits at y = 0, which is at the **bottom**, so the
+  first value is the lowest bar. `ax.invert_yaxis()` flips it so the list reads top-down.
+
+  The arguments mirror `bar` with the names swapped: `width` is the **length** and `height` is the bar's
+  **thickness** (0.8 data units by default).
+formula: |
+  Bar $i$ is the rectangle
+  $$[\,l_i,\; l_i + w_i\,] \times [\,y_i - \tfrac{h}{2},\; y_i + \tfrac{h}{2}\,]$$
+  with $w_i$ = `width[i]`, $h$ = `height` (thickness) and $l_i$ = `left` (0 by default).
+shape_rule: |
+  One bar per value: `width` of shape `(n,)` draws **n horizontal bars** on one axes, at y = 0 … n − 1
+  from the bottom up.
+
+  The figure's size doesn't depend on the data: `plt.subplots()` makes a 6.4 × 4.8 in figure (640 × 480 px
+  at 100 dpi); MatrixView draws 5 × 3.4 in = 500 × 340 px. With many bars, a taller figure
+  (`figsize=(6, 0.4 * n)`) keeps them readable.
+worked: |
+  With `width = np.array([3, 7, 2, 5, 4])`:
+
+  - **bar 0** at y = 0 (the bottom), from x = 0 to **3**
+  - **bar 1** at y = 1, out to **7** — the longest, so the x-axis is scaled to fit it
+  - **bar 2** to 2, **bar 3** to 5, **bar 4** (the top) to 4
+
+  Each is 0.8 thick, so bar 1 spans y = 0.6 … 1.4. Five values → five bars.
+pitfalls:
+  - "In `barh` the **length** argument is called `width` and `height` is the **thickness** — the opposite of `bar`."
+  - "Bar 0 is at the **bottom**: a list you read top-down appears upside down. Call `ax.invert_yaxis()` to put the first value on top."
+  - "`ax.barh([3, 7, 2])` raises `TypeError: missing 1 required positional argument: 'width'` — y positions come first, then lengths."
+  - "A negative value draws the bar **leftwards** from 0, not a shorter bar."
+  - "To start bars somewhere other than 0 (e.g. a Gantt chart), pass `left=`."
+related: [bar, bar_label, invert_yaxis, hist]
+example:
+  note: Five values, five horizontal bars — bar i reaches width[i] along x.
+  inputs:
+    width: {values: [3, 7, 2, 5, 4], shape: [5]}
+  params: {height: 0.8}
+presets:
+  - label: Bars that touch
+    note: height=1 fills each unit of y completely.
+    inputs:
+      width: {values: [3, 7, 2, 5, 4], shape: [5]}
+    params: {height: 1.0}
+  - label: Thin bars
+    note: height=0.3 — like a lollipop chart without the dots.
+    inputs:
+      width: {values: [3, 7, 2, 5, 4], shape: [5]}
+    params: {height: 0.3}
+  - label: Negative values
+    note: Bars below 0 extend to the left of the baseline.
+    inputs:
+      width: {values: [2, -1.5, 3, -0.5], shape: [4]}
+    params: {height: 0.8}
+  - label: Twelve bars
+    note: More values, more bars stacked up the y-axis.
+    inputs:
+      width: {shape: [12], init: randint, low: 1, high: 10}
+    params: {height: 0.8}
+challenges:
+  - prompt: Draw exactly **6 horizontal bars**.
+    hint: "The number of bars is the length of `width`."
+    goal: {shape: [6]}
+    solution:
+      inputs:
+        width: {shape: [6], init: randint, low: 1, high: 10}
+      params: {height: 0.8}
+  - prompt: Make the bars read **4, 3, 2, 1** from bottom to top — the longest at the bottom.
+    hint: "Bar 0 is the bottom bar, so it gets the first value."
+    goal: {shape: [4], values: [4, 3, 2, 1]}
+    solution:
+      inputs:
+        width: {values: [4, 3, 2, 1], shape: [4]}
+      params: {height: 0.8}
+quiz:
+  - type: mcq
+    prompt: "`ax.barh(range(3), [5, 1, 3])`. Which bar is at the **top** of the chart?"
+    choices:
+      - "The bar of length 5"
+      - "The bar of length 1"
+      - "The bar of length 3"
+      - "They're all at the same height"
+    answer: 2
+    explain: "Bar i sits at y = i and y grows upwards, so bar 0 (length 5) is at the bottom and bar 2 (length 3) is at the top."
+  - type: mcq
+    prompt: "In `ax.barh(y, width, height=0.5)`, what does `height=0.5` control?"
+    choices:
+      - "How far each bar reaches along x"
+      - "The thickness of each bar, in data units along y"
+      - "The figure's height in inches"
+      - "The y position of the first bar"
+    answer: 1
+    explain: "In `barh` the length is `width`; `height` is the bar's thickness, 0.5 data units, centred on its y."
+  - type: shape
+    prompt: |
+      How many bars does this draw?
+      ```python
+      width = np.array([6, 2, 9, 4, 7, 1, 5])
+      fig, ax = plt.subplots()
+      ax.barh(range(len(width)), width)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        width: {values: [6, 2, 9, 4, 7, 1, 5], shape: [7]}
+      params: {height: 0.8}
+    answer: [7]
+    explain: "One bar per value: a `(7,)` array draws 7 horizontal bars."
+  - type: value
+    prompt: |
+      How long is **bar 3** (the fourth from the bottom)?
+      ```python
+      width = np.array([6, 2, 9, 4, 7, 1, 5])
+      ax.barh(range(len(width)), width)
+      ```
+    setup:
+      inputs:
+        width: {values: [6, 2, 9, 4, 7, 1, 5], shape: [7]}
+      params: {height: 0.8}
+    index: [3]
+    answer: 4
+    explain: "Bar i reaches `width[i]` along x, counting from 0, so bar 3 is `width[3]` = 4 long."
+  - type: code
+    prompt: "You want the first value of `width` drawn as the **top** bar. Which code does it?"
+    choices:
+      - "`ax.barh(range(len(width)), width, align='top')`"
+      - "`ax.barh(range(len(width)), width)` then `ax.invert_yaxis()`"
+      - "`ax.bar(range(len(width)), width)`"
+      - "`ax.barh(width, range(len(width)))`"
+    answer: 1
+    explain: "`invert_yaxis()` flips the y-axis so y = 0 is at the top. `align` only accepts 'center' or 'edge', `bar` draws vertical bars, and swapping the arguments uses the data as positions."
+cards:
+  - front: "In `ax.barh`, which argument is the bar's length?"
+    back: "`width` — and `height` is the thickness. It's `bar` with the names swapped."
+    frontCode: "ax.barh(y, width, height=0.8)"
+  - front: "Why does my ranked list come out upside down?"
+    back: "Bar 0 sits at y = 0, the **bottom**. Call `ax.invert_yaxis()` to read top-down."

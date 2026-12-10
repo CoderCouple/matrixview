@@ -1,0 +1,147 @@
+op: sharex
+summary: Stacked axes made with sharex=True use one common x range, so the same x lines up vertically in every panel.
+intuition: |
+  Two panels stacked on top of each other are easiest to compare when x = 4 sits at the **same horizontal
+  spot** in both. `plt.subplots(2, 1, sharex=True)` links their x-axes: matplotlib picks **one** x range
+  that fits all the data, and zooming or setting limits on one panel moves the other.
+
+  Here the top panel plots `y1` at x = 0, 1, 2, … and the bottom panel plots `y2` at x = 0, 2, 4, … — twice
+  as wide. Shared, the top line is squeezed into the left half so both use x = 0 … 2(n−1). Unshared, each
+  panel stretches its own data across the full width. `sharex=True` also hides the top panel's x tick
+  labels, since the bottom ones say the same thing.
+formula: |
+  With sharing, both axes get the same limits:
+  $$\text{xlim} = [\min(x^{(1)} \cup x^{(2)}),\ \max(x^{(1)} \cup x^{(2)})] \pm \text{margin}$$
+  where $x^{(1)} = 0, 1, \dots, n-1$ and $x^{(2)} = 0, 2, \dots, 2(n-1)$.
+shape_rule: |
+  `y1` and `y2` must have the **same length n**. The figure is a **2 × 1 grid** with 2 axes and draws
+  **2n vertices**: n in the top panel, n in the bottom.
+
+  Sharing changes the axis **ranges**, never the number of marks. The 5 × 4 in figure is **500 × 400 px**,
+  split into two equally tall panels.
+worked: |
+  With `y1 = [1, 3, 2, 4, 3, 5]` and `y2 = [5, 2, 6, 1, 4, 3]`:
+
+  - **top**: vertices at x = 0 … 5 (marks 0–5: 1, 3, 2, 4, 3, 5)
+  - **bottom**: vertices at x = 0, 2, … 10 (marks 6–11: 5, 2, 6, 1, 4, 3)
+
+  With `sharex=True` both panels run from x = −0.5 to 10.5, so the top line fills only the left half.
+  With `sharex=False` the top panel runs from −0.25 to 5.25 and its line fills the width.
+pitfalls:
+  - "`sharex` shares **limits**, not data: both panels keep their own lines, only the x range is common."
+  - "`set_xlim` on one shared axes changes **every** axes it shares with."
+  - "With `sharex=True` the inner panels' x tick labels are hidden — label only the bottom axes' x-axis."
+  - "In a grid, `sharex='col'` links only panels in the same column; `True` (or `'all'`) links every panel."
+  - "`sharex` shares x; to line up y values across panels side by side use `sharey`."
+related: [subplots, subplot_mosaic, twinx, set_xlim]
+example:
+  note: The bottom panel's x runs twice as far; shared, the top panel uses the same range.
+  inputs:
+    y1: {values: [1, 3, 2, 4, 3, 5], shape: [6]}
+    y2: {values: [5, 2, 6, 1, 4, 3], shape: [6]}
+  params: {share: true}
+presets:
+  - label: Not shared
+    note: Each panel picks its own x range — the top line stretches across the whole width.
+    inputs:
+      y1: {values: [1, 3, 2, 4, 3, 5], shape: [6]}
+      y2: {values: [5, 2, 6, 1, 4, 3], shape: [6]}
+    params: {share: false}
+  - label: Long series
+    note: Twelve points each; shared, the top panel covers x = 0 … 11, the bottom x = 0 … 22.
+    inputs:
+      y1: {shape: [12], init: randn}
+      y2: {shape: [12], init: randn}
+    params: {share: true}
+  - label: Three points
+    note: Only three points per panel — 6 marks.
+    inputs:
+      y1: {values: [1, 2, 3], shape: [3]}
+      y2: {values: [3, 1, 2], shape: [3]}
+    params: {share: true}
+challenges:
+  - prompt: Draw **8 vertices** across the two shared panels.
+    hint: "Each panel plots n points, so n = 8 / 2."
+    goal: {shape: [8]}
+    solution:
+      inputs:
+        y1: {shape: [4], init: randn}
+        y2: {shape: [4], init: randn}
+      params: {share: true}
+  - prompt: Make the top panel read **1, 2, 3** and the bottom panel **3, 2, 1**, with the x-axes **not** shared.
+    hint: "Top panel marks come first; set share to false."
+    goal: {shape: [6], values: [1, 2, 3, 3, 2, 1]}
+    solution:
+      inputs:
+        y1: {values: [1, 2, 3], shape: [3]}
+        y2: {values: [3, 2, 1], shape: [3]}
+      params: {share: false}
+quiz:
+  - type: mcq
+    prompt: "The top panel plots x = 0 … 5 and the bottom x = 0 … 10, made with `sharex=True`. What x range does the top panel show?"
+    choices:
+      - "About 0 … 5 — each panel fits its own data"
+      - "About 0 … 10 — one range that fits both"
+      - "0 … 1, in axes coordinates"
+      - "It raises an error because the ranges differ"
+    answer: 1
+    explain: "Shared axes use **one** range covering all their data, so the top panel also spans about 0 … 10 and its line fills only the left half."
+  - type: mcq
+    prompt: "`fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)`, then `ax1.set_xlim(0, 3)`. What is `ax2`'s x range?"
+    choices:
+      - "Unchanged"
+      - "Also 0 … 3"
+      - "0 … 6"
+      - "An error: limits can't be set on shared axes"
+    answer: 1
+    explain: "Shared axes stay linked: changing the limits of one changes all of them."
+  - type: shape
+    prompt: |
+      How many vertices are drawn?
+      ```python
+      y1 = np.array([2, 5, 1, 4, 3])
+      y2 = np.array([1, 1, 2, 3, 5])
+      fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
+      ax1.plot(y1, marker='o')
+      ax2.plot(range(0, 10, 2), y2, marker='o')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        y1: {values: [2, 5, 1, 4, 3], shape: [5]}
+        y2: {values: [1, 1, 2, 3, 5], shape: [5]}
+      params: {share: true}
+    answer: [10]
+    explain: "5 vertices in each of the 2 panels: 10. Sharing x changes ranges, not marks."
+  - type: value
+    prompt: |
+      Marks run through the top panel, then the bottom one. What is the value of **mark 7**?
+      ```python
+      y1 = np.array([2, 5, 1, 4, 3])
+      y2 = np.array([1, 1, 2, 3, 5])
+      fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
+      ax1.plot(y1, marker='o')
+      ax2.plot(range(0, 10, 2), y2, marker='o')
+      ```
+    setup:
+      inputs:
+        y1: {values: [2, 5, 1, 4, 3], shape: [5]}
+        y2: {values: [1, 1, 2, 3, 5], shape: [5]}
+      params: {share: true}
+    index: [7]
+    answer: 2
+    explain: "Marks 0–4 are the top panel. Mark 7 is the bottom panel's vertex 2: `y2[2]` = **2** (drawn at x = 4)."
+  - type: code
+    prompt: "In a 2 × 2 grid, which call links x only between panels **in the same column**?"
+    choices:
+      - "`plt.subplots(2, 2, sharex=True)`"
+      - "`plt.subplots(2, 2, sharex='col')`"
+      - "`plt.subplots(2, 2, sharex='row')`"
+      - "`plt.subplots(2, 2, sharey='col')`"
+    answer: 1
+    explain: "`sharex='col'` links each column's panels; `True` links all four; `'row'` links panels side by side; `sharey` is about the y-axis."
+cards:
+  - front: "What does `sharex=True` share?"
+    back: "The x **limits** (and ticks): all linked axes show one range; each keeps its own data."
+  - front: "Why have the top panel's x tick labels disappeared?"
+    back: "With `sharex=True`, `plt.subplots` hides tick labels on inner panels — the bottom row's labels apply to all."

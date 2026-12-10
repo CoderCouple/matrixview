@@ -1,0 +1,146 @@
+op: imshow
+summary: Draws a 2-D array as a grid of coloured cells — cell (r, c) gets the colormap colour of Z[r, c], with row 0 at the top.
+intuition: |
+  `ax.imshow` treats a 2-D array as a **picture**: every element becomes one square cell, and its value picks a
+  colour from the colormap. A `(3, 4)` array is 3 rows × 4 columns of cells — **12 marks**, laid out exactly like
+  the array prints.
+
+  Like an image (or a printed matrix), **row 0 is at the top** and rows go down the screen. Cell (r, c) is centred
+  on x = c, y = r, so the axes run from −0.5 to 3.5 across and the y-axis is flipped (it counts *downwards*).
+  The colours are relative: by default the smallest value gets the colormap's first colour and the largest its last.
+formula: |
+  Cell $(r, c)$ is the unit square centred on $(c, r)$ with colour
+  $$\text{colour}_{rc} = \text{cmap}\!\left(\frac{Z_{rc} - \min Z}{\max Z - \min Z}\right)$$
+  (set `vmin`/`vmax` to fix the ends of the scale instead of using $\min Z$ and $\max Z$).
+shape_rule: |
+  One cell per element: `Z` of shape `(M, N)` draws **M × N cells** in M rows and N columns — the picture has
+  the array's shape.
+
+  A 1-D array has no rows and columns, so it fails; an `(M, N, 3)` or `(M, N, 4)` array is read as RGB(A) colours
+  instead of values. By default the cells are square (`aspect='equal'`), so a `(2, 8)` array is a wide, short strip.
+worked: |
+  With `Z = np.array([[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]])` and `cmap='viridis'`:
+
+  - **12 cells** in 3 rows × 4 columns, one per element
+  - the **top-left** cell is `Z[0, 0]` = 0 → the darkest purple (the minimum)
+  - the **bottom-right** cell is `Z[2, 3]` = 11 → bright yellow (the maximum)
+  - `Z[1, 2]` = 6 sits in the middle row, third column, about halfway up the scale ($6/11 \approx 0.55$) → green
+
+  The x-axis runs −0.5 … 3.5 and the y-axis 2.5 … −0.5 (flipped), so each cell is centred on its own (c, r).
+pitfalls:
+  - "**Row 0 is at the top**: imshow flips the y-axis like an image. Pass `origin='lower'` to put row 0 at the bottom (like a graph)."
+  - "Colours are **relative**: `Z`, `10 * Z` and `Z + 100` look identical, because the scale is stretched from min to max. Fix it with `vmin=` / `vmax=`."
+  - "A 1-D array raises `TypeError: Invalid shape (5,) for image data` — reshape it to `(1, 5)` to draw a single row."
+  - "Cells are **centred** on integers (cell (0, 0) spans −0.5 … 0.5), unlike `pcolormesh`, whose cells sit between integer edges."
+  - "The colormap alone doesn't tell the reader what a colour means — add `fig.colorbar(im, ax=ax)` with `im = ax.imshow(...)`."
+related: [matshow, pcolormesh, colorbar, contourf, hist2d]
+example:
+  note: A (3, 4) array becomes 3 rows × 4 columns of cells, row 0 on top.
+  inputs:
+    Z: {values: [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]], shape: [3, 4]}
+  params: {cmap: viridis}
+presets:
+  - label: Grayscale
+    note: Same cells, black for the minimum and white for the maximum.
+    inputs:
+      Z: {values: [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]], shape: [3, 4]}
+    params: {cmap: gray}
+  - label: Diverging data
+    note: coolwarm puts blue below the middle and red above — good for values around 0.
+    inputs:
+      Z: {values: [[-3, -1, 0], [-1, 0, 1], [0, 1, 3]], shape: [3, 3]}
+    params: {cmap: coolwarm}
+  - label: One row
+    note: A (1, 6) array is a single strip of 6 cells.
+    inputs:
+      Z: {values: [[1, 4, 2, 8, 5, 7]], shape: [1, 6]}
+    params: {cmap: magma}
+  - label: Random 6 × 6
+    note: 36 elements, 36 cells.
+    inputs:
+      Z: {shape: [6, 6], init: randn}
+    params: {cmap: viridis}
+challenges:
+  - prompt: Draw exactly **15 cells** in 3 rows.
+    hint: "The picture has the shape of `Z`: 3 rows × how many columns?"
+    goal: {shape: [15]}
+    solution:
+      inputs:
+        Z: {shape: [3, 5], init: rand}
+      params: {cmap: viridis}
+  - prompt: Make a 2 × 2 image whose cells read **1, 2** on the top row and **3, 4** on the bottom row.
+    hint: "Row 0 is the top row in imshow."
+    goal: {shape: [4], values: [1, 2, 3, 4]}
+    solution:
+      inputs:
+        Z: {values: [[1, 2], [3, 4]], shape: [2, 2]}
+      params: {cmap: viridis}
+quiz:
+  - type: mcq
+    prompt: "Where does `ax.imshow(Z)` draw row `Z[0]`?"
+    choices:
+      - "Along the bottom edge"
+      - "Along the top edge"
+      - "Down the left edge"
+      - "It depends on the colormap"
+    answer: 1
+    explain: "imshow uses image orientation (`origin='upper'`): row 0 is the **top** row and the y-axis counts downwards."
+  - type: mcq
+    prompt: "`ax.imshow(Z)` and `ax.imshow(10 * Z)` are drawn side by side with the default settings. How do they compare?"
+    choices:
+      - "The second is ten times brighter"
+      - "The second is all yellow"
+      - "They look identical"
+      - "The second has ten times as many cells"
+    answer: 2
+    explain: "By default the colour scale runs from min(Z) to max(Z), so multiplying every value by 10 maps each cell to the **same** colour. Use `vmin`/`vmax` to compare on one scale."
+  - type: shape
+    prompt: |
+      How many cells does this draw?
+      ```python
+      Z = np.array([[1, 2, 3, 4, 5],
+                    [6, 7, 8, 9, 10],
+                    [11, 12, 13, 14, 15]])
+      fig, ax = plt.subplots()
+      ax.imshow(Z)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        Z: {values: [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15]], shape: [3, 5]}
+      params: {cmap: viridis}
+    answer: [15]
+    explain: "One cell per element: a `(3, 5)` array draws 3 × 5 = 15 cells."
+  - type: value
+    prompt: |
+      Cells are listed row by row (`Z[0]` first). What value colours the **bottom-left** cell?
+      ```python
+      Z = np.array([[2, 9, 4],
+                    [7, 5, 3]])
+      ax.imshow(Z)
+      ```
+    setup:
+      inputs:
+        Z: {values: [[2, 9, 4], [7, 5, 3]], shape: [2, 3]}
+      params: {cmap: viridis}
+    index: [3]
+    answer: 7
+    explain: "Row 0 is on top, so the bottom row is `Z[1]` and its left cell is `Z[1, 0]` = 7 — mark 3 in row-major order."
+  - type: code
+    prompt: "Which call draws `Z` with **row 0 at the bottom**, like a graph?"
+    choices:
+      - "`ax.imshow(Z[::-1].T)`"
+      - "`ax.imshow(Z, origin='lower')`"
+      - "`ax.imshow(Z, flip=True)`"
+      - "`ax.imshow(Z, aspect='auto')`"
+    answer: 1
+    explain: "`origin='lower'` puts `Z[0, 0]` in the bottom-left corner. `aspect` only changes the cell shape, there is no `flip` argument, and `Z[::-1].T` swaps rows and columns."
+cards:
+  - front: "Why does `ax.imshow(np.arange(5))` fail?"
+    back: "imshow needs a 2-D grid. Make it one row: `ax.imshow(np.arange(5).reshape(1, 5))`."
+  - front: "How do you make two heatmaps share one colour scale?"
+    back: "Pass the same `vmin` and `vmax` to both, otherwise each stretches its own min…max over the whole colormap."
+    frontCode: "ax1.imshow(A)\nax2.imshow(B)"
+    backCode: "ax1.imshow(A, vmin=0, vmax=10)\nax2.imshow(B, vmin=0, vmax=10)"
+  - front: "Where is cell `(r, c)` centred in imshow?"
+    back: "At x = c, y = r — so the image spans −0.5 … N − 0.5 across, and row 0 is at the top."

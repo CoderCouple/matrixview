@@ -8,7 +8,7 @@ import pytest
 from flowviz.backends import get_backends
 from flowviz.lessons import load_lessons
 
-BACKENDS = ["torch", "numpy", "pandas"]
+BACKENDS = ["torch", "numpy", "pandas", "mpl"]
 backend = get_backends()["torch"]
 lessons = load_lessons("torch")
 PILOT = ["matmul", "add", "sum", "reshape", "conv2d"]

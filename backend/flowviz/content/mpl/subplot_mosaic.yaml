@@ -1,0 +1,146 @@
+op: subplot_mosaic
+summary: Lays out axes from a little text picture — 'AB;AC' makes panel A span the left column while B and C stack on the right.
+intuition: |
+  A regular `plt.subplots` grid gives every panel the same size. `plt.subplot_mosaic` lets you **draw the
+  layout**: each letter is a panel, `;` starts a new row, and a letter that repeats makes its panel span
+  those cells.
+
+  `'AB;AC'` is the picture
+  ```
+  A B
+  A C
+  ```
+  — a 2 × 2 grid where **A** fills both rows on the left and **B**, **C** share the right column. You get
+  back a **dict** of axes keyed by letter, so you draw with `axd['A'].plot(...)` instead of counting rows
+  and columns.
+formula: |
+  Panel $p$ covers every cell where its letter appears; here
+  $$A = \text{rows } 0..1,\ \text{col } 0 \qquad B = (0, 1) \qquad C = (1, 1)$$
+  and panel $A, B, C$ plots $Y_0, Y_1, Y_2$.
+shape_rule: |
+  The mosaic string decides the **grid** (`'AB;AC'` → 2 rows × 2 columns) and the number of axes (one per
+  distinct letter: 3). `Y` must be of shape `(3, n)` — one row per panel — and draws **3·n vertices**.
+
+  Panel sizes come from the cells they span: in a 6 × 4 in figure (**600 × 400 px**), A is about twice as
+  tall as B or C because it covers two rows.
+worked: |
+  With `Y` = `[[1, 3, 2, 5, 4], [2, 2, 3, 3, 4], [5, 4, 3, 2, 1]]`:
+
+  - **A** (tall, left) plots `Y[0]` → marks 0–4: 1, 3, 2, 5, 4
+  - **B** (top right) plots `Y[1]` → marks 5–9: 2, 2, 3, 3, 4
+  - **C** (bottom right) plots `Y[2]` → marks 10–14: 5, 4, 3, 2, 1
+
+  3 panels × 5 vertices = **15 marks** on a 2 × 2 grid with only 3 axes.
+pitfalls:
+  - "The result is a **dict**, not an array: write `axd['B']`, not `axd[0, 1]`."
+  - "Each letter's cells must form a **rectangle**: `'AB;BA'` raises a `ValueError` (non-rectangular or non-contiguous area)."
+  - "Use `.` for an empty cell: `'A.;BC'` leaves the top-right blank."
+  - "Every row needs the same number of cells — `'AAB;C'` is not a valid grid."
+  - "Like `plt.subplots`, the pyplot version returns `(fig, axd)`; `fig.subplot_mosaic` returns just the dict."
+related: [subplots, sharex, twinx, figsize]
+example:
+  note: "'AB;AC' — A spans the left column, B and C stack on the right; panel A, B, C plot Y[0], Y[1], Y[2]."
+  inputs:
+    Y: {values: [[1, 3, 2, 5, 4], [2, 2, 3, 3, 4], [5, 4, 3, 2, 1]], shape: [3, 5]}
+  params: {}
+presets:
+  - label: Short series
+    note: Three points per panel — 9 marks.
+    inputs:
+      Y: {values: [[1, 2, 3], [3, 1, 2], [2, 2, 2]], shape: [3, 3]}
+    params: {}
+  - label: Long series
+    note: Twelve points per panel — the tall panel A has the most room for them.
+    inputs:
+      Y: {shape: [3, 12], init: randn}
+    params: {}
+  - label: Random walk
+    note: Random values in each panel; each panel picks its own y range.
+    inputs:
+      Y: {shape: [3, 6], init: randn}
+    params: {}
+challenges:
+  - prompt: Draw **12 vertices** in total across the three panels.
+    hint: "Every panel plots one row of Y, so each row needs 12 / 3 values."
+    goal: {shape: [12]}
+    solution:
+      inputs:
+        Y: {shape: [3, 4], init: randn}
+      params: {}
+  - prompt: Make the tall panel **A** rise 1, 2, 3, panel **B** stay flat at 2, and panel **C** fall 3, 2, 1.
+    hint: "Rows of Y go to A, B, C in order."
+    goal: {shape: [9], values: [1, 2, 3, 2, 2, 2, 3, 2, 1]}
+    solution:
+      inputs:
+        Y: {values: [[1, 2, 3], [2, 2, 2], [3, 2, 1]], shape: [3, 3]}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "What does `fig, axd = plt.subplot_mosaic('AB;AC')` give you in `axd`?"
+    choices:
+      - "A 2 × 2 array of axes"
+      - "A dict of 3 axes keyed 'A', 'B', 'C'"
+      - "A list of 4 axes"
+      - "A single Axes that spans the figure"
+    answer: 1
+    explain: "There is one Axes per **distinct letter**, returned in a dict keyed by that letter. A spans two cells but is still one Axes."
+  - type: mcq
+    prompt: "What happens with `plt.subplot_mosaic('AB;BA')`?"
+    choices:
+      - "Four axes are made"
+      - "A and B each get two diagonal cells"
+      - "A `ValueError`: B's cells are not a rectangle"
+      - "The second row is ignored"
+    answer: 2
+    explain: "Each label must cover a **contiguous rectangle**. B sits at (0, 1) and (1, 0), which isn't one, so matplotlib raises a `ValueError`."
+  - type: shape
+    prompt: |
+      How many vertices are drawn?
+      ```python
+      Y = np.random.randn(3, 7)
+      fig, axd = plt.subplot_mosaic('AB;AC')
+      for name, row in zip('ABC', Y):
+          axd[name].plot(row, marker='o')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        Y: {shape: [3, 7], init: randn}
+      params: {}
+    answer: [21]
+    explain: "Three panels, each plotting one row of 7 values: 3 × 7 = 21 vertices."
+  - type: value
+    prompt: |
+      Marks are counted panel by panel: A, then B, then C. What is the y-value of **mark 6** (vertex 2 in panel B)?
+      ```python
+      Y = np.array([[4, 1, 3, 2],
+                    [6, 0, 9, 5],
+                    [7, 8, 2, 1]])
+      fig, axd = plt.subplot_mosaic('AB;AC')
+      for name, row in zip('ABC', Y):
+          axd[name].plot(row, marker='o')
+      ```
+    setup:
+      inputs:
+        Y: {values: [[4, 1, 3, 2], [6, 0, 9, 5], [7, 8, 2, 1]], shape: [3, 4]}
+      params: {}
+    index: [6]
+    answer: 9
+    explain: "Panel A uses marks 0–3, so B starts at mark 4. Mark 6 is B's vertex 2 = `Y[1, 2]` = **9**."
+  - type: code
+    prompt: "Which mosaic puts one **wide panel A across the top** and two panels B, C side by side below it?"
+    choices:
+      - "`plt.subplot_mosaic('AB;AC')`"
+      - "`plt.subplot_mosaic('AA;BC')`"
+      - "`plt.subplot_mosaic('A;BC')`"
+      - "`plt.subplot_mosaic('ABC')`"
+    answer: 1
+    explain: "Rows are split by `;`. `'AA;BC'` repeats A across both columns of row 0. `'A;BC'` has rows of different lengths, and `'AB;AC'` makes A tall, not wide."
+cards:
+  - front: "How do you make one panel span two cells?"
+    back: "Repeat its letter: in `'AB;AC'` A covers both rows of the left column."
+  - front: "How do you leave a cell empty in a mosaic?"
+    back: "Use a dot: `'A.;BC'` leaves the top-right cell blank."
+  - front: "Mosaic as a list of lists"
+    back: "The same layout can be written as nested lists, which allows multi-character names."
+    backCode: "fig, axd = plt.subplot_mosaic([['A', 'B'],\n                               ['A', 'C']])"

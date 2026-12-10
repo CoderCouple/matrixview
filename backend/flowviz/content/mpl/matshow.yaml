@@ -1,0 +1,138 @@
+op: matshow
+summary: Shows a matrix as a grid of coloured cells, laid out exactly as it prints — row 0 on top, column numbers along the top edge.
+intuition: |
+  `ax.matshow` is `imshow` set up for **matrices**: one square cell per entry, coloured by its value, with row 0
+  at the top and the column index written along the **top** edge — so the picture reads like the matrix on the
+  page. A `(4, 4)` matrix is **16 cells**.
+
+  It is the quick way to *see* a matrix: a confusion matrix, a correlation matrix, an attention map, a weight
+  matrix. The integer ticks point straight at row and column numbers, and the cells stay square.
+formula: |
+  Cell $(r, c)$ is the unit square centred on $(c, r)$ — row $r$ counted **down** from the top — coloured
+  $$\text{cmap}\!\left(\frac{Z_{rc} - \min Z}{\max Z - \min Z}\right)$$
+  exactly as `imshow` does (`origin='upper'`, `aspect='equal'`), with the x tick labels moved to the top.
+shape_rule: |
+  One cell per entry: a matrix of shape `(M, N)` draws **M × N cells** in M rows and N columns — the picture has
+  the matrix's shape, with row r and column c at the r-th row down and c-th column across.
+
+  Cells are square, so a `(2, 10)` matrix is a long, thin strip.
+worked: |
+  With the confusion-matrix-like `Z = np.array([[8, 1, 0], [2, 6, 1], [0, 1, 9]])`:
+
+  - **9 cells**, 3 rows × 3 columns
+  - the diagonal `Z[0, 0]` = 8, `Z[1, 1]` = 6, `Z[2, 2]` = 9 is bright — 9 is the maximum, the brightest yellow
+  - the off-diagonal zeros `Z[0, 2]` and `Z[2, 0]` are the darkest purple
+  - `Z[1, 0]` = 2 is row 1 (second from the top), column 0 — "2 of class 1 predicted as class 0"
+
+  The column numbers 0, 1, 2 run along the top, the row numbers 0, 1, 2 down the left.
+pitfalls:
+  - "`plt.matshow(Z)` opens a **new figure**; inside a figure you already made use `ax.matshow(Z)`."
+  - "Like imshow, **row 0 is at the top** — matshow is for reading matrices, not graphs."
+  - "The x tick labels are at the **top**. To move them down call `ax.xaxis.set_ticks_position('bottom')`."
+  - "Colours are relative to min…max of the matrix; to compare two matrices pass the same `vmin`/`vmax`."
+  - "A 1-D array isn't a matrix: reshape it to `(1, n)` first."
+related: [imshow, pcolormesh, colorbar, text]
+example:
+  note: A 3 × 3 matrix, 9 cells, read like it prints — row 0 on top.
+  inputs:
+    Z: {values: [[8, 1, 0], [2, 6, 1], [0, 1, 9]], shape: [3, 3]}
+  params: {}
+presets:
+  - label: Identity
+    note: np.eye(4) — a bright diagonal on a dark background.
+    inputs:
+      Z: {values: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]], shape: [4, 4]}
+    params: {}
+  - label: Counting up
+    note: arange shows the row-major order — values grow left to right, then down.
+    inputs:
+      Z: {shape: [4, 6], init: arange}
+    params: {}
+  - label: Random integers
+    note: A 5 × 5 matrix of 0…9, 25 cells.
+    inputs:
+      Z: {shape: [5, 5], init: randint, low: 0, high: 10}
+    params: {}
+challenges:
+  - prompt: Show a matrix with exactly **12 cells** in 2 rows.
+    hint: "Cells = rows × columns."
+    goal: {shape: [12]}
+    solution:
+      inputs:
+        Z: {shape: [2, 6], init: randint, low: 0, high: 10}
+      params: {}
+  - prompt: Draw the 2 × 2 matrix whose cells read **5, 0** on the top row and **0, 5** on the bottom row.
+    hint: "Row 0 is on top in matshow."
+    goal: {shape: [4], values: [5, 0, 0, 5]}
+    solution:
+      inputs:
+        Z: {values: [[5, 0], [0, 5]], shape: [2, 2]}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "How does `ax.matshow(Z)` differ from `ax.imshow(Z)`?"
+    choices:
+      - "matshow puts row 0 at the bottom"
+      - "matshow draws one cell per row instead of per entry"
+      - "matshow moves the column tick labels to the top; the cells are drawn the same way"
+      - "matshow ignores the colormap"
+    answer: 2
+    explain: "matshow is imshow with matrix-friendly defaults: same cells, row 0 on top, square cells, and the x tick labels along the **top** edge."
+  - type: mcq
+    prompt: "You already have `fig, ax = plt.subplots()`. What happens if you call `plt.matshow(Z)`?"
+    choices:
+      - "It draws into `ax`"
+      - "It opens a new figure for the matrix"
+      - "It raises an error"
+      - "It replaces `fig`'s colormap"
+    answer: 1
+    explain: "`plt.matshow` creates its own figure. Use `ax.matshow(Z)` to draw into the axes you already have."
+  - type: shape
+    prompt: |
+      How many cells does this draw?
+      ```python
+      Z = np.array([[1, 0, 2],
+                    [0, 3, 0],
+                    [4, 0, 5],
+                    [0, 6, 0]])
+      fig, ax = plt.subplots()
+      ax.matshow(Z)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        Z: {values: [[1, 0, 2], [0, 3, 0], [4, 0, 5], [0, 6, 0]], shape: [4, 3]}
+      params: {}
+    answer: [12]
+    explain: "One cell per entry: a `(4, 3)` matrix draws 4 × 3 = 12 cells."
+  - type: value
+    prompt: |
+      Cells are listed row by row (`Z[0]` first). What value is in the cell in the **third row from the top, second column**?
+      ```python
+      Z = np.array([[1, 0, 2],
+                    [0, 3, 0],
+                    [4, 7, 5]])
+      ax.matshow(Z)
+      ```
+    setup:
+      inputs:
+        Z: {values: [[1, 0, 2], [0, 3, 0], [4, 7, 5]], shape: [3, 3]}
+      params: {}
+    index: [7]
+    answer: 7
+    explain: "Row 0 is on top, so the third row is `Z[2]` and its second column is `Z[2, 1]` = 7 — mark 2 × 3 + 1 = 7."
+  - type: code
+    prompt: "Which line shows the matrix `Z` inside the existing axes `ax`, with row 0 on top?"
+    choices:
+      - "`plt.matshow(Z, ax=ax)`"
+      - "`ax.matshow(Z)`"
+      - "`ax.pcolormesh(Z)`"
+      - "`ax.imshow(Z, origin='lower')`"
+    answer: 1
+    explain: "`ax.matshow(Z)` draws into `ax` with row 0 on top. pcolormesh and `origin='lower'` put row 0 at the bottom, and `plt.matshow` makes a new figure."
+cards:
+  - front: "What does matshow add on top of imshow?"
+    back: "Matrix-reading defaults: square cells, row 0 on top, integer ticks, and the column numbers along the **top**."
+  - front: "How do you plot a confusion matrix with its counts readable?"
+    back: "Draw it with `ax.matshow(cm)`, add `fig.colorbar(...)`, and write each count with `ax.text(c, r, cm[r, c])` — cell (r, c) is centred on x = c, y = r."
+    backCode: "im = ax.matshow(cm)\nfor (r, c), v in np.ndenumerate(cm):\n    ax.text(c, r, v, ha='center', va='center')"

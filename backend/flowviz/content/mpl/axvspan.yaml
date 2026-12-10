@@ -1,0 +1,135 @@
+op: axvspan
+summary: Shades a vertical band from xmin to xmax across the full height of the axes — to highlight a period or a region of x.
+intuition: |
+  `ax.axvspan(xmin, xmax)` fills a rectangle that runs from x = `xmin` to x = `xmax` **in data units** and from the
+  bottom edge to the top edge of the axes. Like `axvline`, its height is measured in **axes fractions**, so the band
+  always fills the full height, whatever the y range.
+
+  Use it to highlight a stretch of x — a holiday week, a recession, the test period — with a light colour
+  (`alpha=0.2`) so the data stays readable through it. The data is unchanged; the band is a patch, so matplotlib
+  lists it **before** the line's points.
+formula: |
+  The band is the rectangle, in mixed coordinates (x in data, y in axes fractions):
+  $$[\,x_{min},\; x_{max}\,] \times [\,y_{min},\; y_{max}\,], \qquad y_{min} = 0,\; y_{max} = 1 \text{ by default}$$
+  A point at $x$ lies inside the band when $x_{min} \le x \le x_{max}$.
+shape_rule: |
+  `y` of shape `(n,)` draws **n points** at x = 0 … n−1, and `axvspan` adds **1 band** — **n + 1 marks**. The band
+  is a patch, so it comes first: mark 0 is the band and point i is mark **i + 1**.
+
+  The band's width comes from `xmin`/`xmax`, not from the data; its height is always the full axes.
+worked: |
+  With `y = [2, 5, 3, 6, 4, 7, 3, 5]` and `ax.axvspan(2, 4, color='C2', alpha=0.2)`:
+
+  - a light green band covers **x = 2 … 4**, top to bottom
+  - points 2, 3 and 4 (values 3, 6, 4) sit inside it; the other five are outside
+  - the band is mark 0, so point 2 is **mark 3**
+
+  1 band + 8 points = **9 marks**.
+pitfalls:
+  - "The third and fourth arguments are `ymin`, `ymax` (axes fractions), **not** alpha: `ax.axvspan(2, 4, 0.2)` starts the band 20% up the axes. Write `alpha=0.2`."
+  - "`xmin`/`xmax` are **data** values but `ymin`/`ymax` are fractions of the axes height — mixed coordinates, like `axvline`."
+  - "For a **horizontal** band (a range of y), use `ax.axhspan(ymin, ymax)`."
+  - "Without `alpha` the band is solid and can hide the data; keep it light, or pass `zorder=0` to put it behind."
+  - "The band widens the x range if it reaches past the data: `ax.axvspan(1, 5)` on three points stretches x out to about 5."
+related: [axvline, axhline, fill_between, set_xlim]
+example:
+  note: Eight points with the stretch x = 2…4 shaded.
+  inputs:
+    y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+  params: {xmin: 2.0, xmax: 4.0}
+presets:
+  - label: Highlight the peak
+    note: Shade x = 4.5…5.5 around the highest point.
+    inputs:
+      y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+    params: {xmin: 4.5, xmax: 5.5}
+  - label: Wide band
+    note: x = 1…6 covers most of the plot.
+    inputs:
+      y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+    params: {xmin: 1.0, xmax: 6.0}
+  - label: Test period
+    note: The last 6 of 24 points, shaded.
+    inputs:
+      y: {shape: [24], init: randn}
+    params: {xmin: 17.5, xmax: 23.0}
+challenges:
+  - prompt: Shade a band over **12 points** — **13 marks** in all.
+    hint: "One mark per value, plus one for the band."
+    goal: {shape: [13]}
+    solution:
+      inputs:
+        y: {shape: [12], init: randn}
+      params: {xmin: 2.0, xmax: 4.0}
+  - prompt: Draw **5 points** with a band covering the middle three (x = 1…3) — count the marks.
+    hint: "5 points + 1 band. Put `xmin` at 1 and `xmax` at 3."
+    goal: {shape: [6]}
+    solution:
+      inputs:
+        y: {values: [3, 1, 4, 1, 5], shape: [5]}
+      params: {xmin: 1.0, xmax: 3.0}
+quiz:
+  - type: mcq
+    prompt: "What does `ax.axvspan(2, 4, 0.2)` do?"
+    choices:
+      - "Shades x = 2…4 at 20% opacity"
+      - "Shades x = 2…4 from 20% of the way up to the top of the axes, fully opaque"
+      - "Shades x = 2…4 with a width of 0.2"
+      - "Raises a `TypeError`"
+    answer: 1
+    explain: "The third positional argument is `ymin`, in axes fractions. Opacity must be passed by name: `alpha=0.2`."
+  - type: mcq
+    prompt: "Which call shades the horizontal band **y = 2 … 4** across the full width?"
+    choices:
+      - "`ax.axvspan(2, 4)`"
+      - "`ax.axhspan(2, 4)`"
+      - "`ax.axhline(2, 4)`"
+      - "`ax.set_ylim(2, 4)`"
+    answer: 1
+    explain: "`axhspan(ymin, ymax)` is the horizontal twin of `axvspan`. `axhline(2, 4)` draws one line at y = 2 (4 would be its `xmin`), and `set_ylim` zooms."
+  - type: shape
+    prompt: |
+      How many marks are there — the band plus the points?
+      ```python
+      y = np.array([2, 5, 3, 6, 4, 7, 3, 5])
+      fig, ax = plt.subplots()
+      ax.plot(y, marker='o')
+      ax.axvspan(2, 4, color='C2', alpha=0.2)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+      params: {xmin: 2.0, xmax: 4.0}
+    answer: [9]
+    explain: "8 points (shape `(8,)`) + 1 band = **9** marks."
+  - type: value
+    prompt: |
+      The band is mark 0, so the points start at mark 1. What is the value of **mark 4** — the middle point inside the band?
+      ```python
+      y = np.array([2, 5, 3, 6, 4, 7, 3, 5])
+      ax.plot(y, marker='o')
+      ax.axvspan(2, 4, color='C2', alpha=0.2)
+      ```
+    setup:
+      inputs:
+        y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+      params: {xmin: 2.0, xmax: 4.0}
+    index: [4]
+    answer: 6
+    explain: "Mark 4 is point 3 (marks are shifted by one for the band), at x = 3: `y[3]` = 6."
+  - type: code
+    prompt: "Which line shades x = 2…4 lightly, at 20% opacity?"
+    choices:
+      - "`ax.axvspan(2, 4, 0.2)`"
+      - "`ax.axhspan(2, 4, alpha=0.2)`"
+      - "`ax.axvspan(2, 4, alpha=0.2)`"
+      - "`ax.axvline(2, 4, alpha=0.2)`"
+    answer: 2
+    explain: "`axvspan(xmin, xmax, alpha=0.2)`. A bare 0.2 is `ymin`, `axhspan` shades a range of **y**, and `axvline` draws a single line."
+cards:
+  - front: "`axvspan(2, 4)` — which coordinates are data and which are axes fractions?"
+    back: "x (2 … 4) is **data**; y (`ymin=0`, `ymax=1`) is **axes fractions**, so the band is always full height."
+  - front: "How do you shade a range of y values instead?"
+    back: "Use the horizontal twin."
+    backCode: "ax.axhspan(2, 4, alpha=0.2)"

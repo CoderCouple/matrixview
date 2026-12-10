@@ -1,0 +1,153 @@
+op: scatter_c
+summary: Colours each scatter point by a third value c[i], mapped through a colormap; the colorbar shows which colour means which value.
+intuition: |
+  A scatter plot shows two numbers per point — x and y. Passing `c=` adds a **third**: each point's
+  colour. Matplotlib **normalises** `c` to 0 … 1 (the smallest c becomes 0, the largest 1) and looks that
+  fraction up in the **colormap** (`viridis` runs dark purple → green → yellow).
+
+  `fig.colorbar(sc, ax=ax)` adds the key: a thin extra axes beside the plot that shows the colormap
+  labelled from min(c) to max(c). It's a second axes in the figure, but it draws no data points.
+formula: |
+  $$\text{colour}_i = \text{cmap}\!\left(\frac{c_i - \min c}{\max c - \min c}\right)$$
+  and point $i$ sits at $(x_i,\ y_i)$.
+shape_rule: |
+  `x`, `y` and `c` must all have the **same length n**: **n points**, one colour each. The figure has a
+  1 × 1 grid holding **2 axes** — the plot and the colorbar — and the colorbar adds **no marks**.
+
+  The colorbar takes its width from the plot: in the 500 × 340 px figure the scatter axes gets narrower to
+  make room for it.
+worked: |
+  With `x = [1, 2, 3, 4, 5]`, `y = [2, 5, 3, 6, 4]`, `c = [10, 20, 30, 40, 50]`:
+
+  - c is normalised to 0, 0.25, 0.5, 0.75, 1
+  - point 0 at (1, 2) gets `viridis(0)` — dark purple; point 4 at (5, 4) gets `viridis(1)` — yellow
+  - the colorbar runs from **10** to **50**
+
+  Five points → **5 marks** (each records its y); the colorbar is the figure's second axes.
+pitfalls:
+  - "Use `c=` for numbers to colour-map; `color=` expects colours, and `color=[1, 2, 3]` raises a `ValueError`."
+  - "`c` needs one value per point: a `c` of the wrong length raises a `ValueError`."
+  - "The colour range is min(c) … max(c) unless you fix it with `vmin=`/`vmax=` — two plots coloured separately can use different scales."
+  - "`fig.colorbar` needs the **mappable** returned by `scatter` (`sc`); keep it: `sc = ax.scatter(..., c=c)`."
+  - "Pick a perceptually uniform map (`viridis`, `plasma`) for ordered values; a diverging map like `coolwarm` suits data centred on 0."
+related: [scatter, colorbar, lognorm, alpha]
+example:
+  note: c runs 10 → 50, so the points go from dark purple to yellow; the colorbar shows the scale.
+  inputs:
+    x: {values: [1, 2, 3, 4, 5], shape: [5]}
+    y: {values: [2, 5, 3, 6, 4], shape: [5]}
+    c: {values: [10, 20, 30, 40, 50], shape: [5]}
+  params: {cmap: viridis}
+presets:
+  - label: Plasma
+    note: The same values through a different colormap.
+    inputs:
+      x: {values: [1, 2, 3, 4, 5], shape: [5]}
+      y: {values: [2, 5, 3, 6, 4], shape: [5]}
+      c: {values: [10, 20, 30, 40, 50], shape: [5]}
+    params: {cmap: plasma}
+  - label: Diverging around 0
+    note: coolwarm makes negative c blue and positive c red.
+    inputs:
+      x: {values: [1, 2, 3, 4, 5], shape: [5]}
+      y: {values: [2, 5, 3, 6, 4], shape: [5]}
+      c: {values: [-2, -1, 0, 1, 2], shape: [5]}
+    params: {cmap: coolwarm}
+  - label: Random cloud
+    note: Fifteen random points coloured by a random third value.
+    inputs:
+      x: {shape: [15], init: randn}
+      y: {shape: [15], init: randn}
+      c: {shape: [15], init: randn}
+    params: {cmap: viridis}
+challenges:
+  - prompt: Draw **8 coloured points**.
+    hint: "x, y and c all need 8 values."
+    goal: {shape: [8]}
+    solution:
+      inputs:
+        x: {shape: [8], init: randn}
+        y: {shape: [8], init: randn}
+        c: {shape: [8], init: randn}
+      params: {cmap: viridis}
+  - prompt: Place three points at heights **y = 1, 2, 3**, coloured by c = 0, 5, 10.
+    hint: "Each point's mark records its y; colour comes from c."
+    goal: {shape: [3], values: [1, 2, 3]}
+    solution:
+      inputs:
+        x: {values: [0, 1, 2], shape: [3]}
+        y: {values: [1, 2, 3], shape: [3]}
+        c: {values: [0, 5, 10], shape: [3]}
+      params: {cmap: viridis}
+quiz:
+  - type: mcq
+    prompt: "`ax.scatter(x, y, c=[10, 20, 30, 40], cmap='viridis')`. Which point gets the colour at the very **top** of the colorbar?"
+    choices:
+      - "The point with c = 10"
+      - "The point with c = 40"
+      - "The point with the largest y"
+      - "The last point drawn, whatever its c"
+    answer: 1
+    explain: "c is normalised so max(c) = 40 maps to 1, the top of the colormap (yellow for viridis); min(c) = 10 maps to 0, the bottom."
+  - type: mcq
+    prompt: "How many axes does the figure have after `sc = ax.scatter(x, y, c=c)` and `fig.colorbar(sc, ax=ax)`?"
+    choices:
+      - "1 — the colorbar is drawn inside ax"
+      - "2 — the colorbar is its own small axes"
+      - "3"
+      - "0 — colorbars aren't axes"
+    answer: 1
+    explain: "A colorbar is a separate Axes placed beside `ax` (which shrinks to make room). It shows the colour scale, not data points."
+  - type: shape
+    prompt: |
+      How many points are drawn?
+      ```python
+      x = np.random.randn(7)
+      y = np.random.randn(7)
+      c = np.random.randn(7)
+      fig, ax = plt.subplots()
+      sc = ax.scatter(x, y, c=c, cmap='viridis')
+      fig.colorbar(sc, ax=ax)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        x: {shape: [7], init: randn}
+        y: {shape: [7], init: randn}
+        c: {shape: [7], init: randn}
+      params: {cmap: viridis}
+    answer: [7]
+    explain: "One point per (x[i], y[i], c[i]) triple: 7. The colorbar adds an axes but no marks."
+  - type: value
+    prompt: |
+      Each point's mark records its y. What is the value of **point 2**?
+      ```python
+      x = np.array([0, 1, 2, 3])
+      y = np.array([4, 1, 7, 3])
+      c = np.array([0.1, 0.9, 0.5, 0.3])
+      sc = ax.scatter(x, y, c=c, cmap='viridis')
+      ```
+    setup:
+      inputs:
+        x: {values: [0, 1, 2, 3], shape: [4]}
+        y: {values: [4, 1, 7, 3], shape: [4]}
+        c: {values: [0.1, 0.9, 0.5, 0.3], shape: [4]}
+      params: {cmap: viridis}
+    index: [2]
+    answer: 7
+    explain: "Point 2 sits at (x[2], y[2]) = (2, **7**); its colour comes from c[2] = 0.5, the middle of the c range 0.1 … 0.9."
+  - type: code
+    prompt: "Which call colours points by `c` on a fixed scale from **0 to 100**, whatever the data?"
+    choices:
+      - "`ax.scatter(x, y, color=c, range=(0, 100))`"
+      - "`ax.scatter(x, y, c=c, vmin=0, vmax=100)`"
+      - "`ax.scatter(x, y, c=c / 100)`"
+      - "`ax.scatter(x, y, c=[0, 100])`"
+    answer: 1
+    explain: "`vmin`/`vmax` fix the ends of the colour scale. Dividing by 100 doesn't fix the scale (it's still min … max of the data), and `color=` takes colours, not numbers."
+cards:
+  - front: "`c=` vs `color=` in `ax.scatter`?"
+    back: "`c=` takes numbers to colour-map (one per point); `color=` takes actual colours like `'red'`."
+  - front: "How do you add a colour key to a coloured scatter?"
+    back: "Keep the return value and pass it to `fig.colorbar`."
+    backCode: "sc = ax.scatter(x, y, c=c, cmap='viridis')\nfig.colorbar(sc, ax=ax, label='c')"

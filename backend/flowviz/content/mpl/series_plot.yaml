@@ -1,0 +1,169 @@
+op: series_plot
+summary: "`s.plot(kind=...)` draws a single column's values against its **index** — one vertex or bar per row — and `kind` picks line, bar, area and more."
+intuition: |
+  A Series is one column with an index, so it has exactly what a plot needs: **x = the index**,
+  **y = the values**. `s.plot()` draws a line through one vertex per row; the index name (`day`)
+  labels the x-axis.
+
+  `kind` swaps the matplotlib function underneath while keeping that mapping:
+
+  - `'line'` → `ax.plot`: vertex r at `(index[r], s[r])`;
+  - `'bar'` → `ax.bar`: bar r is `s[r]` tall, labelled with `index[r]`;
+  - `'area'` → a line plus the region under it **filled down to 0**;
+  - and `'barh'`, `'hist'`, `'box'`, `'kde'`, `'pie'` …
+
+  `s.plot(kind='bar')` and `s.plot.bar()` are the same call — the accessor form just reads nicer.
+formula: |
+  For row $r$:
+  $$\text{line / area: vertex}_r = (\,\text{index}[r],\; s[r]\,) \qquad \text{bar}_r:\ \text{label index}[r],\ \text{height } s[r]$$
+shape_rule: |
+  A Series of length n draws **n marks**: n vertices for `'line'`, n bars for `'bar'`. `'area'` draws the
+  same n vertices plus **one filled region**, so n + 1 marks.
+
+  `temps['temp']` has up to 10 rows, so 7 rows → 7 vertices (line) or 7 bars (bar).
+worked: |
+  The first 7 rows of `temps['temp']` (index `day`):
+
+  | day | temp |
+  |---|---|
+  | 2026-03-01 | 12.0 |
+  | 2026-03-02 | 14.5 |
+  | 2026-03-03 | 13.0 |
+  | 2026-03-04 | 17.5 |
+  | 2026-03-05 | 16.0 |
+  | 2026-03-06 | 19.0 |
+  | 2026-03-07 | 18.5 |
+
+  - `kind='line'`: 7 vertices, (Mar 1, 12.0) … (Mar 7, 18.5); the y-axis hugs the data (about 11.7 … 19.3).
+  - `kind='bar'`: 7 bars of heights 12.0 … 18.5, starting from **0**, half a day wide, standing at their dates.
+  - `kind='area'`: the same 7 vertices, with the area under the line filled down to 0.
+
+  Same 7 numbers every time — only the matplotlib artist changes.
+pitfalls:
+  - "Line plots **don't start at 0** (the y-axis fits the data), but bar and area plots do — the same series can look dramatic as a line and flat as bars."
+  - "A Series plot has **no legend** by default (a DataFrame plot does). Pass `legend=True` to show the Series name."
+  - "`kind='scatter'` only works on a DataFrame: `s.plot(kind='scatter')` raises `ValueError: plot kind scatter can only be used for data frames`."
+  - "A misspelt kind raises `ValueError: … is not a valid plot kind` and lists the valid ones."
+  - "With a **text** index, bar tick labels are rotated 90° by default (`rot=0` keeps them flat). With a **date** index, pandas 3 stands the bars at their real dates on a date axis instead of labelling each bar."
+related: [df_plot, df_plot_bar, df_plot_hist, plot, bar, fill_between]
+example:
+  note: A week of temperatures as a line — 7 rows, 7 vertices, x = the day index.
+  inputs:
+    s: {rows: 7}
+  params: {kind: line}
+presets:
+  - label: As bars
+    note: Same 7 values, now 7 bars rising from 0.
+    inputs:
+      s: {rows: 7}
+    params: {kind: bar}
+  - label: As an area
+    note: The line plus the region below it filled to 0 — 7 vertices and 1 filled area.
+    inputs:
+      s: {rows: 7}
+    params: {kind: area}
+  - label: All ten days
+    note: 10 rows → 10 vertices; the trend climbs from 12.0 to 22.5.
+    inputs:
+      s: {rows: 10}
+    params: {kind: line}
+  - label: Three bars
+    note: 12.0, 14.5, 13.0 — bars make the small dip easy to compare.
+    inputs:
+      s: {rows: 3}
+    params: {kind: bar}
+challenges:
+  - prompt: Draw the temperatures as **9 bars**.
+    hint: "One bar per row; choose kind 'bar'."
+    goal: {shape: [9]}
+    solution:
+      inputs:
+        s: {rows: 9}
+      params: {kind: bar}
+  - prompt: Draw a **line** whose vertices read **12.0, 14.5, 13.0, 17.5, 16.0**.
+    hint: "Those are the first five days."
+    goal: {shape: [5], values: [12.0, 14.5, 13.0, 17.5, 16.0]}
+    solution:
+      inputs:
+        s: {rows: 5}
+      params: {kind: line}
+quiz:
+  - type: mcq
+    prompt: "What does `s.plot()` put on the x-axis?"
+    choices:
+      - "The values of `s`"
+      - "The index of `s`"
+      - "0, 1, 2 … always"
+      - "The Series name"
+    answer: 1
+    explain: "A Series is drawn **against its index**: vertex r = `(index[r], s[r])`. For `temps['temp']` that's the dates, labelled `day`."
+  - type: mcq
+    prompt: "Temperatures range from 12 to 19. Which `kind` starts the y-axis at **0**?"
+    choices:
+      - "'line' only"
+      - "'bar' and 'area'"
+      - "All kinds"
+      - "None — the axis always fits the data"
+    answer: 1
+    explain: "Bars and filled areas are measured from 0, so their y-axis includes 0. A line plot only needs to fit the data, so its axis runs about 11.7 … 19.3."
+  - type: shape
+    prompt: |
+      How many bars does this draw?
+
+      | day | temp |
+      |---|---|
+      | 2026-03-01 | 12.0 |
+      | 2026-03-02 | 14.5 |
+      | 2026-03-03 | 13.0 |
+      | 2026-03-04 | 17.5 |
+      | 2026-03-05 | 16.0 |
+      | 2026-03-06 | 19.0 |
+
+      ```python
+      ax = s.plot(kind='bar')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        s: {rows: 6}
+      params: {kind: bar}
+    answer: [6]
+    explain: "One bar per row of the Series: length 6 → 6 bars."
+  - type: value
+    prompt: |
+      Bars are counted from 0. How tall is **bar 5**?
+
+      | day | temp |
+      |---|---|
+      | 2026-03-01 | 12.0 |
+      | 2026-03-02 | 14.5 |
+      | 2026-03-03 | 13.0 |
+      | 2026-03-04 | 17.5 |
+      | 2026-03-05 | 16.0 |
+      | 2026-03-06 | 19.0 |
+
+      ```python
+      ax = s.plot(kind='bar')
+      ```
+    setup:
+      inputs:
+        s: {rows: 6}
+      params: {kind: bar}
+    index: [5]
+    answer: 19.0
+    explain: "Bar r is `s[r]` tall; row 5 is 2026-03-06 at **19.0**."
+  - type: code
+    prompt: "Which line draws the same plot as `s.plot(kind='bar')`?"
+    choices:
+      - "`s.plot.bar()`"
+      - "`s.bar()`"
+      - "`s.plot(bar=True)`"
+      - "`plt.bar(s)`"
+    answer: 0
+    explain: "`s.plot.<kind>()` is the accessor form of `s.plot(kind=...)`. A Series has no `.bar()` method, `plot` has no `bar` flag, and `plt.bar` needs x positions and heights."
+cards:
+  - front: "`s.plot()` — what goes where?"
+    back: "**Index → x**, **values → y**, one vertex per row. The index name labels the x-axis; no legend by default."
+  - front: "Same Series, line vs bar — why do they look so different?"
+    back: "Bars start at **0**; a line's axis fits the data. A rise from 12 to 19 fills a line plot but is a small step on bars."
+    frontCode: "s.plot(kind='line')\ns.plot(kind='bar')"

@@ -1,0 +1,151 @@
+op: style
+summary: A style sheet swaps matplotlib's **defaults** — background, grid, colour cycle, line widths — for everything drawn inside it; the data and the marks stay exactly the same.
+intuition: |
+  Every colour, grid line and font size you don't set yourself comes from `matplotlib.rcParams`, a big
+  dictionary of defaults. A **style sheet** is just a named bundle of rcParams: `'ggplot'` sets a grey
+  background, a white grid and a red-first colour cycle; `'bmh'` a light grey background, a grid and
+  thicker lines; `'default'` puts back matplotlib's own look.
+
+  `plt.style.context('ggplot')` applies a style **temporarily**, inside a `with` block, and restores the
+  old rcParams when the block ends. `plt.style.use('ggplot')` changes the defaults for the rest of the
+  session.
+
+  A style is about *look*, never about *data*: the same two lines, the same vertices, the same values —
+  only dressed differently. Switch the style here and watch the marks stay put.
+formula: |
+  A style sheet is a mapping of rcParams; inside the block
+  $$\text{rcParams} \leftarrow \text{rcParams} \;\cup\; \text{style}$$
+  (the style's keys win, every other key keeps its value) and the old values come back on exit.
+shape_rule: |
+  This example draws `y` and `y[::-1]` as two lines, so `y` of shape `(n,)` gives **2 lines × n vertices
+  = 2n marks**: vertices 0 … n−1 are line 1 (`y`), vertices n … 2n−1 are line 2 (`y` reversed).
+
+  The style changes none of that — not the number of marks, not their values, not even the figure size
+  (none of the four styles here sets `figure.figsize`, so it stays 6.4 × 4.8 in by default).
+worked: |
+  With `y = [1, 4, 2, 5]` the figure has 8 vertices: `1, 4, 2, 5` then `5, 2, 4, 1`. What each style changes:
+
+  | style | axes background | grid | line 1 colour |
+  |---|---|---|---|
+  | `default` | white | off | `#1f77b4` (blue) |
+  | `ggplot` | `#E5E5E5` grey | on | `#E24A33` (red) |
+  | `bmh` | `#eeeeee` light grey | on | `#348ABD` (blue), 2 pt lines |
+  | `seaborn-v0_8-whitegrid` | white | on | `#1f77b4` (blue) |
+
+  Four different-looking figures, one identical set of 8 marks.
+pitfalls:
+  - "The old `'seaborn'` names are gone: `plt.style.use('seaborn')` raises `OSError` in matplotlib 3.8+. Use `'seaborn-v0_8'` (or `'seaborn-v0_8-whitegrid'` …); `plt.style.available` lists them all."
+  - "Create the figure **inside** the `with` block. An axes keeps the background and colour cycle it was created with, so lines added later inside a `with` block still use the old axes' colours."
+  - "`plt.style.use(...)` is **global and sticky** — every later figure in the session gets it. Prefer `plt.style.context(...)` for one figure, or `plt.style.use('default')` to reset."
+  - "Styles can be stacked: `plt.style.context(['ggplot', 'dark_background'])` applies both, and the **later** one wins where they overlap."
+  - "A style only sets defaults: anything you pass explicitly (`color='k'`, `ax.grid(False)`) still beats it."
+related: [plot, grid, legend, figsize]
+example:
+  note: Same two lines, ggplot look — grey background, white grid, red first colour.
+  inputs:
+    y: {values: [1, 4, 2, 5, 3, 6, 4, 7], shape: [8]}
+  params: {style: ggplot}
+presets:
+  - label: Matplotlib default
+    note: White background, no grid, blue then orange — the look you get without a style.
+    inputs:
+      y: {values: [1, 4, 2, 5, 3, 6, 4, 7], shape: [8]}
+    params: {style: default}
+  - label: Bayesian Methods for Hackers
+    note: "'bmh': light grey background, grid, thicker 2 pt lines."
+    inputs:
+      y: {values: [1, 4, 2, 5, 3, 6, 4, 7], shape: [8]}
+    params: {style: bmh}
+  - label: Seaborn white grid
+    note: Default colours on white, with a light grid behind the data.
+    inputs:
+      y: {values: [1, 4, 2, 5, 3, 6, 4, 7], shape: [8]}
+    params: {style: seaborn-v0_8-whitegrid}
+  - label: Random walk, ggplot
+    note: 12 values → two lines of 12 vertices = 24 marks, whatever the style.
+    inputs:
+      y: {shape: [12], init: randn}
+    params: {style: ggplot}
+challenges:
+  - prompt: In the **bmh** style, draw exactly **10 marks** (two lines).
+    hint: "Two lines share the same length, so each needs 5 values: y of shape `(5,)`."
+    goal: {shape: [10]}
+    solution:
+      inputs:
+        y: {shape: [5], init: randn}
+      params: {style: bmh}
+  - prompt: In the **default** style, make the vertices read **1, 2, 3** then **3, 2, 1**.
+    hint: "Line 2 is `y[::-1]`, so you only type line 1."
+    goal: {shape: [6], values: [1, 2, 3, 3, 2, 1]}
+    solution:
+      inputs:
+        y: {values: [1, 2, 3], shape: [3]}
+      params: {style: default}
+quiz:
+  - type: mcq
+    prompt: "What happens to rcParams when a `with plt.style.context('ggplot'):` block ends?"
+    choices:
+      - "They stay ggplot for the rest of the session"
+      - "They go back to what they were before the block"
+      - "They reset to matplotlib's factory defaults"
+      - "Figures made inside the block lose their style"
+    answer: 1
+    explain: "`context` is temporary: the previous rcParams are restored on exit. Figures made inside keep the look they were drawn with. `plt.style.use` is the sticky one."
+  - type: mcq
+    prompt: "Which of these does switching from `'default'` to `'ggplot'` change?"
+    choices:
+      - "The number of lines drawn"
+      - "The y values of the vertices"
+      - "The axes background and the colour cycle"
+      - "The order of the data"
+    answer: 2
+    explain: "A style only replaces default **look** settings (rcParams) — background, grid, colours, widths. The data and marks are untouched."
+  - type: shape
+    prompt: |
+      How many line vertices does this draw?
+      ```python
+      y = np.array([3, 1, 4, 1, 5])
+      with plt.style.context('bmh'):
+          fig, ax = plt.subplots()
+          ax.plot(y, marker='o')
+          ax.plot(y[::-1], marker='s')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        y: {values: [3, 1, 4, 1, 5], shape: [5]}
+      params: {style: bmh}
+    answer: [10]
+    explain: "Two lines of 5 vertices each: 2 × 5 = 10. The style doesn't add or remove anything."
+  - type: value
+    prompt: |
+      Vertices are counted from 0, line 1 first. What is the y of **vertex 6**?
+      ```python
+      y = np.array([3, 1, 4, 1, 5])
+      with plt.style.context('bmh'):
+          fig, ax = plt.subplots()
+          ax.plot(y, marker='o')
+          ax.plot(y[::-1], marker='s')
+      ```
+    setup:
+      inputs:
+        y: {values: [3, 1, 4, 1, 5], shape: [5]}
+      params: {style: bmh}
+    index: [6]
+    answer: 1
+    explain: "Vertices 0–4 are line 1 (`3, 1, 4, 1, 5`); vertices 5–9 are `y[::-1]` = `5, 1, 4, 1, 3`. Vertex 6 is the second of those: **1**."
+  - type: code
+    prompt: "You want **one** figure in the ggplot style without changing any later figures. Which code does that?"
+    choices:
+      - "`plt.style.use('ggplot')` then `fig, ax = plt.subplots()`"
+      - "`fig, ax = plt.subplots(style='ggplot')`"
+      - "`with plt.style.context('ggplot'):` then `fig, ax = plt.subplots()` inside the block"
+      - "`fig, ax = plt.subplots()` then `with plt.style.context('ggplot'): ax.plot(y)`"
+    answer: 2
+    explain: "`context` restores the old settings afterwards, and the figure must be **created inside** it to pick up the background and colour cycle. `use` is global; `subplots` has no `style` argument."
+cards:
+  - front: "What *is* a matplotlib style sheet?"
+    back: "A named set of **rcParams** defaults (colours, background, grid, fonts, line widths). It changes how things look, never the data."
+  - front: "`use` or `context`?"
+    back: "`plt.style.use(s)` changes the defaults for the whole session; `with plt.style.context(s):` only inside the block — create the figure inside it."
+    backCode: "with plt.style.context('ggplot'):\n    fig, ax = plt.subplots()"

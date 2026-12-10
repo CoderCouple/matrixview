@@ -1,0 +1,152 @@
+op: set_xlim
+summary: Fixes the visible x range to [xmin, xmax] — points outside it stay in the data but fall outside the axes and are clipped.
+intuition: |
+  By default matplotlib **fits the axes to the data**: the x range runs a little past the smallest and largest x.
+  `ax.set_xlim(xmin, xmax)` overrides that with a window of your choosing — a zoom.
+
+  The data doesn't change. All ten points are still in the line; the ones with x < `xmin` or x > `xmax` simply land
+  **outside the axes box**, where matplotlib clips them (doesn't draw them). The line is cut at the edge rather than
+  bent to fit. Only the **x** range is fixed — y is still fitted to *all* the data, including the hidden points.
+formula: |
+  A point at $x$ lands at the fraction
+  $$p = \frac{x - x_{min}}{x_{max} - x_{min}}$$
+  of the axes width (0 = left edge, 1 = right edge). It is visible only when $0 \le p \le 1$, i.e.
+  $x_{min} \le x \le x_{max}$.
+shape_rule: |
+  The data decides the marks: `x` and `y` of shape `(n,)` give **n points** on one line, whatever the limits.
+
+  `set_xlim` changes only which of them are *visible*: the mark count stays n, and the points outside
+  [xmin, xmax] are flagged as clipped. `x` and `y` must have the same shape.
+worked: |
+  With `x = np.arange(10)`, `y = [1, 3, 2, 5, 4, 6, 3, 7, 5, 8]` and `ax.set_xlim(2, 7)`:
+
+  - points **0, 1** (x = 0, 1) are left of the window — clipped
+  - points **2 … 7** (y = 2, 5, 4, 6, 3, 7) are drawn — six points
+  - points **8, 9** (x = 8, 9) are right of the window — clipped
+
+  Still **10 points** in the line; only 6 are visible. The y range stays about 0.65 … 8.35 — fitted to all ten
+  values, including the hidden 1 and 8.
+pitfalls:
+  - "Limits **don't filter data**: clipped points are still in the line (and in `ax.lines[0].get_ydata()`). To drop them, slice the arrays."
+  - "`set_xlim` doesn't refit y: the y range is still sized for *all* the data, so a zoom can leave lots of empty space above or below."
+  - "`ax.set_xlim(7, 2)` is allowed and **reverses** the axis — 7 on the left, 2 on the right."
+  - "Pass one side only with `ax.set_xlim(left=0)` (or `right=...`); the other edge keeps its automatic value."
+  - "It's `ax.set_xlim` on an Axes; `ax.xlim(...)` raises `AttributeError` — `plt.xlim` is the pyplot spelling."
+related: [set_ylim, set_aspect, set_xticks, plot]
+example:
+  note: Ten points, window x = 2…7 — six are visible, four are clipped.
+  inputs:
+    x: {shape: [10], init: arange}
+    y: {values: [1, 3, 2, 5, 4, 6, 3, 7, 5, 8], shape: [10]}
+  params: {xmin: 2.0, xmax: 7.0}
+presets:
+  - label: Narrow zoom
+    note: x = 3…5 shows just three points.
+    inputs:
+      x: {shape: [10], init: arange}
+      y: {values: [1, 3, 2, 5, 4, 6, 3, 7, 5, 8], shape: [10]}
+    params: {xmin: 3.0, xmax: 5.0}
+  - label: Zoom out
+    note: A window wider than the data leaves empty space on both sides.
+    inputs:
+      x: {shape: [10], init: arange}
+      y: {values: [1, 3, 2, 5, 4, 6, 3, 7, 5, 8], shape: [10]}
+    params: {xmin: -3.0, xmax: 12.0}
+  - label: Reversed axis
+    note: xmin > xmax flips the axis — x runs from 7 down to 2.
+    inputs:
+      x: {shape: [10], init: arange}
+      y: {values: [1, 3, 2, 5, 4, 6, 3, 7, 5, 8], shape: [10]}
+    params: {xmin: 7.0, xmax: 2.0}
+  - label: Twenty points
+    note: More data, same window — more points are clipped.
+    inputs:
+      x: {shape: [20], init: arange}
+      y: {shape: [20], init: randn}
+    params: {xmin: 2.0, xmax: 7.0}
+challenges:
+  - prompt: Keep the window at x = 2…7 but plot **12 points**.
+    hint: "The number of points is the length of `x` and `y` — the limits don't change it."
+    goal: {shape: [12]}
+    solution:
+      inputs:
+        x: {shape: [12], init: arange}
+        y: {shape: [12], init: randn}
+      params: {xmin: 2.0, xmax: 7.0}
+  - prompt: "Plot y = x² for x = 0, 1, 2, 3, 4 — the points should read **0, 1, 4, 9, 16** — and zoom to x = 0…4."
+    hint: "Type the values into `y`; `x` is `arange(5)`. The limits don't change the values."
+    goal: {shape: [5], values: [0, 1, 4, 9, 16]}
+    solution:
+      inputs:
+        x: {shape: [5], init: arange}
+        y: {values: [0, 1, 4, 9, 16], shape: [5]}
+      params: {xmin: 0.0, xmax: 4.0}
+quiz:
+  - type: mcq
+    prompt: "`ax.plot(np.arange(10), y)` then `ax.set_xlim(2, 7)`. What happens to the points at x = 8 and 9?"
+    choices:
+      - "They are deleted from the line"
+      - "They are squeezed onto the right edge at x = 7"
+      - "They stay in the data but fall outside the axes, so they aren't drawn"
+      - "matplotlib raises an error because they are out of range"
+    answer: 2
+    explain: "Limits only choose the visible window. The points are still part of the line; they sit outside the axes box and are **clipped**."
+  - type: mcq
+    prompt: "What does `ax.set_xlim(7, 2)` do?"
+    choices:
+      - "Raises a `ValueError` because 7 > 2"
+      - "Swaps them silently and shows x = 2…7"
+      - "Shows x = 2…7 with the axis reversed: 7 on the left, 2 on the right"
+      - "Sets the x-axis to 7 ticks, 2 apart"
+    answer: 2
+    explain: "The first value is always the **left** edge. Putting the bigger number first reverses the axis — `ax.xaxis_inverted()` becomes `True`."
+  - type: shape
+    prompt: |
+      How many points are in the line — counting the ones outside the window too?
+      ```python
+      x = np.arange(10)
+      y = np.array([1, 3, 2, 5, 4, 6, 3, 7, 5, 8])
+      fig, ax = plt.subplots()
+      ax.plot(x, y, marker='o')
+      ax.set_xlim(2, 7)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        x: {shape: [10], init: arange}
+        y: {values: [1, 3, 2, 5, 4, 6, 3, 7, 5, 8], shape: [10]}
+      params: {xmin: 2.0, xmax: 7.0}
+    answer: [10]
+    explain: "`x` and `y` have shape `(10,)`, so the line has **10** points. Six are visible (x = 2…7); four are clipped — but they're still there."
+  - type: value
+    prompt: |
+      Point 8 is outside the window. What is its y value?
+      ```python
+      x = np.arange(10)
+      y = np.array([1, 3, 2, 5, 4, 6, 3, 7, 5, 8])
+      ax.plot(x, y, marker='o')
+      ax.set_xlim(2, 7)
+      ```
+    setup:
+      inputs:
+        x: {shape: [10], init: arange}
+        y: {values: [1, 3, 2, 5, 4, 6, 3, 7, 5, 8], shape: [10]}
+      params: {xmin: 2.0, xmax: 7.0}
+    index: [8]
+    answer: 5
+    explain: "Clipping doesn't touch the data: point 8 is still `y[8]` = 5, it's just drawn outside the visible window."
+  - type: code
+    prompt: "Which line zooms the x-axis to show x from 2 to 7?"
+    choices:
+      - "`ax.xlim(2, 7)`"
+      - "`ax.set_xlim(2, 7)`"
+      - "`ax.set_xticks([2, 7])`"
+      - "`ax.set_xscale(2, 7)`"
+    answer: 1
+    explain: "`ax.set_xlim(left, right)` sets the range. `ax.xlim` doesn't exist (that's `plt.xlim`), `set_xticks` only places ticks, and `set_xscale` picks linear/log."
+cards:
+  - front: "After `ax.set_xlim(2, 7)`, are the points at x = 0 and x = 9 gone?"
+    back: "No — they're still in the line, just outside the axes, so they're **clipped**. Slice the arrays to remove data."
+  - front: "How do you fix only the left edge at 0?"
+    back: "`ax.set_xlim(left=0)` — the right edge keeps its automatic value."
+    backCode: "ax.set_xlim(left=0)"

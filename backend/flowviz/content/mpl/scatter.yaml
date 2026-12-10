@@ -1,0 +1,150 @@
+op: scatter
+summary: Draws one marker per (x[i], y[i]) pair with no lines between them — s sets each marker's area.
+intuition: |
+  `ax.scatter` is a cloud of dots: point i sits at `(x[i], y[i])` and nothing joins it to its neighbours,
+  so the **order** of the points doesn't matter to the picture — only where they land. Twelve pairs make
+  twelve dots; the length of the arrays is the number of marks.
+
+  `s` is the marker **area** in points² (a point is 1/72 inch), not its radius. Quadrupling `s` doubles
+  the dot's width. `s` can also be an array — one size per point — which is how bubble charts are made
+  (and `c=` does the same for colour).
+formula: |
+  Point $i$ is a marker centred at $(x_i,\, y_i)$ with area $s$ (points²), so its radius is
+  $$r = \sqrt{s/\pi} \;\text{pt}$$
+  — the radius grows with $\sqrt{s}$, not with $s$.
+shape_rule: |
+  `x` and `y` must have the **same size**: `(n,)` and `(n,)` draw **n points** on one axes.
+
+  The figure's size doesn't depend on the data: `plt.subplots()` makes a 6.4 × 4.8 in figure (640 × 480 px
+  at 100 dpi); MatrixView draws 5 × 3.4 in = 500 × 340 px. `s` is in points, so markers keep their size if
+  you resize the figure — they don't scale with the axes.
+worked: |
+  With `x = np.array([1, 2, 3, 4, 5])` and `y = np.array([2, 5, 1, 4, 3])`:
+
+  - **point 0** at (1, **2**), **point 1** at (2, **5**) — the highest
+  - **point 2** at (3, **1**) — the lowest
+  - **point 3** at (4, **4**), **point 4** at (5, **3**)
+
+  With `s=40` every dot has an area of 40 pt², a radius of about 3.6 pt. Five pairs → five dots, no lines.
+pitfalls:
+  - "`s` is an **area** in points², not a radius: `s=160` is only twice as wide as `s=40`."
+  - "`ax.scatter(y)` with one array raises `TypeError: missing 1 required positional argument: 'y'` — unlike `plot`, scatter needs both."
+  - "x and y must be the same size: `ax.scatter([0, 1, 2], [1, 2])` raises `ValueError: x and y must be the same size`."
+  - "For many same-looking points, `ax.plot(x, y, 'o')` is faster; use `scatter` when size or colour varies per point (`s=` / `c=` arrays)."
+  - "With thousands of points the dots pile up into a blob — lower `alpha` or switch to `hexbin` / `hist2d` to see density."
+related: [plot, scatter_c, hexbin, hist2d]
+example:
+  note: Five (x, y) pairs, five dots — nothing joins them.
+  inputs:
+    x: {values: [1, 2, 3, 4, 5], shape: [5]}
+    y: {values: [2, 5, 1, 4, 3], shape: [5]}
+  params: {s: 40.0}
+presets:
+  - label: Big markers
+    note: s=300 — area grows 7.5×, width only about 2.7×.
+    inputs:
+      x: {values: [1, 2, 3, 4, 5], shape: [5]}
+      y: {values: [2, 5, 1, 4, 3], shape: [5]}
+    params: {s: 300.0}
+  - label: Tiny markers
+    note: s=5 — useful when there are many points.
+    inputs:
+      x: {values: [1, 2, 3, 4, 5], shape: [5]}
+      y: {values: [2, 5, 1, 4, 3], shape: [5]}
+    params: {s: 5.0}
+  - label: Gaussian cloud
+    note: 60 random points — x and y both drawn from a normal distribution.
+    inputs:
+      x: {shape: [60], init: randn}
+      y: {shape: [60], init: randn}
+    params: {s: 20.0}
+  - label: On a line
+    note: y = 2x — the dots fall on a straight line, but scatter doesn't draw it.
+    inputs:
+      x: {values: [0, 1, 2, 3, 4, 5], shape: [6]}
+      y: {values: [0, 2, 4, 6, 8, 10], shape: [6]}
+    params: {s: 40.0}
+challenges:
+  - prompt: Draw exactly **20 points**.
+    hint: "One dot per (x, y) pair — both arrays need 20 values."
+    goal: {shape: [20]}
+    solution:
+      inputs:
+        x: {shape: [20], init: randn}
+        y: {shape: [20], init: randn}
+      params: {s: 40.0}
+  - prompt: Place four points whose heights read **3, 1, 4, 1**.
+    hint: "A point's value is its y. Any x will do."
+    goal: {shape: [4], values: [3, 1, 4, 1]}
+    solution:
+      inputs:
+        x: {values: [0, 1, 2, 3], shape: [4]}
+        y: {values: [3, 1, 4, 1], shape: [4]}
+      params: {s: 40.0}
+quiz:
+  - type: mcq
+    prompt: "You change `s=40` to `s=160`. How much wider does each dot get?"
+    choices:
+      - "4× wider"
+      - "2× wider"
+      - "16× wider"
+      - "It doesn't change — s is the number of points"
+    answer: 1
+    explain: "`s` is the marker **area** in points². 4× the area means √4 = 2× the width."
+  - type: mcq
+    prompt: "How is `ax.scatter(x, y)` different from `ax.plot(x, y)`?"
+    choices:
+      - "scatter sorts the points by x first"
+      - "scatter draws markers only, with no lines between consecutive points"
+      - "scatter only accepts integers"
+      - "There is no difference"
+    answer: 1
+    explain: "`plot` joins points in order with a line (by default); `scatter` draws each point on its own and lets size and colour vary per point."
+  - type: shape
+    prompt: |
+      How many dots does this draw?
+      ```python
+      x = np.array([0.5, 1.2, 2.0, 2.4, 3.1, 3.3, 4.0, 4.8, 5.5])
+      y = np.array([1.0, 2.5, 0.8, 3.2, 2.2, 4.1, 3.0, 4.6, 3.9])
+      fig, ax = plt.subplots()
+      ax.scatter(x, y, s=40)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        x: {values: [0.5, 1.2, 2.0, 2.4, 3.1, 3.3, 4.0, 4.8, 5.5], shape: [9]}
+        y: {values: [1.0, 2.5, 0.8, 3.2, 2.2, 4.1, 3.0, 4.6, 3.9], shape: [9]}
+      params: {s: 40.0}
+    answer: [9]
+    explain: "One dot per (x, y) pair: 9 pairs → 9 dots."
+  - type: value
+    prompt: |
+      How high (its y) is **point 5** (the sixth point)?
+      ```python
+      x = np.array([0.5, 1.2, 2.0, 2.4, 3.1, 3.3, 4.0, 4.8, 5.5])
+      y = np.array([1.0, 2.5, 0.8, 3.2, 2.2, 4.1, 3.0, 4.6, 3.9])
+      ax.scatter(x, y, s=40)
+      ```
+    setup:
+      inputs:
+        x: {values: [0.5, 1.2, 2.0, 2.4, 3.1, 3.3, 4.0, 4.8, 5.5], shape: [9]}
+        y: {values: [1.0, 2.5, 0.8, 3.2, 2.2, 4.1, 3.0, 4.6, 3.9], shape: [9]}
+      params: {s: 40.0}
+    index: [5]
+    answer: 4.1
+    explain: "Point i sits at (x[i], y[i]), counting from 0, so point 5 is at (3.3, `y[5]`) = (3.3, 4.1)."
+  - type: code
+    prompt: "Which call draws a **bubble chart** — three points of different sizes?"
+    choices:
+      - "`ax.scatter([1, 2, 3], [4, 5, 6], s=[20, 80, 320])`"
+      - "`ax.scatter([1, 2, 3], [4, 5, 6], size=[20, 80, 320])`"
+      - "`ax.plot([1, 2, 3], [4, 5, 6], s=[20, 80, 320])`"
+      - "`ax.scatter([20, 80, 320])`"
+    answer: 0
+    explain: "`s` accepts one area per point. The keyword is `s`, not `size`; `plot` has no per-point sizes; and scatter needs both x and y."
+cards:
+  - front: "`s=100` vs `s=25`: how much bigger is the dot?"
+    back: "`s` is area (points²), so 4× the area is **2×** the width."
+  - front: "How do you colour each point by a third variable?"
+    back: "Pass an array to `c=` and a colormap, then add a colorbar."
+    backCode: "sc = ax.scatter(x, y, c=z, cmap='viridis')\nfig.colorbar(sc)"

@@ -1,0 +1,153 @@
+op: errorbar
+summary: Draws a marker at each value with a vertical error bar from y − yerr to y + yerr, capped at both ends when capsize > 0.
+intuition: |
+  `ax.errorbar` shows a measurement **and its uncertainty**. Point i gets a marker at `(i, y[i])` and a
+  vertical bar reaching `yerr[i]` above and below it — so the bar is `2·yerr[i]` long, centred on the value.
+  `fmt='o'` draws markers only; without it the points would also be joined by a line.
+
+  `capsize` adds short horizontal **caps** at both ends of each bar (its width in points). Matplotlib's
+  default is 0 — no caps — so they only appear when you ask. Each point therefore brings up to four marks:
+  the error bar, the marker, the lower cap and the upper cap.
+formula: |
+  Point $i$ is drawn at $(i,\, y_i)$ with an error bar from
+  $$y_i - e_i \quad\text{to}\quad y_i + e_i, \qquad e_i = \texttt{yerr}[i] \ge 0$$
+  and, when `capsize` > 0, caps at $y_i - e_i$ and $y_i + e_i$.
+shape_rule: |
+  `y` and `yerr` must have the **same shape** `(n,)` (or `yerr` can be one number for all). They draw
+  **n error bars + n markers**, plus **n lower + n upper caps** when `capsize` > 0: **4n marks** with caps,
+  **2n** without. Marks come in that order — bars, markers, lower caps, upper caps — valued at
+  yerr[i], y[i], y[i] − yerr[i] and y[i] + yerr[i].
+
+  The figure's size doesn't depend on the data: `plt.subplots()` makes a 6.4 × 4.8 in figure (640 × 480 px
+  at 100 dpi); MatrixView draws 5 × 3.4 in = 500 × 340 px.
+worked: |
+  With `y = np.array([3, 5, 4, 6])`, `yerr = np.array([0.5, 1, 0.3, 0.8])` and `capsize=4`:
+
+  - **error bars** (marks 0–3): from 2.5 to 3.5, 4 to 6, 3.7 to 4.3, 5.2 to 6.8 — valued **0.5, 1, 0.3, 0.8**
+  - **markers** (marks 4–7) at **3, 5, 4, 6**
+  - **lower caps** (marks 8–11) at **2.5, 4, 3.7, 5.2**; **upper caps** (marks 12–15) at **3.5, 6, 4.3, 6.8**
+
+  Four points → 4 × 4 = **16 marks**. Set `capsize=0` and the caps vanish: 8 marks.
+pitfalls:
+  - "`yerr` is the **half-length**: the bar spans y − yerr to y + yerr, so it is 2·yerr long."
+  - "Negative errors are rejected: `ax.errorbar(x, y, yerr=[0.5, -0.5])` raises `ValueError: 'yerr' must not contain negative values`."
+  - "Matplotlib's default `capsize` is 0 (`rcParams['errorbar.capsize']`), so there are **no caps** unless you set one."
+  - "Without `fmt='o'` (or `linestyle='none'`) the points are joined by a line — usually not what you want for separate measurements."
+  - "For **asymmetric** errors pass a `(2, n)` array: `yerr=[lower, upper]`. `xerr=` does the same horizontally."
+related: [plot, fill_between, bar, scatter]
+example:
+  note: Four measurements, each with an error bar reaching yerr above and below.
+  inputs:
+    y: {values: [3, 5, 4, 6], shape: [4]}
+    yerr: {values: [0.5, 1, 0.3, 0.8], shape: [4]}
+  params: {capsize: 4.0}
+presets:
+  - label: No caps
+    note: capsize=0 (matplotlib's default) — bare bars, 2 marks per point.
+    inputs:
+      y: {values: [3, 5, 4, 6], shape: [4]}
+      yerr: {values: [0.5, 1, 0.3, 0.8], shape: [4]}
+    params: {capsize: 0.0}
+  - label: Wide caps
+    note: capsize=10 — the caps are 10 points wide.
+    inputs:
+      y: {values: [3, 5, 4, 6], shape: [4]}
+      yerr: {values: [0.5, 1, 0.3, 0.8], shape: [4]}
+    params: {capsize: 10.0}
+  - label: Equal errors
+    note: The same uncertainty everywhere — every bar is the same length.
+    inputs:
+      y: {values: [1, 2, 4, 3, 5], shape: [5]}
+      yerr: {values: [0.5, 0.5, 0.5, 0.5, 0.5], shape: [5]}
+    params: {capsize: 4.0}
+  - label: Random data
+    note: Six random values with random errors in [0, 1).
+    inputs:
+      y: {shape: [6], init: randn}
+      yerr: {shape: [6], init: rand}
+    params: {capsize: 4.0}
+challenges:
+  - prompt: Draw **6 points with no caps**. How many marks is that?
+    hint: "Without caps each point is an error bar plus a marker; turn `capsize` down to 0."
+    goal: {shape: [12]}
+    solution:
+      inputs:
+        y: {shape: [6], init: randn}
+        yerr: {shape: [6], init: rand}
+      params: {capsize: 0.0}
+  - prompt: Draw two points at **1 and 2**, each **± 0.5**, with caps.
+    hint: "Marks go: error bars (yerr), markers (y), lower caps (y − yerr), upper caps (y + yerr)."
+    goal: {shape: [8], values: [0.5, 0.5, 1, 2, 0.5, 1.5, 1.5, 2.5]}
+    solution:
+      inputs:
+        y: {values: [1, 2], shape: [2]}
+        yerr: {values: [0.5, 0.5], shape: [2]}
+      params: {capsize: 4.0}
+quiz:
+  - type: mcq
+    prompt: "`ax.errorbar([0], [10], yerr=[2])`. From where to where does the error bar run?"
+    choices:
+      - "From 10 to 12"
+      - "From 8 to 12"
+      - "From 9 to 11"
+      - "From 0 to 10"
+    answer: 1
+    explain: "yerr is a half-length: the bar spans y − yerr to y + yerr = 8 to 12."
+  - type: mcq
+    prompt: "You call `ax.errorbar(x, y, yerr=e, fmt='o')` with no `capsize`. Are there caps on the bars?"
+    choices:
+      - "Yes, 4 points wide"
+      - "Yes, as wide as the marker"
+      - "No — the default capsize is 0"
+      - "Only on the largest error"
+    answer: 2
+    explain: "`rcParams['errorbar.capsize']` is 0 by default, so caps only appear when you pass `capsize=`."
+  - type: shape
+    prompt: |
+      How many marks does this draw — bars, markers and caps?
+      ```python
+      y    = np.array([2, 4, 3, 5, 1])
+      yerr = np.array([0.5, 1, 0.5, 0.2, 0.4])
+      fig, ax = plt.subplots()
+      ax.errorbar(range(len(y)), y, yerr=yerr, fmt='o', capsize=4)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        y: {values: [2, 4, 3, 5, 1], shape: [5]}
+        yerr: {values: [0.5, 1, 0.5, 0.2, 0.4], shape: [5]}
+      params: {capsize: 4.0}
+    answer: [20]
+    explain: "Each point brings an error bar, a marker, a lower cap and an upper cap: 4 × 5 = 20 marks."
+  - type: value
+    prompt: |
+      The marks come in order: 5 error bars (0–4), 5 markers (5–9), 5 lower caps (10–14), 5 upper caps (15–19).
+      Where is **mark 16** — the upper cap of point 1?
+      ```python
+      y    = np.array([2, 4, 3, 5, 1])
+      yerr = np.array([0.5, 1, 0.5, 0.2, 0.4])
+      ax.errorbar(range(len(y)), y, yerr=yerr, fmt='o', capsize=4)
+      ```
+    setup:
+      inputs:
+        y: {values: [2, 4, 3, 5, 1], shape: [5]}
+        yerr: {values: [0.5, 1, 0.5, 0.2, 0.4], shape: [5]}
+      params: {capsize: 4.0}
+    index: [16]
+    answer: 5
+    explain: "The upper cap of point 1 sits at y[1] + yerr[1] = 4 + 1 = 5."
+  - type: code
+    prompt: "Which call draws **asymmetric** errors — 0.2 below and 0.5 above each of two points?"
+    choices:
+      - "`ax.errorbar(x, y, yerr=[0.2, 0.5])`"
+      - "`ax.errorbar(x, y, yerr=[[0.2, 0.2], [0.5, 0.5]])`"
+      - "`ax.errorbar(x, y, ylow=0.2, yhigh=0.5)`"
+      - "`ax.errorbar(x, y, yerr=-0.2)`"
+    answer: 1
+    explain: "A `(2, n)` yerr is [lower errors, upper errors]. A flat list of n values is one symmetric error per point, there's no `ylow`/`yhigh`, and negative errors raise a ValueError."
+cards:
+  - front: "In `ax.errorbar(x, y, yerr=e)`, how long is each error bar?"
+    back: "**2e** — it spans y − e to y + e."
+  - front: "Why are there no caps on my error bars?"
+    back: "The default `capsize` is 0. Ask for them."
+    backCode: "ax.errorbar(x, y, yerr=e, fmt='o', capsize=4)"

@@ -1,0 +1,134 @@
+op: set_labels
+summary: Names the plot — a title above the axes and a label beside each axis — so a reader knows what the numbers mean.
+intuition: |
+  A plot without labels is a puzzle: is that line temperature, price or loss? Three strings fix it:
+  `ax.set_title` writes a heading above the axes, `ax.set_xlabel` names the horizontal axis (under it) and
+  `ax.set_ylabel` the vertical one (rotated, to its left).
+
+  `ax.set(title=..., xlabel=..., ylabel=...)` does all three in one call — it just calls each setter for you.
+  Labels are text around the axes, not data: the line, its points and their values are exactly the same.
+formula: |
+  `ax.set(**props)` calls one setter per keyword:
+  $$\texttt{ax.set(title=t, xlabel=a, ylabel=b)} \equiv \texttt{ax.set\_title(t); ax.set\_xlabel(a); ax.set\_ylabel(b)}$$
+shape_rule: |
+  `y` of shape `(n,)` draws **n points** at x = 0 … n−1. The title and axis labels sit outside the data, add no
+  marks, and work the same for any n.
+
+  They do take up room: the axes box shrinks a little so the text fits inside the figure.
+worked: |
+  With `y = [12, 14, 15, 13, 17, 19, 18]` and
+  `ax.set(title='Temperature', xlabel='day', ylabel='°C')`:
+
+  - **Temperature** is centred above the axes
+  - **day** sits under the x-axis, **°C** runs up beside the y-axis
+  - the seven points are unchanged: point 5 is still 19, the warmest day
+
+  Seven values → **7 points**; three strings → three labels.
+pitfalls:
+  - "On an Axes it's `ax.set_xlabel('day')`; `ax.xlabel('day')` raises `AttributeError` — `plt.xlabel` is the pyplot spelling."
+  - "`ax.title = 'Temperature'` doesn't set the title — it replaces the axes' title **object** with a string. Use `ax.set_title`."
+  - "`ax.set()` checks its keywords: a typo like `ax.set(titel='x')` raises `AttributeError`."
+  - "A title for a figure with several axes is `fig.suptitle(...)`; `ax.set_title` labels one axes only."
+  - "Put the units in the label text — `ax.set_ylabel('temperature (°C)')` — so the reader knows the scale."
+related: [legend, set_xticks, text, subplots]
+example:
+  note: A week of temperatures, with a title and both axis labels.
+  inputs:
+    y: {values: [12, 14, 15, 13, 17, 19, 18], shape: [7]}
+  params: {title: Temperature, xlabel: day, ylabel: °C}
+presets:
+  - label: Sales chart
+    note: Same call, different words — the labels describe whatever the data is.
+    inputs:
+      y: {values: [120, 135, 128, 150, 162, 158, 171], shape: [7]}
+    params: {title: Weekly sales, xlabel: week, ylabel: units sold}
+  - label: Training loss
+    note: The classic ML plot — loss against epoch.
+    inputs:
+      y: {values: [2.3, 1.6, 1.2, 0.9, 0.75, 0.66, 0.6], shape: [7]}
+    params: {title: Training loss, xlabel: epoch, ylabel: loss}
+  - label: Random walk
+    note: Thirty points; the labels don't care how many.
+    inputs:
+      y: {shape: [30], init: randn}
+    params: {title: Noise, xlabel: step, ylabel: value}
+challenges:
+  - prompt: "Plot a **5-day** temperature series reading **10, 12, 11, 14, 13**, titled 'Week 2'."
+    hint: "Type the values into `y` and the title into `title`."
+    goal: {shape: [5], values: [10, 12, 11, 14, 13]}
+    solution:
+      inputs:
+        y: {values: [10, 12, 11, 14, 13], shape: [5]}
+      params: {title: Week 2, xlabel: day, ylabel: °C}
+  - prompt: Plot **14 points** — two weeks of data — with the x-axis labelled 'day'.
+    hint: "The number of points is the length of `y`; labels don't change it."
+    goal: {shape: [14]}
+    solution:
+      inputs:
+        y: {shape: [14], init: randn}
+      params: {title: Two weeks, xlabel: day, ylabel: °C}
+quiz:
+  - type: mcq
+    prompt: "What does `ax.set(title='T', xlabel='day', ylabel='°C')` do?"
+    choices:
+      - "Creates a new axes with those labels"
+      - "Calls `set_title`, `set_xlabel` and `set_ylabel` for you"
+      - "Sets the figure's window title"
+      - "Only sets the title; the other keywords are ignored"
+    answer: 1
+    explain: "`ax.set(**kwargs)` calls `set_<name>` for each keyword, so one line sets all three."
+  - type: mcq
+    prompt: "A figure has 2 × 2 subplots. How do you put one title over the whole figure?"
+    choices:
+      - "`ax.set_title(...)` on the first axes"
+      - "`fig.suptitle(...)`"
+      - "`ax.set(suptitle=...)`"
+      - "`fig.title(...)`"
+    answer: 1
+    explain: "`fig.suptitle` writes a centred title above all the axes. `ax.set_title` only labels one axes."
+  - type: shape
+    prompt: |
+      How many points are drawn?
+      ```python
+      y = np.array([12, 14, 15, 13, 17, 19, 18])
+      fig, ax = plt.subplots()
+      ax.plot(y, marker='o')
+      ax.set(title='Temperature', xlabel='day', ylabel='°C')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        y: {values: [12, 14, 15, 13, 17, 19, 18], shape: [7]}
+      params: {title: Temperature, xlabel: day, ylabel: °C}
+    answer: [7]
+    explain: "`(7,)` → **7** points. The title and labels are text around the axes, not data marks."
+  - type: value
+    prompt: |
+      What temperature does the plot show on day 4?
+      ```python
+      y = np.array([12, 14, 15, 13, 17, 19, 18])
+      ax.plot(y, marker='o')
+      ax.set(title='Temperature', xlabel='day', ylabel='°C')
+      ```
+    setup:
+      inputs:
+        y: {values: [12, 14, 15, 13, 17, 19, 18], shape: [7]}
+      params: {title: Temperature, xlabel: day, ylabel: °C}
+    index: [4]
+    answer: 17
+    explain: "Day 4 is x = 4, the point `y[4]` = 17 °C."
+  - type: code
+    prompt: "Which line labels the y-axis of `ax` as '°C'?"
+    choices:
+      - "`ax.ylabel('°C')`"
+      - "`ax.set_ylabel('°C')`"
+      - "`ax.yaxis = '°C'`"
+      - "`ax.set_yticks('°C')`"
+    answer: 1
+    explain: "Axes use `set_ylabel`. `ax.ylabel` doesn't exist (that's `plt.ylabel`), assigning to `ax.yaxis` replaces the axis object, and `set_yticks` takes positions."
+cards:
+  - front: "`plt.xlabel` vs `ax.set_xlabel`?"
+    back: "Same job: pyplot functions act on the *current* axes; Axes methods add `set_`. With `fig, ax = plt.subplots()` use the `ax.set_...` form."
+  - front: "Set title and both labels in one line"
+    back: "`ax.set` calls the three setters for you."
+    backCode: "ax.set(title='Temperature', xlabel='day', ylabel='°C')"

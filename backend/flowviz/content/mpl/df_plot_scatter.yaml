@@ -1,0 +1,161 @@
+op: df_plot_scatter
+summary: "`df.plot.scatter(x='units', y='price')` draws one point per **row**, at (that row's units, that row's price), and labels the axes with the column names."
+intuition: |
+  A scatter plot asks "do two columns move together?". `df.plot.scatter` takes **two column names**:
+  row r becomes the point `(df['units'][r], df['price'][r])`. Ten rows, ten points.
+
+  It is `ax.scatter` underneath, but the table supplies the bookkeeping: the x-axis is titled
+  **units** and the y-axis **price**, straight from the column names. Unlike `df.plot()`, the index
+  plays no part — both coordinates come from columns.
+
+  Rows with the same pair of values land on the **same spot**, so ten rows can look like fewer points.
+  In the sales data the price is set by the product (tea 2.5, coffee 4.0, cake 6.0), so the points
+  sit in three horizontal bands.
+formula: |
+  For each row $r$:
+  $$\text{point}_r = \big(\,df[x][r],\; df[y][r]\,\big)$$
+  Optional `s=` (marker size) and `c=` (colour) can also be column names, giving one size or colour per row.
+shape_rule: |
+  A table of shape `[rows, cols]` draws **rows points** — 10 sales rows → 10 points; the other
+  columns (date, city, product) are ignored. `x` and `y` must both be given; there is no default.
+worked: |
+  All 10 sales rows:
+
+  | | product | units | price |
+  |---|---|---|---|
+  | 0 | tea | 3 | 2.5 |
+  | 1 | coffee | 5 | 4.0 |
+  | 2 | coffee | 2 | 4.0 |
+  | 3 | tea | 7 | 2.5 |
+  | 4 | tea | 4 | 2.5 |
+  | 5 | cake | 1 | 6.0 |
+  | 6 | coffee | 6 | 4.0 |
+  | 7 | cake | 2 | 6.0 |
+  | 8 | tea | 5 | 2.5 |
+  | 9 | cake | 3 | 6.0 |
+
+  `df.plot.scatter(x='units', y='price')` puts point 0 at (3, 2.5), point 1 at (5, 4.0), … point 9 at
+  (3, 6.0). Ten points in three rows: tea at price 2.5 (4 points), coffee at 4.0 (3), cake at 6.0 (3).
+pitfalls:
+  - "Both `x` and `y` are required: `df.plot.scatter(x='units')` raises `TypeError: … missing 1 required positional argument: 'y'`."
+  - "Identical rows draw **on top of each other** — ten rows can look like seven points. Add `alpha=0.5` to see the stacks."
+  - "Scatter is a **DataFrame** plot: `df['units'].plot(kind='scatter')` raises `ValueError: plot kind scatter can only be used for data frames`."
+  - "`c='price'` colours points by a column (and adds a colorbar); `s=df['units'] * 20` sizes them by one — pass a Series or a column name."
+  - "The index is ignored here. If you want the index on x, use `df.plot(y='price', style='o')` instead."
+related: [scatter, scatter_c, alpha, df_plot, plot]
+example:
+  note: Ten sales rows, ten points at (units, price) — three price bands, one per product.
+  inputs:
+    df: {rows: 10}
+  params: {}
+presets:
+  - label: First five rows
+    note: Five rows → five points; three teas at price 2.5, two coffees at 4.0.
+    inputs:
+      df: {rows: 5}
+    params: {}
+  - label: Two rows
+    note: (3, 2.5) and (5, 4.0) — the smallest scatter that still shows a trend.
+    inputs:
+      df: {rows: 2}
+    params: {}
+  - label: Seven rows
+    note: The first cake (1 unit, 6.0) shows up at row 5.
+    inputs:
+      df: {rows: 7}
+    params: {}
+challenges:
+  - prompt: Draw exactly **8** points.
+    hint: "One point per row."
+    goal: {shape: [8]}
+    solution:
+      inputs:
+        df: {rows: 8}
+      params: {}
+  - prompt: Make the points' prices read **2.5, 4.0, 4.0** — the first tea and two coffees.
+    hint: "Keep the first 3 rows."
+    goal: {shape: [3], values: [2.5, 4.0, 4.0]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "In `df.plot.scatter(x='units', y='price')`, what does each point stand for?"
+    choices:
+      - "One column"
+      - "One row of the table"
+      - "One distinct product"
+      - "One index label"
+    answer: 1
+    explain: "Point r is `(units[r], price[r])` — one per **row**, with both coordinates taken from that row."
+  - type: mcq
+    prompt: "What are the axis labels of `df.plot.scatter(x='units', y='price')`?"
+    choices:
+      - "x and y"
+      - "None — you have to set them"
+      - "units on the x-axis, price on the y-axis"
+      - "The index name on both"
+    answer: 2
+    explain: "pandas names each axis after the column it plots: x **units**, y **price**."
+  - type: shape
+    prompt: |
+      How many points does this draw?
+
+      | | product | units | price |
+      |---|---|---|---|
+      | 0 | tea | 3 | 2.5 |
+      | 1 | coffee | 5 | 4.0 |
+      | 2 | coffee | 2 | 4.0 |
+      | 3 | tea | 7 | 2.5 |
+      | 4 | tea | 4 | 2.5 |
+      | 5 | cake | 1 | 6.0 |
+
+      ```python
+      ax = df.plot.scatter(x='units', y='price')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {}
+    answer: [6]
+    explain: "One point per row: 6 rows → 6 points. The other columns don't add any."
+  - type: value
+    prompt: |
+      Points are counted from 0. What is the **y of point 5**?
+
+      | | product | units | price |
+      |---|---|---|---|
+      | 0 | tea | 3 | 2.5 |
+      | 1 | coffee | 5 | 4.0 |
+      | 2 | coffee | 2 | 4.0 |
+      | 3 | tea | 7 | 2.5 |
+      | 4 | tea | 4 | 2.5 |
+      | 5 | cake | 1 | 6.0 |
+
+      ```python
+      ax = df.plot.scatter(x='units', y='price')
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {}
+    index: [5]
+    answer: 6.0
+    explain: "Point 5 is row 5, the cake: `(units, price)` = (1, **6.0**)."
+  - type: code
+    prompt: "Which line draws price against units with each point **coloured by its units**?"
+    choices:
+      - "`df.plot.scatter(x='units', y='price', c='units')`"
+      - "`df.plot.scatter('price', 'units', color=True)`"
+      - "`df[['units', 'price']].plot.scatter(c='units')`"
+      - "`df['price'].plot.scatter(x='units', c='units')`"
+    answer: 0
+    explain: "`c=` can name a column, and its values go through a colormap. The second call swaps the axes and `color=True` is not a colour (it raises `ValueError`), the third forgets the required `x` and `y`, and `plot.scatter` on a Series raises a `ValueError`."
+cards:
+  - front: "What do you need to give `df.plot.scatter`?"
+    back: "Two **column names**, `x=` and `y=` — one point per row at `(df[x][r], df[y][r])`."
+    frontCode: "df.plot.scatter(x='units', y='price')"
+  - front: "Why does my 10-row scatter show only 7 dots?"
+    back: "Rows with identical (x, y) are drawn on the same spot. Use `alpha=0.5` to make stacks visible."

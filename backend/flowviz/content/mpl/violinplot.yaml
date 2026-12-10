@@ -1,0 +1,147 @@
+op: violinplot
+summary: Draws one violin per column of X — a mirrored, smoothed density (KDE) of that column's values, from its minimum to its maximum.
+intuition: |
+  A box plot squeezes a column into five numbers; `ax.violinplot` shows its **whole shape**. For each column it
+  estimates a smooth density — a **kernel density estimate (KDE)**: a little Gaussian bump on every value, added
+  up — and draws it mirrored on both sides of a vertical axis. Wide where values crowd together, thin where
+  they are rare. Two peaks in the data give a violin with two bulges, which a box plot would hide.
+
+  The body runs from the column's **minimum to its maximum** — it never sticks out past the data. On top
+  matplotlib draws a vertical bar over that range with caps at both ends (`showextrema=True`), and with
+  `showmedians=True` a short line at the median. Like `boxplot`, a `(n, k)` array gives **k violins** at x = 1 … k.
+formula: |
+  For a column $x_1, \dots, x_n$ the half-width at height $y$ is proportional to the KDE
+  $$\hat f(y) = \frac{1}{n h} \sum_{i=1}^{n} \varphi\!\left(\frac{y - x_i}{h}\right)$$
+  with $\varphi$ the standard normal density and bandwidth $h$ from Scott's rule (change it with `bw_method=`),
+  scaled so the widest point is `widths` / 2 = 0.25. The body spans $y \in [\min x, \max x]$.
+shape_rule: |
+  One violin per **column**: `X` of shape `(n, k)` draws **k violins** at x = 1 … k.
+
+  Each violin is 1 filled body plus line pieces: a max cap, a min cap and the vertical bar — and a median line
+  with `showmedians=True`. So `(n, k)` draws **5·k marks** (4·k without medians), whatever n is. The body's value
+  is half its height, (max − min) / 2.
+worked: |
+  With `X = [[2, 1], [4, 3], [6, 5], [10, 11]]` — column 0 is `[2, 4, 6, 10]`, column 1 is `[1, 3, 5, 11]`:
+
+  - **violin 0** spans y = 2 … 10 (half-height **4**), widest around 4–6 where three values sit close together,
+    thinner up towards the lone 10
+  - **violin 1** spans y = 1 … 11 (half-height **5**)
+  - medians: column 0 → (4 + 6) / 2 = **5**, column 1 → (3 + 5) / 2 = **4**
+
+  Marks: 2 bodies (4 and 5), 2 max caps, 2 min caps, 2 bars, 2 medians — **10** in all.
+pitfalls:
+  - "Violins are per **column**, like boxplot: a `(3, 50)` array draws 50 thin violins of 3 values each. Use `X.T` if your samples are rows."
+  - "The body stops at the column's min and max — the KDE's tails beyond the data are cut off."
+  - "The KDE is **smoothed**: with few values, or a large `bw_method`, the shape is mostly the Gaussian bump, not the data."
+  - "Medians are **off by default** in matplotlib (`showmedians=False`); MatrixView turns them on. `showmeans=True` adds a mean line."
+  - "`vert=False` is deprecated (3.11); use `orientation='horizontal'` for sideways violins."
+related: [boxplot, hist, ecdf, df_plot_box]
+example:
+  note: Two columns, two violins — each a mirrored density from its min to its max.
+  inputs:
+    X: {values: [[2, 1], [4, 3], [6, 5], [10, 11]], shape: [4, 2]}
+  params: {showmedians: true}
+presets:
+  - label: Random normal
+    note: 20 draws per column — three similar, roughly symmetric violins.
+    inputs:
+      X: {shape: [20, 3], init: randn}
+    params: {showmedians: true}
+  - label: Without medians
+    note: Just bodies, caps and bars — 4 marks per violin.
+    inputs:
+      X: {shape: [20, 3], init: randn}
+    params: {showmedians: false}
+  - label: Two clusters
+    note: Values around 1 and around 8 — the violin bulges twice, which a box would hide.
+    inputs:
+      X: {values: [[1.0], [1.2], [0.8], [1.1], [0.9], [8.0], [8.2], [7.8], [8.1], [7.9]], shape: [10, 1]}
+    params: {showmedians: true}
+  - label: Five columns
+    note: A (30, 5) array — five violins side by side.
+    inputs:
+      X: {shape: [30, 5], init: rand}
+    params: {showmedians: true}
+challenges:
+  - prompt: Draw exactly **3 violins** with median lines (15 marks).
+    hint: "One violin per column; each has 5 marks with `showmedians=True`."
+    goal: {shape: [15]}
+    solution:
+      inputs:
+        X: {shape: [20, 3], init: randn}
+      params: {showmedians: true}
+  - prompt: Draw **2 violins without medians** (8 marks) where the first body spans 0 … 10, so its half-height is **5**, and the second spans 2 … 6.
+    hint: "Mark 0 is the first body; its value is (max − min) / 2 of column 0. Make column 1 span 2 … 6."
+    goal: {shape: [8], values: [5, 2, 0, 0, 0, 0, 5, 2]}
+    solution:
+      inputs:
+        X: {values: [[0, 2], [3, 3], [5, 4], [10, 6]], shape: [4, 2]}
+      params: {showmedians: false}
+quiz:
+  - type: mcq
+    prompt: "What does the **width** of a violin at height y show?"
+    choices:
+      - "The value of the y-th row"
+      - "How densely the column's values crowd around y (a smoothed density)"
+      - "The distance from y to the median"
+      - "The standard deviation of the column"
+    answer: 1
+    explain: "The outline is a kernel density estimate: wide where many values sit near y, thin where few do, mirrored on both sides."
+  - type: mcq
+    prompt: "A column's values run from 2 to 10. How far does its violin body reach?"
+    choices:
+      - "From 2 to 10 — the KDE is cut at the data's min and max"
+      - "Further than 2 and 10, wherever the KDE fades out"
+      - "From Q1 to Q3"
+      - "From the mean minus to the mean plus one standard deviation"
+    answer: 0
+    explain: "matplotlib evaluates the KDE only between the column's minimum and maximum, so the body never extends past the data."
+  - type: shape
+    prompt: |
+      Each violin has a body, a max cap, a min cap and a vertical bar, plus a median line with `showmedians=True`.
+      How many marks does this draw?
+      ```python
+      X = np.random.randn(20, 4)
+      fig, ax = plt.subplots()
+      ax.violinplot(X, showmedians=True)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        X: {shape: [20, 4], init: randn}
+      params: {showmedians: true}
+    answer: [20]
+    explain: "4 columns → 4 violins, each with 5 marks: 4 × 5 = 20. The 20 rows only change each violin's shape."
+  - type: value
+    prompt: |
+      Mark 0 is the first body and mark 1 the second; a body's value is half its height, (max − min) / 2.
+      What is the value of **mark 1**?
+      ```python
+      X = np.array([[2, 1],
+                    [4, 3],
+                    [6, 5],
+                    [10, 11]])
+      ax.violinplot(X, showmedians=True)
+      ```
+    setup:
+      inputs:
+        X: {values: [[2, 1], [4, 3], [6, 5], [10, 11]], shape: [4, 2]}
+      params: {showmedians: true}
+    index: [1]
+    answer: 5
+    explain: "Mark 1 is the body of column 1, `[1, 3, 5, 11]`. It spans 1 … 11, so its half-height is (11 − 1) / 2 = 5."
+  - type: code
+    prompt: "Which call draws violins with a line at each **median** and **mean**?"
+    choices:
+      - "`ax.violinplot(X, medians=True, means=True)`"
+      - "`ax.violinplot(X, showmedians=True, showmeans=True)`"
+      - "`ax.violin(X, showmedians=True)`"
+      - "`ax.boxplot(X, violin=True)`"
+    answer: 1
+    explain: "The switches are `showmedians` and `showmeans` (both off by default). `ax.violin` is a lower-level method that takes precomputed stats, and boxplot has no `violin` option."
+cards:
+  - front: "What can a violin plot show that a box plot can't?"
+    back: "The **shape** of the distribution — e.g. two clusters give a violin with two bulges, while the box just shows one wide box."
+  - front: "How do you make a violin smoother or more detailed?"
+    back: "Change the KDE bandwidth: a larger `bw_method` smooths more, a smaller one follows the data more closely."
+    backCode: "ax.violinplot(X, bw_method=0.2)  # less smoothing"

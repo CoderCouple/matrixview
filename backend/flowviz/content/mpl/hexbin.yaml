@@ -1,0 +1,148 @@
+op: hexbin
+summary: Like hist2d with hexagons — tiles the plane with a hexagonal grid and colours each hexagon by how many (x, y) points are nearest its centre.
+intuition: |
+  `ax.hexbin(x, y)` counts points per region just like `hist2d`, but the regions are **hexagons**. Each point goes
+  to the hexagon whose centre is nearest, and every hexagon is coloured by its **count**. Hexagons are rounder
+  than squares, so a point's distance to its centre varies less and the picture looks less blocky.
+
+  The grid is two interleaved lattices: one of centres on a rectangular grid (including the corners of the data's
+  range) and one shifted half a step into the gaps between them. `gridsize` sets how many hexagons fit **across**
+  the x range; the number up the y range follows so the hexagons stay regular. As with hist2d, the count of
+  hexagons depends on `gridsize`, **not** on how many points you have.
+formula: |
+  With $n_x$ = `gridsize` and $n_y = \lfloor n_x / \sqrt{3} \rfloor$, the hexagon centres are the
+  $(n_x + 1)(n_y + 1)$ points of a grid from (min x, min y) to (max x, max y), plus $n_x n_y$ centres in the
+  middle of each grid square. Hexagon $k$ with centre $p_k$ shows
+  $$\text{count}_k = \#\{\, i : p_k \text{ is the centre nearest to } (x_i, y_i) \,\}$$
+shape_rule: |
+  `gridsize` $n_x$ draws $(n_x + 1)(n_y + 1) + n_x n_y$ hexagons with $n_y = \lfloor n_x / \sqrt{3} \rfloor$:
+  gridsize 2 → 3·2 + 2 = **8**, gridsize 4 → 5·3 + 8 = **23**, matplotlib's default 100 → **11 558**.
+
+  `x` and `y` must have the **same length** n, and the counts add up to n. Empty hexagons are drawn too (count 0)
+  unless you pass `mincnt=1`.
+worked: |
+  With `x = [0, 0, 0, 4]`, `y = [0, 0, 0, 4]` and `gridsize=2`:
+
+  - $n_x = 2$, $n_y = \lfloor 2 / 1.73 \rfloor = 1$ → a 3 × 2 lattice (6 centres) plus 2 × 1 in between → **8 hexagons**
+  - hexagon 0 is centred on the bottom-left corner (0, 0): the three points there → **3**
+  - the hexagon on the top-right corner (4, 4) gets the last point → **1**
+  - the other 6 hexagons are empty → **0**
+
+  The counts 3 + 1 + 0 + … = 4, one per point.
+pitfalls:
+  - "matplotlib's default `gridsize=100` makes **11 558** hexagons — far too fine for a few hundred points. Start small (10–30)."
+  - "`gridsize` counts hexagons **across x**; the number up y is chosen to keep them regular. Pass a tuple `(nx, ny)` to set both."
+  - "Empty hexagons are drawn in the lowest colour. Use `mincnt=1` to show only hexagons with at least one point."
+  - "With `C=values`, each hexagon shows `reduce_C_function` (the **mean** by default) of the values inside it, not a count."
+  - "`x` and `y` must be the same length: each pair is one point."
+related: [hist2d, scatter, hist, colorbar]
+example:
+  note: 8 points, gridsize=2 — 8 hexagons whose counts add up to 8.
+  inputs:
+    x: {values: [0, 1, 1, 2, 3, 3, 3, 4], shape: [8]}
+    y: {values: [0, 0, 1, 2, 2, 3, 4, 4], shape: [8]}
+  params: {gridsize: 2}
+presets:
+  - label: Finer grid
+    note: gridsize=4 — the same 8 points in 23 hexagons.
+    inputs:
+      x: {values: [0, 1, 1, 2, 3, 3, 3, 4], shape: [8]}
+      y: {values: [0, 0, 1, 2, 2, 3, 4, 4], shape: [8]}
+    params: {gridsize: 4}
+  - label: Random cloud
+    note: 40 normal points, gridsize=4 — the middle hexagons are the busiest.
+    inputs:
+      x: {shape: [40], init: randn}
+      y: {shape: [40], init: randn}
+    params: {gridsize: 4}
+  - label: Many points
+    note: 300 points, gridsize=6 — 7·4 + 18 = 46 hexagons.
+    inputs:
+      x: {shape: [300], init: randn}
+      y: {shape: [300], init: randn}
+    params: {gridsize: 6}
+challenges:
+  - prompt: Draw exactly **23 hexagons**.
+    hint: "gridsize 4: (4 + 1)(2 + 1) + 4·2."
+    goal: {shape: [23]}
+    solution:
+      inputs:
+        x: {shape: [40], init: randn}
+        y: {shape: [40], init: randn}
+      params: {gridsize: 4}
+  - prompt: With `gridsize=2`, put **3 points** in hexagon 0 (the bottom-left corner) and **1** in the top-right corner hexagon (mark 5).
+    hint: "Stack three points on (min x, min y) and one on (max x, max y)."
+    goal: {shape: [8], values: [3, 0, 0, 0, 0, 1, 0, 0]}
+    solution:
+      inputs:
+        x: {values: [0, 0, 0, 4], shape: [4]}
+        y: {values: [0, 0, 0, 4], shape: [4]}
+      params: {gridsize: 2}
+quiz:
+  - type: mcq
+    prompt: "Why use `hexbin` instead of `hist2d`?"
+    choices:
+      - "Hexagons count each point twice, so dense regions stand out more"
+      - "Hexagons are rounder than squares, so binning is more even and the picture looks less blocky"
+      - "hexbin doesn't need a `gridsize`"
+      - "hexbin draws one hexagon per point"
+    answer: 1
+    explain: "Both count points per region. A hexagon is closer to a circle than a square (no far-away corners), so the points it collects lie nearer its centre and the grid distorts the density less."
+  - type: mcq
+    prompt: "What does `gridsize=20` control in `ax.hexbin(x, y, gridsize=20)`?"
+    choices:
+      - "The number of hexagons across the x range"
+      - "The total number of hexagons"
+      - "The size of each hexagon in pixels"
+      - "The maximum count per hexagon"
+    answer: 0
+    explain: "`gridsize` is the number of hexagons in the x direction; the number in y is chosen so the hexagons stay regular."
+  - type: shape
+    prompt: |
+      With gridsize $n_x$ there are $(n_x + 1)(n_y + 1) + n_x n_y$ hexagons, where $n_y = \lfloor n_x / \sqrt3 \rfloor$.
+      How many hexagons does this draw?
+      ```python
+      x = np.random.randn(100)
+      y = np.random.randn(100)
+      fig, ax = plt.subplots()
+      ax.hexbin(x, y, gridsize=2)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        x: {shape: [100], init: randn}
+        y: {shape: [100], init: randn}
+      params: {gridsize: 2}
+    answer: [8]
+    explain: "$n_y = \\lfloor 2 / 1.73 \\rfloor = 1$, so (2 + 1)(1 + 1) + 2·1 = 6 + 2 = 8 hexagons — the 100 points only change the counts."
+  - type: value
+    prompt: |
+      Hexagon 0 is centred on the bottom-left corner of the data, (min x, min y). What count does it show?
+      ```python
+      x = np.array([0, 0, 0, 4])
+      y = np.array([0, 0, 0, 4])
+      ax.hexbin(x, y, gridsize=2)
+      ```
+    setup:
+      inputs:
+        x: {values: [0, 0, 0, 4], shape: [4]}
+        y: {values: [0, 0, 0, 4], shape: [4]}
+      params: {gridsize: 2}
+    index: [0]
+    answer: 3
+    explain: "Three points sit exactly on (0, 0) = (min x, min y), the centre of hexagon 0, so its count is 3."
+  - type: code
+    prompt: "Which call shows **only** hexagons that contain at least one point?"
+    choices:
+      - "`ax.hexbin(x, y, gridsize=20, mincnt=1)`"
+      - "`ax.hexbin(x, y, gridsize=20, cmin=1)`"
+      - "`ax.hexbin(x, y, bins=1)`"
+      - "`ax.hist2d(x, y, mincnt=1)`"
+    answer: 0
+    explain: "hexbin's argument is `mincnt`; `cmin` belongs to hist2d. `bins` in hexbin changes the colour scale (e.g. `'log'`), not which hexagons are shown."
+cards:
+  - front: "How many hexagons does `ax.hexbin(x, y)` draw by default?"
+    back: "`gridsize=100` → 101·58 + 100·57 = **11 558** hexagons, whatever the number of points."
+  - front: "How do you colour hexagons by the **average** of a third variable instead of a count?"
+    back: "Pass it as `C`: each hexagon shows `reduce_C_function` (default `np.mean`) of the C values inside."
+    backCode: "ax.hexbin(x, y, C=temp, gridsize=20)"

@@ -1,0 +1,154 @@
+op: alpha
+summary: Makes marks see-through — `alpha` is the opacity from 0 (invisible) to 1 (solid), so overlapping translucent points look darker where they pile up.
+intuition: |
+  Every artist in matplotlib has an `alpha`: how much of its colour is painted over what's behind it.
+  `alpha=1` is solid paint; `alpha=0.3` mixes 30% of the marker's colour with 70% of whatever is underneath.
+
+  That turns overlap into information. Thirty big markers drawn solid hide each other — you can't tell
+  one point from five stacked on the same spot. Drawn at `alpha=0.3`, each extra layer darkens the
+  colour a little more, so **dense regions look darker**: the plot shows where the data crowds together.
+
+  `alpha` changes only how marks look. The number of points and where they sit are exactly the same as
+  without it.
+formula: |
+  One layer over the background:
+  $$\text{drawn} = \alpha \cdot \text{colour} + (1 - \alpha) \cdot \text{background}$$
+  $k$ stacked layers of the same colour reach an effective opacity of
+  $$1 - (1 - \alpha)^k$$
+shape_rule: |
+  One point per `(x[i], y[i])` pair: `x` and `y` of shape `(n,)` draw **n markers** — they must have the
+  same shape. `alpha` never adds or removes marks; it's one number shared by all of them.
+
+  Marker size `s=300` is in points² (about 17 pt across), so on a 500 × 340 px figure the markers
+  overlap often — which is the point of this lesson.
+worked: |
+  The default colour `C0` is RGB (31, 119, 180). One marker at `alpha=0.3` on a white (255) background:
+
+  - red: 0.3 · 31 + 0.7 · 255 = **187.8**
+  - green: 0.3 · 119 + 0.7 · 255 = **214.2**
+  - blue: 0.3 · 180 + 0.7 · 255 = **232.5** → a pale blue (188, 214, 233)
+
+  Where **two** markers overlap the opacity is 1 − 0.7² = **0.51**; three give 1 − 0.7³ = **0.657**.
+  The more points stack up, the closer the colour gets to solid `C0` — darkness reads as density.
+pitfalls:
+  - "`alpha` must lie in **[0, 1]**: `ax.scatter(x, y, alpha=1.5)` raises `ValueError: alpha (1.5) is outside 0-1 range`. It's a fraction, not a percentage."
+  - "`alpha=0` makes marks **invisible but still there** — they still count, still set the axis limits and still appear in the legend."
+  - "Overlap darkens only when marks actually overlap: with tiny markers and spread-out data, `alpha` just makes everything paler."
+  - "`alpha` is one value for the whole call; to give each point its own transparency pass RGBA colours via `color=` instead."
+  - "Translucent markers make the **legend** swatch translucent too — the legend copies the artist's alpha."
+related: [scatter, fill_between, axvspan, scatter_c, hexbin]
+example:
+  note: Thirty big markers at alpha 0.3 — darker blobs mark where points pile up.
+  inputs:
+    x: {shape: [30], init: randn}
+    y: {shape: [30], init: randn}
+  params: {alpha: 0.3}
+presets:
+  - label: Solid markers
+    note: alpha=1 hides everything underneath — no sense of density.
+    inputs:
+      x: {shape: [30], init: randn}
+      y: {shape: [30], init: randn}
+    params: {alpha: 1.0}
+  - label: Barely there
+    note: alpha=0.1 — a single point is faint; ten stacked points look solid-ish.
+    inputs:
+      x: {shape: [30], init: randn}
+      y: {shape: [30], init: randn}
+    params: {alpha: 0.1}
+  - label: Three stacked points
+    note: Points 0, 1, 2 sit on top of each other; the overlap is visibly darker than point 3 alone.
+    inputs:
+      x: {values: [0, 0, 0, 2], shape: [4]}
+      y: {values: [1, 1, 1, 1], shape: [4]}
+    params: {alpha: 0.3}
+  - label: A crowd of 100
+    note: More rows, more markers — the dense centre turns almost solid.
+    inputs:
+      x: {shape: [100], init: randn}
+      y: {shape: [100], init: randn}
+    params: {alpha: 0.2}
+challenges:
+  - prompt: Draw **50** translucent points.
+    hint: "The number of markers is the length of `x` (and `y`) — alpha doesn't change it."
+    goal: {shape: [50]}
+    solution:
+      inputs:
+        x: {shape: [50], init: randn}
+        y: {shape: [50], init: randn}
+      params: {alpha: 0.3}
+  - prompt: Stack **three** half-transparent points on top of each other at y = **2**.
+    hint: "Give all three the same x and y; set alpha to 0.5."
+    goal: {shape: [3], values: [2, 2, 2]}
+    solution:
+      inputs:
+        x: {values: [1, 1, 1], shape: [3]}
+        y: {values: [2, 2, 2], shape: [3]}
+      params: {alpha: 0.5}
+quiz:
+  - type: mcq
+    prompt: "Two markers with `alpha=0.5` overlap exactly. What is the opacity of the overlap?"
+    choices:
+      - "0.5 — alpha doesn't add up"
+      - "0.75"
+      - "1.0 — two halves make a whole"
+      - "0.25"
+    answer: 1
+    explain: "Each layer lets through $(1 - \\alpha)$ of what's behind it: $1 - 0.5^2 = 0.75$. Stacking approaches solid but never quite reaches it."
+  - type: mcq
+    prompt: "Why use `alpha=0.3` on a scatter of 10 000 points?"
+    choices:
+      - "It draws fewer points, so the plot is faster"
+      - "Overlapping points darken, so dense regions show up"
+      - "It shrinks each marker"
+      - "It sorts the points by density"
+    answer: 1
+    explain: "Every point is still drawn. Translucency makes stacked points add up visually, so a crowded area looks darker than a sparse one."
+  - type: shape
+    prompt: |
+      How many markers does this draw?
+      ```python
+      x = np.array([0, 1, 1, 2, 2, 2, 3])
+      y = np.array([5, 4, 4, 3, 3, 3, 2])
+      fig, ax = plt.subplots()
+      ax.scatter(x, y, s=300, alpha=0.3)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        x: {values: [0, 1, 1, 2, 2, 2, 3], shape: [7]}
+        y: {values: [5, 4, 4, 3, 3, 3, 2], shape: [7]}
+      params: {alpha: 0.3}
+    answer: [7]
+    explain: "One marker per `(x[i], y[i])` pair — 7, even though some share a spot. The stacked ones just look darker."
+  - type: value
+    prompt: |
+      Points are counted from 0. What is the **y of point 4**?
+      ```python
+      x = np.array([0, 1, 1, 2, 2, 2, 3])
+      y = np.array([5, 4, 4, 3, 3, 3, 2])
+      ax.scatter(x, y, s=300, alpha=0.3)
+      ```
+    setup:
+      inputs:
+        x: {values: [0, 1, 1, 2, 2, 2, 3], shape: [7]}
+        y: {values: [5, 4, 4, 3, 3, 3, 2], shape: [7]}
+      params: {alpha: 0.3}
+    index: [4]
+    answer: 3
+    explain: "Point i sits at `(x[i], y[i])`, so point 4 is at (2, 3). Alpha changes its colour, not its position."
+  - type: code
+    prompt: "Which call draws the points at **40% opacity**?"
+    choices:
+      - "`ax.scatter(x, y, alpha=40)`"
+      - "`ax.scatter(x, y, opacity=0.4)`"
+      - "`ax.scatter(x, y, alpha=0.4)`"
+      - "`ax.scatter(x, y, transparency=0.6)`"
+    answer: 2
+    explain: "`alpha` is a fraction in [0, 1]; `alpha=40` raises a `ValueError`, and scatter has no `opacity` or `transparency` argument."
+cards:
+  - front: "What does `alpha=0.3` actually paint?"
+    back: "30% of the marker's colour + 70% of what's behind it. Stack $k$ markers and the opacity is $1 - 0.7^k$ — darker where they crowd."
+  - front: "Is a marker with `alpha=0` gone?"
+    back: "No — it's invisible but still drawn: it counts as a mark, sets the axis limits and appears in the legend."
+    frontCode: "ax.scatter(x, y, alpha=0)"

@@ -1,0 +1,156 @@
+op: boxplot
+summary: Summarises each column of X as a box from Q1 to Q3 with a median line, whiskers out to the furthest points within 1.5·IQR, and outliers as dots.
+intuition: |
+  `ax.boxplot` squeezes a whole column of numbers into **five lines**. The **box** runs from the first quartile
+  (Q1, 25 % of the values below) to the third (Q3, 75 % below), so it holds the middle half of the data. A line
+  across it marks the **median**. The **whiskers** reach out to the most extreme values that are still within
+  1.5 × IQR of the box (IQR = Q3 − Q1), each ending in a short **cap**. Anything further away is drawn as a
+  separate dot — a **flier**, matplotlib's name for an outlier.
+
+  A 2-D array is read **column by column**: `X` of shape `(20, 3)` is 3 samples of 20 values, so you get 3 boxes
+  side by side at x = 1, 2, 3. The number of rows changes the boxes' *sizes*, never how many there are.
+formula: |
+  For one column $x$ with quartiles $Q_1, Q_3$ (linear-interpolated percentiles, as `np.percentile`):
+  $$\text{IQR} = Q_3 - Q_1,\quad \text{lower whisker} = \min\{x_i \ge Q_1 - 1.5\,\text{IQR}\},\quad \text{upper whisker} = \max\{x_i \le Q_3 + 1.5\,\text{IQR}\}$$
+  Every $x_i$ outside the whiskers is a flier. Change the 1.5 with `whis=`.
+shape_rule: |
+  One box per **column**: `X` of shape `(n, k)` draws **k boxes** at x = 1 … k (a 1-D array draws one box).
+
+  Each box is drawn from line pieces: the box outline (5 vertices, closed), 2 whiskers (2 vertices each),
+  2 caps (2 each) and the median (2) — **15 vertices per box** — plus **1 per flier**. So `(n, k)` with no
+  outliers is 15·k marks, whatever n is.
+worked: |
+  One column with `x = [1, 2, 3, 4, 5, 20]`:
+
+  - **Q1** = 2.25, **median** = 3.5, **Q3** = 4.75 → the box spans 2.25 … 4.75 with a line at 3.5
+  - **IQR** = 4.75 − 2.25 = 2.5, so the fences are 2.25 − 3.75 = −1.5 and 4.75 + 3.75 = **8.5**
+  - the lower whisker reaches the smallest value ≥ −1.5: **1**; the upper reaches the largest value ≤ 8.5: **5**
+  - **20** is beyond 8.5, so it is a flier — one extra dot
+
+  Marks: box 2.25, 2.25, 4.75, 4.75, 2.25 · whiskers 2.25→1 and 4.75→5 · caps at 1 and 5 · median 3.5 · flier 20 —
+  **16** in all.
+pitfalls:
+  - "Boxes are per **column**: `ax.boxplot(X)` on a `(3, 20)` array draws **20** boxes of 3 values each. Transpose with `X.T` if your samples are rows."
+  - "Whiskers stop at the furthest **data point** inside 1.5·IQR, not at the fence itself — so they rarely have the same length."
+  - "Boxes sit at x = **1, 2, 3 …**, not 0, 1, 2 — keep that in mind when adding text or lines over them."
+  - "In matplotlib 3.11 `ax.boxplot(X, labels=[...])` raises a `TypeError` — the argument is now `tick_labels=`."
+  - "`vert=False` is deprecated (3.11); use `orientation='horizontal'` for sideways boxes."
+  - "Columns of different lengths can't share a 2-D array — pass a **list** of 1-D arrays instead: `ax.boxplot([a, b, c])`."
+related: [violinplot, hist, ecdf, df_plot_box, errorbar]
+example:
+  note: Two columns, two boxes — 20 and 40 sit beyond the whiskers as fliers.
+  inputs:
+    X: {values: [[1, 10], [2, 12], [3, 14], [4, 16], [5, 18], [20, 40]], shape: [6, 2]}
+  params: {}
+presets:
+  - label: No outliers
+    note: Three tidy columns, three boxes, 15 vertices each.
+    inputs:
+      X: {values: [[1, 2, 5], [2, 4, 6], [3, 6, 7], [4, 8, 8], [5, 10, 9]], shape: [5, 3]}
+    params: {}
+  - label: Random normal
+    note: 20 draws in each of 3 columns — the boxes are roughly the same, fliers come and go.
+    inputs:
+      X: {shape: [20, 3], init: randn}
+    params: {}
+  - label: Many short columns
+    note: A (4, 8) array — 8 boxes of only 4 values each.
+    inputs:
+      X: {shape: [4, 8], init: randint, low: 0, high: 10}
+    params: {}
+  - label: One column
+    note: A (10, 1) array is a single box.
+    inputs:
+      X: {values: [[3], [5], [4], [6], [5], [7], [4], [5], [6], [15]], shape: [10, 1]}
+    params: {}
+challenges:
+  - prompt: Draw exactly **4 boxes** with **no fliers** — 4 × 15 = 60 marks.
+    hint: "One box per column of `X`; evenly spread columns have no outliers."
+    goal: {shape: [60]}
+    solution:
+      inputs:
+        X: {values: [[1, 2, 3, 4], [2, 3, 4, 5], [3, 4, 5, 6], [4, 5, 6, 7], [5, 6, 7, 8]], shape: [5, 4]}
+      params: {}
+  - prompt: Draw one box with **no fliers** whose **median line is at 3** — that's 15 marks, with marks 13 and 14 (the median) at 3.
+    hint: "One column, values spread evenly around 3, e.g. 1 … 5."
+    goal: {shape: [15], values: [2, 2, 4, 4, 2, 2, 1, 4, 5, 1, 1, 5, 5, 3, 3]}
+    solution:
+      inputs:
+        X: {values: [[1], [2], [3], [4], [5]], shape: [5, 1]}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "In `x = [1, 2, 3, 4, 5, 20]`, Q1 = 2.25 and Q3 = 4.75. Where does the **upper whisker** end?"
+    choices:
+      - "At 8.5, the fence Q3 + 1.5·IQR"
+      - "At 20, the maximum"
+      - "At 5, the largest value within 8.5"
+      - "At 4.75, the top of the box"
+    answer: 2
+    explain: "IQR = 2.5, so the fence is 4.75 + 3.75 = 8.5. The whisker stops at the furthest **data point** inside it, 5; 20 is drawn as a flier."
+  - type: mcq
+    prompt: "`X` has shape `(100, 4)`. How many boxes does `ax.boxplot(X)` draw?"
+    choices:
+      - "1"
+      - "4"
+      - "100"
+      - "400"
+    answer: 1
+    explain: "boxplot draws one box per **column**: 4 boxes, each summarising 100 values."
+  - type: shape
+    prompt: |
+      Each box is drawn with 15 vertices (box outline 5, whiskers 2 + 2, caps 2 + 2, median 2), plus one per flier.
+      How many vertices does this draw?
+      ```python
+      X = np.array([[1, 2, 5],
+                    [2, 4, 6],
+                    [3, 6, 7],
+                    [4, 8, 8],
+                    [5, 10, 9]])
+      fig, ax = plt.subplots()
+      ax.boxplot(X)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        X: {values: [[1, 2, 5], [2, 4, 6], [3, 6, 7], [4, 8, 8], [5, 10, 9]], shape: [5, 3]}
+      params: {}
+    answer: [45]
+    explain: "3 columns → 3 boxes. Each column is evenly spread, so nothing lies beyond 1.5·IQR — no fliers — and 3 × 15 = 45."
+  - type: value
+    prompt: |
+      For the first box, marks 0–4 are the box outline, 5–8 the whiskers, 9–12 the caps and **13–14 the median line**.
+      What is the value (y) of **mark 13**?
+      ```python
+      X = np.array([[1, 2, 5],
+                    [2, 4, 6],
+                    [3, 6, 7],
+                    [4, 8, 8],
+                    [5, 10, 9]])
+      ax.boxplot(X)
+      ```
+    setup:
+      inputs:
+        X: {values: [[1, 2, 5], [2, 4, 6], [3, 6, 7], [4, 8, 8], [5, 10, 9]], shape: [5, 3]}
+      params: {}
+    index: [13]
+    answer: 3
+    explain: "Mark 13 is the median line of the **first** column, `[1, 2, 3, 4, 5]`, whose median is 3."
+  - type: code
+    prompt: "Which call draws **horizontal** boxes with the names A, B, C in matplotlib 3.11?"
+    choices:
+      - "`ax.boxplot(X, vert=False, labels=['A', 'B', 'C'])`"
+      - "`ax.boxplot(X, orientation='horizontal', tick_labels=['A', 'B', 'C'])`"
+      - "`ax.boxploth(X, labels=['A', 'B', 'C'])`"
+      - "`ax.boxplot(X.T, labels=['A', 'B', 'C'])`"
+    answer: 1
+    explain: "3.11 uses `orientation='horizontal'` (`vert` is deprecated) and `tick_labels=` (`labels=` raises a `TypeError`). There is no `boxploth`, and transposing changes which values form each box, not the direction."
+cards:
+  - front: "What are the five lines of a box plot?"
+    back: "Lower whisker end, Q1, median, Q3, upper whisker end. Points beyond the whiskers (further than 1.5·IQR from the box) are fliers."
+  - front: "Your data has samples in **rows**. How do you get one box per sample?"
+    back: "boxplot works per **column**, so transpose: `ax.boxplot(X.T)`."
+    frontCode: "X.shape  # (3 samples, 50 values)"
+    backCode: "ax.boxplot(X.T)  # 3 boxes"
+  - front: "How do you stretch the whiskers to the min and max?"
+    back: "Pass percentiles instead of a multiplier: `whis=(0, 100)` — then nothing is a flier."

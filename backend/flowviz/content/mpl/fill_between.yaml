@@ -1,0 +1,155 @@
+op: fill_between
+summary: Shades the area between the curve y and 0 (or a second curve y2) — one filled polygon that every (x[i], y[i]) helps shape.
+intuition: |
+  `ax.fill_between(x, y)` paints the region **under a curve**: it walks along the top edge through
+  `(x[i], y[i])` and comes back along y = 0, then fills the polygon it traced. Pass a second array
+  (`ax.fill_between(x, lo, hi)`) and it shades the band **between two curves** instead — the standard way
+  to draw a confidence interval or a min–max range.
+
+  Unlike `plot`, the result is **one** mark — a single area — no matter how many points went into it. Here
+  the curve is also drawn on top with `ax.plot(x, y, marker='o')`, so you see the area plus one vertex per
+  point. `alpha` sets the fill's opacity, so lines and grids behind it stay visible.
+formula: |
+  The filled region is
+  $$\{\, (t, v) \;:\; \min(f(t), 0) \le v \le \max(f(t), 0) \,\}$$
+  where $f$ is the straight-line interpolation through the points $(x_i,\, y_i)$. With `y2`, replace 0 by the
+  second curve.
+shape_rule: |
+  `x` and `y` must have the **same shape** `(n,)`: they draw **one filled area**, and the `plot` on top adds
+  **n vertices** — **n + 1 marks** in all. MatrixView values the area at half its vertical extent and each
+  vertex at its y.
+
+  The figure's size doesn't depend on the data: `plt.subplots()` makes a 6.4 × 4.8 in figure (640 × 480 px
+  at 100 dpi); MatrixView draws 5 × 3.4 in = 500 × 340 px.
+worked: |
+  With `x = np.array([0, 1, 2, 3, 4, 5])` and `y = np.array([1, 3, 2, 4, 3, 2])`:
+
+  - **the area** (mark 0): the polygon over x = 0…5, from y = 0 up to the curve. It reaches from 0 to 4, so
+    its value is 4 / 2 = **2**
+  - **vertices 0–5** (marks 1–6) from the `plot` on top: **1, 3, 2, 4, 3, 2**
+
+  Six points → one area + six vertices = **7 marks**.
+pitfalls:
+  - "With one curve the fill goes down (or up) to **0**, not to the bottom of the axes — values far from 0 get a tall block of colour underneath."
+  - "`x`, `y` (and `y2`) must have the same length: `ax.fill_between([0, 1, 2], [1, 2])` raises `ValueError: 'x' has size 3, but 'y1' has an unequal size of 2`."
+  - "`ax.fill_between(y)` alone raises a `TypeError` — x comes first."
+  - "To shade only where a condition holds, use `where=` (e.g. `where=y > 0`) and add `interpolate=True` so the edges meet the crossing points."
+  - "For shading **horizontally** (between two x curves at each y) use `ax.fill_betweenx(y, x1, x2)`."
+related: [plot, stackplot, axvspan, errorbar, alpha]
+example:
+  note: The area under six points, with the curve drawn on top.
+  inputs:
+    x: {values: [0, 1, 2, 3, 4, 5], shape: [6]}
+    y: {values: [1, 3, 2, 4, 3, 2], shape: [6]}
+  params: {alpha: 0.4}
+presets:
+  - label: Faint fill
+    note: alpha=0.1 — barely tinted, the grid shows through.
+    inputs:
+      x: {values: [0, 1, 2, 3, 4, 5], shape: [6]}
+      y: {values: [1, 3, 2, 4, 3, 2], shape: [6]}
+    params: {alpha: 0.1}
+  - label: Solid fill
+    note: alpha=1 — fully opaque.
+    inputs:
+      x: {values: [0, 1, 2, 3, 4, 5], shape: [6]}
+      y: {values: [1, 3, 2, 4, 3, 2], shape: [6]}
+    params: {alpha: 1.0}
+  - label: Crossing zero
+    note: Below 0 the fill hangs down to the curve — the area always reaches to y = 0.
+    inputs:
+      x: {values: [0, 1, 2, 3, 4, 5], shape: [6]}
+      y: {values: [2, 1, -1, -2, 1, 2], shape: [6]}
+    params: {alpha: 0.4}
+  - label: Random curve
+    note: Ten random points in [0, 1) — still just one area.
+    inputs:
+      x: {shape: [10], init: arange}
+      y: {shape: [10], init: rand}
+    params: {alpha: 0.4}
+challenges:
+  - prompt: Shade under a curve of **8 points** — how many marks is that with the line on top?
+    hint: "One area for the fill, plus one vertex per point from the plot."
+    goal: {shape: [9]}
+    solution:
+      inputs:
+        x: {shape: [8], init: arange}
+        y: {shape: [8], init: rand}
+      params: {alpha: 0.4}
+  - prompt: Shade a **flat band of height 2** over three points.
+    hint: "Every y is 2. The area's value is half its height; then come the three vertices."
+    goal: {shape: [4], values: [1, 2, 2, 2]}
+    solution:
+      inputs:
+        x: {values: [0, 1, 2], shape: [3]}
+        y: {values: [2, 2, 2], shape: [3]}
+      params: {alpha: 0.4}
+quiz:
+  - type: mcq
+    prompt: "`ax.fill_between(x, y)` with no third argument. What is the bottom edge of the shaded region?"
+    choices:
+      - "The bottom of the axes"
+      - "The smallest value in y"
+      - "The line y = 0"
+      - "The x-axis ticks"
+    answer: 2
+    explain: "`y2` defaults to 0, so the fill runs between the curve and y = 0 — above it for positive values, below it for negative ones."
+  - type: mcq
+    prompt: "What does `alpha=0.4` do?"
+    choices:
+      - "Shades only 40% of the area"
+      - "Makes the fill 40% opaque, so what's behind it shows through"
+      - "Scales y by 0.4"
+      - "Smooths the curve"
+    answer: 1
+    explain: "`alpha` is opacity: 0 is invisible, 1 is solid. 0.4 lets gridlines and other lines show through the fill."
+  - type: shape
+    prompt: |
+      How many marks does this draw — the area plus the plotted vertices?
+      ```python
+      x = np.array([0, 1, 2, 3, 4, 5])
+      y = np.array([0.5, 2.0, 1.5, 3.0, 2.5, 1.0])
+      fig, ax = plt.subplots()
+      ax.fill_between(x, y, alpha=0.4)
+      ax.plot(x, y, marker='o')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        x: {values: [0, 1, 2, 3, 4, 5], shape: [6]}
+        y: {values: [0.5, 2.0, 1.5, 3.0, 2.5, 1.0], shape: [6]}
+      params: {alpha: 0.4}
+    answer: [7]
+    explain: "`fill_between` makes **one** area however many points there are; `plot` adds 6 vertices. 1 + 6 = 7."
+  - type: value
+    prompt: |
+      Mark 0 is the area; marks 1–6 are the plotted vertices. What is the value of **mark 4** — vertex 3?
+      ```python
+      x = np.array([0, 1, 2, 3, 4, 5])
+      y = np.array([0.5, 2.0, 1.5, 3.0, 2.5, 1.0])
+      ax.fill_between(x, y, alpha=0.4)
+      ax.plot(x, y, marker='o')
+      ```
+    setup:
+      inputs:
+        x: {values: [0, 1, 2, 3, 4, 5], shape: [6]}
+        y: {values: [0.5, 2.0, 1.5, 3.0, 2.5, 1.0], shape: [6]}
+      params: {alpha: 0.4}
+    index: [4]
+    answer: 3.0
+    explain: "Vertices start at mark 1, so mark 4 is vertex 3, at (3, `y[3]`) = (3, 3.0)."
+  - type: code
+    prompt: "You have a mean curve `m` and its standard deviation `sd`. Which call shades the band m ± sd?"
+    choices:
+      - "`ax.fill_between(x, m + sd)`"
+      - "`ax.fill_between(x, m - sd, m + sd, alpha=0.3)`"
+      - "`ax.fill_between(m - sd, m + sd)`"
+      - "`ax.fill(x, m, sd)`"
+    answer: 1
+    explain: "`fill_between(x, y1, y2)` shades between two curves. With one curve it shades down to 0, and x must come first."
+cards:
+  - front: "What does `ax.fill_between(x, y)` shade down to?"
+    back: "**y = 0** — `y2` defaults to 0. Pass a second curve to shade between two lines."
+  - front: "How do you draw a confidence band around a line?"
+    back: "Plot the line, then shade between the lower and upper curves with some transparency."
+    backCode: "ax.plot(x, m)\nax.fill_between(x, m - sd, m + sd, alpha=0.3)"

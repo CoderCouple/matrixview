@@ -1,0 +1,138 @@
+op: text
+summary: Writes a string at a data position (x, y); ha and va choose which point of the text box sits exactly there.
+intuition: |
+  `ax.text(x, y, s)` puts the string `s` on the plot at the **data coordinates** `(x, y)` — the same
+  coordinates as your points. Here it labels the highest point: `k = y.argmax()`, then
+  `ax.text(k, y[k], 'peak')`.
+
+  A text box has a width and a height, so "at (x, y)" needs an anchor: `ha` (horizontal alignment:
+  `'left'`, `'center'`, `'right'`) and `va` (vertical: `'bottom'`, `'center'`, `'top'`, `'baseline'`).
+  `ha='center', va='bottom'` puts the text centred **just above** the point. The defaults are
+  `ha='left', va='baseline'`, which starts the text at the point and runs it to the right.
+formula: |
+  The text's anchor point is placed at
+  $$(k,\ y_k) \quad\text{with}\quad k = \arg\max_i\, y_i$$
+  and `ha`/`va` pick which point of the text box is the anchor.
+shape_rule: |
+  `y` of shape `(n,)` draws **n vertices** plus **1 text label**: **n + 1 marks** on a 1 × 1 grid
+  (5 × 3.4 in = 500 × 340 px). A text label counts as the number it shows, or 0 for words like `'peak'`.
+
+  Text is sized in **points**, not data units: it keeps the same size however the axes are scaled.
+worked: |
+  With `y = [1, 4, 2, 6, 3]`:
+
+  - the largest value is `y[3]` = 6, so `k = 3`
+  - marks 0–4 are the vertices 1, 4, 2, 6, 3
+  - mark 5 is the text `'peak'`, anchored at (3, 6) — centred, sitting on top of the highest point
+
+  Five values + one label = **6 marks**. Write `label = '6'` and the text mark reads 6.
+pitfalls:
+  - "Text does **not** extend the axis limits: text placed outside the data range is cut off or lands outside the axes. Set `xlim`/`ylim` yourself if needed."
+  - "The default anchor is `ha='left', va='baseline'` — the text starts *at* the point. Use `ha='center'` to centre it."
+  - "To place text relative to the axes box rather than the data, pass `transform=ax.transAxes`: then (0.5, 0.9) is top-centre whatever the data."
+  - "The order is `ax.text(x, y, s)` — position first, then the string. Leaving out `s` raises a `TypeError`."
+  - "For a label with an arrow pointing at the data, use `ax.annotate` instead."
+related: [annotate, bar_label, set_labels, legend]
+example:
+  note: The label 'peak' is anchored at the highest point, centred just above it.
+  inputs:
+    y: {values: [1, 4, 2, 6, 3], shape: [5]}
+  params: {label: peak}
+presets:
+  - label: A number as the label
+    note: Write the peak's value; the text mark now reads 6.
+    inputs:
+      y: {values: [1, 4, 2, 6, 3], shape: [5]}
+    params: {label: '6'}
+  - label: Peak at the start
+    note: The text follows argmax wherever the maximum is.
+    inputs:
+      y: {values: [9, 4, 2, 3, 1], shape: [5]}
+    params: {label: start}
+  - label: Random data
+    note: Ten random values; the label lands on whichever is largest.
+    inputs:
+      y: {shape: [10], init: randn}
+    params: {label: max}
+challenges:
+  - prompt: Plot **8 points** with one text label (9 marks).
+    hint: "Marks = vertices + 1 label."
+    goal: {shape: [9]}
+    solution:
+      inputs:
+        y: {shape: [8], init: randn}
+      params: {label: peak}
+  - prompt: Plot **1, 2, 3** and write the peak's value **3** on it.
+    hint: "The text mark records the number it shows — set label to '3'."
+    goal: {shape: [4], values: [1, 2, 3, 3]}
+    solution:
+      inputs:
+        y: {values: [1, 2, 3], shape: [3]}
+      params: {label: '3'}
+quiz:
+  - type: mcq
+    prompt: "`ax.text(2, 5, 'hi')` with no other arguments. Where does the text sit?"
+    choices:
+      - "Centred on (2, 5)"
+      - "Its left end and baseline start at (2, 5)"
+      - "At 2 px, 5 px from the bottom-left corner"
+      - "At 20% across and 50% up the axes"
+    answer: 1
+    explain: "The defaults are `ha='left', va='baseline'`: the point (2, 5) in data coordinates is where the text starts."
+  - type: mcq
+    prompt: "Your data spans x = 0 … 2 and you call `ax.text(10, 10, 'far')`. What happens?"
+    choices:
+      - "The axes widen to x = 10 so the text is visible"
+      - "The limits stay around 0 … 2, so the text lands outside the plot area"
+      - "A ValueError is raised"
+      - "The text is moved to the nearest point"
+    answer: 1
+    explain: "Text doesn't take part in autoscaling: the limits fit the data only, so the text is drawn far outside the axes."
+  - type: shape
+    prompt: |
+      How many marks are drawn (vertices + text labels)?
+      ```python
+      y = np.array([3, 1, 4, 1, 5, 9, 2])
+      fig, ax = plt.subplots()
+      ax.plot(y, marker='o')
+      k = y.argmax()
+      ax.text(k, y[k], 'peak', ha='center', va='bottom')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        y: {values: [3, 1, 4, 1, 5, 9, 2], shape: [7]}
+      params: {label: peak}
+    answer: [8]
+    explain: "7 vertices + 1 text label = 8 marks."
+  - type: value
+    prompt: |
+      The text label is the last mark and records the number it shows. What is the value of **mark 4**?
+      ```python
+      y = np.array([2, 7, 3, 5])
+      ax.plot(y, marker='o')
+      k = y.argmax()
+      ax.text(k, y[k], '7', ha='center', va='bottom')
+      ```
+    setup:
+      inputs:
+        y: {values: [2, 7, 3, 5], shape: [4]}
+      params: {label: '7'}
+    index: [4]
+    answer: 7
+    explain: "Marks 0–3 are the vertices; mark 4 is the text, which reads **7** — anchored at (1, 7), the peak."
+  - type: code
+    prompt: "Which call writes 'Total' at the **top-centre of the axes**, whatever the data range?"
+    choices:
+      - "`ax.text(0.5, 0.95, 'Total', ha='center')`"
+      - "`ax.text(0.5, 0.95, 'Total', ha='center', transform=ax.transAxes)`"
+      - "`ax.text('Total', 0.5, 0.95)`"
+      - "`ax.title(0.5, 0.95, 'Total')`"
+    answer: 1
+    explain: "`transform=ax.transAxes` makes (0, 0) the bottom-left and (1, 1) the top-right of the axes box. Without it, (0.5, 0.95) is a data position."
+cards:
+  - front: "Default `ha` and `va` of `ax.text`?"
+    back: "`ha='left'`, `va='baseline'` — the text starts at (x, y) and runs right."
+  - front: "How do you put text in axes coordinates?"
+    back: "Pass `transform=ax.transAxes`: (0, 0) is bottom-left, (1, 1) top-right of the axes."
+    backCode: "ax.text(0.02, 0.95, 'n = 30', transform=ax.transAxes, va='top')"

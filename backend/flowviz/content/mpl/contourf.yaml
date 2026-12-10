@@ -1,0 +1,144 @@
+op: contourf
+summary: Filled contours — colours each band between two consecutive levels of a 2-D grid Z with one colour, like the height tints on a map.
+intuition: |
+  `ax.contourf(Z)` is `contour` with **paint**: instead of a line at each level, it fills the region **between**
+  two neighbouring levels with one colour. Levels 0, 2, 4, 6, 8, 10 cut the surface into the bands 0–2, 2–4, 4–6,
+  6–8 and 8–10 — **5 bands from 6 levels**. Every point of the plot lies in exactly one band.
+
+  As with `contour`, `Z[r, c]` is the height at x = c, y = r (row 0 at the bottom), the surface is interpolated
+  between grid points, and an integer `levels=n` is a hint for round level values. Compared with `pcolormesh`,
+  the colours are **quantised** into a few bands with smooth curved edges, instead of one colour per cell.
+formula: |
+  With levels $\ell_0 < \ell_1 < \dots < \ell_K$, band $k$ is the region
+  $$\{\, (x, y) : \ell_k < \tilde Z(x, y) \le \ell_{k+1} \,\}$$
+  coloured by the band's midpoint $(\ell_k + \ell_{k+1}) / 2$ ($\tilde Z$ interpolates the grid linearly).
+shape_rule: |
+  **Bands = levels − 1**: $K + 1$ levels make $K$ filled bands, one mark each — the grid size doesn't change the
+  count. Unlike contour, the bands at the edge of the data range are kept (they are partly filled).
+
+  `Z` must be 2-D and at least `(2, 2)`; an `(M, N)` grid spans x = 0 … N − 1 and y = 0 … M − 1, row 0 at the bottom.
+worked: |
+  A hill, `Z = [[1, 4, 5, 4, 1], [4, 7, 8, 7, 4], [5, 8, 9, 8, 5], [4, 7, 8, 7, 4], [1, 4, 5, 4, 1]]`, with `levels=4`:
+
+  - the data runs 1 … 9; matplotlib picks the levels **0, 2, 4, 6, 8, 10**
+  - 6 levels → **5 bands**: 0–2 (the corners), 2–4, 4–6, 6–8 and 8–10 (the peak)
+  - each band's value is its midpoint: **1, 3, 5, 7, 9**
+
+  The `contour` of the same Z draws only the 4 lines 2, 4, 6, 8 — the borders between these bands.
+pitfalls:
+  - "Bands come **between** levels: n levels make n − 1 bands. To get 3 bands you need 4 levels, e.g. `levels=[0, 3, 6, 9]`."
+  - "Values outside the first and last level are left **blank** unless you pass `extend='both'` (or `'min'` / `'max'`)."
+  - "`levels=n` is a hint: matplotlib picks round values, so the band count isn't always n."
+  - "Row 0 is at the **bottom**, as in pcolormesh and contour — imshow of the same Z is upside down."
+  - "For a colour legend keep the result: `cs = ax.contourf(Z)` then `fig.colorbar(cs, ax=ax)` — the colorbar shows the bands."
+related: [contour, pcolormesh, imshow, colorbar]
+example:
+  note: A hill from 1 to 9 — levels 0, 2, …, 10 make 5 filled bands.
+  inputs:
+    Z: {values: [[1, 4, 5, 4, 1], [4, 7, 8, 7, 4], [5, 8, 9, 8, 5], [4, 7, 8, 7, 4], [1, 4, 5, 4, 1]], shape: [5, 5]}
+  params: {levels: 4}
+presets:
+  - label: Coarse bands
+    note: levels=2 on a slope from 1 to 9 — levels 0, 3, 6, 9, so 3 bands.
+    inputs:
+      Z: {values: [[1, 2, 3, 4, 5], [2, 3, 4, 5, 6], [3, 4, 5, 6, 7], [4, 5, 6, 7, 8], [5, 6, 7, 8, 9]], shape: [5, 5]}
+    params: {levels: 2}
+  - label: Fine bands
+    note: levels=8 on the hill — a band for every unit of height.
+    inputs:
+      Z: {values: [[1, 4, 5, 4, 1], [4, 7, 8, 7, 4], [5, 8, 9, 8, 5], [4, 7, 8, 7, 4], [1, 4, 5, 4, 1]], shape: [5, 5]}
+    params: {levels: 8}
+  - label: Random surface
+    note: Random heights on a 6 × 6 grid — irregular patches of colour.
+    inputs:
+      Z: {shape: [6, 6], init: randn}
+    params: {levels: 5}
+challenges:
+  - prompt: Fill the slope `Z = r + c + 1` (values 1 … 9) with exactly **3 bands**.
+    hint: "3 bands need 4 levels — ask for fewer levels."
+    goal: {shape: [3], values: [1.5, 4.5, 7.5]}
+    solution:
+      inputs:
+        Z: {values: [[1, 2, 3, 4, 5], [2, 3, 4, 5, 6], [3, 4, 5, 6, 7], [4, 5, 6, 7, 8], [5, 6, 7, 8, 9]], shape: [5, 5]}
+      params: {levels: 2}
+  - prompt: On the hill, make **8 bands** one unit high, with midpoints 1.5, 2.5, …, 8.5.
+    hint: "Levels 1, 2, …, 9 — try levels=8."
+    goal: {shape: [8], values: [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5]}
+    solution:
+      inputs:
+        Z: {values: [[1, 4, 5, 4, 1], [4, 7, 8, 7, 4], [5, 8, 9, 8, 5], [4, 7, 8, 7, 4], [1, 4, 5, 4, 1]], shape: [5, 5]}
+      params: {levels: 8}
+quiz:
+  - type: mcq
+    prompt: "What is the difference between `contour` and `contourf`?"
+    choices:
+      - "contourf is faster but less accurate"
+      - "contour draws lines at the levels; contourf fills the bands between them"
+      - "contourf puts row 0 on top"
+      - "contourf needs a 3-D array"
+    answer: 1
+    explain: "Same levels and same grid placement — contour draws the borders, contourf paints the regions between them."
+  - type: mcq
+    prompt: "`ax.contourf(Z, levels=[0, 3, 6, 9])` — how many coloured bands?"
+    choices:
+      - "2"
+      - "3"
+      - "4"
+      - "9"
+    answer: 1
+    explain: "Bands lie between consecutive levels: 0–3, 3–6, 6–9. Four levels make **three** bands."
+  - type: shape
+    prompt: |
+      matplotlib picks the levels **0, 2, 4, 6, 8, 10** for this data. How many filled bands are drawn?
+      ```python
+      Z = np.array([[1, 2, 3, 4, 5],
+                    [2, 3, 4, 5, 6],
+                    [3, 4, 5, 6, 7],
+                    [4, 5, 6, 7, 8],
+                    [5, 6, 7, 8, 9]])
+      fig, ax = plt.subplots()
+      ax.contourf(Z, levels=3)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        Z: {values: [[1, 2, 3, 4, 5], [2, 3, 4, 5, 6], [3, 4, 5, 6, 7], [4, 5, 6, 7, 8], [5, 6, 7, 8, 9]], shape: [5, 5]}
+      params: {levels: 3}
+    answer: [5]
+    explain: "6 levels make 5 bands: 0–2, 2–4, 4–6, 6–8, 8–10. (contour of the same Z draws only the 4 lines 2, 4, 6, 8.)"
+  - type: value
+    prompt: |
+      Bands are listed from the lowest up, and a band's value is the midpoint of its two levels.
+      matplotlib picks the levels 0, 2, 4, 6, 8, 10 here. What is the value of **band 2**?
+      ```python
+      Z = np.array([[1, 4, 5, 4, 1],
+                    [4, 7, 8, 7, 4],
+                    [5, 8, 9, 8, 5],
+                    [4, 7, 8, 7, 4],
+                    [1, 4, 5, 4, 1]])
+      ax.contourf(Z, levels=4)
+      ```
+    setup:
+      inputs:
+        Z: {values: [[1, 4, 5, 4, 1], [4, 7, 8, 7, 4], [5, 8, 9, 8, 5], [4, 7, 8, 7, 4], [1, 4, 5, 4, 1]], shape: [5, 5]}
+      params: {levels: 4}
+    index: [2]
+    answer: 5
+    explain: "Band 0 is 0–2, band 1 is 2–4, band 2 is **4–6**, whose midpoint is 5."
+  - type: code
+    prompt: "Values in `Z` go below 0 and above 9. Which call colours them too, instead of leaving them blank?"
+    choices:
+      - "`ax.contourf(Z, levels=[0, 3, 6, 9], extend='both')`"
+      - "`ax.contourf(Z, levels=[0, 3, 6, 9], fill='all')`"
+      - "`ax.contour(Z, levels=[0, 3, 6, 9], extend='both')`"
+      - "`ax.contourf(Z, levels=[9, 6, 3, 0])`"
+    answer: 0
+    explain: "`extend='both'` adds open-ended bands below the first and above the last level. `fill` isn't an argument (it raises an `AttributeError`), `contour` only draws lines, and levels must be increasing."
+cards:
+  - front: "How many bands do n levels make in contourf?"
+    back: "**n − 1** — each band lies between two consecutive levels."
+  - front: "contourf vs pcolormesh — which to use?"
+    back: "pcolormesh shows each cell's exact value; contourf groups values into a few bands with smooth edges — easier to read as \"regions\"."
+  - front: "Lines on top of the bands?"
+    back: "Draw both with the same levels."
+    backCode: "cs = ax.contourf(Z, levels=lv)\nax.contour(Z, levels=lv, colors='k')"

@@ -1,0 +1,155 @@
+op: lognorm
+summary: Colours an image on a **log scale** — 1, 10, 100 and 1000 get evenly spaced colours, so small values stay visible next to huge ones.
+intuition: |
+  `imshow` turns every cell of a 2-D array into a coloured square. By default the colour comes from a
+  **linear** map: the smallest value is the bottom of the colormap, the largest the top, and everything
+  in between is placed proportionally. With values like `1, 10, 100, 1000` that is a disaster —
+  1, 10 and 100 all sit in the bottom 10% of the scale and look the same dark colour.
+
+  `norm=LogNorm()` measures distance in **powers of ten** instead: going from 1 to 10 is one step,
+  10 to 100 another, 100 to 1000 another. Each step gets the same share of the colormap, so data that
+  spans several orders of magnitude (counts, prices, populations) shows its structure.
+
+  Only the **colours** change. The cells, their number and their values are exactly the same — the
+  colorbar's ticks switch to $10^0, 10^1, 10^2, 10^3$ to show the new scale. And because $\log 0$ and
+  the log of a negative number don't exist, a log scale needs **positive** values.
+formula: |
+  With $v_{\min}$ and $v_{\max}$ the smallest and largest cell, each value is first squeezed into $[0, 1]$:
+  $$t_{\text{linear}} = \frac{z - v_{\min}}{v_{\max} - v_{\min}} \qquad t_{\log} = \frac{\log z - \log v_{\min}}{\log v_{\max} - \log v_{\min}}$$
+  and the cell is painted `cmap(t)`. LogNorm uses the right-hand formula.
+shape_rule: |
+  One coloured cell per element: `Z` of shape `(rows, cols)` draws **rows × cols cells** (a `(4, 5)` array
+  gives 20). The norm only changes the colours, never the number of cells.
+
+  The colorbar is a separate small axes that takes room from the image's axes; it adds **no** marks.
+  `Z` must be 2-D — a 1-D array can't be shown as an image.
+worked: |
+  With `Z = [[1, 10, 100, 1000], [2, 20, 200, 500]]` ($v_{\min}$ = 1, $v_{\max}$ = 1000, $\log_{10}$ range 0 … 3):
+
+  | cell | value | linear $t$ | log $t$ |
+  |---|---|---|---|
+  | (0, 0) | 1 | 0.000 | 0.000 |
+  | (0, 1) | 10 | 0.009 | 0.333 |
+  | (0, 2) | 100 | 0.099 | 0.667 |
+  | (0, 3) | 1000 | 1.000 | 1.000 |
+  | (1, 1) | 20 | 0.019 | 0.434 |
+  | (1, 3) | 500 | 0.500 | 0.900 |
+
+  On the linear scale 1, 10, 20 and 100 all land below 0.1 — the same dark purple. On the log scale they
+  spread across the whole colormap. Either way the figure has **8 cells**, one per element of the `(2, 4)` array.
+pitfalls:
+  - "LogNorm needs **positive** values. Real matplotlib silently **masks** cells ≤ 0 (they are drawn blank, in the colormap's 'bad' colour), and `LogNorm(vmin=0)` raises `ValueError: Invalid vmin or vmax`. MatrixView refuses zeros up front so the problem can't hide."
+  - "The norm changes **colours, not data**: the cells, their count and their values are untouched — only the mapping value → colour."
+  - "`LogNorm` is a class: pass an instance, `norm=LogNorm()`, not `norm=LogNorm`. The string shortcut `norm='log'` also works in recent matplotlib."
+  - "Pin the scale with `LogNorm(vmin=1, vmax=1000)` when comparing several images, otherwise each image picks its own min and max."
+  - "For a **line** or scatter plot use a log *axis* (`ax.set_yscale('log')`); `LogNorm` is for the colour of images and coloured scatters."
+related: [imshow, colorbar, set_yscale, pcolormesh, scatter_c]
+example:
+  note: Values from 1 to 1000 — on a log scale each power of ten gets its own colour.
+  inputs:
+    Z: {values: [1, 10, 100, 1000, 2, 20, 200, 500], shape: [2, 4]}
+  params: {norm: log}
+presets:
+  - label: Same data, linear colours
+    note: 1, 2, 10, 20 and 100 all look alike — only 500 and 1000 stand out.
+    inputs:
+      Z: {values: [1, 10, 100, 1000, 2, 20, 200, 500], shape: [2, 4]}
+    params: {norm: linear}
+  - label: Random counts
+    note: A 4×5 grid of values from 1 to 999 — log colours show the small ones too.
+    inputs:
+      Z: {shape: [4, 5], init: randint, low: 1, high: 1000}
+    params: {norm: log}
+  - label: Powers of two
+    note: 1, 2, 4 … 256 — each doubling is the same colour step on a log scale.
+    inputs:
+      Z: {values: [1, 2, 4, 8, 16, 32, 64, 128, 256], shape: [3, 3]}
+    params: {norm: log}
+  - label: A tall image
+    note: 6 rows × 2 columns → 12 cells; the shape of Z is the grid you see.
+    inputs:
+      Z: {shape: [6, 2], init: randint, low: 1, high: 1000}
+    params: {norm: log}
+challenges:
+  - prompt: Draw an image with exactly **12 cells**, coloured on a log scale.
+    hint: "The number of cells is rows × cols of `Z` — and every value must be positive."
+    goal: {shape: [12]}
+    solution:
+      inputs:
+        Z: {shape: [3, 4], init: randint, low: 1, high: 1000}
+      params: {norm: log}
+  - prompt: Make a **2 × 2** image whose cells read **1, 10, 100, 1000** (row by row), so each gets an evenly spaced log colour.
+    hint: "Type the four values into `Z` with shape `[2, 2]`."
+    goal: {shape: [4], values: [1, 10, 100, 1000]}
+    solution:
+      inputs:
+        Z: {values: [1, 10, 100, 1000], shape: [2, 2]}
+      params: {norm: log}
+quiz:
+  - type: mcq
+    prompt: "With `Z` from 1 to 1000 and `norm=LogNorm()`, which pair of values is the **same colour distance** apart as 1 and 10?"
+    choices:
+      - "10 and 19"
+      - "100 and 1000"
+      - "500 and 1000"
+      - "1 and 100"
+    answer: 1
+    explain: "On a log scale equal **ratios** get equal colour steps: 1 → 10 and 100 → 1000 are both ×10, so each covers a third of the colormap."
+  - type: mcq
+    prompt: "What does real matplotlib do with a **0** cell in `ax.imshow(Z, norm=LogNorm())`?"
+    choices:
+      - "Paints it the lowest colour"
+      - "Raises a `ZeroDivisionError`"
+      - "Masks it — the cell is drawn blank in the 'bad' colour"
+      - "Treats it as 1"
+    answer: 2
+    explain: "$\\log 0$ is undefined, so LogNorm masks values ≤ 0 and autoscales from the smallest **positive** value. Nothing errors, which is exactly why the missing cell is easy to miss."
+  - type: shape
+    prompt: |
+      How many coloured cells does this draw?
+      ```python
+      Z = np.array([[1, 5, 25, 125, 625],
+                    [2, 10, 50, 250, 900],
+                    [3, 30, 300, 999, 7]])
+      fig, ax = plt.subplots()
+      im = ax.imshow(Z, norm=LogNorm())
+      fig.colorbar(im, ax=ax)
+      ```
+      Answer with one number (the colorbar adds no cells).
+    setup:
+      inputs:
+        Z: {values: [1, 5, 25, 125, 625, 2, 10, 50, 250, 900, 3, 30, 300, 999, 7], shape: [3, 5]}
+      params: {norm: log}
+    answer: [15]
+    explain: "One cell per element: a `(3, 5)` array draws 3 × 5 = 15 cells. LogNorm changes their colours, not their number."
+  - type: value
+    prompt: |
+      Cells are counted row by row from 0. What value does **cell 6** hold?
+      ```python
+      Z = np.array([[1, 5, 25, 125, 625],
+                    [2, 10, 50, 250, 900],
+                    [3, 30, 300, 999, 7]])
+      ax.imshow(Z, norm=LogNorm())
+      ```
+    setup:
+      inputs:
+        Z: {values: [1, 5, 25, 125, 625, 2, 10, 50, 250, 900, 3, 30, 300, 999, 7], shape: [3, 5]}
+      params: {norm: log}
+    index: [6]
+    answer: 10
+    explain: "Row-major: cells 0–4 are row 0, so cell 6 is row 1, column 1 → `Z[1, 1]` = 10. The norm only decides its colour."
+  - type: code
+    prompt: "Which call colours `Z` (values 1 … 1000) on a log scale with the colour range fixed to 1 … 1000?"
+    choices:
+      - "`ax.imshow(np.log(Z), vmin=1, vmax=1000)`"
+      - "`ax.imshow(Z, norm=LogNorm(vmin=1, vmax=1000))`"
+      - "`ax.imshow(Z, norm=LogNorm, vmin=1, vmax=1000)`"
+      - "`ax.imshow(Z, scale='log')`"
+    answer: 1
+    explain: "Pass a LogNorm **instance** with the limits inside it. Logging the data yourself works for colours but the colorbar then shows 0 … 6.9 instead of the real values, and `vmin`/`vmax` would be on the wrong scale. `imshow` has no `scale` argument."
+cards:
+  - front: "When do you reach for `LogNorm`?"
+    back: "When the values span **several powers of ten** — on a linear colour scale everything but the biggest values collapses into one colour."
+  - front: "What happens to zeros and negatives under LogNorm?"
+    back: "They have no logarithm, so matplotlib **masks** them: the cells are drawn blank. Shift or clip the data first if they matter."
+    frontCode: "ax.imshow(Z, norm=LogNorm())"

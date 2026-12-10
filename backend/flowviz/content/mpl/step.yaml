@@ -1,0 +1,156 @@
+op: step
+summary: Draws y against x like plot, but joins the points with flat steps — each value is held level until the line jumps to the next.
+intuition: |
+  `ax.step` is `plot` for quantities that **change in jumps**: a price that stays fixed until it's updated,
+  a count that ticks up, a signal sampled and held. Vertex i still sits at `(x[i], y[i])`, but instead of a
+  slope between neighbours the line runs **horizontally, then vertically**, so every stretch is flat.
+
+  `where` decides on which side of a point the jump happens:
+
+  - `'pre'` (the default) — the line jumps **at the previous x**, so y[i] is held over the interval
+    *leading up to* x[i];
+  - `'post'` — y[i] is held *from* x[i] until the next x, then jumps;
+  - `'mid'` — the jump happens halfway between neighbouring x values.
+
+  The vertices are the same in all three; only the flat stretches move.
+formula: |
+  For `where='post'` the line's height at any $t$ is
+  $$f(t) = y_i \quad \text{for } x_i \le t < x_{i+1}$$
+  and for `where='pre'` it is $f(t) = y_i$ for $x_{i-1} < t \le x_i$.
+shape_rule: |
+  `x` and `y` must have the **same shape**: `(n,)` and `(n,)` draw **one stepped line through n vertices**
+  (with n − 1 flat-and-jump pieces between them).
+
+  The figure's size doesn't depend on the data: `plt.subplots()` makes a 6.4 × 4.8 in figure (640 × 480 px
+  at 100 dpi); MatrixView draws 5 × 3.4 in = 500 × 340 px.
+worked: |
+  With `x = np.array([0, 1, 2, 3, 4])`, `y = np.array([1, 3, 2, 4, 2])` and `where='pre'`:
+
+  - **vertex 0** at (0, **1**) — the line starts here and immediately jumps up to 3
+  - it stays at **3** until **vertex 1** at (1, 3), then jumps to 2
+  - it stays at **2** until **vertex 2** at (2, 2), jumps to 4 → **vertex 3** at (3, 4), jumps to 2 → **vertex 4** at (4, 2)
+
+  With `where='post'` the same five vertices are joined the other way: 1 is held from x = 0 to 1, then
+  3 from 1 to 2, and so on. Five pairs → five vertices either way.
+pitfalls:
+  - "The default is `where='pre'`, which holds y[i] **before** x[i]. For \"value holds until the next update\" you usually want `where='post'`."
+  - "`where` only accepts `'pre'`, `'post'` or `'mid'` — `where='left'` raises a `ValueError`."
+  - "`ax.step(x, y)` is the same as `ax.plot(x, y, drawstyle='steps-pre')` — useful if you're already calling `plot`."
+  - "With `'pre'` the first value y[0] is only a single point; with `'post'` the last value y[n−1] is. Pad the data if that end matters."
+  - "For histogram-like data where you have **edges** (n + 1 values) and heights (n values), `ax.stairs(heights, edges)` is the better fit."
+related: [plot, hist, ecdf, fill_between]
+example:
+  note: Five (x, y) pairs joined by flat steps — the jump comes before each point.
+  inputs:
+    x: {values: [0, 1, 2, 3, 4], shape: [5]}
+    y: {values: [1, 3, 2, 4, 2], shape: [5]}
+  params: {where: pre}
+presets:
+  - label: Jump after (post)
+    note: Each value is held from its own x until the next one.
+    inputs:
+      x: {values: [0, 1, 2, 3, 4], shape: [5]}
+      y: {values: [1, 3, 2, 4, 2], shape: [5]}
+    params: {where: post}
+  - label: Jump halfway (mid)
+    note: The jumps sit midway between neighbouring x values.
+    inputs:
+      x: {values: [0, 1, 2, 3, 4], shape: [5]}
+      y: {values: [1, 3, 2, 4, 2], shape: [5]}
+    params: {where: mid}
+  - label: A staircase
+    note: A count that only ever goes up by 1.
+    inputs:
+      x: {values: [0, 1, 2, 3, 4, 5], shape: [6]}
+      y: {values: [0, 1, 2, 3, 4, 5], shape: [6]}
+    params: {where: post}
+  - label: Random signal
+    note: Eight random samples, held flat between updates.
+    inputs:
+      x: {shape: [8], init: arange}
+      y: {shape: [8], init: randn}
+    params: {where: post}
+challenges:
+  - prompt: Draw a stepped line through exactly **6 vertices**.
+    hint: "One vertex per (x, y) pair — both arrays need length 6."
+    goal: {shape: [6]}
+    solution:
+      inputs:
+        x: {shape: [6], init: arange}
+        y: {shape: [6], init: randn}
+      params: {where: pre}
+  - prompt: Build a staircase that climbs **1, 2, 3, 4, 5**.
+    hint: "Each vertex's value is its y."
+    goal: {shape: [5], values: [1, 2, 3, 4, 5]}
+    solution:
+      inputs:
+        x: {values: [0, 1, 2, 3, 4], shape: [5]}
+        y: {values: [1, 2, 3, 4, 5], shape: [5]}
+      params: {where: post}
+quiz:
+  - type: mcq
+    prompt: "`ax.step([0, 1, 2], [1, 2, 3], where='post')`. How high is the line between x = 0 and x = 1?"
+    choices:
+      - "1"
+      - "2"
+      - "3"
+      - "It slopes from 1 to 2"
+    answer: 0
+    explain: "With `'post'` each value is held **from its own x** until the next: y[0] = 1 from x = 0 up to x = 1, where it jumps to 2."
+  - type: mcq
+    prompt: "Same data with the default `where='pre'`. How high is the line between x = 0 and x = 1 now?"
+    choices:
+      - "1"
+      - "2"
+      - "3"
+      - "It slopes from 1 to 2"
+    answer: 1
+    explain: "With `'pre'` y[i] is held over the interval **leading up to** x[i]: the line jumps at x = 0 and sits at y[1] = 2 until x = 1."
+  - type: shape
+    prompt: |
+      How many vertices does this stepped line have?
+      ```python
+      x = np.array([0, 2, 3, 5, 6, 8])
+      y = np.array([4, 1, 3, 3, 0, 2])
+      fig, ax = plt.subplots()
+      ax.step(x, y, where='post')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        x: {values: [0, 2, 3, 5, 6, 8], shape: [6]}
+        y: {values: [4, 1, 3, 3, 0, 2], shape: [6]}
+      params: {where: post}
+    answer: [6]
+    explain: "One vertex per (x, y) pair: 6 pairs → 6 vertices. The steps between them don't add vertices of their own."
+  - type: value
+    prompt: |
+      What is the y of **vertex 4**?
+      ```python
+      x = np.array([0, 2, 3, 5, 6, 8])
+      y = np.array([4, 1, 3, 3, 0, 2])
+      ax.step(x, y, where='post')
+      ```
+    setup:
+      inputs:
+        x: {values: [0, 2, 3, 5, 6, 8], shape: [6]}
+        y: {values: [4, 1, 3, 3, 0, 2], shape: [6]}
+      params: {where: post}
+    index: [4]
+    answer: 0
+    explain: "Vertex i sits at (x[i], y[i]), so vertex 4 is at (6, `y[4]`) = (6, 0) — and with `'post'` the line stays at 0 until x = 8."
+  - type: code
+    prompt: "A price is set at times `t` and stays fixed **until the next change**. Which call draws it correctly?"
+    choices:
+      - "`ax.step(t, price)`"
+      - "`ax.step(t, price, where='post')`"
+      - "`ax.plot(t, price)`"
+      - "`ax.step(t, price, where='after')`"
+    answer: 1
+    explain: "`'post'` holds price[i] from t[i] until t[i+1]. The default `'pre'` would show each new price *before* it was set, `plot` draws slopes, and `'after'` isn't a valid `where`."
+cards:
+  - front: "`where='pre'` vs `where='post'` in `ax.step`?"
+    back: "`'pre'`: y[i] is held **before** x[i] (jump at the previous x). `'post'`: y[i] is held **from** x[i] until the next x."
+  - front: "How do you get step drawing from `ax.plot`?"
+    back: "Pass a drawstyle — `ax.step` is shorthand for it."
+    backCode: "ax.plot(x, y, drawstyle='steps-post')"

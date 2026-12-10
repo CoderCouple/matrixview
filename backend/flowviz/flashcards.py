@@ -56,6 +56,13 @@ def _first_sentences(text: str, n: int = 2) -> str:
 
 
 def _call(backend: Backend, spec: OpSpec) -> str:
+    if backend.name == "mpl":  # how the call is written in code: ax.bar, plt.subplots, df.plot, fig.colorbar
+        qual = backend.api_ref(spec.name)[1]
+        for long, short in (("matplotlib.axes.Axes.", "ax."), ("matplotlib.pyplot.", "plt."), ("matplotlib.figure.Figure.", "fig."),
+                            ("pandas.DataFrame.", "df."), ("pandas.Series.", "s."), ("matplotlib.", "")):
+            if qual.startswith(long):
+                return short + qual[len(long):]
+        return qual
     return f"{backend.code_prefix}.{spec.name}" if backend.name == "numpy" else backend.api_ref(spec.name)[1].replace("torch.nn.functional", "F")
 
 
@@ -136,6 +143,15 @@ def generate(backend: Backend, other: Backend | None, spec: OpSpec, lesson: Any 
         names = [ln.split(" = ")[0] for ln in lines[:-1]]
         given = ", ".join(f"`{n}`: {_shape(s)}" for n, s in zip(names, ex["shapes"]["in"]))
         answer = " and ".join(f"`{_shape(s)}`" for s in outs)
+        if backend.name == "mpl":  # a figure: what gets drawn (marks, axes, pixels), not an array shape
+            cards.append({
+                "kind": "shape",
+                "front": "What does this **draw**?",
+                "frontCode": "\n".join(lines),
+                "back": ex["output"] + (f" — {ex['note']}" if ex["note"] else ""),
+                "setup": ex["setup"],
+            })
+            continue
         cards.append({
             "kind": "shape",
             "front": "What is the **shape** of the result?",
@@ -145,7 +161,7 @@ def generate(backend: Backend, other: Backend | None, spec: OpSpec, lesson: Any 
         })
 
     # Output card: the shortest printed result.
-    printable = [ex for ex in exs if len(ex["output"]) <= MAX_OUTPUT_CHARS]
+    printable = [ex for ex in exs if len(ex["output"]) <= MAX_OUTPUT_CHARS and backend.name != "mpl"]  # figures don't print
     if printable:
         ex = min(printable, key=lambda e: len(e["output"]))
         cards.append({

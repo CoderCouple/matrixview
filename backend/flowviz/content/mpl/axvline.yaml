@@ -1,0 +1,133 @@
+op: axvline
+summary: Draws a vertical line from the bottom to the top of the axes at one x value — to mark an event, a cut-off or a split.
+intuition: |
+  `ax.axvline(at)` draws a line at x = `at` that spans the axes **from the bottom edge to the top edge**, whatever
+  the y range. Its y extent is measured in **axes fractions** (0 = bottom, 1 = top), not data units, so it always
+  reaches both edges — even if the y limits change later.
+
+  Use it to mark *when* something happened: the day a change shipped, the end of the training set, a peak. The data
+  is unchanged; the reference line is drawn **after** the data line, as a second line.
+formula: |
+  The line runs between two points in mixed coordinates — x in data units, y in axes fractions:
+  $$(\text{at}, y_{min}) \to (\text{at}, y_{max}), \qquad y_{min} = 0,\; y_{max} = 1 \text{ by default}$$
+shape_rule: |
+  `y` of shape `(n,)` draws **n points** at x = 0 … n−1, then `axvline` adds a line with **2 vertices** —
+  **n + 2 marks** in all. Marks 0 … n−1 are the data; marks n and n+1 are the line's bottom and top ends, whose
+  y is 0 and 1 in axes fractions.
+
+  The line's height doesn't depend on the data: it always spans the full axes height.
+worked: |
+  With `y = [2, 5, 3, 6, 4, 7, 3, 5]` and `ax.axvline(3, color='C3', linestyle='--')`:
+
+  - the data line has **8 points**, at x = 0 … 7
+  - a dashed red line stands at **x = 3**, passing through point 3 (value 6)
+  - it runs from the bottom edge (axes fraction 0) to the top edge (fraction 1)
+
+  8 data points + 2 line ends = **10 marks**.
+pitfalls:
+  - "`ymin` and `ymax` are **fractions of the axes height**, not data: `ax.axvline(3, ymax=0.5)` stops halfway up, whatever the y range."
+  - "For a vertical line between two **data** y values, use `ax.vlines(x, ymin, ymax)` — `ax.vlines(3)` alone raises `TypeError`."
+  - "`axvline` widens the x range to include the line: `ax.axvline(10)` on 8 points stretches the x-axis out to about 10."
+  - "Don't confuse it with `axhline`: `axvline` takes an **x** value and draws a vertical line."
+related: [axhline, axvspan, set_xlim, plot]
+example:
+  note: Eight points and a dashed marker line at x = 3.
+  inputs:
+    y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+  params: {at: 3.0}
+presets:
+  - label: Between two points
+    note: at=4.5 falls between points 4 and 5 — x is continuous.
+    inputs:
+      y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+    params: {at: 4.5}
+  - label: Past the data
+    note: at=10 is right of every point — the x-axis stretches to show the line.
+    inputs:
+      y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+    params: {at: 10.0}
+  - label: Train / test split
+    note: Mark where the last 5 of 20 points begin.
+    inputs:
+      y: {shape: [20], init: randn}
+    params: {at: 14.5}
+challenges:
+  - prompt: Draw **6 data points** with a marker line — **8 marks** in all.
+    hint: "One mark per value, plus two for the line's ends."
+    goal: {shape: [8]}
+    solution:
+      inputs:
+        y: {shape: [6], init: randn}
+      params: {at: 2.0}
+  - prompt: "Plot **4, 8, 6** and put the line through the peak (point 1)."
+    hint: "Point 1 sits at x = 1. The line's two marks are its ends: 0 (bottom) and 1 (top) in axes fractions."
+    goal: {shape: [5], values: [4, 8, 6, 0, 1]}
+    solution:
+      inputs:
+        y: {values: [4, 8, 6], shape: [3]}
+      params: {at: 1.0}
+quiz:
+  - type: mcq
+    prompt: "In `ax.axvline(3, ymin=0, ymax=0.5)`, how far up does the line go?"
+    choices:
+      - "From y = 0 to y = 0.5 in data units"
+      - "From the bottom edge to halfway up the axes"
+      - "It's 0.5 points thick and full height"
+      - "It isn't drawn: ymax must be ≥ 1"
+    answer: 1
+    explain: "`axvline`'s y extent is in **axes fractions**: 0 is the bottom edge, 1 the top, so 0.5 stops halfway — whatever the data's y range."
+  - type: mcq
+    prompt: "8 points sit at x = 0…7. What does `ax.axvline(10)` do?"
+    choices:
+      - "Nothing — x = 10 is outside the data"
+      - "Draws the line at the right edge, x = 7"
+      - "Widens the x range so the line at 10 is visible"
+      - "Raises an error"
+    answer: 2
+    explain: "`axvline` takes part in autoscaling x, so the axis stretches to include it."
+  - type: shape
+    prompt: |
+      How many marks are there — data points plus the line's two ends?
+      ```python
+      y = np.array([2, 5, 3, 6, 4, 7, 3, 5])
+      fig, ax = plt.subplots()
+      ax.plot(y, marker='o')
+      ax.axvline(3, color='C3', linestyle='--')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+      params: {at: 3.0}
+    answer: [10]
+    explain: "8 data points (shape `(8,)`) + 2 vertices for the vertical line = **10** marks."
+  - type: value
+    prompt: |
+      The line stands at x = 3. What is the value of the data point it passes through (mark 3)?
+      ```python
+      y = np.array([2, 5, 3, 6, 4, 7, 3, 5])
+      ax.plot(y, marker='o')
+      ax.axvline(3, color='C3', linestyle='--')
+      ```
+    setup:
+      inputs:
+        y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+      params: {at: 3.0}
+    index: [3]
+    answer: 6
+    explain: "Point i sits at x = i, so the line at x = 3 crosses point 3: `y[3]` = 6. The data comes first in the marks; the line's ends are marks 8 and 9."
+  - type: code
+    prompt: "Which line draws a vertical line at x = 3 from the bottom to the top of the axes?"
+    choices:
+      - "`ax.axhline(3)`"
+      - "`ax.vlines(3)`"
+      - "`ax.axvline(3)`"
+      - "`ax.set_xticks([3])`"
+    answer: 2
+    explain: "`ax.axvline(3)` spans the full height. `axhline` is horizontal, `vlines` also needs `ymin` and `ymax` (else `TypeError`), and `set_xticks` only places a tick."
+cards:
+  - front: "`axvline` vs `vlines`?"
+    back: "`axvline(x)` spans the **whole axes** height (y in axes fractions). `vlines(x, ymin, ymax)` runs between **data** y values and can draw many lines at once."
+  - front: "How do you mark the position of the maximum?"
+    back: "A vertical line at its index."
+    backCode: "ax.axvline(y.argmax(), linestyle=':')"

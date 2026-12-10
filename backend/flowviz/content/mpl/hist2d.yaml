@@ -1,0 +1,152 @@
+op: hist2d
+summary: A 2-D histogram — cuts the x range and the y range into bins, and colours each of the bins × bins cells by how many (x, y) points fall in it.
+intuition: |
+  `ax.hist2d(x, y)` is `hist` in two dimensions. The x range (min x … max x) is split into equal bins, the
+  y range likewise, and together they cut the plane into a **grid of rectangles**. Each point (x[i], y[i]) lands
+  in exactly one cell; the cell's colour is its **count**. Dense regions glow, empty cells take the lowest colour.
+
+  It is the cure for an over-crowded scatter plot: with thousands of points, dots pile on top of each other and
+  you can't see where most of them are — counts per cell show it directly. The grid's size comes from `bins`,
+  **not** from the number of points: 40 points or 40 000, `bins=4` draws 16 cells.
+formula: |
+  With x-edges $a_0 < \dots < a_B$ and y-edges $b_0 < \dots < b_B$ (equal-width from min to max), the cell in
+  y-bin $r$ and x-bin $c$ shows
+  $$H_{rc} = \#\{\, i : a_c \le x_i < a_{c+1},\; b_r \le y_i < b_{r+1} \,\}$$
+  (the last bin on each axis also includes its right edge). The counts add up to $n$, the number of points.
+shape_rule: |
+  `bins=B` draws a **B × B grid = B² cells**, whatever the number of points; `bins=[Bx, By]` draws Bx · By.
+  `x` and `y` must have the **same length** n — one point per pair — and the counts over all cells add up to n.
+
+  Cells are drawn like `pcolormesh`: row r is y-bin r, from the **bottom** up, and column c is x-bin c.
+worked: |
+  With `x = [0, 1, 1, 2, 3, 3, 3, 4]`, `y = [0, 0, 1, 2, 2, 3, 4, 4]` and `bins=2`:
+
+  - x runs 0 … 4, so the x-edges are **0, 2, 4**; the same for y
+  - bottom-left cell (x < 2, y < 2): (0, 0), (1, 0), (1, 1) → **3**
+  - bottom-right (x ≥ 2, y < 2) and top-left (x < 2, y ≥ 2): no points → **0**
+  - top-right (x ≥ 2, y ≥ 2): (2, 2), (3, 2), (3, 3), (3, 4), (4, 4) → **5**
+
+  4 cells with counts 3, 0, 0, 5 — they add up to the 8 points. (x = 4 counts in the last bin: its right edge
+  is included.)
+pitfalls:
+  - "The number of cells comes from `bins`, not the data: `bins=4` is always 16 cells, and matplotlib's default `bins=10` is 100."
+  - "The returned counts `h, xedges, yedges, im = ax.hist2d(x, y)` are indexed `h[x_bin, y_bin]` — the **transpose** of the picture, where rows are y-bins."
+  - "`x` and `y` must be the same length: each pair is one point."
+  - "Empty cells are drawn in the lowest colour, not left blank. Pass `cmin=1` to hide them (they become NaN)."
+  - "One extreme point stretches the bins and squashes everything else into a few cells — set `range=[[x0, x1], [y0, y1]]` to zoom."
+related: [hexbin, hist, scatter, pcolormesh, colorbar]
+example:
+  note: 8 points, bins=2 — a 2 × 2 grid of counts that add up to 8.
+  inputs:
+    x: {values: [0, 1, 1, 2, 3, 3, 3, 4], shape: [8]}
+    y: {values: [0, 0, 1, 2, 2, 3, 4, 4], shape: [8]}
+  params: {bins: 2}
+presets:
+  - label: Finer grid
+    note: The same 8 points in a 4 × 4 grid — 16 cells, most of them empty.
+    inputs:
+      x: {values: [0, 1, 1, 2, 3, 3, 3, 4], shape: [8]}
+      y: {values: [0, 0, 1, 2, 2, 3, 4, 4], shape: [8]}
+    params: {bins: 4}
+  - label: Random cloud
+    note: 40 normal points in 4 × 4 bins — the middle cells are the busiest.
+    inputs:
+      x: {shape: [40], init: randn}
+      y: {shape: [40], init: randn}
+    params: {bins: 4}
+  - label: More points, same grid
+    note: 200 points, still bins=4 — still 16 cells, just bigger counts.
+    inputs:
+      x: {shape: [200], init: randn}
+      y: {shape: [200], init: randn}
+    params: {bins: 4}
+  - label: Fine bins
+    note: bins=8 — 64 cells for 200 points.
+    inputs:
+      x: {shape: [200], init: randn}
+      y: {shape: [200], init: randn}
+    params: {bins: 8}
+challenges:
+  - prompt: Draw a 2-D histogram with exactly **9 cells**.
+    hint: "The grid is bins × bins."
+    goal: {shape: [9]}
+    solution:
+      inputs:
+        x: {shape: [40], init: randn}
+        y: {shape: [40], init: randn}
+      params: {bins: 3}
+  - prompt: With `bins=2`, put **all 4 points** in the bottom-left and top-right cells, **2 each** (counts 2, 0, 0, 2).
+    hint: "Two points near the minimum of both x and y, two near the maximum."
+    goal: {shape: [4], values: [2, 0, 0, 2]}
+    solution:
+      inputs:
+        x: {values: [0, 0, 1, 1], shape: [4]}
+        y: {values: [0, 0, 1, 1], shape: [4]}
+      params: {bins: 2}
+quiz:
+  - type: mcq
+    prompt: "You double the number of points from 500 to 1000 and keep `bins=10`. What happens to the grid?"
+    choices:
+      - "It gets twice as many cells"
+      - "It stays 10 × 10 = 100 cells; the counts grow"
+      - "It becomes 20 × 20"
+      - "It becomes 1000 cells, one per point"
+    answer: 1
+    explain: "`bins` alone sets the grid: B × B cells. More points only raise the counts in them."
+  - type: mcq
+    prompt: "`h, xe, ye, im = ax.hist2d(x, y, bins=3)`. What is `h[0, 2]`?"
+    choices:
+      - "The count in y-bin 0, x-bin 2 (bottom row, right column)"
+      - "The count in x-bin 0, y-bin 2 (left column, top row)"
+      - "The third y-edge"
+      - "The colour of cell 2"
+    answer: 1
+    explain: "`h` is indexed `[x_bin, y_bin]` (as `np.histogram2d` returns it), which is the **transpose** of the picture, where rows are y-bins."
+  - type: shape
+    prompt: |
+      How many cells does this draw?
+      ```python
+      x = np.random.randn(500)
+      y = np.random.randn(500)
+      fig, ax = plt.subplots()
+      ax.hist2d(x, y, bins=5)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        x: {shape: [500], init: randn}
+        y: {shape: [500], init: randn}
+      params: {bins: 5}
+    answer: [25]
+    explain: "`bins=5` cuts each axis into 5 bins: 5 × 5 = 25 cells, regardless of the 500 points."
+  - type: value
+    prompt: |
+      With `bins=2` the cells are listed bottom row first: bottom-left, bottom-right, top-left, top-right.
+      What count does the **top-left** cell (mark 2) show?
+      ```python
+      x = np.array([0, 0, 0, 4])
+      y = np.array([0, 4, 4, 4])
+      ax.hist2d(x, y, bins=2)
+      ```
+    setup:
+      inputs:
+        x: {values: [0, 0, 0, 4], shape: [4]}
+        y: {values: [0, 4, 4, 4], shape: [4]}
+      params: {bins: 2}
+    index: [2]
+    answer: 2
+    explain: "Both axes run 0 … 4 with edges 0, 2, 4. The top-left cell is x < 2, y ≥ 2: the points (0, 4) and (0, 4) → 2."
+  - type: code
+    prompt: "Which call draws a 2-D histogram that leaves **empty cells blank**?"
+    choices:
+      - "`ax.hist2d(x, y, bins=10, cmin=1)`"
+      - "`ax.hist2d(x, y, bins=10, empty=False)`"
+      - "`ax.hist(x, y, bins=10)`"
+      - "`ax.hist2d(x, y, bins=10, density=True)`"
+    answer: 0
+    explain: "`cmin=1` turns every count below 1 into NaN, which isn't drawn. `density` only rescales the counts, `hist` is 1-D, and there is no `empty` argument."
+cards:
+  - front: "scatter vs hist2d — when do you switch?"
+    back: "When points overlap so much you can't see the density. hist2d shows **counts per cell**, so the busiest regions stand out."
+  - front: "How many cells does `ax.hist2d(x, y, bins=[6, 3])` draw?"
+    back: "6 x-bins × 3 y-bins = **18** cells — a list gives each axis its own number of bins."

@@ -1,0 +1,142 @@
+op: pcolormesh
+summary: Draws a 2-D array as a mesh of coloured cells — cell (r, c) spans x = c…c+1, y = r…r+1, so row 0 is at the bottom.
+intuition: |
+  `ax.pcolormesh` colours a **grid of quadrilaterals**, one per element of `Z`, just like `imshow` — a `(3, 4)`
+  array is still **12 cells**. The difference is *where* they sit. pcolormesh thinks in **cell edges**: without
+  coordinates, column c spans x = c … c + 1 and row r spans y = r … r + 1.
+
+  So the axes are an ordinary graph: y goes **up**, and **row 0 is at the bottom**. Pass your own edges —
+  `ax.pcolormesh(x, y, Z)` with `len(x) = N + 1` and `len(y) = M + 1` — and the cells can be uneven, stretched to
+  any coordinates (a log-spaced frequency axis, a time axis, a non-square grid).
+formula: |
+  Cell $(r, c)$ is the quadrilateral
+  $$[\,x_c,\; x_{c+1}\,] \times [\,y_r,\; y_{r+1}\,]$$
+  coloured $\text{cmap}\big((Z_{rc} - \min Z)/(\max Z - \min Z)\big)$. Without coordinates $x_c = c$ and $y_r = r$.
+shape_rule: |
+  One cell per element: `Z` of shape `(M, N)` draws **M × N cells**. The edges have one more entry than the cells
+  along each axis: `x` has **N + 1** values and `y` has **M + 1** (with `shading='flat'`).
+
+  If `x` and `y` have the same length as Z's columns and rows instead, the default `shading='auto'` treats them as
+  cell **centres** (`'nearest'`) and still draws M × N cells.
+worked: |
+  With `Z = np.array([[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]])`:
+
+  - **12 cells**, one per element, x from 0 to 4 and y from 0 to 3
+  - `Z[0, 0]` = 0 is the **bottom-left** cell, x = 0…1, y = 0…1 — dark purple
+  - `Z[2, 3]` = 11 is the **top-right** cell, x = 3…4, y = 2…3 — yellow
+  - the bottom row reads 0, 1, 2, 3; the top row 8, 9, 10, 11
+
+  The same array in `imshow` would have 0 at the **top**-left — the picture is flipped upside down.
+pitfalls:
+  - "**Row 0 is at the bottom** — the opposite of `imshow`/`matshow`. The same `Z` looks upside down between the two."
+  - "With `shading='flat'`, edges need one **more** entry than cells: `x` and `y` the same size as Z's columns and rows raise `TypeError: Dimensions of C ... should be one smaller than X ... and Y`."
+  - "The cells span **integer edges** (0…1, 1…2), not centres: the axes run from 0 to N, not −0.5 to N − 0.5 as in imshow."
+  - "Colours are relative to min(Z)…max(Z), as in imshow; pass `vmin`/`vmax` to compare plots on one scale."
+  - "pcolormesh doesn't force square cells: the axes keep the figure's aspect unless you call `ax.set_aspect('equal')`."
+related: [imshow, matshow, contourf, colorbar, hist2d]
+example:
+  note: A (3, 4) array as a mesh — 12 cells, row 0 along the bottom.
+  inputs:
+    Z: {values: [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]], shape: [3, 4]}
+  params: {cmap: viridis}
+presets:
+  - label: Magma
+    note: Same cells, another colormap — black for the minimum.
+    inputs:
+      Z: {values: [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]], shape: [3, 4]}
+    params: {cmap: magma}
+  - label: Around zero
+    note: coolwarm for data that is negative and positive.
+    inputs:
+      Z: {values: [[-2, -1, 0], [-1, 0, 1], [0, 1, 2]], shape: [3, 3]}
+    params: {cmap: coolwarm}
+  - label: Tall and thin
+    note: A (6, 2) array is 6 rows of 2 cells — 12 cells again, a different shape.
+    inputs:
+      Z: {values: [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11]], shape: [6, 2]}
+    params: {cmap: viridis}
+  - label: Random 5 × 8
+    note: 40 elements, 40 cells.
+    inputs:
+      Z: {shape: [5, 8], init: randn}
+    params: {cmap: viridis}
+challenges:
+  - prompt: Draw a mesh of exactly **20 cells** with 4 rows.
+    hint: "Cells = rows × columns of `Z`."
+    goal: {shape: [20]}
+    solution:
+      inputs:
+        Z: {shape: [4, 5], init: rand}
+      params: {cmap: viridis}
+  - prompt: Make a 2 × 2 mesh whose **bottom** row reads **1, 2** and whose **top** row reads **3, 4**.
+    hint: "In pcolormesh, `Z[0]` is the bottom row."
+    goal: {shape: [4], values: [1, 2, 3, 4]}
+    solution:
+      inputs:
+        Z: {values: [[1, 2], [3, 4]], shape: [2, 2]}
+      params: {cmap: viridis}
+quiz:
+  - type: mcq
+    prompt: "Where does `ax.pcolormesh(Z)` draw row `Z[0]`?"
+    choices:
+      - "Along the top edge, like imshow"
+      - "Along the bottom edge"
+      - "Down the left edge"
+      - "In the middle"
+    answer: 1
+    explain: "pcolormesh puts row r between y = r and y = r + 1 on an ordinary upward y-axis, so row 0 is at the **bottom**."
+  - type: mcq
+    prompt: "For a `(2, 3)` array, `ax.pcolormesh(Z)` sets the x-axis to run from…"
+    choices:
+      - "−0.5 to 2.5"
+      - "0 to 2"
+      - "0 to 3"
+      - "1 to 3"
+    answer: 2
+    explain: "Column c spans the edges c … c + 1, so 3 columns cover x = 0 … 3. (imshow would centre them on 0, 1, 2 and run −0.5 … 2.5.)"
+  - type: shape
+    prompt: |
+      How many cells does this draw?
+      ```python
+      Z = np.array([[3, 1, 4, 1],
+                    [5, 9, 2, 6]])
+      fig, ax = plt.subplots()
+      ax.pcolormesh(Z)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        Z: {values: [[3, 1, 4, 1], [5, 9, 2, 6]], shape: [2, 4]}
+      params: {cmap: viridis}
+    answer: [8]
+    explain: "One cell per element: a `(2, 4)` array draws 2 × 4 = 8 cells."
+  - type: value
+    prompt: |
+      Cells are listed row by row (`Z[0]` first). What value colours the **bottom-right** cell?
+      ```python
+      Z = np.array([[2, 9, 4],
+                    [7, 5, 3]])
+      ax.pcolormesh(Z)
+      ```
+    setup:
+      inputs:
+        Z: {values: [[2, 9, 4], [7, 5, 3]], shape: [2, 3]}
+      params: {cmap: viridis}
+    index: [2]
+    answer: 4
+    explain: "In pcolormesh row 0 is the **bottom** row, so the bottom-right cell is `Z[0, 2]` = 4 (mark 2). In imshow it would be `Z[1, 2]` = 3."
+  - type: code
+    prompt: "`Z` has shape `(2, 3)`. Which call places its cells between the edges you give, with `shading='flat'`?"
+    choices:
+      - "`ax.pcolormesh(np.arange(3), np.arange(2), Z, shading='flat')`"
+      - "`ax.pcolormesh(np.arange(4), np.arange(3), Z, shading='flat')`"
+      - "`ax.pcolormesh(np.arange(2), np.arange(3), Z, shading='flat')`"
+      - "`ax.pcolormesh(Z, np.arange(4), np.arange(3), shading='flat')`"
+    answer: 1
+    explain: "Coordinates come first and are **edges**: 3 columns need 4 x-edges and 2 rows need 3 y-edges. Same-size coordinates raise a `TypeError` with `shading='flat'`."
+cards:
+  - front: "imshow vs pcolormesh — which way up is row 0?"
+    back: "imshow: row 0 on **top** (image). pcolormesh: row 0 at the **bottom** (graph). Same `Z`, mirrored picture."
+  - front: "How many x-edges does `pcolormesh(x, y, Z)` need for an `(M, N)` array?"
+    back: "**N + 1** x-edges and **M + 1** y-edges — each cell lies between two neighbouring edges."
+    backCode: "x = np.linspace(0, 1, N + 1)\ny = np.linspace(0, 1, M + 1)\nax.pcolormesh(x, y, Z)"

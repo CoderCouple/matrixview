@@ -90,10 +90,12 @@ def barh(fig, width, height=0.8):
     fig.subplots().barh(np.arange(len(width)), width, height=height)
 
 
-LETTERS = list("ABCDEFGHIJ")
+LETTERS = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
 
 def pie(fig, x, autopct=True):
+    if len(x) > len(LETTERS):
+        raise OpError(f"pie labels its wedges A–Z, so at most {len(LETTERS)} values")
     if (x < 0).any():
         raise OpError("pie needs non-negative values: each wedge is x[i] / sum(x) of the circle")
     fig.subplots().pie(x, labels=LETTERS[: len(x)], autopct="%1.0f%%" if autopct else None)
@@ -123,7 +125,7 @@ def stackplot(fig, Y):
 
 def errorbar(fig, y, yerr, capsize=4.0):
     _same(y, yerr)
-    fig.subplots().errorbar(np.arange(len(y)), y, yerr=np.abs(yerr), fmt="o", capsize=capsize)
+    fig.subplots().errorbar(np.arange(len(y)), y, yerr=yerr, fmt="o", capsize=capsize)
 
 
 # ---- distributions ------------------------------------------------------------------------------------
@@ -475,7 +477,7 @@ OPS = [
         name='pie', category='Basic plots', fn=pie,
         inputs=[TensorArg('x', (4,), 'randint', 'int64', 1, 9)],
         params=[Param('autopct', 'bool', True, None, "Write each wedge's percentage on it")],
-        code="fig, ax = plt.subplots()\nax.pie(x, labels=['A', 'B', 'C', 'D'], autopct='%1.0f%%')",
+        code="fig, ax = plt.subplots()\nlabels = list('ABCDEFGHIJKLMNOPQRSTUVWXYZ')[:len(x)]\nax.pie(x, labels=labels, autopct='%1.0f%%' if {autopct} else None)",
         doc='One wedge per value; wedge i takes x[i] / sum(x) of the circle, so every wedge depends on every value.',
         rule='wedge i angle = 360° · x[i] / Σx',
         mark_fn='share', api='matplotlib.axes.Axes.pie',
@@ -511,7 +513,7 @@ OPS = [
         name='stackplot', category='Basic plots', fn=stackplot,
         inputs=[TensorArg('Y', (3, 6), 'randint', 'int64', 1, 6)],
         params=[],
-        code='fig, ax = plt.subplots()\nax.stackplot(range(6), Y)',
+        code='fig, ax = plt.subplots()\nax.stackplot(range(Y.shape[1]), Y)',
         doc='Stack the rows of Y as bands: band k sits on top of bands 0…k−1, so its top edge is Y[0] + … + Y[k].',
         rule='band k top = Σ_{j≤k} Y[j, i]',
         mark_fn='area', api='matplotlib.axes.Axes.stackplot',
@@ -619,7 +621,7 @@ OPS = [
         name='twinx', category='Figure & layout', fn=twinx,
         inputs=[TensorArg('units', (6,), 'randint', 'int64', 1, 10), TensorArg('temp', (6,), 'randn', 'float64')],
         params=[],
-        code="fig, ax = plt.subplots()\nax.bar(range(6), units)\nax2 = ax.twinx()\nax2.plot(range(6), temp, marker='o')",
+        code="fig, ax = plt.subplots()\nax.bar(range(len(units)), units)\nax2 = ax.twinx()\nax2.plot(range(len(temp)), temp, marker='o')",
         doc='A second y-axis on the right sharing the same x: two quantities with different units on one chart.',
         rule='bars on the left axis, the line on the right axis',
         mark_fn='point', api='matplotlib.axes.Axes.twinx',
@@ -628,7 +630,7 @@ OPS = [
         name='sharex', category='Figure & layout', fn=sharex,
         inputs=[TensorArg('y1', (6,), 'randn', 'float64'), TensorArg('y2', (6,), 'randn', 'float64')],
         params=[Param('share', 'bool', True, None, 'Share one x-axis range between the two rows')],
-        code="fig, (ax1, ax2) = plt.subplots(2, 1, sharex={share})\nax1.plot(y1, marker='o')\nax2.plot(range(0, 12, 2), y2, marker='o')",
+        code="fig, (ax1, ax2) = plt.subplots(2, 1, sharex={share})\nax1.plot(y1, marker='o')\nax2.plot(range(0, 2 * len(y2), 2), y2, marker='o')",
         doc='Two stacked axes; with sharex=True they use one x range, so the top plot stretches to match the bottom one.',
         rule='both axes use one x range when shared',
         mark_fn='point', api='matplotlib.pyplot.subplots', figsize=(5.0, 4.0),
@@ -673,7 +675,7 @@ OPS = [
         name='set_xticks', category='Axes setup', fn=set_xticks,
         inputs=[TensorArg('y', (5,), 'randint', 'int64', 1, 10)],
         params=[Param('rotation', 'int', 0, None, 'Tick label angle in degrees')],
-        code="fig, ax = plt.subplots()\nax.bar(range(5), y)\nax.set_xticks(range(5), labels=['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], rotation={rotation})",
+        code="fig, ax = plt.subplots()\ndays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] * 3\nax.bar(range(len(y)), y)\nax.set_xticks(range(len(y)), labels=days[:len(y)], rotation={rotation})",
         doc='Choose where ticks go and what they say: positions and labels are separate lists.',
         rule='tick i at x = i labelled labels[i]',
         mark_fn='value', api='matplotlib.axes.Axes.set_xticks',
@@ -736,7 +738,7 @@ OPS = [
         name='invert_yaxis', category='Axes setup', fn=invert_yaxis,
         inputs=[TensorArg('width', (5,), 'randint', 'int64', 1, 10)],
         params=[],
-        code='fig, ax = plt.subplots()\nax.barh(range(5), width)\nax.invert_yaxis()',
+        code='fig, ax = plt.subplots()\nax.barh(range(len(width)), width)\nax.invert_yaxis()',
         doc="Flip the y-axis so it grows downward: barh's first bar moves to the top, like a ranked list.",
         rule='y = 0 at the top',
         mark_fn='value', api='matplotlib.axes.Axes.invert_yaxis',
@@ -763,7 +765,7 @@ OPS = [
         name='annotate', category='Text & annotation', fn=annotate,
         inputs=[TensorArg('y', (6,), 'randn', 'float64')],
         params=[Param('label', 'str', 'max', None, 'The annotation text')],
-        code="fig, ax = plt.subplots()\nax.plot(y, marker='o')\nk = y.argmax()\nax.annotate({label}, xy=(k, y[k]), xytext=(k, y[k] - 1), arrowprops=dict(arrowstyle='->'))",
+        code="fig, ax = plt.subplots()\nax.plot(y, marker='o')\nk = y.argmax()\nax.annotate({label}, xy=(k, y[k]), xytext=(k, y[k] - (y.max() - y.min()) / 2), ha='center', arrowprops=dict(arrowstyle='->'))",
         doc='Text with an arrow: xy is the point being labelled, xytext is where the text sits.',
         rule='arrow from xytext to xy',
         mark_fn='point', api='matplotlib.axes.Axes.annotate',
@@ -772,7 +774,7 @@ OPS = [
         name='bar_label', category='Text & annotation', fn=bar_label,
         inputs=[TensorArg('height', (5,), 'randint', 'int64', 1, 10)],
         params=[Param('fmt', 'str', '%d', None, 'Format for each label')],
-        code='fig, ax = plt.subplots()\nbars = ax.bar(range(5), height)\nax.bar_label(bars, fmt={fmt})',
+        code='fig, ax = plt.subplots()\nbars = ax.bar(range(len(height)), height)\nax.bar_label(bars, fmt={fmt})',
         doc="Write each bar's value on (or above) it, taken from the bars themselves.",
         rule='label i = fmt % height[i] at the top of bar i',
         mark_fn='value', api='matplotlib.axes.Axes.bar_label',
@@ -799,7 +801,7 @@ OPS = [
         name='lognorm', category='Colour', fn=lognorm,
         inputs=[TensorArg('Z', (4, 5), 'randint', 'int64', 1, 1000)],
         params=[Param('norm', 'choice', 'log', ['log', 'linear'], 'How values map to colours')],
-        code='from matplotlib.colors import LogNorm\nfig, ax = plt.subplots()\nim = ax.imshow(Z, norm=LogNorm())\nfig.colorbar(im, ax=ax)',
+        code='from matplotlib.colors import LogNorm\nfig, ax = plt.subplots()\nnorm = LogNorm() if {norm} == "log" else None\nim = ax.imshow(Z, norm=norm)\nfig.colorbar(im, ax=ax)',
         doc='LogNorm maps values to colours on a log scale, so 1, 10, 100 and 1000 get evenly spaced colours.',
         rule='colour = cmap((log Z − log min) / (log max − log min))',
         mark_fn='colour', api='matplotlib.colors.LogNorm',

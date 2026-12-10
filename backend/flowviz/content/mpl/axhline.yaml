@@ -1,0 +1,138 @@
+op: axhline
+summary: Draws a horizontal line across the whole axes at one y value — a threshold, target or baseline to compare the data against.
+intuition: |
+  `ax.axhline(level)` draws a line at height `level` that spans the axes **from the left edge to the right edge**,
+  however far the x range goes. Its x extent is measured in **axes fractions** (0 = left edge, 1 = right edge),
+  not data units, so it always reaches both sides — even if you change the x limits later.
+
+  It's the go-to for reference values: a zero line, a target, the mean. matplotlib widens the y range if needed so
+  the line is visible. The data line is unchanged; the reference line is drawn **after** it as a second line.
+formula: |
+  The line runs between two points given in mixed coordinates — x in axes fractions, y in data units:
+  $$(x_{min}, \text{level}) \to (x_{max}, \text{level}), \qquad x_{min} = 0,\; x_{max} = 1 \text{ by default}$$
+shape_rule: |
+  `y` of shape `(n,)` draws **n points** at x = 0 … n−1, then `axhline` adds a line with **2 vertices** (its two
+  ends) — **n + 2 marks** in all. Marks 0 … n−1 are the data; marks n and n+1 are the reference line, both at
+  height `level`.
+
+  The line's length doesn't depend on the data: it always spans the full axes width.
+worked: |
+  With `y = [2, 5, 3, 6, 4, 7, 3, 5]` and `ax.axhline(4, color='C3', linestyle='--')`:
+
+  - the data line has **8 points**
+  - a dashed red line runs across at **y = 4** — marks 8 and 9 are its left and right ends, both at 4
+  - points 1, 3, 5 and 7 (5, 6, 7, 5) are above the line; 0, 2 and 6 are below; point 4 sits on it
+
+  8 data points + 2 line ends = **10 marks**.
+pitfalls:
+  - "`xmin` and `xmax` are **fractions of the axes width**, not data: `ax.axhline(4, xmin=0.25, xmax=0.75)` covers the middle half, whatever the x range."
+  - "For a horizontal line between two **data** x values, use `ax.hlines(y, xmin, xmax)` — it needs all three; `ax.hlines(0)` raises `TypeError`."
+  - "`axhline` widens the y range to include the line: `ax.axhline(10)` on data that tops out at 5 stretches the y-axis to about 10."
+  - "Don't confuse it with `axvline`: `axhline` takes a **y** value and draws a horizontal line."
+related: [axvline, axvspan, grid, plot]
+example:
+  note: Eight points and a dashed target line at y = 4.
+  inputs:
+    y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+  params: {level: 4.0}
+presets:
+  - label: Zero line
+    note: level=0 marks the boundary between positive and negative.
+    inputs:
+      y: {values: [0.4, -1.2, 0.9, 1.6, -0.3, 0.7, -0.8, 1.1], shape: [8]}
+    params: {level: 0.0}
+  - label: Line above the data
+    note: A level of 10 is above every point — the y-axis stretches to show it.
+    inputs:
+      y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+    params: {level: 10.0}
+  - label: Mean of the data
+    note: The values average 4.375 — the line shows which points beat the average.
+    inputs:
+      y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+    params: {level: 4.375}
+  - label: Random walk
+    note: Twenty points around a zero baseline.
+    inputs:
+      y: {shape: [20], init: randn}
+    params: {level: 0.0}
+challenges:
+  - prompt: Draw **10 data points** and a reference line — **12 marks** in all.
+    hint: "The data gives one mark per value; the line adds two (its ends)."
+    goal: {shape: [12]}
+    solution:
+      inputs:
+        y: {shape: [10], init: randn}
+      params: {level: 0.0}
+  - prompt: "Plot the values **1, 3, 2** with a reference line at **y = 2**."
+    hint: "Marks are the 3 data points, then the line's two ends — both at the line's level."
+    goal: {shape: [5], values: [1, 3, 2, 2, 2]}
+    solution:
+      inputs:
+        y: {values: [1, 3, 2], shape: [3]}
+      params: {level: 2.0}
+quiz:
+  - type: mcq
+    prompt: "In `ax.axhline(4, xmin=0.25, xmax=0.75)`, what are 0.25 and 0.75?"
+    choices:
+      - "x data values where the line starts and ends"
+      - "Fractions of the axes width — the line covers the middle half"
+      - "The line's thickness and transparency"
+      - "The y range the line is allowed in"
+    answer: 1
+    explain: "`axhline`'s x extent is in **axes coordinates**: 0 is the left edge and 1 the right edge, whatever the data's x range."
+  - type: mcq
+    prompt: "The data tops out at 7. What happens with `ax.axhline(10)`?"
+    choices:
+      - "Nothing is drawn — 10 is outside the y range"
+      - "The line is drawn at the top edge, y = 7"
+      - "The y range widens so the line at 10 is visible"
+      - "An error is raised"
+    answer: 2
+    explain: "`axhline` takes part in autoscaling y, so the axis stretches to include the line."
+  - type: shape
+    prompt: |
+      How many marks are there — data points plus the reference line's two ends?
+      ```python
+      y = np.array([2, 5, 3, 6, 4, 7, 3, 5])
+      fig, ax = plt.subplots()
+      ax.plot(y, marker='o')
+      ax.axhline(4, color='C3', linestyle='--')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+      params: {level: 4.0}
+    answer: [10]
+    explain: "8 data points (shape `(8,)`) + 2 vertices for the horizontal line = **10** marks."
+  - type: value
+    prompt: |
+      Mark 8 is the left end of the reference line (marks 0–7 are the data). What is its y value?
+      ```python
+      y = np.array([2, 5, 3, 6, 4, 7, 3, 5])
+      ax.plot(y, marker='o')
+      ax.axhline(4, color='C3', linestyle='--')
+      ```
+    setup:
+      inputs:
+        y: {values: [2, 5, 3, 6, 4, 7, 3, 5], shape: [8]}
+      params: {level: 4.0}
+    index: [8]
+    answer: 4
+    explain: "Both ends of a horizontal line are at its level: y = **4**."
+  - type: code
+    prompt: "Which line draws a horizontal line at y = 0 across the full width of the axes?"
+    choices:
+      - "`ax.axvline(0)`"
+      - "`ax.hlines(0)`"
+      - "`ax.axhline(0)`"
+      - "`ax.plot(0)`"
+    answer: 2
+    explain: "`ax.axhline(0)` spans the full width. `axvline` is vertical, `hlines` also needs `xmin` and `xmax` (else `TypeError`), and `plot(0)` draws a single point."
+cards:
+  - front: "`axhline` vs `hlines`?"
+    back: "`axhline(y)` spans the **whole axes** (x in axes fractions). `hlines(y, xmin, xmax)` runs between **data** x values, and can draw many lines at once."
+  - front: "How do you mark the mean of `y` on a plot?"
+    back: "A dashed horizontal line at the mean."
+    backCode: "ax.axhline(y.mean(), linestyle='--')"

@@ -1,0 +1,143 @@
+op: legend
+summary: Adds a key that names each labelled line — one entry per artist that was given a label=.
+intuition: |
+  When several lines share one axes you need to know which is which. Give each line a name as you draw it —
+  `ax.plot(row, label='series 0')` — then `ax.legend()` collects every **labelled** artist and draws a small box
+  with one entry per label: a sample of the line's style next to its name.
+
+  The legend reads the labels at the moment you call it, so call it **after** plotting. `loc` chooses where the
+  box goes; `'best'` (the default) tries the spots that cover the least data.
+formula: |
+  For a 2-D array $Y$ of shape $(k, n)$, row $r$ becomes line $r$ with label `f'series {r}'`, and
+  $$\text{legend entries} = \#\{\text{artists with a label not starting with } \_\} = k$$
+shape_rule: |
+  `Y` of shape `(k, n)`: **one line per row**, each with **n points** at x = 0 … n−1 — so k × n points in all, and
+  **k legend entries**. Points are counted row by row: point j of line r is mark r × n + j.
+
+  The legend itself adds no data marks. `Y` must be 2-D.
+worked: |
+  With `Y = [[1, 2, 3, 4], [2, 3, 4, 5], [5, 3, 2, 1]]` (shape `(3, 4)`):
+
+  - row 0 → line **series 0**: 1, 2, 3, 4
+  - row 1 → line **series 1**: 2, 3, 4, 5
+  - row 2 → line **series 2**: 5, 3, 2, 1
+
+  Three rows → three lines → **3 legend entries**; 3 × 4 = **12 points** in all.
+pitfalls:
+  - "No labels, no legend: `ax.plot(y); ax.legend()` warns *No artists with labels found to put in legend* and draws an empty key."
+  - "Labels starting with an underscore (`label='_hidden'`) are **left out** of the legend on purpose."
+  - "Call `ax.legend()` **after** the plots: lines drawn later don't appear in an existing legend."
+  - "An unknown `loc` such as `'top'` raises `ValueError`; valid strings include `'upper right'`, `'lower left'`, `'center'` and `'best'`."
+  - "To put the legend outside the axes, anchor it: `ax.legend(loc='upper left', bbox_to_anchor=(1, 1))`."
+related: [plot, set_labels, stackplot, subplots]
+example:
+  note: Three rows, three labelled lines — the legend has one entry each.
+  inputs:
+    Y: {values: [1, 2, 3, 4, 2, 3, 4, 5, 5, 3, 2, 1], shape: [3, 4]}
+  params: {loc: best}
+presets:
+  - label: Upper right
+    note: Pin the box to the top-right corner.
+    inputs:
+      Y: {values: [1, 2, 3, 4, 2, 3, 4, 5, 5, 3, 2, 1], shape: [3, 4]}
+    params: {loc: upper right}
+  - label: Centre
+    note: loc='center' sits on top of the data — 'best' avoids that.
+    inputs:
+      Y: {values: [1, 2, 3, 4, 2, 3, 4, 5, 5, 3, 2, 1], shape: [3, 4]}
+    params: {loc: center}
+  - label: Five series
+    note: Five rows → five lines → five legend entries.
+    inputs:
+      Y: {shape: [5, 8], init: randn}
+    params: {loc: best}
+  - label: Two long series
+    note: Two rows of 12 — two entries, 24 points.
+    inputs:
+      Y: {shape: [2, 12], init: randn}
+    params: {loc: lower left}
+challenges:
+  - prompt: Draw a legend with **4 entries**, each line having 6 points.
+    hint: "One line (and one entry) per row of `Y`: you need shape (4, 6) — 24 points in all."
+    goal: {shape: [24]}
+    solution:
+      inputs:
+        Y: {shape: [4, 6], init: randn}
+      params: {loc: best}
+  - prompt: "Two series: **series 0** reads 1, 2, 3 and **series 1** reads 3, 2, 1."
+    hint: "Row r of `Y` is series r. Points are listed row by row."
+    goal: {shape: [6], values: [1, 2, 3, 3, 2, 1]}
+    solution:
+      inputs:
+        Y: {values: [1, 2, 3, 3, 2, 1], shape: [2, 3]}
+      params: {loc: best}
+quiz:
+  - type: mcq
+    prompt: "`ax.plot(a)`, `ax.plot(b)`, then `ax.legend()` — no `label=` anywhere. What happens?"
+    choices:
+      - "The legend shows 'line 0' and 'line 1'"
+      - "A warning — no artists with labels — and an empty legend"
+      - "A `ValueError`"
+      - "The legend shows the variable names a and b"
+    answer: 1
+    explain: "`legend()` only lists **labelled** artists. With none, matplotlib warns *No artists with labels found to put in legend*."
+  - type: mcq
+    prompt: "Which line is left out of `ax.legend()`?"
+    choices:
+      - "`ax.plot(y, label='train')`"
+      - "`ax.plot(y, label='_baseline')`"
+      - "`ax.plot(y, label='val loss')`"
+      - "`ax.plot(y, label='0')`"
+    answer: 1
+    explain: "Labels starting with an underscore are treated as hidden and skipped by the legend."
+  - type: shape
+    prompt: |
+      How many points are drawn in total?
+      ```python
+      Y = np.array([[1, 4, 2, 5, 3],
+                    [2, 2, 3, 3, 4]])
+      fig, ax = plt.subplots()
+      for k, row in enumerate(Y):
+          ax.plot(row, marker='o', label=f'series {k}')
+      ax.legend()
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        Y: {values: [1, 4, 2, 5, 3, 2, 2, 3, 3, 4], shape: [2, 5]}
+      params: {loc: best}
+    answer: [10]
+    explain: "`Y` is `(2, 5)`: 2 lines (and 2 legend entries) of 5 points each — **10** points. The legend adds none."
+  - type: value
+    prompt: |
+      Points are counted row by row. What is the value of point **8** — which is point 3 of **series 1**?
+      ```python
+      Y = np.array([[1, 4, 2, 5, 3],
+                    [2, 2, 3, 3, 4]])
+      for k, row in enumerate(Y):
+          ax.plot(row, marker='o', label=f'series {k}')
+      ax.legend()
+      ```
+    setup:
+      inputs:
+        Y: {values: [1, 4, 2, 5, 3, 2, 2, 3, 3, 4], shape: [2, 5]}
+      params: {loc: best}
+    index: [8]
+    answer: 3
+    explain: "Point 8 = 1 × 5 + 3: series 1, point 3, which is `Y[1, 3]` = 3."
+  - type: code
+    prompt: "Two lines were plotted without labels. Which call names them 'train' and 'val'?"
+    choices:
+      - "`ax.legend(['train', 'val'])`"
+      - "`ax.set_legend(['train', 'val'])`"
+      - "`ax.legend(loc=['train', 'val'])`"
+      - "`ax.label(['train', 'val'])`"
+    answer: 0
+    explain: "`ax.legend(labels)` names the lines in the order they were drawn. `loc` is the position (a list raises `ValueError`), and `set_legend` / `label` don't exist."
+cards:
+  - front: "Why is my legend empty?"
+    back: "No artist had a `label=`. Label each plot call, or pass names: `ax.legend(['a', 'b'])`."
+    frontCode: "ax.plot(y)\nax.legend()"
+  - front: "How do you put the legend outside the plot, on the right?"
+    back: "Anchor its upper-left corner to the axes' top-right corner."
+    backCode: "ax.legend(loc='upper left', bbox_to_anchor=(1, 1))"

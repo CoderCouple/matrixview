@@ -1,0 +1,135 @@
+op: grid
+summary: Draws gridlines across the axes at every major tick, so values can be read off the plot by eye.
+intuition: |
+  Gridlines are the axis ticks **extended** across the whole plot. `ax.grid(True)` turns them on for both axes;
+  `axis='y'` keeps only the lines at the y ticks — which run **horizontally** — and `axis='x'` only the vertical
+  ones at the x ticks.
+
+  The grid follows the ticks: wherever a major tick is, a gridline goes. So to change *where* the lines are, you
+  change the ticks (`set_xticks`, `set_yticks`), not the grid. The data is untouched — a grid is decoration that
+  helps you read the marks.
+formula: |
+  For each major tick position $t_k$ on the chosen axis, one line is drawn across the axes:
+  $$\text{axis='y'}: \; y = t_k \qquad \text{axis='x'}: \; x = t_k$$
+shape_rule: |
+  `y` of shape `(n,)` draws **n points** at x = 0 … n−1. Gridlines aren't data marks, so the count stays n with
+  any `axis` setting.
+
+  The **number of gridlines** is set by the ticks, not by the data's length: matplotlib picks round-number ticks
+  to cover the axis range.
+worked: |
+  With `y = [0.4, -1.2, 0.9, 1.6, -0.3, 0.7, -0.8, 1.1]` and `ax.grid(True, axis='y')`:
+
+  - matplotlib ticks the y-axis at round numbers: −1.0, −0.5, 0, … 1.5
+  - each tick gets a **horizontal** gridline, so you can read point 3 as a bit above 1.5
+  - x has no gridlines because `axis='y'`
+
+  Eight values → **8 points**; the gridlines are extra decoration, not marks.
+pitfalls:
+  - "`axis='y'` draws **horizontal** lines — the lines at the y ticks. People often expect vertical ones."
+  - "`ax.grid()` with no arguments **toggles** the grid: call it twice and it's off again. Pass `True` / `False` to be explicit."
+  - "Gridlines go where the ticks are: to move them, change the ticks with `set_xticks` / `set_yticks`."
+  - "Minor gridlines (`which='minor'`) need minor ticks: call `ax.minorticks_on()` first, or nothing appears."
+  - "To keep gridlines behind bars, call `ax.set_axisbelow(True)`."
+related: [set_xticks, axhline, set_ylim, plot]
+example:
+  note: Eight points with gridlines on both axes.
+  inputs:
+    y: {values: [0.4, -1.2, 0.9, 1.6, -0.3, 0.7, -0.8, 1.1], shape: [8]}
+  params: {axis: both}
+presets:
+  - label: Horizontal lines only
+    note: axis='y' draws lines at the y ticks — they run across.
+    inputs:
+      y: {values: [0.4, -1.2, 0.9, 1.6, -0.3, 0.7, -0.8, 1.1], shape: [8]}
+    params: {axis: y}
+  - label: Vertical lines only
+    note: axis='x' draws lines at the x ticks — they run up and down.
+    inputs:
+      y: {values: [0.4, -1.2, 0.9, 1.6, -0.3, 0.7, -0.8, 1.1], shape: [8]}
+    params: {axis: x}
+  - label: Longer series
+    note: More points, same idea — the grid follows the ticks, not the data length.
+    inputs:
+      y: {shape: [20], init: randn}
+    params: {axis: both}
+challenges:
+  - prompt: Plot **12 points** with horizontal gridlines only.
+    hint: "Twelve values in `y`; horizontal lines sit at the **y** ticks."
+    goal: {shape: [12]}
+    solution:
+      inputs:
+        y: {shape: [12], init: randn}
+      params: {axis: y}
+  - prompt: "Make the points read **1, 2, 3, 2, 1** on a full grid."
+    hint: "Type the values into `y` and keep `axis='both'`."
+    goal: {shape: [5], values: [1, 2, 3, 2, 1]}
+    solution:
+      inputs:
+        y: {values: [1, 2, 3, 2, 1], shape: [5]}
+      params: {axis: both}
+quiz:
+  - type: mcq
+    prompt: "Which way do the gridlines run with `ax.grid(True, axis='y')`?"
+    choices:
+      - "Vertically, one per x tick"
+      - "Horizontally, one per y tick"
+      - "Both ways"
+      - "Diagonally"
+    answer: 1
+    explain: "`axis='y'` extends the **y** ticks across the plot. A line at a fixed y value is horizontal."
+  - type: mcq
+    prompt: "What happens if you call `ax.grid()` twice, with no arguments?"
+    choices:
+      - "The grid is drawn twice as dark"
+      - "The second call raises an error"
+      - "The grid toggles on, then off again"
+      - "Minor gridlines are added"
+    answer: 2
+    explain: "With no arguments `grid()` flips the current state. Use `ax.grid(True)` to turn it on no matter what."
+  - type: shape
+    prompt: |
+      How many data points are drawn (gridlines don't count)?
+      ```python
+      y = np.array([0.4, -1.2, 0.9, 1.6, -0.3, 0.7, -0.8, 1.1])
+      fig, ax = plt.subplots()
+      ax.plot(y, marker='o')
+      ax.grid(True, axis='both')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        y: {values: [0.4, -1.2, 0.9, 1.6, -0.3, 0.7, -0.8, 1.1], shape: [8]}
+      params: {axis: both}
+    answer: [8]
+    explain: "One point per value: `(8,)` → **8** points. The grid is decoration and adds no data marks."
+  - type: value
+    prompt: |
+      Reading off the grid, point 3 is the highest. What is its exact value?
+      ```python
+      y = np.array([0.4, -1.2, 0.9, 1.6, -0.3, 0.7, -0.8, 1.1])
+      ax.plot(y, marker='o')
+      ax.grid(True)
+      ```
+    setup:
+      inputs:
+        y: {values: [0.4, -1.2, 0.9, 1.6, -0.3, 0.7, -0.8, 1.1], shape: [8]}
+      params: {axis: both}
+    index: [3]
+    answer: 1.6
+    explain: "Point 3 is `y[3]` = 1.6 — just above the gridline at 1.5."
+  - type: code
+    prompt: "Which line draws only **vertical** gridlines?"
+    choices:
+      - "`ax.grid(True, axis='y')`"
+      - "`ax.grid(True, axis='x')`"
+      - "`ax.grid(axis='vertical')`"
+      - "`ax.set_xticks(grid=True)`"
+    answer: 1
+    explain: "Vertical lines sit at the **x** ticks, so it's `axis='x'`. The choices are `'both'`, `'x'` and `'y'`."
+cards:
+  - front: "`ax.grid(True, axis='y')` — horizontal or vertical lines?"
+    back: "**Horizontal**: one line across the plot at each y tick."
+  - front: "How do you move the gridlines?"
+    back: "Move the ticks — gridlines are drawn at the tick positions."
+    backCode: "ax.set_yticks([0, 0.5, 1])"

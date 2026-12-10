@@ -1,0 +1,137 @@
+op: colorbar
+summary: Adds a small extra axes beside the plot that shows which colour stands for which value, from min to max of the data.
+intuition: |
+  An image like `ax.imshow(Z)` turns numbers into colours, but on its own you can't tell what a colour
+  *means*. `fig.colorbar(im, ax=ax)` draws the **key**: a strip of the colormap labelled with values, from
+  `min(Z)` at the bottom to `max(Z)` at the top.
+
+  The colorbar is a **new axes**. It doesn't float on top of the plot — it **steals space** from `ax`,
+  which gets narrower to make room. And it needs a *mappable*: the object (`im`, a scatter with `c=`, a
+  `contourf`) whose colour scale it should show.
+formula: |
+  The colorbar is labelled from $v_{\min}$ to $v_{\max}$, and cell $(r, c)$ gets
+  $$\text{colour}_{r,c} = \text{cmap}\!\left(\frac{Z_{r,c} - v_{\min}}{v_{\max} - v_{\min}}\right), \qquad v_{\min} = \min Z,\ v_{\max} = \max Z$$
+shape_rule: |
+  `Z` of shape `(R, C)` draws **R·C image cells** (row-major) on the plot axes. The figure is a 1 × 1 grid
+  holding **2 axes** — the image and the colorbar — and the colorbar adds **no marks**.
+
+  In the 500 × 340 px figure, the colorbar is a strip about 11 px wide on the right; the image's axes
+  shrinks so both fit.
+worked: |
+  With `Z = [[3, 8, 1], [5, 0, 9]]` (shape `(2, 3)`):
+
+  - marks 0–5 are the cells 3, 8, 1, 5, 0, 9 (row by row)
+  - the colorbar runs from **0** (min) to **9** (max)
+  - cell (1, 2) = 9 is the brightest yellow in `viridis`; cell (1, 1) = 0 the darkest purple
+
+  2 × 3 = **6 cells**, and 2 axes in the figure.
+pitfalls:
+  - "The colorbar needs a mappable: keep the return value (`im = ax.imshow(Z)`) and pass it. `plt.colorbar()` with nothing colour-mapped raises a `RuntimeError` (no mappable found)."
+  - "The colorbar takes room **from** `ax` (the one passed as `ax=`), so the plot gets narrower — with several subplots, pass `ax=axes` to share one colorbar between them."
+  - "Its range follows the mappable's `vmin`/`vmax` (min … max of the data by default); `ax.imshow(Z, vmin=0, vmax=10)` changes both the colours and the colorbar."
+  - "`fig.colorbar(im, orientation='horizontal')` lays the strip under the plot; `cb.set_label('°C')` names it."
+related: [imshow, scatter_c, pcolormesh, contourf, lognorm]
+example:
+  note: Six cells, one colour each; the colorbar shows 0 … 9.
+  inputs:
+    Z: {values: [[3, 8, 1], [5, 0, 9]], shape: [2, 3]}
+  params: {cmap: viridis}
+presets:
+  - label: Magma
+    note: Same data, a different colormap — the colorbar changes with it.
+    inputs:
+      Z: {values: [[3, 8, 1], [5, 0, 9]], shape: [2, 3]}
+    params: {cmap: magma}
+  - label: Diverging
+    note: coolwarm with values on both sides of 0.
+    inputs:
+      Z: {values: [[-3, -1, 0], [1, 2, 3]], shape: [2, 3]}
+    params: {cmap: coolwarm}
+  - label: Bigger grid
+    note: A 5 × 6 random grid — 30 cells, still one colorbar.
+    inputs:
+      Z: {shape: [5, 6], init: randn}
+    params: {cmap: viridis}
+challenges:
+  - prompt: Draw an image with **12 cells** and a colorbar.
+    hint: "Cells = rows × columns of Z, e.g. 3 × 4."
+    goal: {shape: [12]}
+    solution:
+      inputs:
+        Z: {shape: [3, 4], init: randn}
+      params: {cmap: viridis}
+  - prompt: Make a **2 × 2** image whose colorbar runs from **1 to 4**, with cells 1, 2, 3, 4 row by row.
+    hint: "The colorbar spans min(Z) … max(Z)."
+    goal: {shape: [4], values: [1, 2, 3, 4]}
+    solution:
+      inputs:
+        Z: {values: [[1, 2], [3, 4]], shape: [2, 2]}
+      params: {cmap: viridis}
+quiz:
+  - type: mcq
+    prompt: "What happens to `ax` when you call `fig.colorbar(im, ax=ax)`?"
+    choices:
+      - "Nothing — the colorbar is drawn over the plot"
+      - "It shrinks to make room for the new colorbar axes"
+      - "It is replaced by the colorbar"
+      - "It gets a second y-axis like twinx"
+    answer: 1
+    explain: "The colorbar is a new Axes that **steals space** from `ax`, so the plot area gets narrower."
+  - type: mcq
+    prompt: "`im = ax.imshow(Z, vmin=0, vmax=10)` with Z between 2 and 5, then `fig.colorbar(im)`. What range does the colorbar show?"
+    choices:
+      - "2 … 5"
+      - "0 … 10"
+      - "0 … 1"
+      - "0 … 5"
+    answer: 1
+    explain: "The colorbar shows the mappable's colour scale, which `vmin`/`vmax` fixed to 0 … 10 — so Z only uses part of it."
+  - type: shape
+    prompt: |
+      How many image cells are drawn?
+      ```python
+      Z = np.random.randn(3, 4)
+      fig, ax = plt.subplots()
+      im = ax.imshow(Z, cmap='viridis')
+      fig.colorbar(im, ax=ax)
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        Z: {shape: [3, 4], init: randn}
+      params: {cmap: viridis}
+    answer: [12]
+    explain: "One cell per element of Z: 3 × 4 = 12. The colorbar adds an axes, not cells."
+  - type: value
+    prompt: |
+      Cells are counted row by row. What value does **cell 5** (row 1, column 2) hold?
+      ```python
+      Z = np.array([[3, 8, 1],
+                    [5, 0, 9]])
+      im = ax.imshow(Z, cmap='viridis')
+      fig.colorbar(im, ax=ax)
+      ```
+    setup:
+      inputs:
+        Z: {values: [[3, 8, 1], [5, 0, 9]], shape: [2, 3]}
+      params: {cmap: viridis}
+    index: [5]
+    answer: 9
+    explain: "Row-major: cell 5 = row 1 · 3 + column 2, so it is `Z[1, 2]` = **9** — the top of the colorbar, the brightest colour."
+  - type: code
+    prompt: "Which code adds a colorbar for this image?"
+    choices:
+      - "`ax.imshow(Z)` then `fig.colorbar()`"
+      - "`im = ax.imshow(Z)` then `fig.colorbar(im, ax=ax)`"
+      - "`ax.imshow(Z, colorbar=True)`"
+      - "`ax.colorbar(Z)`"
+    answer: 1
+    explain: "`fig.colorbar` needs the mappable returned by `imshow`; calling it with no argument raises a `TypeError`, and `imshow` has no `colorbar=` option."
+cards:
+  - front: "What does a colorbar need?"
+    back: "A **mappable** — the image, contour set or colour-mapped scatter whose scale it shows: `fig.colorbar(im, ax=ax)`."
+  - front: "Why did my plot get narrower after adding a colorbar?"
+    back: "The colorbar is a new axes that takes its space from the parent `ax`."
+  - front: "One colorbar for several subplots?"
+    back: "Pass all the axes so the space is taken from all of them."
+    backCode: "fig.colorbar(im, ax=axes)"

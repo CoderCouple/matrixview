@@ -1,0 +1,161 @@
+op: set_aspect
+summary: Fixes how long one data unit is on y compared with x — `'equal'` makes them the same so circles look round, `'auto'` stretches the plot to fill the axes.
+intuition: |
+  By default (`'auto'`) matplotlib stretches each axis independently to fill the rectangle it has: x from
+  −1 to 1 might be 390 px wide while y from −1 to 1 is only 260 px tall. A circle of points then comes
+  out as an **ellipse**, because one unit across is longer than one unit up.
+
+  `ax.set_aspect('equal')` locks the ratio: **one unit on x is drawn exactly as long as one unit on y**.
+  Circles look like circles, squares like squares, and distances on the plot can be compared in any
+  direction — essential for maps, geometry, trajectories and anything where the two axes share a unit.
+
+  Something has to give. With the default `adjustable='box'` matplotlib keeps the data limits and
+  **shrinks the axes box** — if y spans 20 units and x only 2, the plot becomes a tall thin strip.
+  The points themselves never change.
+formula: |
+  The aspect $a$ is the ratio of the on-screen length of one y unit to one x unit:
+  $$a = \frac{\text{px per y unit}}{\text{px per x unit}}$$
+  `'equal'` means $a = 1$; a number like `set_aspect(2)` makes a y unit twice as tall as an x unit.
+  `'auto'` lets $a$ be whatever fills the axes.
+shape_rule: |
+  One point per `(x[i], y[i])` pair: `x` and `y` of shape `(n,)` draw **n points** (they must have the
+  same shape). The aspect never changes the marks — it changes the **size of the axes box** on the page.
+
+  Here the figure is 5 × 3.4 in (500 × 340 px). With `'auto'` the axes fills about 388 × 262 px; with
+  `x` spanning 0 … 2 and `y` spanning 0 … 20 and `'equal'`, the box shrinks to about **26 × 262 px** —
+  ten times taller than wide, because the y range is ten times the x range.
+worked: |
+  Twelve points on the unit circle, at angles 0°, 30°, … 330°:
+
+  - `x = [1, 0.866, 0.5, 0, −0.5, −0.866, −1, −0.866, −0.5, 0, 0.5, 0.866]`
+  - `y = [0, 0.5, 0.866, 1, 0.866, 0.5, 0, −0.5, −0.866, −1, −0.866, −0.5]`
+
+  With `'auto'` both axes run from about −1.1 to 1.1, but the box is ~388 px wide and ~262 px tall, so
+  one x unit ≈ 176 px and one y unit ≈ 119 px — the circle looks squashed into an ellipse.
+
+  With `'equal'` the box shrinks to ~262 × 262 px: one unit is ~119 px both ways and the circle is round.
+  Either way there are **12 points**, and point 3 is still at (0, 1).
+pitfalls:
+  - "`'equal'` keeps the limits and **shrinks the axes box** (`adjustable='box'`), which can leave a thin strip and lots of white space. Use `ax.set_aspect('equal', adjustable='datalim')` or `ax.axis('equal')` to widen the **limits** instead."
+  - "The aspect compares **data units**, not pixels or the figure shape: `'equal'` on a 10 × 2 in figure still draws one x unit as long as one y unit."
+  - "Only `'equal'`, `'auto'` or a positive number are accepted: `set_aspect('square')` raises `ValueError`, and so does `set_aspect(0)`."
+  - "`'equal'` only makes sense when x and y share a unit (metres and metres). For days vs °C it just distorts the picture."
+  - "`imshow` sets `aspect='equal'` for you so pixels are square; pass `aspect='auto'` to `imshow` to let the image stretch."
+related: [scatter, set_xlim, set_ylim, figsize, imshow]
+example:
+  note: Twelve points on a circle — with aspect 'equal' it looks round.
+  inputs:
+    x: {values: [1, 0.866, 0.5, 0, -0.5, -0.866, -1, -0.866, -0.5, 0, 0.5, 0.866], shape: [12]}
+    y: {values: [0, 0.5, 0.866, 1, 0.866, 0.5, 0, -0.5, -0.866, -1, -0.866, -0.5], shape: [12]}
+  params: {aspect: equal}
+presets:
+  - label: Same circle, 'auto'
+    note: The axes fills the space, so a unit across is longer than a unit up — an ellipse.
+    inputs:
+      x: {values: [1, 0.866, 0.5, 0, -0.5, -0.866, -1, -0.866, -0.5, 0, 0.5, 0.866], shape: [12]}
+      y: {values: [0, 0.5, 0.866, 1, 0.866, 0.5, 0, -0.5, -0.866, -1, -0.866, -0.5], shape: [12]}
+    params: {aspect: auto}
+  - label: Tall data, 'equal'
+    note: y spans 10× more than x, so the axes box becomes a thin vertical strip.
+    inputs:
+      x: {values: [0, 1, 2], shape: [3]}
+      y: {values: [0, 10, 20], shape: [3]}
+    params: {aspect: equal}
+  - label: Tall data, 'auto'
+    note: The same three points stretched to fill the axes — they look like a 45° line.
+    inputs:
+      x: {values: [0, 1, 2], shape: [3]}
+      y: {values: [0, 10, 20], shape: [3]}
+    params: {aspect: auto}
+  - label: Random cloud
+    note: 12 random points; with 'equal' the spread in x and y can be compared by eye.
+    inputs:
+      x: {shape: [12], init: randn}
+      y: {shape: [12], init: randn}
+    params: {aspect: equal}
+challenges:
+  - prompt: With aspect **'equal'**, draw exactly **20** points.
+    hint: "The number of points is the length of `x` and `y` — the aspect doesn't change it."
+    goal: {shape: [20]}
+    solution:
+      inputs:
+        x: {shape: [20], init: randn}
+        y: {shape: [20], init: randn}
+      params: {aspect: equal}
+  - prompt: Draw the four corners of a **square** — points with y = **0, 0, 2, 2** — with aspect 'equal' so it looks square.
+    hint: "Corners (0, 0), (2, 0), (0, 2), (2, 2): x = 0, 2, 0, 2."
+    goal: {shape: [4], values: [0, 0, 2, 2]}
+    solution:
+      inputs:
+        x: {values: [0, 2, 0, 2], shape: [4]}
+        y: {values: [0, 0, 2, 2], shape: [4]}
+      params: {aspect: equal}
+quiz:
+  - type: mcq
+    prompt: "After `ax.set_aspect('equal')`, what is guaranteed?"
+    choices:
+      - "The axes box is square"
+      - "The x and y limits are the same"
+      - "One data unit on x is as long on screen as one data unit on y"
+      - "The figure is square"
+    answer: 2
+    explain: "'equal' fixes the **unit ratio**, not the box shape: x 0 … 2 with y 0 … 20 gives a tall thin box, but 1 unit is the same length both ways."
+  - type: mcq
+    prompt: "With the default `adjustable='box'`, how does matplotlib make the aspect 'equal'?"
+    choices:
+      - "It changes the data"
+      - "It shrinks the axes box and keeps the limits"
+      - "It widens the limits and keeps the box"
+      - "It enlarges the figure"
+    answer: 1
+    explain: "`adjustable='box'` resizes the axes rectangle. `adjustable='datalim'` (or `ax.axis('equal')`) would keep the box and widen the limits instead."
+  - type: shape
+    prompt: |
+      How many points does this draw?
+      ```python
+      x = np.array([0, 3, 3, 0, 1.5])
+      y = np.array([0, 0, 3, 3, 1.5])
+      fig, ax = plt.subplots()
+      ax.scatter(x, y)
+      ax.set_aspect('equal')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        x: {values: [0, 3, 3, 0, 1.5], shape: [5]}
+        y: {values: [0, 0, 3, 3, 1.5], shape: [5]}
+      params: {aspect: equal}
+    answer: [5]
+    explain: "One point per `(x[i], y[i])` pair — 5. The aspect resizes the axes box, it never adds or removes points."
+  - type: value
+    prompt: |
+      Points are counted from 0. What is the **y of point 2**?
+      ```python
+      x = np.array([0, 3, 3, 0, 1.5])
+      y = np.array([0, 0, 3, 3, 1.5])
+      ax.scatter(x, y)
+      ax.set_aspect('equal')
+      ```
+    setup:
+      inputs:
+        x: {values: [0, 3, 3, 0, 1.5], shape: [5]}
+        y: {values: [0, 0, 3, 3, 1.5], shape: [5]}
+      params: {aspect: equal}
+    index: [2]
+    answer: 3
+    explain: "Point 2 is `(x[2], y[2])` = (3, 3), the top-right corner of the square."
+  - type: code
+    prompt: "You want circles to look round, but **without** the axes box shrinking. Which call?"
+    choices:
+      - "`ax.set_aspect('auto')`"
+      - "`ax.set_aspect('equal', adjustable='datalim')`"
+      - "`ax.set_aspect('square')`"
+      - "`fig.set_size_inches(5, 5)`"
+    answer: 1
+    explain: "`adjustable='datalim'` keeps the box and widens the data limits to reach a 1:1 ratio. 'auto' gives up the equal ratio, 'square' raises a `ValueError`, and a square figure alone doesn't make the units equal."
+cards:
+  - front: "Why does my circle look like an ellipse?"
+    back: "The default aspect is `'auto'`: x and y units get different screen lengths. `ax.set_aspect('equal')` makes them equal."
+    frontCode: "ax.plot(np.cos(t), np.sin(t))"
+  - front: "`set_aspect('equal')` vs `axis('equal')`?"
+    back: "`set_aspect('equal')` keeps the limits and **shrinks the box**; `axis('equal')` keeps the box and **changes the limits**. Both give one x unit = one y unit."

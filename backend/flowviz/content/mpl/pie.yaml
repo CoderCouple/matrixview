@@ -1,0 +1,141 @@
+op: pie
+summary: Draws one wedge per value — wedge i takes x[i] / sum(x) of the circle — plus a label (and optionally a percentage) per wedge.
+intuition: |
+  `ax.pie` turns a list of non-negative numbers into **shares of a whole**. Each value becomes a wedge whose
+  angle is its fraction of the total: `[5, 3, 2]` sums to 10, so the wedges take 50%, 30% and 20% of the
+  circle. Unlike a bar, a wedge's size depends on **every** value — change one number and all the
+  wedges move.
+
+  Wedges start at 3 o'clock (`startangle=0`) and go **counter-clockwise** in array order. `labels=` writes a
+  name beside each wedge and `autopct='%1.0f%%'` writes its percentage inside it, so with both a pie draws
+  three marks per value: the wedge, its label and its percentage.
+formula: |
+  Wedge $i$ covers the angle
+  $$\theta_i = 360^\circ \cdot \frac{x_i}{\sum_j x_j}$$
+  and its share of the circle is $x_i / \sum_j x_j$ (so the shares always add up to 1).
+shape_rule: |
+  One wedge per value: `x` of shape `(n,)` draws **n wedges**. Here each wedge also gets a **label** text
+  (A, B, C…) and, with `autopct`, a **percentage** text — so **3n marks** with percentages, **2n** without.
+
+  The figure's size doesn't depend on the data: `plt.subplots()` makes a 6.4 × 4.8 in figure (640 × 480 px
+  at 100 dpi); MatrixView draws 5 × 3.4 in = 500 × 340 px. `pie` sets the axes' aspect to equal, so the
+  circle stays round inside the wider figure.
+worked: |
+  With `x = np.array([5, 3, 2])` (sum 10), `labels=['A', 'B', 'C']`, `autopct='%1.0f%%'`:
+
+  - **wedge 0** (A): 5 / 10 = **0.5** of the circle — 180°, from 3 o'clock round to 9 o'clock
+  - **wedge 1** (B): 3 / 10 = **0.3** — 108°
+  - **wedge 2** (C): 2 / 10 = **0.2** — 72°
+
+  Then three label texts (A, B, C) and three percentage texts (**50%**, **30%**, **20%**): 3 wedges + 6 texts = **9 marks**.
+pitfalls:
+  - "Negative values are rejected: `ax.pie([3, -1, 2])` raises `ValueError: Wedge sizes 'x' must be non negative values`."
+  - "Values are always normalised to fill the circle: `ax.pie([0.2, 0.3])` draws a full pie split 40/60. Pass `normalize=False` for a partial pie."
+  - "Wedges go **counter-clockwise** from 3 o'clock. For a clock-like layout use `startangle=90, counterclock=False`."
+  - "`autopct` takes a format string (or function): `'%1.0f%%'` — the doubled `%%` prints a literal percent sign."
+  - "People compare angles badly. With more than a handful of values, or values that are close, a sorted `bar`/`barh` chart is easier to read."
+related: [bar, barh, stackplot, legend]
+example:
+  note: Three values sharing one circle — wedge i is x[i] / sum(x) of it.
+  inputs:
+    x: {values: [5, 3, 2], shape: [3]}
+  params: {autopct: true}
+presets:
+  - label: No percentages
+    note: autopct off — only the wedges and their labels, 2 marks per value.
+    inputs:
+      x: {values: [5, 3, 2], shape: [3]}
+    params: {autopct: false}
+  - label: Equal shares
+    note: Four equal values → four quarters, whatever the values are.
+    inputs:
+      x: {values: [7, 7, 7, 7], shape: [4]}
+    params: {autopct: true}
+  - label: One dominant value
+    note: 90 out of 100 — the others shrink to slivers.
+    inputs:
+      x: {values: [90, 4, 3, 2, 1], shape: [5]}
+    params: {autopct: true}
+  - label: Random counts
+    note: Six random values — the shares always add up to 100%.
+    inputs:
+      x: {shape: [6], init: randint, low: 1, high: 9}
+    params: {autopct: true}
+challenges:
+  - prompt: Draw a pie with **5 wedges and no percentages** — that's 10 marks (wedges + labels).
+    hint: "Five values; turn `autopct` off."
+    goal: {shape: [10]}
+    solution:
+      inputs:
+        x: {shape: [5], init: randint, low: 1, high: 9}
+      params: {autopct: false}
+  - prompt: Cut the pie into **four equal quarters**, without percentages.
+    hint: "Each wedge must be 0.25 of the circle — any four equal values will do. Labels count as marks with value 0."
+    goal: {shape: [8], values: [0.25, 0.25, 0.25, 0.25, 0, 0, 0, 0]}
+    solution:
+      inputs:
+        x: {values: [1, 1, 1, 1], shape: [4]}
+      params: {autopct: false}
+quiz:
+  - type: mcq
+    prompt: "`ax.pie([1, 2, 1])`. What fraction of the circle does the **middle** wedge take?"
+    choices:
+      - "One third"
+      - "Two thirds"
+      - "One half"
+      - "2 degrees"
+    answer: 2
+    explain: "Wedge i is x[i] / sum(x): 2 / (1 + 2 + 1) = 0.5, half the circle."
+  - type: mcq
+    prompt: "`ax.pie([0.2, 0.3])`. What do you see?"
+    choices:
+      - "Half a pie: wedges of 20% and 30% with a gap"
+      - "A full pie split 40% / 60%"
+      - "A `ValueError` — values must add up to 1"
+      - "A full pie split 20% / 30% / 50% empty"
+    answer: 1
+    explain: "`normalize=True` is the default, so values are divided by their sum: 0.2 / 0.5 = 40% and 0.3 / 0.5 = 60%. Only `normalize=False` draws a partial pie."
+  - type: shape
+    prompt: |
+      How many marks — wedges **plus** text labels — does this draw?
+      ```python
+      x = np.array([6, 3, 1, 10])
+      fig, ax = plt.subplots()
+      ax.pie(x, labels=['A', 'B', 'C', 'D'], autopct='%1.0f%%')
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        x: {values: [6, 3, 1, 10], shape: [4]}
+      params: {autopct: true}
+    answer: [12]
+    explain: "4 wedges + 4 name labels + 4 percentage labels = 12 marks: three per value."
+  - type: value
+    prompt: |
+      What share of the circle (a fraction) does **wedge 1** take?
+      ```python
+      x = np.array([6, 3, 1, 10])
+      ax.pie(x, labels=['A', 'B', 'C', 'D'], autopct='%1.0f%%')
+      ```
+    setup:
+      inputs:
+        x: {values: [6, 3, 1, 10], shape: [4]}
+      params: {autopct: true}
+    index: [1]
+    answer: 0.15
+    explain: "Wedge 1 is x[1] / sum(x) = 3 / 20 = 0.15 — 15% of the circle, or 54°."
+  - type: code
+    prompt: "Which call writes each wedge's **percentage** inside it?"
+    choices:
+      - "`ax.pie(x, labels=True)`"
+      - "`ax.pie(x, percent=True)`"
+      - "`ax.pie(x, autopct='%1.0f%%')`"
+      - "`ax.pie(x / x.sum() * 100)`"
+    answer: 2
+    explain: "`autopct` takes a format string (or a function) applied to each wedge's percentage. Scaling x by 100 changes nothing — pie normalises anyway."
+cards:
+  - front: "What's the difference between `labels=` and `autopct=` in `ax.pie`?"
+    back: "`labels` writes a **name** beside each wedge; `autopct` writes its **percentage** inside it."
+    backCode: "ax.pie(x, labels=['A', 'B', 'C'], autopct='%1.0f%%')"
+  - front: "How do you make a pie start at 12 o'clock and go clockwise?"
+    back: "`startangle=90, counterclock=False` — by default it starts at 3 o'clock and goes counter-clockwise."

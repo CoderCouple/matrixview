@@ -253,7 +253,7 @@ export function ShapeDiagram({
                 ?
               </text>
               <text x={x + DIM_L + 34} y={y + frontMid(l) + 58} textAnchor="middle" className="sd-shape">
-                shape = ?
+                {l.t.figure ? "marks = ?" : "shape = ?"}
               </text>
             </g>
           ))}

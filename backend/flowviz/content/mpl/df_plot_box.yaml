@@ -1,0 +1,167 @@
+op: df_plot_box
+summary: "`df.plot.box()` draws one box-and-whisker per **numeric column** — the box spans the quartiles, the line inside is the median — and skips text columns like `name`."
+intuition: |
+  A box plot squeezes a whole column into five numbers you can see at a glance:
+
+  - the **box** runs from the first quartile Q1 to the third quartile Q3 — the middle half of the values;
+  - the **line inside** is the median;
+  - the **whiskers** reach out to the furthest values that are still within 1.5 × the box height
+    (the IQR) of the box;
+  - anything beyond that is an **outlier**, drawn as its own little circle.
+
+  `df.plot.box()` does this for every **numeric column**, side by side, labelled with the column names.
+  In the `scores` table that is `math`, `physics` and `chem` — the `name` column holds text, so it is
+  quietly **skipped**. Columns become boxes; the rows are the data *inside* each box.
+formula: |
+  For each numeric column, with quartiles $Q_1, Q_3$ and $\text{IQR} = Q_3 - Q_1$:
+  $$\text{whisker range} = [\,Q_1 - 1.5\,\text{IQR},\;\; Q_3 + 1.5\,\text{IQR}\,]$$
+  The whiskers stop at the most extreme data values **inside** that range; values outside are outliers.
+  Quartiles use linear interpolation, like `np.percentile`.
+shape_rule: |
+  A table of shape `[rows, cols]` with k numeric columns draws **k boxes** — `scores` has 4 columns,
+  1 of them text, so **3 boxes**. The number of rows doesn't change the number of boxes, only where
+  their parts sit.
+
+  In MatrixView's mark count each box is **15 line vertices**: the box outline (5, closing back on
+  its start), the lower and upper whiskers (2 + 2), the two caps (2 + 2) and the median (2) — plus
+  **one point per outlier**. Three boxes without outliers → 45 marks.
+worked: |
+  All 5 rows of `scores`:
+
+  | | name | math | physics | chem |
+  |---|---|---|---|---|
+  | 0 | Ana | 90 | 82 | 75 |
+  | 1 | Ben | 72 | 68 | 80 |
+  | 2 | Chen | 85 | 91 | 88 |
+  | 3 | Dev | 64 | 70 | 59 |
+  | 4 | Eli | 78 | 74 | 83 |
+
+  **math** sorted is 64, 72, 78, 85, 90: Q1 = **72**, median = **78**, Q3 = **85**, IQR = 13. The
+  whisker range is 52.5 … 104.5, so the whiskers reach all the way to 64 and 90.
+
+  **chem** sorted is 59, 75, 80, 83, 88: Q1 = 75, median = 80, Q3 = 83, IQR = 8, range 63 … 95.
+  Dev's **59** is below 63 — an **outlier** circle; the lower whisker stops at 75.
+
+  Three boxes (name skipped) = 45 line vertices, plus 1 outlier = **46 marks**.
+pitfalls:
+  - "Text columns are **skipped without a warning** — `name` simply doesn't get a box. Check the tick labels if a column seems missing."
+  - "One box per **column**, not per row. To get one box per student, transpose first: `df.set_index('name').T.plot.box()`."
+  - "Whiskers do **not** go to the min and max: they stop at the last value within 1.5 × IQR of the box, and points beyond are drawn as outliers. Pass `whis=(0, 100)` to reach the true min and max."
+  - "The box shows the **median**, not the mean. Add `showmeans=True` for a mean marker."
+  - "With very few rows the quartiles are interpolated (with 4 rows math's Q1 is 70, not a real score), so small boxes can be misleading."
+related: [boxplot, violinplot, hist, df_plot_hist]
+example:
+  note: Three subjects, three boxes — name is text, so it's skipped. Dev's 59 in chem is an outlier.
+  inputs:
+    df: {rows: 5}
+  params: {}
+presets:
+  - label: First four students
+    note: Without Eli no score is an outlier — exactly 3 × 15 = 45 marks.
+    inputs:
+      df: {rows: 4}
+    params: {}
+  - label: Three students
+    note: Fewer rows, same 3 boxes — only their quartiles move.
+    inputs:
+      df: {rows: 3}
+    params: {}
+  - label: One student
+    note: A single value per column — each box collapses to a flat line at that score.
+    inputs:
+      df: {rows: 1}
+    params: {}
+challenges:
+  - prompt: Draw the three boxes **with no outliers** — exactly 45 marks.
+    hint: "Each box is 15 line vertices; Dev's chem score only becomes an outlier once Eli is in the table."
+    goal: {shape: [45]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {}
+  - prompt: Show all five students, so that chem has **one outlier** (46 marks).
+    hint: "Use every row of the table."
+    goal: {shape: [46]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "`scores` has columns `name` (text), `math`, `physics`, `chem`. How many boxes does `df.plot.box()` draw?"
+    choices:
+      - "4 — one per column"
+      - "3 — text columns are skipped"
+      - "5 — one per row"
+      - "1 — all scores together"
+    answer: 1
+    explain: "One box per **numeric** column; `name` holds text and is skipped, leaving math, physics and chem."
+  - type: mcq
+    prompt: "In a box plot, what does the line **inside** the box show?"
+    choices:
+      - "The mean"
+      - "The median"
+      - "The mode"
+      - "The first quartile"
+    answer: 1
+    explain: "The box runs from Q1 to Q3 and the line inside is the **median** (Q2). The mean isn't shown unless you ask for `showmeans=True`."
+  - type: shape
+    prompt: |
+      How many marks does this draw? Each box is 15 line vertices (outline 5, whiskers 2 + 2,
+      caps 2 + 2, median 2), plus one point per outlier — and with these 4 rows there are no outliers.
+
+      | | name | math | physics | chem |
+      |---|---|---|---|---|
+      | 0 | Ana | 90 | 82 | 75 |
+      | 1 | Ben | 72 | 68 | 80 |
+      | 2 | Chen | 85 | 91 | 88 |
+      | 3 | Dev | 64 | 70 | 59 |
+
+      ```python
+      ax = df.plot.box()
+      ```
+      Answer with one number.
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {}
+    answer: [45]
+    explain: "`name` is skipped, so 3 boxes × 15 vertices = **45**. The number of rows changes where the boxes sit, not how many marks they have."
+  - type: value
+    prompt: |
+      The math box's marks come first: outline (0–4), whiskers (5–8), caps (9–12), then the
+      **median** line (13–14). What is the y of **mark 13**?
+
+      | | name | math | physics | chem |
+      |---|---|---|---|---|
+      | 0 | Ana | 90 | 82 | 75 |
+      | 1 | Ben | 72 | 68 | 80 |
+      | 2 | Chen | 85 | 91 | 88 |
+      | 3 | Dev | 64 | 70 | 59 |
+      | 4 | Eli | 78 | 74 | 83 |
+
+      ```python
+      ax = df.plot.box()
+      ```
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {}
+    index: [13]
+    answer: 78
+    explain: "Mark 13 is on the math median line. Sorted math scores are 64, 72, **78**, 85, 90, so the median is 78."
+  - type: code
+    prompt: "Which line draws **one box per student** (Ana, Ben, …) instead of one per subject?"
+    choices:
+      - "`df.plot.box(x='name')`"
+      - "`df.set_index('name').T.plot.box()`"
+      - "`df.plot.box(axis=1)`"
+      - "`df['name'].plot.box()`"
+    answer: 1
+    explain: "Boxes are always per **column**. Make the students the columns: index by name, then transpose. `x='name'` is ignored (you still get math, physics, chem), `axis=1` raises a `TypeError`, and `df['name']` is text."
+cards:
+  - front: "What does `df.plot.box()` turn into a box — rows or columns?"
+    back: "**Columns**. Each numeric column is one box; its rows are the values summarised inside it. Text columns are skipped."
+  - front: "Why does a whisker stop short of the minimum?"
+    back: "Whiskers end at the last value within **1.5 × IQR** of the box; anything further is drawn as an outlier point."
+    backCode: "ax = df.plot.box(whis=(0, 100))  # whiskers to min and max"
