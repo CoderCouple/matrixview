@@ -6,6 +6,7 @@ import "katex/dist/katex.min.css";
 import type { Challenge, Lesson, OpSpec, Preset, Question, Setup } from "../api";
 import type { RunResult } from "../tensor";
 import { parseShape } from "./Controls";
+import { useReels } from "./Reels";
 import { SetupShape } from "./ShapeDiagram";
 
 export function Md({ children }: { children: string }) {
@@ -133,10 +134,34 @@ export function WatchView({
   onTab: (tab: Tab) => void;
   onSelect: (op: string) => void;
 }) {
+  // The vertical voiced Short (the same reel as on YouTube) is the Watch video; ops without one fall
+  // back to the landscape explainer.
+  const reels = useReels();
+  const hasShort = !!reels?.some((r) => r.backend === backend && r.op === op);
+  const short = `/reels/${backend}/${op}.mp4`;
   const src = `/videos/${backend}/${op}.mp4`;
   // Track which src failed, so switching ops never inherits another op's "missing" state.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const missing = failedSrc === src || !withVideo.includes(op);
+  if (reels === null) return <div className="watch" />;  // wait for the reel list, so the player doesn't flicker
+  if (hasShort && failedSrc !== short)
+    return (
+      <div className="watch watch-short">
+        <video
+          key={short}
+          className="video video-short"
+          src={short}
+          poster={short.replace(/\.mp4$/, ".jpg")}
+          controls
+          playsInline
+          preload="metadata"
+          onError={() => setFailedSrc(short)}
+        />
+        <p className="muted watch-note">
+          The 60-second Short for <code>{op}</code>, with sound. Switch to Animate to explore any step yourself.
+        </p>
+      </div>
+    );
   return (
     <div className="watch">
       {missing ? (

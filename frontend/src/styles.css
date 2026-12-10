@@ -6364,3 +6364,17 @@ button.top-link.on {
     opacity: 0;
   }
 }
+
+/* The Watch tab's vertical Short (9:16): phone-sized, centred, never taller than the window */
+.watch-short {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.video.video-short {
+  aspect-ratio: 9 / 16;
+  width: auto;
+  height: min(78vh, 760px);
+  max-width: 100%;
+}

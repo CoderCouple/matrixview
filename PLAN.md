@@ -151,4 +151,4 @@ Data → **marks** instead of data → data: "which data cell became this mark, 
   colour, pandas `df.plot`. Shape diagram: data shape → mark count, axes grid, figsize → pixels.
 - Waves (deploy after each): (1) engine + figure view + Animate/Syntax for all ops — pilot plot,
   scatter, bar, hist, subplots, imshow first and review; (2) lessons/quizzes/cards; (3) playground with
-  the figure after every statement; (4) Manim videos + voiced reels, scheduled after pandas (~2 Jun 2027).
+  the figure after every statement; (4) voiced Shorts only (no landscape videos), scheduled after pandas (~2 Jun 2027).
