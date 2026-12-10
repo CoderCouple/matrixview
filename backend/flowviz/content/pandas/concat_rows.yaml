@@ -1,0 +1,159 @@
+op: concat_rows
+summary: Stacks the rows of one table under another with `pd.concat([a, b])`, lining columns up **by name** and filling missing columns with `NaN`.
+intuition: |
+  `pd.concat([people, newcomers])` puts the rows of `newcomers` underneath the rows of `people`.
+  Columns are matched by **name**, not by position: `age` lands in the `age` column even though it
+  is the 4th column of `people` and the 3rd of `newcomers`.
+
+  When the tables don't share every column, `join` decides what happens:
+
+  - `join='outer'` (default) keeps **every** column; a row gets `NaN` where its table had no such column
+    (the newcomers have no `city`, the old rows have no `email`).
+  - `join='inner'` keeps only the columns **both** tables have.
+
+  Row labels are copied as they are, so two tables that each start at 0 give **duplicate labels**
+  `0, 1, 2, 3, 0, 1, 2`. `ignore_index=True` throws the old labels away and renumbers `0 … n-1`.
+formula: |
+  For tables $A$ ($n_A$ rows) and $B$ ($n_B$ rows), output row $r$ is
+  $$\text{out}[r, c] = \begin{cases} A[r, c] & r < n_A \\ B[r - n_A, c] & r \ge n_A \end{cases}$$
+  with $\text{NaN}$ whenever that table has no column $c$.
+shape_rule: |
+  Rows add up: $n_A + n_B$. Columns are the **union** of the names with `join='outer'`, or the
+  **intersection** with `join='inner'`. `people` `[4, 4]` + `newcomers` `[3, 4]` share 3 columns
+  (`id`, `name`, `age`): outer → `[7, 5]`, inner → `[7, 3]`. `ignore_index` never changes the shape.
+worked: |
+  `people` (4 rows: `id, name, city, age`) and `newcomers` (3 rows: `id, name, age, email`):
+
+  - `pd.concat([people, newcomers])` → shape `[7, 5]`, columns `id, name, city, age, email` (order of first appearance).
+    Ana…Dev have `email = NaN`; Gus, Hana, Ivo have `city = NaN`. Index: `0, 1, 2, 3, 0, 1, 2`.
+  - `join='inner'` → shape `[7, 3]`, columns `id, name, age`.
+  - With the duplicate labels, `out.loc[0]` returns **two** rows (Ana and Gus); with `ignore_index=True`, row 5 is Hana, `age` 41.
+
+  `age` stays `int64` because both tables have it. A column only one table has gets holes — for an
+  integer column that means it becomes `float64`.
+pitfalls:
+  - "`pd.concat(a, b)` is a `TypeError` — the first argument is a **list** of tables: `pd.concat([a, b])`."
+  - "Without `ignore_index=True` the row labels repeat (`0, 1, 2, 3, 0, 1, 2`), so `out.loc[0]` returns two rows. Pass `verify_integrity=True` to get a `ValueError` instead of silent duplicates."
+  - "Columns are aligned by **name**: a typo like `Age` vs `age` gives two half-empty columns instead of one full one, with `join='outer'`."
+  - "An integer column missing from one table turns into `float64` (it now holds `NaN`)."
+  - "`DataFrame.append` was removed in pandas 2.0. Collect the pieces in a list and call `pd.concat` **once** — concatenating inside a loop copies everything each time."
+related: [concat_columns, merge, join, combine_first, reset_index, drop_duplicates]
+example:
+  note: Stack 3 newcomers under 4 people; columns line up by name and missing ones become NaN → [7, 5].
+  inputs:
+    people: {rows: 4}
+    newcomers: {rows: 3}
+  params: {ignore_index: false, join: outer}
+presets:
+  - label: Only shared columns (inner)
+    note: "city and email are dropped — only id, name, age are in both → [7, 3]."
+    inputs:
+      people: {rows: 4}
+      newcomers: {rows: 3}
+    params: {ignore_index: false, join: inner}
+  - label: Fresh row numbers
+    note: "ignore_index=True renumbers rows 0…6 instead of 0 1 2 3 0 1 2."
+    inputs:
+      people: {rows: 4}
+      newcomers: {rows: 3}
+    params: {ignore_index: true, join: outer}
+  - label: Everyone (6 + 4)
+    note: "All people and all newcomers: 10 rows, still 5 columns."
+    inputs:
+      people: {rows: 6}
+      newcomers: {rows: 4}
+    params: {ignore_index: true, join: outer}
+challenges:
+  - prompt: "Stack the tables so the result has shape **(7, 3)** — no column may contain a hole."
+    hint: "Keep only the columns both tables share."
+    goal: {shape: [7, 3]}
+    solution:
+      inputs:
+        people: {rows: 4}
+        newcomers: {rows: 3}
+      params: {ignore_index: false, join: inner}
+  - prompt: "Build a **(5, 5)** table: two people followed by three newcomers, every column kept."
+    hint: "Rows add up; the outer join keeps the union of columns."
+    goal: {shape: [5, 5]}
+    solution:
+      inputs:
+        people: {rows: 2}
+        newcomers: {rows: 3}
+      params: {ignore_index: true, join: outer}
+quiz:
+  - type: mcq
+    prompt: "`a` and `b` both have the default index `0, 1, 2`. What is `pd.concat([a, b]).index`?"
+    choices:
+      - "`0, 1, 2, 3, 4, 5`"
+      - "`0, 1, 2, 0, 1, 2`"
+      - "`0, 1, 2` (duplicates are merged)"
+      - "A `ValueError` about overlapping labels"
+    answer: 1
+    explain: "Labels are copied as they are. Use `ignore_index=True` to renumber, or `verify_integrity=True` to get the error."
+  - type: mcq
+    prompt: "`people` has a `city` column, `newcomers` has an `email` column instead. With the default `join='outer'`, what is in `city` for the newcomer rows?"
+    choices:
+      - "The empty string `''`"
+      - "The column is dropped"
+      - "`NaN` (missing)"
+      - "A `KeyError` is raised"
+    answer: 2
+    explain: "The outer join keeps the union of columns and fills cells a table didn't have with `NaN`. `join='inner'` would drop `city` and `email`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      # people: 4 rows, columns id, name, city, age
+      # newcomers: 3 rows, columns id, name, age, email
+      out = pd.concat([people, newcomers], join='inner')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        people: {rows: 4}
+        newcomers: {rows: 3}
+      params: {ignore_index: false, join: inner}
+    answer: [7, 3]
+    explain: "4 + 3 = 7 rows; only `id`, `name`, `age` are in both tables → 3 columns."
+  - type: value
+    prompt: |
+      What is `out.iloc[5, 3]` (row 5, the `age` column)?
+      ```python
+      # people: Ana, Ben, Chen, Dev   newcomers: Gus (27), Hana (41), Ivo (36)
+      out = pd.concat([people, newcomers], ignore_index=True)
+      # columns: id, name, city, age, email
+      ```
+    setup:
+      inputs:
+        people: {rows: 4}
+        newcomers: {rows: 3}
+      params: {ignore_index: true, join: outer}
+    index: [5, 3]
+    answer: 41
+    explain: "Rows 0–3 are the 4 people; row 5 is the second newcomer, Hana, whose `age` is 41."
+  - type: code
+    prompt: "You read 12 monthly CSV files and want one table. Which is the idiomatic way?"
+    choices:
+      - "`df = pd.DataFrame()` then `df = df.append(pd.read_csv(f))` in the loop"
+      - "`df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)`"
+      - "`df = pd.concat(pd.read_csv(files[0]), pd.read_csv(files[1]), ...)`"
+      - "`df = pd.merge(*[pd.read_csv(f) for f in files])`"
+    answer: 1
+    explain: "Collect the pieces in a list and concat once. `append` no longer exists (removed in 2.0), `concat` takes one list, and `merge` joins on keys rather than stacking rows."
+cards:
+  - front: "Predict the dtype of `age` after the concat."
+    frontCode: |
+      pd.concat([people, newcomers.drop(columns='age')])['age'].dtype
+    back: |
+      `float64` — the newcomer rows have no `age`, so they get `NaN`, and an `int64` column can't hold `NaN`.
+  - front: "Stacking tables: when to use `concat` and when `merge`?"
+    back: |
+      `concat` stacks rows that are **the same kind of record** (more people) and lines up columns by name.
+      `merge` puts **different** records side by side, matching rows by a key (people ↔ their orders).
+  - front: "How do you remember which source table each row came from?"
+    back: |
+      Pass `keys=` — they become an extra outer index level.
+    backCode: |
+      out = pd.concat([people, newcomers], keys=['old', 'new'])
+      out.index[:5].tolist()
+      # [('old', 0), ('old', 1), ('old', 2), ('old', 3), ('new', 0)]

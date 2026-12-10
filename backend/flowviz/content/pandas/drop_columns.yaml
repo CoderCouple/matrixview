@@ -1,0 +1,147 @@
+op: drop_columns
+summary: "`df.drop(columns=...)` returns a new table without the named columns; every row and every other column is copied unchanged."
+intuition: |
+  Think of it as cutting whole **vertical strips** out of the table. You name the columns to lose — one name as a
+  string, or several in a list — and everything else survives in its original order.
+
+  It is the mirror image of selecting: `df[['city', 'units']]` says what to **keep**, `df.drop(columns=['date', 'price'])`
+  says what to **throw away**. Drop is handier when the table is wide and you only want to lose a few columns.
+
+  The original `df` is never touched — you get a new DataFrame back (under copy-on-write it shares memory with `df`
+  until one of them is modified). Rows, the index and the dtypes of the kept columns don't change.
+formula: |
+  With $C$ the columns of `df` and $D$ the columns to drop:
+  $$\text{out} = df[\,C \setminus D\,], \qquad \text{out}[r, c] = df[r, c] \text{ for every } c \in C \setminus D$$
+  The kept columns stay in their original left-to-right order.
+shape_rule: |
+  Rows stay, columns shrink by the number of names dropped: $(n,\ k) \to (n,\ k - |D|)$.
+  `sales` has 5 columns, so dropping `'date'` gives `(n, 4)` and dropping `['date', 'price']` gives `(n, 3)`.
+worked: |
+  `df` = the first 4 rows of `sales` — shape `(4, 5)`, columns `date, city, product, units, price`.
+
+  `df.drop(columns=['date', 'price'])` keeps `city, product, units`:
+
+  | | city | product | units |
+  |---|---|---|---|
+  | 0 | Paris | tea | 3 |
+  | 1 | Tokyo | coffee | 5 |
+  | 2 | Paris | coffee | 2 |
+  | 3 | Lima | tea | 7 |
+
+  Shape `(4, 5)` → `(4, 3)`. `units` is still `int64`, and the index is still `0, 1, 2, 3`.
+pitfalls:
+  - "`df.drop('units')` without `columns=` looks for a **row label** `'units'` (the default is `axis=0`) and raises `KeyError: \"['units'] not found in axis\"`. Say `columns='units'` (or `axis=1`)."
+  - "A name that isn't there raises `KeyError` — typos aren't silently ignored. Pass `errors='ignore'` only when a column may legitimately be absent."
+  - "`df.drop(columns='date')` returns a **new** frame; on its own line it changes nothing. Assign it: `df = df.drop(columns='date')`. (`inplace=True` returns `None` and is deprecated as of pandas 3.1.)"
+  - "Dropping needs exact labels: `'Price'` won't match `price`. Check `df.columns` first."
+related: [select_columns, drop_rows, rename_columns, dropna, assign]
+example:
+  note: Two columns (date and price) are removed from a (4, 5) table → (4, 3).
+  inputs:
+    df: {rows: 4}
+  params: {columns: "['date', 'price']"}
+presets:
+  - label: Drop one column
+    note: "A single name as a string: (6, 5) → (6, 4)."
+    inputs:
+      df: {rows: 6}
+    params: {columns: "'date'"}
+  - label: Drop date and price
+    note: "A list removes several at once: (6, 5) → (6, 3)."
+    inputs:
+      df: {rows: 6}
+    params: {columns: "['date', 'price']"}
+  - label: Keep only the numbers
+    note: "Drop the text columns city and product; date, units and price stay in order."
+    inputs:
+      df: {rows: 6}
+    params: {columns: "['city', 'product']"}
+challenges:
+  - prompt: "Remove columns so that all 10 rows of `sales` are left with **3** columns."
+    hint: "5 columns − 2 dropped = 3."
+    goal: {shape: [10, 3]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {columns: "['date', 'price']"}
+  - prompt: "From a 5-row `sales` table, drop just **one** column. What shape do you get?"
+    hint: "A single name as a string."
+    goal: {shape: [5, 4]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {columns: "'date'"}
+quiz:
+  - type: mcq
+    prompt: "`df` has columns `date, city, product, units, price`. What does `df.drop('units')` do?"
+    choices:
+      - "Removes the `units` column"
+      - "Raises `KeyError` — without `columns=` it looks for a **row** labelled `'units'`"
+      - "Returns `df` unchanged"
+      - "Removes every row where `units` is missing"
+    answer: 1
+    explain: "`drop` defaults to `axis=0` (row labels). The index is `0, 1, 2 …`, so `'units'` isn't found. Use `df.drop(columns='units')`."
+  - type: mcq
+    prompt: "You run `df.drop(columns='date')` on its own line, then print `df.columns`. What do you see?"
+    choices:
+      - "`date` is gone"
+      - "`date` is still there — drop returned a new frame that was thrown away"
+      - "An error: you must pass `inplace=True`"
+      - "Only `date` is left"
+    answer: 1
+    explain: "drop never changes the frame it's called on. Write `df = df.drop(columns='date')`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(4)              # (4, 5)
+      out = df.drop(columns=['date', 'price'])
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {columns: "['date', 'price']"}
+    answer: [4, 3]
+    explain: "Rows are kept; 5 − 2 = 3 columns remain (city, product, units)."
+  - type: value
+    prompt: |
+      What is `out.iloc[3, 1]`?
+      ```python
+      df = sales.head(4)     # units = 3, 5, 2, 7
+      out = df.drop(columns=['city', 'product'])
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {columns: "['city', 'product']"}
+    index: [3, 1]
+    answer: 7
+    explain: "The kept columns are `date, units, price`, so column position 1 is now `units`; row 3's units is 7. Positions shift left after a drop — labels don't."
+  - type: code
+    prompt: "Some of your CSV files have a `notes` column and some don't. Which line removes it when present and never fails?"
+    choices:
+      - "`df.drop('notes')`"
+      - "`df.drop(columns='notes', errors='ignore')`"
+      - "`df.drop(columns='notes')`"
+      - "`del df.notes`"
+    answer: 1
+    explain: "`errors='ignore'` skips names that aren't there. The others raise when `notes` is missing (and the first looks in the row labels anyway)."
+cards:
+  - front: "Keep-list or drop-list? Two ways to end up with `city, product, units`."
+    back: |
+      Both give the same `(n, 3)` table. Selecting names what **stays**; drop names what **goes** — pick whichever list is shorter.
+    backCode: |
+      df[['city', 'product', 'units']]
+      df.drop(columns=['date', 'price'])
+  - front: "Remove a column **and** keep it as a Series in one step?"
+    back: |
+      `df.pop(name)` removes the column from `df` **in place** and returns it — unlike `drop`, which returns a new frame and leaves `df` alone.
+    backCode: |
+      price = df.pop('price')   # price: Series; df now has 4 columns
+  - front: "Drop every numeric column without listing them by hand."
+    back: |
+      `columns=` takes any list-like of labels, so feed it a selection:
+    backCode: |
+      df.drop(columns=df.select_dtypes('number').columns)
+      # sales -> ['date', 'city', 'product']

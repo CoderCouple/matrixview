@@ -48,8 +48,8 @@ export function parseRoute(path = location.pathname, search = location.search): 
   return { track, kind: "home" };
 }
 
-/** Tracks whose code runs in the playground (pandas joins in wave 3). */
-export const hasPlayground = (track: Track = currentTrack()) => track !== "pandas";
+/** Tracks whose code runs in the playground (all of them since pandas wave 3). */
+export const hasPlayground = (track: Track = currentTrack()) => TRACKS.includes(track);
 
 /** The track of the page being shown (for links built outside the router). */
 export const currentTrack = (): Track => parseRoute().track;

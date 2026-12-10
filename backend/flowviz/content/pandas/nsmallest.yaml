@@ -1,0 +1,164 @@
+op: nsmallest
+summary: Returns the `n` rows with the **smallest** values in a column, smallest first — whole rows, original labels — with `keep` deciding which tied rows win.
+intuition: |
+  `df.nsmallest(3, 'units')` answers "which 3 sales sold the fewest units?" It ranks rows by one
+  column, keeps the bottom `n`, and returns them **ascending**, with every column and the original
+  index labels.
+
+  It reads like `df.sort_values('units').head(3)` but says what you mean and doesn't sort the
+  whole table. The interesting part is **ties**: on `price` three rows cost 2.5, so "the 2 cheapest"
+  is ambiguous. `keep` resolves it:
+
+  - `'first'` — among tied rows, the ones that appear **first** in the table win;
+  - `'last'` — the ones that appear **last** win;
+  - `'all'` — keep **every** tied row, even if that returns more than `n`.
+formula: |
+  Let $v_{(1)} \le \dots \le v_{(n)}$ be the $n$ smallest values of `df[column]` (NaN ranks after every number).
+  $$\text{out} = \{\ \text{rows } r : \text{df}[r, \text{column}] \le v_{(n)} \ \}$$
+  sorted ascending, trimmed to $n$ rows by order of appearance (`first` / `last`) — or not trimmed (`all`).
+shape_rule: |
+  `[rows, 5]` → `[n, 5]` (fewer if the table is shorter). With `keep='all'`, ties at the cut-off
+  can make it **longer**: `nsmallest(2, 'price', keep='all')` on 6 rows → `[3, 5]`.
+worked: |
+  The first 6 sales rows:
+
+  | | city | product | units | price |
+  |---|---|---|---|---|
+  | 0 | Paris | tea | 3 | 2.5 |
+  | 1 | Tokyo | coffee | 5 | 4.0 |
+  | 2 | Paris | coffee | 2 | 4.0 |
+  | 3 | Lima | tea | 7 | 2.5 |
+  | 4 | Tokyo | tea | 4 | 2.5 |
+  | 5 | Paris | cake | 1 | 6.0 |
+
+  - `nsmallest(3, 'units')` → labels **5, 2, 0** (units 1, 2, 3) — shape `[3, 5]`.
+  - `nsmallest(2, 'price')` — three rows tie at 2.5:
+    - `keep='first'` → **0, 3**
+    - `keep='last'` → **4, 3**
+    - `keep='all'` → **0, 3, 4** — 3 rows for `n=2`.
+pitfalls:
+  - "`keep='all'` can return **more than n rows** when values tie at the cut-off — don't assume `len(out) == n`."
+  - "Ties are broken by row order (`first` / `last`), not by another column. To break ties meaningfully pass a list: `df.nsmallest(2, ['price', 'units'])`."
+  - "Only numeric (and datetime) columns work: `df.nsmallest(2, 'city')` raises `TypeError: Column 'city' has dtype str, cannot use method 'nsmallest' with this dtype` — use `sort_values('city').head(2)` for text."
+  - "NaN never counts as small — missing values go to the **end** of the ranking. But ask for more rows than there are numbers and the NaN rows come back too: on units `3, 5, NaN, 7, 4, NaN`, `nsmallest(5, 'units')` ends with the NaN row 2."
+  - "Labels are kept, so the result's index is out of order (`5, 2, 0`). Use `.iloc` for positions or `.reset_index(drop=True)` for a fresh ranking."
+related: [nlargest, sort_values, head, rank]
+example:
+  note: The 3 rows with the fewest units — labels 5, 2, 0, smallest first.
+  inputs:
+    df: {rows: 6}
+  params: {n: 3, column: units, keep: first}
+presets:
+  - label: 2 cheapest, ties → first
+    note: "Rows 0, 3 and 4 all cost 2.5; the first two in table order win: 0, 3."
+    inputs:
+      df: {rows: 6}
+    params: {n: 2, column: price, keep: first}
+  - label: 2 cheapest, ties → last
+    note: "Same tie, the last ones win: 4, 3."
+    inputs:
+      df: {rows: 6}
+    params: {n: 2, column: price, keep: last}
+  - label: 2 cheapest, keep every tie
+    note: "keep='all' returns 3 rows for n=2."
+    inputs:
+      df: {rows: 6}
+    params: {n: 2, column: price, keep: all}
+  - label: Fewest units, all 10 days
+    note: "units 1, 2, 2, 3 — rows 5, 2, 7, 0."
+    inputs:
+      df: {rows: 10}
+    params: {n: 4, column: units, keep: first}
+challenges:
+  - prompt: "From the first 6 rows, find the 2 cheapest sales but **don't drop any row tied** at that price — shape **[3, 5]**."
+    hint: "One `keep` option never cuts ties."
+    goal: {shape: [3, 5]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {n: 2, column: price, keep: all}
+  - prompt: "Over all 10 days, ask for the 4 rows with the fewest units and get **5** rows back (units 1, 2, 2, 3, 3)."
+    hint: "Two rows tie at units 3 at the cut-off."
+    goal: {shape: [5, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {n: 4, column: units, keep: all}
+quiz:
+  - type: mcq
+    prompt: "Rows 0, 3 and 4 all have price 2.5 (the minimum). Which labels does `df.nsmallest(2, 'price', keep='last')` return?"
+    choices:
+      - "0, 3"
+      - "3, 4"
+      - "4, 3"
+      - "0, 3, 4"
+    answer: 2
+    explain: "`keep='last'` prefers the tied rows that appear last — rows 4 then 3. `'first'` gives 0, 3; `'all'` gives 0, 3, 4."
+  - type: mcq
+    prompt: "What does `df.nsmallest(2, 'city')` do when `city` holds text?"
+    choices:
+      - "Returns the 2 alphabetically first cities"
+      - "Returns the 2 shortest city names"
+      - "Raises `TypeError` — nsmallest needs a numeric column"
+      - "Returns an empty DataFrame"
+    answer: 2
+    explain: "`nsmallest` only works on numeric (and datetime) columns; a `str` column raises `TypeError`. Use `df.sort_values('city').head(2)` for text."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(6)       # price: 2.5, 4.0, 4.0, 2.5, 2.5, 6.0
+      out = df.nsmallest(2, 'price', keep='all')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 5`.
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {n: 2, column: price, keep: all}
+    answer: [3, 5]
+    explain: "Three rows tie at the cut-off value 2.5, and `keep='all'` keeps them all: 3 rows, 5 columns."
+  - type: value
+    prompt: |
+      What is the **price** of the first row, `out.iloc[0]['price']` (position `[0, 4]`)?
+      ```python
+      df = sales.head(6)       # units: 3, 5, 2, 7, 4, 1 ; price: 2.5, 4, 4, 2.5, 2.5, 6
+      out = df.nsmallest(3, 'units')
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {n: 3, column: units, keep: first}
+    index: [0, 4]
+    answer: 6
+    explain: "The first row is the one with the fewest units — label 5 (cake, 1 unit) — and whole rows come along, so its price is 6.0."
+  - type: code
+    prompt: "Which line gives the same rows as `df.nsmallest(3, 'units')` (no ties in `units` here)?"
+    choices:
+      - "`df.sort_values('units', ascending=False).head(3)`"
+      - "`df.sort_values('units').head(3)`"
+      - "`df.sort_values('units').tail(3)`"
+      - "`df.nlargest(3, 'units')`"
+    answer: 1
+    explain: "Sort ascending and take the top 3. Descending + head, or `nlargest`, gives the biggest; ascending + tail also gives the biggest."
+cards:
+  - front: "Break a tie in `price` by `units` instead of by row order?"
+    back: |
+      Pass a **list** of columns: rows are ranked by `price`, then by `units` among equal prices.
+    backCode: |
+      df.nsmallest(2, ['price', 'units']).index.tolist()
+      # [0, 4]   (price 2.5 with units 3 and 4; row 3 has units 7)
+  - front: "nsmallest vs nlargest on the same column — mirror images?"
+    frontCode: |
+      df.nsmallest(3, 'units')['units'].tolist()
+      df.nlargest(3, 'units')['units'].tolist()
+    back: |
+      Yes for the values — opposite ends, each ordered from its own extreme. Tie handling (`keep`) works the same way in both.
+    backCode: |
+      [1, 2, 3]
+      [7, 5, 4]
+  - front: "Predict the labels: `nsmallest` on a column with missing values"
+    frontCode: |
+      # units: 3, 5, NaN, 7, 4, NaN   (labels 0..5)
+      df.nsmallest(5, 'units').index.tolist()
+    back: |
+      `[0, 4, 1, 3, 2]` — the four numbers first (3, 4, 5, 7), then a **NaN** row to make up 5. Missing values rank last, they aren't filtered out; `dropna(subset=['units'])` first if you never want them.

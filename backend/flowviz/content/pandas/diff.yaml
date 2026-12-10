@@ -1,0 +1,150 @@
+op: diff
+summary: Subtracts from each value the value `periods` rows earlier — day-over-day change — leaving `NaN` where there is no earlier row.
+intuition: |
+  `df.diff()` answers "how much did it change since the previous row?". For daily temperatures
+  `12.0, 14.5, 13.0, …` the result is `NaN, +2.5, −1.5, …`: the first day has nothing to compare with.
+
+  It is exactly `df - df.shift(periods)`: shift the column down, then subtract. `periods=2` compares
+  with two rows back; a **negative** `periods` looks **forward**, so `periods=-1` gives
+  "today minus tomorrow" and the `NaN` moves to the last row.
+
+  `diff` works on **positions**, not dates: it does not know that rows are days, and it does not
+  sort anything. The rows must already be in time order.
+formula: |
+  $$\text{out}[r] = \text{df}[r] - \text{df}[r - p]$$
+  for $p$ = `periods`, and $\text{NaN}$ when $r - p$ is outside the table
+  (the first $p$ rows for $p > 0$, the last $|p|$ rows for $p < 0$).
+shape_rule: |
+  Same shape as the input: `[rows, cols]` → `[rows, cols]`; the index and column names are kept.
+  The `temps` table with 7 rows is `[7, 1]` before and after. (Unlike `np.diff`, nothing is dropped —
+  the missing differences are `NaN`.) Integer columns come back as `float64` so they can hold the `NaN`.
+worked: |
+  `temps` with 7 rows: `12.0, 14.5, 13.0, 17.5, 16.0, 19.0, 18.5`.
+
+  - `diff(1)` → `NaN, 2.5, −1.5, 4.5, −1.5, 3.0, −0.5`
+  - `diff(2)` → `NaN, NaN, 1.0, 3.0, 3.0, 1.5, 2.5` (e.g. row 3: `17.5 − 14.5 = 3.0`)
+  - `diff(-1)` → `−2.5, 1.5, −4.5, 1.5, −3.0, 0.5, NaN`
+
+  Adding the differences back up recovers the data: `12.0 + diff(1).cumsum()` → `NaN, 14.5, 13.0, 17.5, …`.
+pitfalls:
+  - "The first `periods` rows are `NaN`, not 0 — `diff().mean()` silently skips them; `diff().fillna(0)` would claim there was no change."
+  - "`diff` ignores groups: on a table mixing several cities, the first row of Tokyo is compared with the last row of Paris. Use `df.groupby('city')['units'].diff()`."
+  - "It is positional: on unsorted data you get differences between unrelated rows. `sort_values('date')` (or `sort_index()`) first."
+  - "Text columns can't be subtracted: `sales.diff()` raises `TypeError` because of the `str` columns. Select the numeric columns first."
+  - "`diff` is an absolute change; for relative change (`+0.21` = up 21%) use `pct_change`."
+related: [shift, pct_change, cumsum, rolling_mean, groupby_transform, sort_index]
+example:
+  note: Day-over-day temperature change; the first day has no previous day → NaN.
+  inputs:
+    df: {rows: 7}
+  params: {periods: 1}
+presets:
+  - label: Two days back
+    note: "periods=2 compares with the day before yesterday; the first 2 rows are NaN."
+    inputs:
+      df: {rows: 7}
+    params: {periods: 2}
+  - label: Look forward (periods=-1)
+    note: "Today minus tomorrow: the signs flip and the NaN moves to the last row."
+    inputs:
+      df: {rows: 7}
+    params: {periods: -1}
+  - label: All 10 days
+    note: "Same rule on a longer series: still exactly one NaN."
+    inputs:
+      df: {rows: 10}
+    params: {periods: 1}
+challenges:
+  - prompt: "Compute day-over-day changes for the first **5** days — shape **(5, 1)**."
+    hint: "diff keeps the number of rows."
+    goal: {shape: [5, 1]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {periods: 1}
+  - prompt: "Get a **(10, 1)** table where every row is compared with the row **after** it."
+    hint: "A negative period looks forward."
+    goal: {shape: [10, 1]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {periods: -1}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series([1, 4, 9])`. What is `s.diff()`?"
+    choices:
+      - "`[3, 5]`"
+      - "`[0, 3, 5]`"
+      - "`[NaN, 3.0, 5.0]`"
+      - "`[3.0, 5.0, NaN]`"
+    answer: 2
+    explain: "pandas keeps the length and puts `NaN` where there's no earlier value (and the dtype becomes `float64`). `[3, 5]` is `np.diff`."
+  - type: mcq
+    prompt: "Which expression is the same as `df.diff(2)`?"
+    choices:
+      - "`df - df.shift(2)`"
+      - "`df - df.shift(-2)`"
+      - "`df.shift(2) - df`"
+      - "`df.pct_change(2)`"
+    answer: 0
+    explain: "`shift(2)` moves values 2 rows down, so row `r` holds `df[r − 2]`; subtracting gives `df[r] − df[r − 2]`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = temps.head(5)   # 5 days × 1 column (temp)
+      out = df.diff(2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {periods: 2}
+    answer: [5, 1]
+    explain: "`diff` never drops rows — the first 2 are `NaN` — so the shape stays `[5, 1]`."
+  - type: value
+    prompt: |
+      What is `out.iloc[3, 0]`?
+      ```python
+      # temp: 12.0, 14.5, 13.0, 17.5, 16.0, 19.0, 18.5
+      out = temps.diff(2)
+      ```
+    setup:
+      inputs:
+        df: {rows: 7}
+      params: {periods: 2}
+    index: [3, 0]
+    answer: 3.0
+    explain: "Row 3 minus row 1: `17.5 − 14.5 = 3.0`."
+  - type: code
+    prompt: "`df` has columns `city`, `date`, `units`, sorted by date with all cities mixed. Which line gives each row's change in `units` since the **same city's** previous sale?"
+    choices:
+      - "`df['units'].diff()`"
+      - "`df.groupby('city')['units'].diff()`"
+      - "`df.groupby('city')['units'].sum().diff()`"
+      - "`df['units'] - df['units'].shift(1)`"
+    answer: 1
+    explain: "`groupby(...).diff()` restarts the comparison in each city and keeps the original row order. Plain `diff`/`shift` compare with whatever row is above, possibly another city; the `sum().diff()` line compares cities with each other."
+cards:
+  - front: "Predict the output — pandas vs NumPy."
+    frontCode: |
+      pd.Series([1, 4, 9]).diff().tolist()
+      np.diff(np.array([1, 4, 9]))
+    back: |
+      pandas keeps the length (and turns ints into floats for the `NaN`); NumPy drops one element.
+    backCode: |
+      [nan, 3.0, 5.0]
+      array([3, 5])
+  - front: "`diff` → `cumsum` → ? How do you get the original series back from its differences?"
+    back: |
+      Add the first value to the running total of the differences (the `NaN` row stays `NaN`).
+    backCode: |
+      d = temps['temp'].diff()
+      12.0 + d.cumsum()   # NaN, 14.5, 13.0, 17.5, 16.0, 19.0, 18.5
+  - front: "Without groupby, what goes wrong here?"
+    frontCode: |
+      g = pd.DataFrame({'k': ['a', 'b', 'a', 'b'], 'v': [1, 10, 4, 30]})
+      g['v'].diff().tolist()
+    back: |
+      `[nan, 9.0, -6.0, 26.0]` compares a with b. `g.groupby('k')['v'].diff()` gives the per-key change:
+      `[nan, nan, 3.0, 20.0]`.

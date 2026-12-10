@@ -1,0 +1,139 @@
+op: swaplevel
+summary: Swaps the two levels of a MultiIndex — `(name, subject)` becomes `(subject, name)` — without moving any values; follow it with `sort_index` to regroup the rows.
+intuition: |
+  A Series indexed by `(name, subject)` reads "student first, then subject". `s.swaplevel()` flips each label
+  tuple to `(subject, name)`. Every value keeps its row — only the **labels** are rewritten.
+
+  On its own that leaves the rows in their old order (`chem/Ana, math/Ana, physics/Ana, chem/Ben…`),
+  so the outer level is no longer grouped. That's why `swaplevel` is almost always followed by
+  `sort_index()` or `sort_index(level=...)`: sorting by `subject` regroups the rows so all `chem` scores sit together.
+
+  With no arguments, `swaplevel()` swaps the **last two** levels (`i=-2, j=-1`); for a 2-level index that's the only pair.
+formula: |
+  $$\text{s.swaplevel()}[(b, a)] = s[(a, b)]$$
+  Then `sort_index(level=L)` orders rows by level $L$, breaking ties by the remaining levels.
+shape_rule: |
+  Nothing is added or removed: a Series of `[n]` stays `[n]` (and a DataFrame keeps `[rows, cols]`).
+  Only the index-level order and the row order change. 6 `(name, subject)` scores → 6 `(subject, name)` scores.
+worked: |
+  `s` = scores by `(name, subject)` for 2 students:
+  `Ana/chem 75, Ana/math 90, Ana/physics 82, Ben/chem 80, Ben/math 72, Ben/physics 68`.
+
+  - `s.swaplevel()` → `chem/Ana 75, math/Ana 90, physics/Ana 82, chem/Ben 80, …` — same order, labels flipped.
+  - `.sort_index(level='subject')` → `chem/Ana 75, chem/Ben 80, math/Ana 90, math/Ben 72, physics/Ana 82, physics/Ben 68`.
+  - `.sort_index(level='name')` → back to student order: `75, 90, 82, 80, 72, 68` (ties broken by subject).
+
+  Now `out.loc['math']` gives `Ana 90, Ben 72` — the math scores for everyone.
+pitfalls:
+  - "`swaplevel` doesn't sort. Range slicing an unsorted MultiIndex, e.g. `s.swaplevel().loc['chem':'math']`, raises `UnsortedIndexError … lexsort depth (0)`; call `.sort_index()` first."
+  - "It returns a new object — there's no `inplace=` (passing it raises `TypeError`), and `s.swaplevel()` on its own line changes nothing. Assign the result."
+  - "With 3+ levels the default swaps only the **last two** levels. Name them explicitly (`swaplevel('a', 'c')`) or use `reorder_levels([...])` for a full permutation."
+  - "On a DataFrame, `swaplevel` acts on the **row** index by default; use `axis=1` (or `axis='columns'`) to swap levels of MultiIndex columns."
+related: [sort_index, unstack, stack, set_index, reset_index, pivot]
+example:
+  note: "(name, subject) → (subject, name), then sorted by subject so each subject's scores sit together."
+  inputs:
+    s: {rows: 6}
+  params: {level: subject}
+presets:
+  - label: Sort by name instead
+    note: "After swapping, sort by the inner level: student order comes back, with subject now the outer label."
+    inputs:
+      s: {rows: 6}
+    params: {level: name}
+  - label: Three students
+    note: "9 scores: chem Ana/Ben/Chen, then math, then physics."
+    inputs:
+      s: {rows: 9}
+    params: {level: subject}
+  - label: An incomplete student
+    note: "7 rows: Chen has only chem, so the chem group has 3 rows and the others 2."
+    inputs:
+      s: {rows: 7}
+    params: {level: subject}
+challenges:
+  - prompt: "With 2 students, list the scores **subject by subject**: `75, 80, 90, 72, 82, 68` (chem Ana, chem Ben, math Ana…)."
+    hint: "Swap, then sort on the level that should be outermost."
+    goal: {shape: [6], values: [75, 80, 90, 72, 82, 68]}
+    solution:
+      inputs:
+        s: {rows: 6}
+      params: {level: subject}
+  - prompt: "With 3 students, group by subject: `75, 80, 88, 90, 72, 85, 82, 68, 91`."
+    hint: "3 students × 3 subjects = 9 rows."
+    goal: {shape: [9], values: [75, 80, 88, 90, 72, 85, 82, 68, 91]}
+    solution:
+      inputs:
+        s: {rows: 9}
+      params: {level: subject}
+quiz:
+  - type: mcq
+    prompt: "`s` has index levels `['name', 'subject']`. After `s.swaplevel()` (no sort), what is true?"
+    choices:
+      - "Index names are `['subject', 'name']` and rows are grouped by subject"
+      - "Index names are `['subject', 'name']` and rows keep their old order"
+      - "Index names stay `['name', 'subject']`; only the values move"
+      - "The Series becomes a DataFrame with one column per subject"
+    answer: 1
+    explain: "`swaplevel` rewrites each label tuple and the level names but never reorders rows. To group by subject you need `.sort_index()` afterwards. (A DataFrame per subject is `unstack`.)"
+  - type: mcq
+    prompt: "A Series has a 3-level index `['year', 'city', 'product']`. What does `s.swaplevel()` give?"
+    choices:
+      - "`['product', 'city', 'year']`"
+      - "`['city', 'year', 'product']`"
+      - "`['year', 'product', 'city']`"
+      - "An error: you must name two levels"
+    answer: 2
+    explain: "The defaults are `i=-2, j=-1`: the last two levels swap. For any other permutation use `swaplevel(i, j)` or `reorder_levels`."
+  - type: shape
+    prompt: |
+      `s` holds 9 scores indexed by `(name, subject)`. What is the shape of the result?
+      ```python
+      out = s.swaplevel().sort_index(level='subject')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        s: {rows: 9}
+      params: {level: subject}
+    answer: [9]
+    explain: "Swapping and sorting only relabel and reorder rows: 9 scores in, 9 scores out."
+  - type: value
+    prompt: |
+      What is `out.iloc[1]`?
+      ```python
+      # s: Ana/chem 75, Ana/math 90, Ana/physics 82, Ben/chem 80, Ben/math 72, Ben/physics 68
+      out = s.swaplevel().sort_index(level='subject')
+      ```
+    setup:
+      inputs:
+        s: {rows: 6}
+      params: {level: subject}
+    index: [1]
+    answer: 80
+    explain: "Sorted by subject the order is chem/Ana 75, **chem/Ben 80**, math/Ana 90, … — position 1 is Ben's chem score."
+  - type: code
+    prompt: "`s` is indexed by `(name, subject)`. Which line lets `out.loc['chem':'math']` select every chem and math score without an error?"
+    choices:
+      - "`out = s.swaplevel()`"
+      - "`out = s.swaplevel().sort_index()`"
+      - "`s.swaplevel(inplace=True); out = s`"
+      - "`out = s.sort_index().swaplevel()`"
+    answer: 1
+    explain: "Range slicing needs a sorted outer level. Sorting *before* swapping sorts by name, so subject is unsorted again (`UnsortedIndexError`); `inplace` doesn't exist on `swaplevel`."
+cards:
+  - front: "`swaplevel` vs `reorder_levels` — when do you need which?"
+    back: |
+      `swaplevel(i, j)` exchanges **two** levels. `reorder_levels([...])` takes the full new order, for any permutation. For two levels they're identical.
+    backCode: |
+      s.swaplevel()                          # (subject, name)
+      s.reorder_levels(['subject', 'name'])  # same index
+  - front: "Why does `sort_index(level='name')` on `(subject, name)` list Ana's subjects as chem, math, physics?"
+    back: |
+      `sort_remaining=True` by default: after sorting by `name`, ties are broken by the **other** levels, so subjects come out alphabetically within each student.
+  - front: "You only want the math scores from `(name, subject)` — do you have to swap?"
+    back: |
+      No. `xs` selects on any level directly; swapping + sorting pays off when you'll slice by subject repeatedly or want subject-major order for display.
+    backCode: |
+      s.xs('math', level='subject')       # Ana 90, Ben 72
+      s.swaplevel().sort_index().loc['math']   # same

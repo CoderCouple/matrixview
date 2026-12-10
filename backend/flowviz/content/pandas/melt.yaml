@@ -1,0 +1,156 @@
+op: melt
+summary: Unpivots a wide table into a long one — every (identifier, column) cell becomes its own row of `(id, column name, value)`.
+intuition: |
+  A wide table stores one fact per **cell**: Ana's math score sits where row `Ana` meets column `math`.
+  `df.melt(id_vars='name')` turns each of those cells into its own **row**: the identifier column is kept,
+  the old column name goes into a new `subject` column (`var_name`), and the cell goes into `score` (`value_name`).
+
+  The rows come out **column by column**: first every name's `math`, then every `physics`, then every `chem`.
+  The old index is thrown away and the result is numbered `0, 1, 2 …` (`ignore_index=True` by default).
+
+  Long ("tidy") data is what `groupby`, plotting libraries and `merge` like best — one observation per row.
+  `pivot` is the way back.
+formula: |
+  With $n$ rows and value columns $c_1, \dots, c_k$, output row $j \cdot n + r$ is
+  $$(\text{id}[r],\ c_j,\ \text{df}[r, c_j])$$
+  — the outer loop runs over columns, the inner loop over rows.
+shape_rule: |
+  `(n, 1 + k)` with one id column and `k` value columns → `(n · k, 3)`: id, variable name, value.
+  The sample `(4, 4)` table (name + 3 subjects) melts to `(12, 3)`; with 5 rows it is `(15, 3)`.
+  More id columns add columns, not rows: `(n, m + k)` → `(n · k, m + 2)`.
+worked: |
+  With 4 rows of the scores table:
+
+  | name | math | physics | chem |
+  |---|---|---|---|
+  | Ana | 90 | 82 | 75 |
+  | Ben | 72 | 68 | 80 |
+  | Chen | 85 | 91 | 88 |
+  | Dev | 64 | 70 | 59 |
+
+  `df.melt(id_vars='name', var_name='subject', value_name='score')` gives 4 × 3 = **12 rows**:
+
+  - rows 0–3: `Ana math 90`, `Ben math 72`, `Chen math 85`, `Dev math 64`
+  - rows 4–7: the physics column — row 5 is `Ben physics 68`
+  - rows 8–11: the chem column — row 11 is `Dev chem 59`
+
+  Shape `(4, 4)` → `(12, 3)`. Now `long.groupby('subject')['score'].mean()` is one line: chem 75.5, math 77.75, physics 77.75.
+pitfalls:
+  - "Rows come out **grouped by column**, not by person: all of `math` first, then `physics`. Add `.sort_values('name', kind='stable')` if you want each person's rows together."
+  - "The original index is **dropped** (`ignore_index=True` by default). If your identifiers live in the index, `reset_index()` first or pass `ignore_index=False` — otherwise they vanish."
+  - "Without `id_vars`, **every** column is melted — including `name` — and the `value` column mixes text and numbers, so its dtype becomes `object` instead of `int64`."
+  - "Forget `var_name`/`value_name` and you get the generic `variable` / `value` columns, which clash when you melt twice or merge two melted tables."
+related: [pivot, stack, unstack, pivot_table, groupby_agg]
+example:
+  note: A (4, 4) wide score table melts into (12, 3) — one row per (name, subject).
+  inputs:
+    df: {rows: 4}
+  params: {id_vars: name}
+presets:
+  - label: Two students
+    note: "(2, 4) → (6, 3): 2 names × 3 subjects."
+    inputs:
+      df: {rows: 2}
+    params: {id_vars: name}
+  - label: The whole class
+    note: "(5, 4) → (15, 3) — math block, physics block, chem block."
+    inputs:
+      df: {rows: 5}
+    params: {id_vars: name}
+  - label: One student
+    note: "A single row melts into 3 rows — one per subject."
+    inputs:
+      df: {rows: 1}
+    params: {id_vars: name}
+challenges:
+  - prompt: "Produce a long table with exactly **9 rows** (`(9, 3)`)."
+    hint: "Rows out = rows in × number of subject columns (3)."
+    goal: {shape: [9, 3]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {id_vars: name}
+  - prompt: "Melt the largest class the dataset allows — shape **(15, 3)**."
+    hint: "15 / 3 subjects = how many students?"
+    goal: {shape: [15, 3]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {id_vars: name}
+quiz:
+  - type: mcq
+    prompt: "After `df.melt(id_vars='name')` on the scores table, what are the column names (no `var_name`/`value_name` given)?"
+    choices:
+      - "`name, math, physics, chem`"
+      - "`name, variable, value`"
+      - "`name, column, cell`"
+      - "`variable, value`"
+    answer: 1
+    explain: "pandas defaults to `variable` for the old column names and `value` for the cells; the id column is kept as is."
+  - type: mcq
+    prompt: "In the melted 4-student table, which row comes **second** (row 1)?"
+    choices:
+      - "`Ana physics 82`"
+      - "`Ben math 72`"
+      - "`Ana chem 75`"
+      - "`Ben physics 68`"
+    answer: 1
+    explain: "melt walks column by column: the whole `math` column first (Ana, Ben, Chen, Dev), then `physics`, then `chem`."
+  - type: shape
+    prompt: |
+      What is the shape of `long`?
+      ```python
+      df   # 5 rows: name, math, physics, chem
+      long = df.melt(id_vars='name', var_name='subject', value_name='score')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {id_vars: name}
+    answer: [15, 3]
+    explain: "5 rows × 3 value columns = 15 rows; the columns are name, subject, score."
+  - type: value
+    prompt: |
+      What is `long.iloc[5, 2]` (the `score` of row 5)?
+      ```python
+      df   # name, math, physics, chem — Ana 90 82 75, Ben 72 68 80, Chen 85 91 88, Dev 64 70 59
+      long = df.melt(id_vars='name', var_name='subject', value_name='score')
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {id_vars: name}
+    index: [5, 2]
+    answer: 68
+    explain: "Rows 0–3 are the math column, rows 4–7 physics. Row 5 is the second physics row: Ben, 68."
+  - type: code
+    prompt: "`wide` has the student names in its **index** (columns math, physics, chem). Which line keeps the names in the long result?"
+    choices:
+      - "`wide.melt()`"
+      - "`wide.melt(id_vars='name')`"
+      - "`wide.reset_index().melt(id_vars='name')`"
+      - "`wide.melt(value_vars=['math'])`"
+    answer: 2
+    explain: "melt ignores the index and renumbers rows, so `wide.melt()` loses the names; `id_vars='name'` raises a KeyError because `name` is not a column. Move the index into a column first."
+cards:
+  - front: "`melt` then `pivot` back — is the table identical to the original?"
+    frontCode: |
+      long = df.melt(id_vars='name')
+      back = long.pivot(index='name', columns='variable', values='value')
+    back: |
+      Same numbers, but **not identical**: `name` is now the index, and the columns come back **sorted alphabetically** (`chem, math, physics`), not in the original order.
+    backCode: |
+      variable  chem  math  physics
+      name
+      Ana         75    90       82
+  - front: "Why melt before a `groupby`? Average score per subject, in one line."
+    back: |
+      In long form the subject is a **column value**, so it can be a group key. In wide form you would need one call per column.
+    backCode: |
+      df.melt(id_vars='name', var_name='subject', value_name='score') \
+        .groupby('subject')['score'].mean()
+      # chem 75.5, math 77.75, physics 77.75
+  - front: "`melt` vs `stack` — both go wide → long. What differs?"
+    back: |
+      `melt` uses **columns** for the identifiers and returns a flat table numbered 0, 1, 2 …; `stack` uses the **index** and returns a Series with a two-level index `(name, subject)`.

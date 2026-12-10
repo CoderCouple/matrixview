@@ -1,0 +1,168 @@
+op: groupby_multi
+summary: Groups rows by two key columns at once and aggregates each value column with its own function, giving one row per (city, product) pair.
+intuition: |
+  `df.groupby(['city', 'product'])` puts every row in a bucket labelled by its **pair** of keys —
+  `('Paris', 'tea')`, `('Tokyo', 'coffee')`, … Only pairs that actually occur get a bucket.
+
+  `.agg(units=('units', 'sum'), price=('price', 'mean'))` is **named aggregation**: each keyword is an
+  output column, and its tuple says *which input column* and *which function*. So one call can add up
+  `units` while averaging `price`.
+
+  The result has one row per pair, and its index is a two-level **MultiIndex** (`city`, `product`),
+  sorted by the keys (pandas sorts group keys by default). Rows from the input are not kept — only one
+  summary row per group.
+formula: |
+  For each key pair $(c, p)$ that occurs in the data, with $G_{c,p} = \{\,r : \text{city}_r = c,\ \text{product}_r = p\,\}$:
+  $$\text{out}[(c,p),\ \text{units}] = \text{units\_agg}\big(\{\text{units}_r : r \in G_{c,p}\}\big)$$
+  $$\text{out}[(c,p),\ \text{price}] = \text{price\_agg}\big(\{\text{price}_r : r \in G_{c,p}\}\big)$$
+shape_rule: |
+  `(n, 5)` → `(g, 2)`, where $g$ is the number of **distinct (city, product) pairs** in the rows — not
+  $\#\text{cities} \times \#\text{products}$, and at most $n$. There are 2 columns because two named
+  aggregations were asked for; `city` and `product` move into the index.
+
+  With all 10 sample rows: 3 cities × 3 products happen to all occur → `(9, 2)`. With 9 rows, `(Paris, tea)`
+  appears twice → only 8 groups → `(8, 2)`.
+worked: |
+  All 10 sales rows, `units_agg='sum'`, `price_agg='mean'`:
+
+  | city | product | rows | units | price |
+  |---|---|---|---|---|
+  | Paris | tea | 0, 8 | $3 + 5 = 8$ | $(2.5 + 2.5)/2 = 2.5$ |
+  | Lima | tea | 3 | $7$ | $2.5$ |
+  | Tokyo | coffee | 1 | $5$ | $4.0$ |
+  | … | … | … | … | … |
+
+  Sorted output: `Lima/cake 3 6.0`, `Lima/coffee 6 4.0`, `Lima/tea 7 2.5`, `Paris/cake 1 6.0`,
+  `Paris/coffee 2 4.0`, **`Paris/tea 8 2.5`**, `Tokyo/cake 2 6.0`, `Tokyo/coffee 5 4.0`, `Tokyo/tea 4 2.5`
+  — shape `(9, 2)`. `Paris/tea` is the only group with two rows.
+pitfalls:
+  - "The keys end up in a **MultiIndex**, not in columns: `out['city']` raises `KeyError`. Use `.reset_index()` (or `groupby(..., as_index=False)`) to get `city` and `product` back as columns — the latter gives shape `(9, 4)` here."
+  - "Named aggregation needs `(column, func)` tuples: `.agg(units='sum')` raises `TypeError: Must provide 'func' or tuples of '(column, aggfunc)`."
+  - "Rows whose key is NaN are **dropped** by default (`dropna=True`): blank out one city and the group sizes add up to 9 instead of 10. Pass `dropna=False` to keep a NaN group."
+  - "`'count'` counts **non-missing values**, not rows — it equals `size()` only when the column has no NaN."
+  - "Group keys are **sorted** (`sort=True`): `Lima` comes before `Paris` whatever the row order. `sort=False` keeps first-appearance order (`Paris/tea`, `Tokyo/coffee`, …)."
+  - "A dict of lists, `.agg({'units': ['sum', 'max']})`, gives **two-level column names** like `('units', 'sum')`; named aggregation keeps flat names you choose."
+related: [groupby_agg, groupby_size, groupby_transform, pivot_table, crosstab]
+example:
+  note: Group all 10 sales rows by (city, product); sum units, average price → 9 groups.
+  inputs:
+    df: {rows: 10}
+  params: {units_agg: sum, price_agg: mean}
+presets:
+  - label: Sum units, mean price
+    note: "10 rows → 9 (city, product) groups; only Paris/tea has two rows."
+    inputs:
+      df: {rows: 10}
+    params: {units_agg: sum, price_agg: mean}
+  - label: Count rows per pair
+    note: "'count' counts non-missing units — every group is 1 except Paris/tea with 2."
+    inputs:
+      df: {rows: 10}
+    params: {units_agg: count, price_agg: min}
+  - label: Fewer rows, fewer groups
+    note: "4 rows → 4 groups; pairs that never occur don't appear at all."
+    inputs:
+      df: {rows: 4}
+    params: {units_agg: sum, price_agg: sum}
+  - label: Best day per pair
+    note: "Max units per (city, product) with the max price beside it."
+    inputs:
+      df: {rows: 10}
+    params: {units_agg: max, price_agg: max}
+challenges:
+  - prompt: "Use **9** rows. How many (city, product) groups are left? Make the output shape **(8, 2)**."
+    hint: "Rows 0 and 8 are both Paris / tea."
+    goal: {shape: [8, 2]}
+    solution:
+      inputs:
+        df: {rows: 9}
+      params: {units_agg: sum, price_agg: mean}
+  - prompt: "With the first 4 rows, total both units **and** price per pair: get `[[7, 2.5], [2, 4.0], [3, 2.5], [5, 4.0]]`."
+    hint: "Both aggregations should add; the groups come out sorted by city."
+    goal: {shape: [4, 2], values: [7, 2.5, 2, 4.0, 3, 2.5, 5, 4.0]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {units_agg: sum, price_agg: sum}
+quiz:
+  - type: mcq
+    prompt: "After `out = df.groupby(['city', 'product']).agg(units=('units', 'sum'))`, how do you get `city` back as a column?"
+    choices:
+      - "`out['city']`"
+      - "`out.reset_index()`"
+      - "`out.columns = ['city', 'product', 'units']`"
+      - "`out.T`"
+    answer: 1
+    explain: "The keys live in a two-level MultiIndex. `reset_index()` moves both levels back into columns (`['city', 'product', 'units']`); `out['city']` raises `KeyError`."
+  - type: mcq
+    prompt: "One row has `city = NaN`. By default, what happens to it in `df.groupby(['city', 'product'])`?"
+    choices:
+      - "It forms its own `(NaN, product)` group"
+      - "It is dropped from the result"
+      - "It raises a `ValueError`"
+      - "It joins the first group"
+    answer: 1
+    explain: "`dropna=True` is the default, so rows with a missing key are silently left out. Pass `dropna=False` to keep a NaN group."
+  - type: shape
+    prompt: |
+      What is the shape of `out` for the first **9** sales rows?
+      ```python
+      out = df.groupby(['city', 'product']).agg(
+          units=('units', 'sum'), price=('price', 'mean'))
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 9}
+      params: {units_agg: sum, price_agg: mean}
+    answer: [8, 2]
+    explain: "Row 8 is Paris / tea, a pair already seen in row 0, so 9 rows give 8 distinct pairs. Two named aggregations → 2 columns."
+  - type: value
+    prompt: |
+      All 10 sales rows. What is `out.iloc[5, 0]` — the units total of the 6th group (Paris, tea)?
+      ```python
+      out = df.groupby(['city', 'product']).agg(
+          units=('units', 'sum'), price=('price', 'mean'))
+      ```
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {units_agg: sum, price_agg: mean}
+    index: [5, 0]
+    answer: 8
+    explain: "Sorted keys put Lima's 3 groups first, then Paris/cake, Paris/coffee, Paris/tea. Paris/tea has rows 0 and 8: $3 + 5 = 8$."
+  - type: code
+    prompt: "Which line gives total units **and** average price per (city, product), with columns named `units` and `price`?"
+    choices:
+      - "`df.groupby(['city', 'product']).agg(units='sum', price='mean')`"
+      - "`df.groupby(['city', 'product']).agg(units=('units', 'sum'), price=('price', 'mean'))`"
+      - "`df.groupby('city', 'product').agg({'units': 'sum', 'price': 'mean'})`"
+      - "`df.groupby(['city', 'product']).sum().mean()`"
+    answer: 1
+    explain: "Named aggregation takes `name=(column, func)` tuples. Bare strings raise `TypeError`; `groupby('city', 'product')` passes `'product'` as the second argument, `level`, and raises `ValueError: level name product is not the name of the index`; `.sum().mean()` averages over groups."
+cards:
+  - front: "Same data, two shapes: `groupby(['city','product']).agg(...)` vs `pivot_table(index='city', columns='product', ...)` — what differs?"
+    back: |
+      Same numbers, different layout. `groupby` is **long**: one row per pair that occurs (9 rows here).
+      `pivot_table` is **wide**: cities × products, `(3, 3)`, with NaN for pairs that never occur
+      (with the first 4 rows, Lima/coffee and Tokyo/tea are NaN).
+      `.unstack()` turns the first into the second.
+    backCode: |
+      out['units'].unstack()
+      # product  cake  coffee  tea
+      # Lima        3       6    7
+      # Paris       1       2    8
+      # Tokyo       2       5    4
+  - front: "How do you pull every Paris row out of the grouped result?"
+    frontCode: |
+      out = df.groupby(['city', 'product']).agg(units=('units', 'sum'))
+    back: |
+      Index the **outer level** with `.loc` — the inner level stays: a `(3, 1)` frame of Paris's cake, coffee and tea.
+      One pair needs the full tuple: `out.loc[('Paris', 'tea')]`.
+    backCode: |
+      out.loc['Paris']           # 3 rows: cake, coffee, tea
+      out.loc[('Paris', 'tea')]  # units 8
+  - front: "Why can there be fewer groups than cities × products?"
+    back: |
+      groupby only makes groups for **pairs that occur** in the rows. The first 4 sales rows have 3 cities and
+      2 products but only 4 pairs (Paris/tea, Tokyo/coffee, Paris/coffee, Lima/tea) → `(4, 2)`, not `(6, 2)`.

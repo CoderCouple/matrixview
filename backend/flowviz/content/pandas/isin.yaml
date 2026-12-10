@@ -1,0 +1,149 @@
+op: isin
+summary: "`s.isin(values)` gives a **True/False per row** — is this cell one of the allowed values? — and `df[mask]` keeps the rows where it's True."
+intuition: |
+  `isin` is SQL's `IN (...)`: instead of chaining `==` tests with `|`, you hand it a **list** of allowed values.
+  `df['city'].isin(['Paris', 'Lima'])` returns a boolean Series as long as `df`; putting it inside `df[...]`
+  keeps the matching rows — all columns, in the original order, with their **original labels**.
+
+  It is an **exact match**: `'paris'` is not `'Paris'`, and the integer `3` is not the string `'3'`.
+  Flip the mask with `~` to *exclude* values instead: `df[~df['city'].isin(['Tokyo'])]`.
+formula: |
+  $$\text{mask}[r] = \big(\text{df['city']}[r] \in \{\text{first},\ \text{second}\}\big) \qquad \text{out} = \text{df}[\text{mask}]$$
+  Equivalent to `(df['city'] == first) | (df['city'] == second)`.
+shape_rule: |
+  `(rows, cols)` → `(k, cols)` where $k = \sum_r \text{mask}[r]$ is the number of matching rows; columns never change.
+  The mask itself has shape `(rows,)`. On 10 sales rows, Paris + Lima → `(7, 5)`; Tokyo + Lima → `(6, 5)`.
+worked: |
+  The 10-row sales table's `city` column is `Paris, Tokyo, Paris, Lima, Tokyo, Paris, Lima, Tokyo, Paris, Lima`.
+
+  `df['city'].isin(['Paris', 'Lima'])` →
+  `[True, False, True, True, False, True, True, False, True, True]` — 7 Trues.
+
+  `df[mask]` keeps labels `0, 2, 3, 5, 6, 8, 9` → shape `(7, 5)`. The dropped rows `1, 4, 7` are exactly the Tokyo rows,
+  which is what `df[~mask]` would return. Choosing the same city twice (`['Paris', 'Paris']`) is fine — just the 4 Paris rows, `(4, 5)`.
+pitfalls:
+  - "`isin` needs a **list-like**: `df['city'].isin('Paris')` raises `TypeError: only list-like objects are allowed to be passed to isin(), you passed a str`. Write `isin(['Paris'])`."
+  - "`df['city'] in ['Paris', 'Lima']` (Python's `in`) raises `ValueError: The truth value of a Series is ambiguous` — use `.isin`. And `'Paris' in df['city']` is `False`: `in` on a Series checks the **index labels**, not the values."
+  - "Matching is exact and type-sensitive: `isin(['paris'])` finds 0 rows, and `df['units'].isin(['3'])` finds 0 while `isin([3])` finds 2."
+  - "Missing values: `s == np.nan` is always False, but `s.isin([np.nan])` **does** match NaN cells — handy, but use `isna()` when that's what you mean."
+  - "Without parentheses, `df['city'] == 'Paris' | df['city'] == 'Lima'` fails: `|` binds tighter than `==`. `isin` avoids the whole precedence trap."
+related: [filter_rows, query, between, loc, value_counts, unique]
+example:
+  note: Keep the Paris and Lima rows of 10 sales rows → 7 rows, labels 0, 2, 3, 5, 6, 8, 9.
+  inputs:
+    df: {rows: 10}
+  params: {first: Paris, second: Lima}
+presets:
+  - label: Tokyo or Lima
+    note: "6 of 10 rows match: labels 1, 3, 4, 6, 7, 9 → (6, 5)."
+    inputs:
+      df: {rows: 10}
+    params: {first: Tokyo, second: Lima}
+  - label: The same city twice
+    note: "A repeated value changes nothing: only the 4 Paris rows → (4, 5)."
+    inputs:
+      df: {rows: 10}
+    params: {first: Paris, second: Paris}
+  - label: A short table
+    note: "On 6 rows, Paris + Tokyo keeps 5 rows — only Lima (row 3) is dropped."
+    inputs:
+      df: {rows: 6}
+    params: {first: Paris, second: Tokyo}
+challenges:
+  - prompt: "From the 10 sales rows, keep only the **Tokyo and Lima** sales — shape **(6, 5)**."
+    hint: "Two allowed cities; Paris must not be one of them."
+    goal: {shape: [6, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {first: Tokyo, second: Lima}
+  - prompt: "Using the 6-row table, keep **exactly one row** — shape **(1, 5)**."
+    hint: "Which city appears only once in the first 6 rows? You may list it twice."
+    goal: {shape: [1, 5]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {first: Lima, second: Lima}
+quiz:
+  - type: mcq
+    prompt: "What does `df['city'].isin('Paris')` do?"
+    choices:
+      - "Keeps the Paris rows"
+      - "Returns a mask that is True for Paris"
+      - "Raises a `TypeError` — `isin` needs a list-like"
+      - "Matches every city containing the letters P, a, r, i, s"
+    answer: 2
+    explain: "A bare string is rejected: `only list-like objects are allowed to be passed to isin(), you passed a str`. Write `isin(['Paris'])`."
+  - type: mcq
+    prompt: "`s = pd.Series([1.0, np.nan, 3.0])`. What is `s.isin([np.nan]).tolist()`?"
+    choices:
+      - "`[False, False, False]` — NaN never equals anything"
+      - "`[False, True, False]`"
+      - "`[False, nan, False]`"
+      - "It raises because NaN isn't hashable"
+    answer: 1
+    explain: "`isin` treats NaN as matching NaN (unlike `==`, where `s == np.nan` is all False). For missing checks, `isna()` says it more clearly."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales            # 10 rows, 5 columns
+      # city: Paris, Tokyo, Paris, Lima, Tokyo, Paris, Lima, Tokyo, Paris, Lima
+      out = df[df['city'].isin(['Paris', 'Lima'])]
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {first: Paris, second: Lima}
+    answer: [7, 5]
+    explain: "4 Paris rows + 3 Lima rows = 7 rows; filtering rows never changes the 5 columns."
+  - type: value
+    prompt: |
+      Columns are `date, city, product, units, price`. What is `out.iloc[2, 3]` (the `units` of the 3rd kept row)?
+      ```python
+      # city:  Paris, Tokyo, Paris, Lima, Tokyo, Paris, Lima, Tokyo, Paris, Lima
+      # units: 3,     5,     2,     7,    4,     1,     6,    2,     5,     3
+      out = sales[sales['city'].isin(['Tokyo', 'Lima'])]
+      ```
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {first: Tokyo, second: Lima}
+    index: [2, 3]
+    answer: 4
+    explain: "The kept rows are labels 1, 3, 4, 6, 7, 9; the third of them is label 4 (Tokyo tea) with 4 units. `iloc` counts kept rows, not original labels."
+  - type: code
+    prompt: "Which line keeps every row **except** the Tokyo ones?"
+    choices:
+      - "`df[df['city'].isin(['Paris', 'Lima', 'Tokyo'])]`"
+      - "`df[~df['city'].isin(['Tokyo'])]`"
+      - "`df[!df['city'].isin(['Tokyo'])]`"
+      - "`df[df['city'].isin(['Tokyo']) == None]`"
+    answer: 1
+    explain: "`~` inverts a boolean mask element-wise. `!` isn't Python syntax, and `not mask` would raise 'truth value is ambiguous'."
+cards:
+  - front: "`'Paris' in df['city']` — True or False?"
+    back: |
+      **False** — Python's `in` on a Series looks at the **index labels** (`0 in df['city']` is True).
+      To test the values, use `.isin([...]).any()` or `'Paris' in df['city'].values`.
+    backCode: |
+      'Paris' in df['city']            # False
+      0 in df['city']                  # True  (label 0 exists)
+      df['city'].isin(['Paris']).any() # True
+  - front: "Does `isin` align on the index when you pass it a Series?"
+    frontCode: |
+      allowed = pd.Series(['Lima'], index=[3])
+      df['city'].isin(allowed).sum()
+    back: |
+      No — for a Series argument only the **values** matter; the index is ignored.
+      All 3 Lima rows match, not just row 3.
+    backCode: |
+      3
+  - front: "`isin` vs `query` vs chained `==` — same rows?"
+    back: |
+      Yes, all three keep the same 7 rows; `isin` scales to long lists and dodges the `|`/`==` precedence trap.
+    backCode: |
+      df[df['city'].isin(['Paris', 'Lima'])]              # (7, 5)
+      df.query('city in ["Paris", "Lima"]')               # (7, 5)
+      df[(df['city'] == 'Paris') | (df['city'] == 'Lima')] # (7, 5)

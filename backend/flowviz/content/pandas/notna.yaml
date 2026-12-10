@@ -1,0 +1,158 @@
+op: notna
+summary: Returns a same-shaped table of booleans, **True** where a cell holds a value and **False** where it is missing (NaN, None, NaT).
+intuition: |
+  `df.notna()` lays a stencil over the table: every cell turns into a yes/no answer to
+  "is there a value here?". The result has **exactly the input's shape**, the same row labels and
+  the same column names, and every column becomes `bool`.
+
+  It is the mirror image of `isna()` (`df.notna()` equals `~df.isna()`), and it is the tool you
+  reach for whenever you want to **keep** the present values:
+
+  - `df[df['units'].notna()]` keeps the rows that have units;
+  - `df.notna().sum()` counts the present values in each column (the same numbers as `df.count()`);
+  - `df.notna().all(axis=1)` marks the complete rows (the ones `dropna()` keeps).
+
+  What counts as missing: `NaN`, `None` and `NaT`. An empty string `''`, `0` and `inf` are **values**, so they give True.
+formula: |
+  $$\text{out}[r, c] = \begin{cases}\text{True} & \text{df}[r, c] \text{ is a value} \\ \text{False} & \text{df}[r, c] \in \{\text{NaN}, \text{None}, \text{NaT}\}\end{cases}$$
+  and $\text{df.notna()} = \lnot\,\text{df.isna()}$.
+shape_rule: |
+  The shape never changes: `[rows, cols]` → `[rows, cols]`, every column `bool`. The 6-row gaps table
+  `[6, 5]` → a `[6, 5]` mask. On a Series, `[rows]` → `[rows]`.
+worked: |
+  The first 6 rows of the sales table with gaps:
+
+  | | date | city | product | units | price |
+  |---|---|---|---|---|---|
+  | 0 | 2026-01-05 | Paris | tea | 3.0 | 2.5 |
+  | 1 | 2026-01-06 | Tokyo | coffee | 5.0 | 4.0 |
+  | 2 | 2026-01-07 | Paris | coffee | **NaN** | 4.0 |
+  | 3 | 2026-01-08 | Lima | tea | 7.0 | 2.5 |
+  | 4 | 2026-01-09 | Tokyo | tea | 4.0 | **NaN** |
+  | 5 | 2026-01-10 | Paris | cake | **NaN** | **NaN** |
+
+  `df.notna()` is a `[6, 5]` table of True, except **False** at `[2, 3]`, `[4, 4]`, `[5, 3]` and `[5, 4]`.
+
+  - `df.notna().sum()` → date 6, city 6, product 6, **units 4, price 4** (26 present cells of 30).
+  - `df.notna().sum(axis=1)` → 5, 5, 4, 5, 4, 3 values per row.
+  - `df[df['units'].notna()]` → rows 0, 1, 3, 4 — shape `[4, 5]`.
+pitfalls:
+  - "Never test for missing with `==`: `NaN != NaN`, so `df['units'] != np.nan` is **True for every row**, gaps included. Use `df['units'].notna()`."
+  - "`df[df.notna()]` does **not** drop anything — a boolean *DataFrame* as a key masks cell by cell (like `where`) and returns the same `[6, 5]` shape. Filter rows with a boolean *Series*: `df[df['units'].notna()]`."
+  - "An empty string is not missing: `pd.Series(['', 'a', None]).notna()` → `True, True, False`. Replace `''` with `pd.NA` first if blanks mean 'unknown'."
+  - "`notna().sum()` counts present cells **per column** (axis 0). For per-row counts pass `axis=1`; for 'is the row complete?' use `.all(axis=1)`."
+  - "Under copy-on-write, filtering then assigning (`df[df['units'].notna()]['price'] = 0`) changes a temporary copy, never `df`. Use one `.loc`: `df.loc[df['units'].notna(), 'price'] = 0`."
+related: [isna, dropna, fillna, count, filter_rows, where]
+example:
+  note: Every cell becomes True (has a value) or False (missing) — the (6, 5) shape is kept.
+  inputs:
+    df: {rows: 6}
+  params: {}
+presets:
+  - label: A small, complete table
+    note: "The first 2 rows have no gaps: a (2, 5) mask of all True."
+    inputs:
+      df: {rows: 2}
+    params: {}
+  - label: First gaps appear
+    note: "Row 2 lacks units and row 4 lacks price: two False cells."
+    inputs:
+      df: {rows: 5}
+    params: {}
+  - label: All 10 days
+    note: "Row 5 misses units and price; row 8 misses its city (None counts as missing too)."
+    inputs:
+      df: {rows: 10}
+    params: {}
+challenges:
+  - prompt: "Build a mask that is **all True** — the largest prefix of the table with no gaps — shape **[2, 5]**."
+    hint: "The first missing value is units in row 2."
+    goal: {shape: [2, 5]}
+    solution:
+      inputs:
+        df: {rows: 2}
+      params: {}
+  - prompt: "Make a mask that includes the row whose **city** is missing — shape **[9, 5]**, the shortest table that reaches it."
+    hint: "The missing city is in the row labelled 8."
+    goal: {shape: [9, 5]}
+    solution:
+      inputs:
+        df: {rows: 9}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "What is `pd.Series(['', 'a', None]).notna()`?"
+    choices:
+      - "`False, True, False`"
+      - "`True, True, False`"
+      - "`True, True, True`"
+      - "`False, True, True`"
+    answer: 1
+    explain: "Only `None` is missing. The empty string `''` is a perfectly real (empty) value, so it gives True."
+  - type: mcq
+    prompt: "`units` is `3, 5, NaN, 7`. What does `(df['units'] != np.nan).sum()` return?"
+    choices:
+      - "3"
+      - "4"
+      - "1"
+      - "It raises `TypeError`"
+    answer: 1
+    explain: "NaN compares unequal to everything, itself included, so `!= np.nan` is True on all 4 rows. `df['units'].notna().sum()` gives the right answer, 3."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales_gaps            # all 10 rows, 5 columns
+      out = df.notna()
+      ```
+      Answer as a comma-separated shape, e.g. `2, 5`.
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {}
+    answer: [10, 5]
+    explain: "`notna` answers one yes/no per cell, so the shape never changes: 10 rows × 5 columns of bool."
+  - type: value
+    prompt: |
+      What is `out.iloc[5, 3]` (row 5, the `units` column)? Answer **1** for True, **0** for False.
+      ```python
+      df = sales_gaps.head(6)    # units: 3, 5, NaN, 7, 4, NaN
+      out = df.notna()
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {}
+    index: [5, 3]
+    answer: 0
+    explain: "Row 5 (cake, Paris) has no units — it's NaN — so `notna` gives False."
+  - type: code
+    prompt: "Which line keeps only the rows where `units` is present?"
+    choices:
+      - "`df[df['units'] != np.nan]`"
+      - "`df[df.notna()]`"
+      - "`df[df['units'].notna()]`"
+      - "`df.notna()['units']`"
+    answer: 2
+    explain: "A boolean Series picks rows. `!= np.nan` is always True; a boolean DataFrame key masks cells and keeps the shape; `df.notna()['units']` is just the mask column itself."
+cards:
+  - front: "Two ways to count the present values per column — same answer?"
+    frontCode: |
+      df.notna().sum().tolist()
+      df.count().tolist()
+    back: |
+      Yes. `True` sums as 1, so the mask's column sums **are** the non-missing counts. On the 6-row gaps table both give:
+    backCode: |
+      [6, 6, 6, 4, 4]
+  - front: "Which rows does `dropna()` keep — written with `notna`?"
+    back: |
+      The rows where **every** cell is present: `notna().all(axis=1)`. On 10 rows that's 6 rows (0, 1, 3, 6, 7, 9) — exactly `df.dropna()`.
+    backCode: |
+      df[df.notna().all(axis=1)]   # same rows as df.dropna()
+  - front: "Fraction of rows that have units?"
+    frontCode: |
+      # units: 3, 5, NaN, 7, 4, NaN
+    back: |
+      The **mean** of a boolean mask is the share of True values.
+    backCode: |
+      df['units'].notna().mean()   # 0.666... (4 of 6)

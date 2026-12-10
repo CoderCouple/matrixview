@@ -1,0 +1,156 @@
+op: cut
+summary: "`pd.cut` puts each number into the **bin** (range) it falls in, turning a numeric column into a categorical one — ages `34, 28, 45` become `(30, 40], (0, 30], (40, 100]`."
+intuition: |
+  `pd.cut(s, bins=[0, 30, 40, 100])` draws fences at the edges you list and asks, for each value,
+  *which gap is it in?* Three gaps → three **intervals**: `(0, 30]`, `(30, 40]`, `(40, 100]`.
+  The result has one entry per input value, same index, but its dtype is `category` whose categories are
+  those intervals — **ordered**, so they sort and plot from low to high.
+
+  By default bins are **right-closed**, `(lo, hi]`: `30` lands in `(0, 30]`, not `(30, 40]`.
+  With `right=False` they flip to `[lo, hi)`. A value **outside** all bins (or exactly on the very first edge)
+  gets **NaN**, not an error.
+
+  Typical uses: age groups, price bands, grade letters (`labels=['F', 'C', 'A']`), then
+  `value_counts()` or `groupby` on the bins.
+formula: |
+  With edges $e_0 < e_1 < \dots < e_k$ and `right=True`:
+  $$\text{out}[r] = (e_{i-1}, e_i] \ \text{ such that } \ e_{i-1} < s[r] \le e_i, \qquad \text{NaN if } s[r] \le e_0 \text{ or } s[r] > e_k$$
+  With `right=False` the test is $e_{i-1} \le s[r] < e_i$ and the label is $[e_{i-1}, e_i)$.
+shape_rule: |
+  Element-wise: a Series of `(n,)` → a Series of `(n,)`, same index. Only the **dtype** changes (to `category`).
+  $k + 1$ edges make $k$ categories, however many rows there are: 6 ages with `bins=[0, 30, 40, 100]` → `(6,)` with 3 categories.
+worked: |
+  `people['age']` (6 rows) is `34, 28, 45, 23, 39, 31`. With `bins=[0, 30, 40, 100]`:
+
+  | age | 34 | 28 | 45 | 23 | 39 | 31 |
+  |---|---|---|---|---|---|---|
+  | bin | (30, 40] | (0, 30] | (40, 100] | (0, 30] | (30, 40] | (30, 40] |
+  | code | 1 | 0 | 2 | 0 | 1 | 1 |
+
+  Shape `(6,)`, dtype `category`. `value_counts(sort=False)` gives `(0, 30]: 2, (30, 40]: 3, (40, 100]: 1`.
+  With `right=False` the labels become `[30, 40)`, `[0, 30)`, … — the same groups here, since no age sits exactly on an edge.
+  With `bins=[30, 40]` only `34, 39, 31` fit; the other three become **NaN**.
+pitfalls:
+  - "Values outside the bins become **NaN silently**, and so does a value equal to the **first edge**: `pd.cut([0, 30, 100], [0, 30, 100])` gives `NaN, (0, 30], (30, 100]`. Pass `include_lowest=True` (or start the bins lower) to keep it."
+  - "Bins are right-closed by default: `30` goes in `(0, 30]`. If your rule is '30 and over', use `right=False` → `[30, 40)`."
+  - "`bins` must increase: `[40, 30, 0]` raises `ValueError: bins must increase monotonically`, and a repeated edge raises `Bin edges must be unique` (pass `duplicates='drop'` to allow it)."
+  - "`bins=3` (an integer) makes 3 **equal-width** ranges from min to max, with odd edges like `(22.978, 30.333]`; for equal-**count** bins use `pd.qcut`."
+  - "Empty bins: `value_counts()` lists them with count 0 (categories are known up front), but `groupby` on the bins drops them by default in pandas 3 (`observed=True`). Pass `observed=False` to see them."
+related: [value_counts, groupby_agg, between, astype, rank]
+example:
+  note: Six ages sorted into three age bands (0, 30], (30, 40], (40, 100] → (6,) categorical.
+  inputs:
+    s: {rows: 6}
+  params: {bins: [0, 30, 40, 100], right: true}
+presets:
+  - label: Left-closed bins
+    note: "right=False → [lo, hi): the labels read [30, 40), [0, 30), …"
+    inputs:
+      s: {rows: 6}
+    params: {bins: [0, 30, 40, 100], right: false}
+  - label: Out-of-range → NaN
+    note: "bins=[30, 40] covers only 34, 39, 31; 28, 45 and 23 become missing."
+    inputs:
+      s: {rows: 6}
+    params: {bins: [30, 40], right: true}
+  - label: Four bands
+    note: "Five edges make four bins; nobody is in (0, 20], but it still exists as a category."
+    inputs:
+      s: {rows: 6}
+    params: {bins: [0, 20, 30, 40, 100], right: true}
+  - label: Decades
+    note: "bins=[20, 30, 40, 50] — the 20s, 30s and 40s."
+    inputs:
+      s: {rows: 6}
+    params: {bins: [20, 30, 40, 50], right: true}
+challenges:
+  - prompt: "Bin the ages of the first **4** people into `[lo, hi)` ranges (left edge included) — shape **(4,)**."
+    hint: "Fewer rows, and flip which edge is closed."
+    goal: {shape: [4]}
+    solution:
+      inputs:
+        s: {rows: 4}
+      params: {bins: [0, 30, 40, 100], right: false}
+  - prompt: "Cut all **6** ages into decades: 20s, 30s and 40s with edges 20, 30, 40, 50 — the result is still shape **(6,)**."
+    hint: "Four edges make three bins; the output always has one entry per age."
+    goal: {shape: [6]}
+    solution:
+      inputs:
+        s: {rows: 6}
+      params: {bins: [20, 30, 40, 50], right: true}
+quiz:
+  - type: mcq
+    prompt: "`pd.cut(s, bins=[0, 30, 40, 100])` — which bin does an age of exactly **30** go in?"
+    choices:
+      - "`(0, 30]`"
+      - "`(30, 40]`"
+      - "Both"
+      - "NaN — it sits on an edge"
+    answer: 0
+    explain: "By default bins are right-closed `(lo, hi]`, so 30 belongs to `(0, 30]`. With `right=False` it would be `[30, 40)`."
+  - type: mcq
+    prompt: "`pd.cut(pd.Series([0, 30, 100]), bins=[0, 30, 100])` — what is the first value?"
+    choices:
+      - "`(0, 30]`"
+      - "`(-0.001, 30.0]`"
+      - "`NaN`"
+      - "It raises a `ValueError`"
+    answer: 2
+    explain: "`(0, 30]` excludes 0, so it falls outside every bin → NaN, silently. `include_lowest=True` widens the first bin to `(-0.001, 30.0]` to catch it."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      ages = people['age']          # 6 values: 34, 28, 45, 23, 39, 31
+      out = pd.cut(ages, bins=[0, 20, 30, 40, 100])
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        s: {rows: 6}
+      params: {bins: [0, 20, 30, 40, 100], right: true}
+    answer: [6]
+    explain: "`cut` is element-wise: one bin label per age, so `(6,)`. The 4 bins are the categories, not the length."
+  - type: value
+    prompt: |
+      Exactly one person lands in the `(40, 100]` bin. What is their age?
+      ```python
+      ages = people['age']          # 34, 28, 45, 23, 39, 31
+      out = pd.cut(ages, bins=[0, 30, 40, 100])
+      ```
+    setup:
+      inputs:
+        s: {rows: 6}
+      params: {bins: [0, 30, 40, 100], right: true}
+    output: i0
+    index: [2]
+    answer: 45
+    explain: "Only 45 is above 40, so `out[2]` is `(40, 100]`; `value_counts()` reports 1 for that bin."
+  - type: code
+    prompt: "Ages should become the labels `'young'`, `'mid'`, `'senior'` for 0–30, 31–40 and 41+. Which line does it?"
+    choices:
+      - "`pd.cut(ages, bins=[0, 30, 40, 100], labels=['young', 'mid', 'senior'])`"
+      - "`pd.cut(ages, bins=['young', 'mid', 'senior'])`"
+      - "`pd.cut(ages, bins=3, labels=['young', 'mid', 'senior'])`"
+      - "`pd.cut(ages, bins=[0, 30, 40, 100], labels=['zero', 'young', 'mid', 'senior'])`"
+    answer: 0
+    explain: "One label per bin (3 bins → 3 labels): `mid, young, senior, young, mid, mid`. `bins=3` would split min–max into equal widths (22.978–30.333…), and 4 labels for 3 bins raises a `ValueError`."
+cards:
+  - front: "`pd.cut(ages, 3)` vs `pd.qcut(ages, 3)` on ages `34, 28, 45, 23, 39, 31`?"
+    back: |
+      `cut` makes 3 **equal-width** ranges (≈ 7.3 years each); `qcut` makes 3 ranges with **equal counts** (2 people each).
+    backCode: |
+      pd.cut(ages, 3).cat.categories
+      # (22.978, 30.333], (30.333, 37.667], (37.667, 45.0]
+      pd.qcut(ages, 3).value_counts(sort=False)
+      # (22.999, 30.0]: 2, (30.0, 35.667]: 2, (35.667, 45.0]: 2
+  - front: "Why is the result `category` and not plain strings?"
+    back: |
+      Each cell is a real `pd.Interval` (`34 in out[0]` is True), stored once per category with small integer **codes**.
+      The categories are ordered, so sorting and `value_counts(sort=False)` go low → high, not alphabetically.
+    backCode: |
+      out.cat.codes.tolist()   # [1, 0, 2, 0, 1, 1]
+      pd.cut(ages, [0, 30, 40, 100], labels=False).tolist()  # same codes, as ints
+  - front: "Predict: `pd.cut(ages, bins=[0, 30, 30, 100])`"
+    back: |
+      `ValueError: Bin edges must be unique` — a zero-width bin is rejected. Pass `duplicates='drop'` to merge the repeated edge.

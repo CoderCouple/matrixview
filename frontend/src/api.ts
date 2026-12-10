@@ -73,6 +73,7 @@ export interface MemObject {
   names: string[];
   tensor: import("./tensor").TensorData | null; // null when too large to show values
   preview: MemPreview | null; // heatmap image for tensors too large for values
+  kind?: "tensor" | "table" | "series" | "index"; // pandas objects carry their table values in `tensor`
 }
 
 /** A big tensor as an image: one byte per (sampled) cell over min..max. */
@@ -157,7 +158,7 @@ export interface SyntaxInfo {
 // ---- lessons (backend/flowviz/lessons.py) ----------------------------------------
 
 export interface Setup {
-  inputs: Record<string, Partial<InputRequest> & { values?: unknown }>;
+  inputs: Record<string, Partial<InputRequest> & { values?: unknown; rows?: number }>;
   params: Record<string, unknown>;
 }
 
@@ -180,7 +181,7 @@ interface QuestionBase {
 export type Question =
   | (QuestionBase & { type: "mcq" | "code"; choices: string[]; answer: number })
   | (QuestionBase & { type: "shape"; setup: Setup; output: string; answer: number[] })
-  | (QuestionBase & { type: "value"; setup: Setup; output: string; index: number[]; answer: number });
+  | (QuestionBase & { type: "value"; setup: Setup; output: string; index: number[]; answer: number | string });
 
 export interface Lesson {
   op: string;

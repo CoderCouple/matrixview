@@ -1,0 +1,143 @@
+op: cumsum
+summary: Running total — each output value is the sum of the column from the first row down to that row.
+intuition: |
+  `df['units'].cumsum()` walks down the column keeping a tally: row 0 is the first value, row 1 adds the
+  second, and so on. The last value equals `df['units'].sum()`, but you also see **how the total grew**.
+
+  Unlike `sum`, nothing collapses: the output has **one value per row**, with the same index as the input.
+  It's the go-to for "sales to date", account balances, or a cumulative share (`cumsum() / sum()`).
+formula: |
+  $$\text{out}[r] = \sum_{k=0}^{r} x[k] = \text{out}[r-1] + x[r]$$
+shape_rule: |
+  Same as the input: a Series of length `n` → length `n`, same index. (On a DataFrame, `cumsum` runs down
+  every column and keeps `(rows, cols)`.)
+worked: |
+  With 6 sales rows, `units = [3, 5, 2, 7, 4, 1]`:
+
+  - out[0] = $3$
+  - out[1] = $3 + 5 = 8$
+  - out[2] = $8 + 2 = 10$
+  - out[3] = $10 + 7 = 17$
+  - out[4] = $17 + 4 = 21$
+  - out[5] = $21 + 1 = 22$ — equal to `units.sum()`
+
+  For `price = [2.5, 4.0, 4.0, 2.5, 2.5, 6.0]` the running total is `[2.5, 6.5, 10.5, 13.0, 15.5, 21.5]`.
+pitfalls:
+  - "Missing values are **skipped but kept**: `[3, 5, NaN, 7]` → `[3, 8, NaN, 15]`. With `skipna=False` everything from the first `NaN` on is `NaN`. Use `fillna(0)` first if you want `8` instead of `NaN`."
+  - "`cumsum` follows the **current row order**, not the index. Sort first (`sort_values('date')`) — and note sorting keeps the old index labels."
+  - "`df.cumsum()` on the whole sales table raises `TypeError` (the `date` column can't be accumulated); pick numeric columns: `df[['units', 'price']].cumsum()`."
+  - "For a running total **per group**, use `df.groupby('city')['units'].cumsum()` — a plain `cumsum` runs across all groups."
+  - "On text columns `cumsum` concatenates strings (`'Paris'`, `'ParisTokyo'`, …) instead of failing."
+related: [cummax, expanding_sum, diff, sum, groupby_transform]
+example:
+  note: Running total of units over 6 days — the last value, 22, is the overall sum.
+  inputs:
+    df: {rows: 6}
+  params: {column: units}
+presets:
+  - label: Running total of price
+    note: Floats accumulate the same way — 2.5, 6.5, 10.5, 13.0, 15.5, 21.5.
+    inputs:
+      df: {rows: 6}
+    params: {column: price}
+  - label: All 10 days
+    note: Units to date over the full dataset, ending at 38.
+    inputs:
+      df: {rows: 10}
+    params: {column: units}
+  - label: A short series
+    note: With 3 rows you can check each step by hand — 3, 8, 10.
+    inputs:
+      df: {rows: 3}
+    params: {column: units}
+challenges:
+  - prompt: "Produce the running total of **units over all 10 days**, ending at 38."
+    hint: "Use every row of the dataset."
+    goal: {shape: [10], values: [3, 8, 10, 17, 21, 22, 28, 30, 35, 38]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {column: units}
+  - prompt: "Running total of **price** over the first 4 days."
+    hint: "Pick the float column and 4 rows."
+    goal: {shape: [4], values: [2.5, 6.5, 10.5, 13.0]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {column: price}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series([3.0, 5.0, np.nan, 7.0])`. What is `s.cumsum()`?"
+    choices:
+      - "`[3, 8, 8, 15]`"
+      - "`[3, 8, NaN, 15]`"
+      - "`[3, 8, NaN, NaN]`"
+      - "It raises a `ValueError`"
+    answer: 1
+    explain: "By default `NaN` is skipped for the running sum but stays `NaN` in its own row. `[3, 8, NaN, NaN]` is `skipna=False`; `[3, 8, 8, 15]` needs `s.fillna(0).cumsum()`."
+  - type: mcq
+    prompt: "How does `df['units'].cumsum()` differ from `df['units'].sum()`?"
+    choices:
+      - "They're the same number"
+      - "`cumsum` returns one running total per row (same length and index); `sum` returns one number — the last value of `cumsum`"
+      - "`cumsum` sums across columns, `sum` down rows"
+      - "`cumsum` ignores the first row"
+    answer: 1
+    explain: "`cumsum` keeps the shape and shows every partial total; `sum` collapses to a scalar. For units `[3, 5, 2, 7, 4, 1]`, `cumsum` ends at 22 and `sum` is 22."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df   # 10 rows of sales
+      out = df['units'].cumsum()
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {column: units}
+    answer: [10]
+    explain: "A running total keeps one value per row: a Series of length 10."
+  - type: value
+    prompt: |
+      What is `out.iloc[5]`?
+      ```python
+      df['price']   # [2.5, 4.0, 4.0, 2.5, 2.5, 6.0]
+      out = df['price'].cumsum()
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {column: price}
+    index: [5]
+    answer: 21.5
+    explain: "$2.5 + 4 + 4 + 2.5 + 2.5 + 6 = 21.5$ — the total of all six prices."
+  - type: code
+    prompt: "You want units **to date within each city** (Paris, Tokyo and Lima counted separately), one value per row. Which line?"
+    choices:
+      - "`df['units'].cumsum()`"
+      - "`df.groupby('city')['units'].sum()`"
+      - "`df.groupby('city')['units'].cumsum()`"
+      - "`df.groupby('city').cumsum()['units'].sum()`"
+    answer: 2
+    explain: "`groupby(...).cumsum()` restarts the tally for each city and keeps every row: `[3, 5, 5, 7, 9, 6]` for 6 days. `groupby(...).sum()` gives one total per city, and a plain `cumsum` mixes the cities."
+cards:
+  - front: "`cumsum` vs `expanding().sum()` — any difference?"
+    back: |
+      Same running totals, but `expanding` always returns `float64` and supports `min_periods`; `cumsum` keeps `int64`.
+    frontCode: |
+      df['units'].cumsum()            # int64:   3, 8, 10, 17, 21, 22
+      df['units'].expanding().sum()   # float64: 3.0, 8.0, 10.0, …
+  - front: "How do you get the **cumulative share** of the total (a Pareto curve)?"
+    back: |
+      Divide the running total by the grand total; the last value is always 1.
+    frontCode: |
+      (df['units'].cumsum() / df['units'].sum()).round(3)
+    backCode: |
+      [0.136, 0.364, 0.455, 0.773, 0.955, 1.0]
+  - front: "How do you undo a `cumsum`?"
+    back: |
+      `diff()` gives back each step; only the first row needs filling, since it has nothing before it.
+    backCode: |
+      c = df['units'].cumsum()
+      c.diff().fillna(c.iloc[0])   # 3, 5, 2, 7, 4, 1

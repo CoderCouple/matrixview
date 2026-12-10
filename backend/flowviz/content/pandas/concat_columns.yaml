@@ -1,0 +1,163 @@
+op: concat_columns
+summary: "`pd.concat([a, b], axis=1)` puts tables **side by side**, lining rows up by their **index label** — not by position."
+intuition: |
+  With `axis=1`, `pd.concat` glues the columns of `contacts` onto the right of `people`. Rows are matched by
+  **index label**: the row labelled `id=2` in `people` meets the row labelled `id=2` in `contacts`,
+  wherever each one sits.
+
+  `join` decides which labels survive:
+
+  - `join='outer'` (default) keeps the **union** of labels; a label missing from one table gets NaN in that table's columns
+  - `join='inner'` keeps only labels present in **both** tables
+
+  It's an index-on-index alignment — like `join` / `merge(left_index=True, right_index=True)` — but it takes a
+  whole list of tables at once and never matches on columns.
+formula: |
+  For every label $id$ in $L$ and every column $c$:
+  $$\text{out}[id, c] = \begin{cases} \text{people}[id, c] & c \in \text{people} \\ \text{contacts}[id, c] & c \in \text{contacts} \end{cases}$$
+  (NaN where that table has no row $id$), with $L = I_{people} \cup I_{contacts}$ for `outer` and $I_{people} \cap I_{contacts}$ for `inner`.
+shape_rule: |
+  Columns always add up: $3 + 2 = 5$. Rows are the number of **distinct labels** kept:
+  `outer` → size of the union, `inner` → size of the intersection. People ids `1–4` with contact ids `2, 3, 5`:
+  outer → `[5, 5]`, inner → `[2, 5]`.
+worked: |
+  `people` (index `id` = 1, 2, 3, 4: Ana, Ben, Chen, Dev) and `contacts` (index `id` = 2, 3, 5).
+
+  `pd.concat([people, contacts], axis=1)`:
+
+  | id | name | city | age | email | plan |
+  |---|---|---|---|---|---|
+  | 1 | Ana | Paris | 34.0 | NaN | NaN |
+  | 2 | Ben | Tokyo | 28.0 | ben@mail.io | pro |
+  | 3 | Chen | Paris | 45.0 | chen@mail.io | free |
+  | 4 | Dev | Lima | 23.0 | NaN | NaN |
+  | 5 | NaN | NaN | NaN | eli@mail.io | pro |
+
+  5 labels in the union × 5 columns. Row 5 has no person, so `age` gets a NaN — and an `int64` column holding
+  NaN becomes **`float64`** (`34` → `34.0`). With `join='inner'` only ids 2 and 3 remain, shape `[2, 5]`, and `age` stays `int64`.
+pitfalls:
+  - "Rows align by **index label**, not position. With the default `RangeIndex` (0, 1, 2…) row 0 meets row 0 — which glues Ana to Ben's email if the tables were never keyed by `id`."
+  - "Forgetting `set_index` duplicates key columns: concatenating two frames that both have an `id` column gives **two** `id` columns, and `out['id']` returns a DataFrame, not a Series."
+  - "Repeated index labels raise `InvalidIndexError: Reindexing only valid with uniquely valued Index objects` — unlike `merge`, concat can't pair duplicates. Deduplicate or use `merge`."
+  - "`join='outer'` introduces NaN, which upcasts integer columns to `float64` (`age` 34 → 34.0). `join='inner'` keeps the original dtype."
+  - "Forgetting `axis=1` stacks the tables **vertically** instead (that's `concat_rows`)."
+related: [concat_rows, join, merge, combine_first, set_index]
+example:
+  note: People (ids 1–4) and contacts (ids 2, 3, 5) side by side, matched on id — the union has 5 rows.
+  inputs:
+    people: {rows: 4}
+    contacts: {rows: 3}
+  params: {join: outer}
+presets:
+  - label: Only matching ids (inner)
+    note: "Only ids 2 and 3 are in both tables → 2 rows, and age stays an integer."
+    inputs:
+      people: {rows: 4}
+      contacts: {rows: 3}
+    params: {join: inner}
+  - label: All 6 contacts
+    note: "Contacts ids 2, 3, 5, 1, 7, 4 — the union with 1–4 is 6 labels: ids 5 and 7 get empty person columns."
+    inputs:
+      people: {rows: 4}
+      contacts: {rows: 6}
+    params: {join: outer}
+  - label: Tiny overlap
+    note: "People 1, 2 and contacts 2, 3: only id 2 is complete; union = 3 rows."
+    inputs:
+      people: {rows: 2}
+      contacts: {rows: 2}
+    params: {join: outer}
+challenges:
+  - prompt: "Keep only people who **have** contact details — no NaN anywhere. With 4 people and 3 contacts that's shape **[2, 5]**."
+    hint: "Keep only the labels found in both tables."
+    goal: {shape: [2, 5]}
+    solution:
+      inputs:
+        people: {rows: 4}
+        contacts: {rows: 3}
+      params: {join: inner}
+  - prompt: "Using 4 people, get a side-by-side table with **6 rows** — every id from either table."
+    hint: "The union must contain two ids that people doesn't have (contacts ids run 2, 3, 5, 1, 7, 4)."
+    goal: {shape: [6, 5]}
+    solution:
+      inputs:
+        people: {rows: 4}
+        contacts: {rows: 5}
+      params: {join: outer}
+quiz:
+  - type: mcq
+    prompt: "`a` has index `[1, 2]`, `b` has index `[2, 3]`. How many rows does `pd.concat([a, b], axis=1)` have?"
+    choices:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+    answer: 2
+    explain: "The default `join='outer'` keeps the union of labels, `{1, 2, 3}`. Only label 2 has values from both tables. (`axis=0` would give 4 rows.)"
+  - type: mcq
+    prompt: "Neither `people` nor `contacts` had `set_index('id')` called (both have the default 0, 1, 2… index). What does `pd.concat([people, contacts], axis=1)` do?"
+    choices:
+      - "Matches rows on the `id` column automatically"
+      - "Raises an error because the ids differ"
+      - "Pairs rows by position (row 0 with row 0), and the result has two `id` columns"
+      - "Stacks contacts below people"
+    answer: 2
+    explain: "concat aligns on the **index**, never on columns. With two RangeIndexes that's position, so Ana (id 1) is paired with the contact for id 2, and both `id` columns are kept."
+  - type: shape
+    prompt: |
+      `people` has ids 1–4; `contacts` has ids 2, 3, 5, 1 (both indexed by `id`). What is the shape?
+      ```python
+      out = pd.concat([people, contacts], axis=1, join='inner')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        people: {rows: 4}
+        contacts: {rows: 4}
+      params: {join: inner}
+    answer: [3, 5]
+    explain: "The intersection of `{1, 2, 3, 4}` and `{2, 3, 5, 1}` is `{1, 2, 3}` → 3 rows; columns 3 + 2 = 5."
+  - type: value
+    prompt: |
+      In the outer concat of people (ids 1–4) and contacts (ids 2, 3, 5), what is `out.iloc[2, 2]` — Chen's `age`?
+      ```python
+      out = pd.concat([people, contacts], axis=1)
+      ```
+    setup:
+      inputs:
+        people: {rows: 4}
+        contacts: {rows: 3}
+      params: {join: outer}
+    index: [2, 2]
+    answer: 45
+    explain: "Row 2 is id 3 (Chen), column 2 is `age`: 45 — stored as `45.0`, because id 5 has a NaN age and NaN turns the int column into `float64`."
+  - type: code
+    prompt: "`people` and `contacts` both have an `id` column. Which line puts them side by side matched on `id`?"
+    choices:
+      - "`pd.concat([people, contacts], axis=1)`"
+      - "`pd.concat([people.set_index('id'), contacts.set_index('id')], axis=1)`"
+      - "`pd.concat([people, contacts], axis=0, join='inner')`"
+      - "`pd.concat([people, contacts], axis=1, keys='id')`"
+    answer: 1
+    explain: "concat only aligns on the index, so the key must become the index first. Without it rows pair by position; `axis=0` stacks vertically; `keys` labels the pieces, it isn't a join key."
+cards:
+  - front: "`pd.concat([a, b], axis=1)` vs `a.join(b)` — what's the difference in which rows you get?"
+    back: |
+      Both align on the index, but the defaults differ: concat's `join='outer'` keeps the **union** of labels; `join`'s `how='left'` keeps **only `a`'s** labels. concat also accepts a list of many tables at once.
+    backCode: |
+      pd.concat([people, contacts], axis=1).shape   # (5, 5) — ids 1–5
+      people.join(contacts).shape                    # (4, 5) — ids 1–4
+  - front: "Predict the error: concat side by side when one table has the index label `1` twice."
+    frontCode: |
+      d = pd.DataFrame({'a': [1, 2]}, index=[1, 1])
+      e = pd.DataFrame({'b': [3]}, index=[1])
+      pd.concat([d, e], axis=1)
+    back: |
+      `InvalidIndexError: Reindexing only valid with uniquely valued Index objects`. concat aligns by reindexing, which needs unique labels; `merge` handles repeated keys (by duplicating rows).
+  - front: "How do you keep track of which table each column came from?"
+    back: |
+      Pass `keys=`: the columns become a two-level MultiIndex with the table name on top.
+    backCode: |
+      pd.concat([people, contacts], axis=1, keys=['person', 'contact']).columns
+      # [('person', 'name'), ('person', 'city'), ('person', 'age'),
+      #  ('contact', 'email'), ('contact', 'plan')]

@@ -133,6 +133,90 @@ for i in range(3):
   },
 ];
 
+const PD_EXAMPLES: { label: string; code: string }[] = [
+  {
+    label: "Build a DataFrame",
+    code: `import pandas as pd
+
+# a DataFrame is columns of equal length, plus a row index
+sales = pd.DataFrame({
+    "city": ["Paris", "Tokyo", "Paris", "Lima", "Tokyo"],
+    "product": ["tea", "coffee", "cake", "tea", "tea"],
+    "units": [3, 5, 1, 7, 4],
+    "price": [2.5, 4.0, 6.0, 2.5, 2.5],
+})
+units = sales["units"]          # one column: a Series
+sales["revenue"] = sales["units"] * sales["price"]   # a new column
+total = sales["revenue"].sum()`,
+  },
+  {
+    label: "Filter and sort",
+    code: `import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Paris", "Tokyo", "Paris", "Lima", "Tokyo", "Lima"],
+    "units": [3, 5, 1, 7, 4, 2],
+    "price": [2.5, 4.0, 6.0, 2.5, 2.5, 4.0],
+})
+busy = sales[sales["units"] > 2]                 # keep rows where the test is True
+ranked = busy.sort_values("units", ascending=False)
+top2 = ranked.head(2)
+cols = sales[["city", "units"]]                  # pick columns`,
+  },
+  {
+    label: "Groupby sum",
+    code: `import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Paris", "Tokyo", "Paris", "Lima", "Tokyo", "Lima"],
+    "product": ["tea", "coffee", "cake", "tea", "tea", "cake"],
+    "units": [3, 5, 1, 7, 4, 2],
+})
+per_city = sales.groupby("city")["units"].sum()        # one row per city
+avg = sales.groupby("city")["units"].agg("mean")
+rows = sales.groupby("city").size()
+share = sales.groupby("city")["units"].transform("sum")   # back on every row`,
+  },
+  {
+    label: "Merge two tables",
+    code: `import pandas as pd
+
+people = pd.DataFrame({"id": [1, 2, 3, 4], "name": ["Ana", "Ben", "Chen", "Dev"]})
+orders = pd.DataFrame({"id": [1, 2, 2, 5], "amount": [20.0, 35.5, 12.0, 8.5]})
+
+inner = pd.merge(people, orders, on="id", how="inner")   # only ids in both
+left = pd.merge(people, orders, on="id", how="left")     # every person; missing amounts
+both = pd.concat([people, people], ignore_index=True)    # rows under rows`,
+  },
+  {
+    label: "Pivot table",
+    code: `import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Paris", "Tokyo", "Paris", "Lima", "Tokyo", "Lima"],
+    "product": ["tea", "coffee", "cake", "tea", "tea", "cake"],
+    "units": [3, 5, 1, 7, 4, 2],
+})
+# rows = city, columns = product, cells = total units
+table = sales.pivot_table(index="city", columns="product", values="units", aggfunc="sum")
+filled = table.fillna(0)
+long = sales.melt(id_vars="city", value_vars=["units"])`,
+  },
+  {
+    label: "Copy-on-write",
+    code: `import pandas as pd
+
+df = pd.DataFrame({"a": [1, 2, 3], "b": [10.0, 20.0, 30.0]})
+
+col = df["a"]                     # shares df's memory (no copy yet)
+renamed = df.rename(columns={"b": "B"})   # a lazy copy: shares too
+real = df.copy()                  # a real copy: its own memory
+
+col.iloc[0] = 100                 # copy-on-write: col gets its own copy first
+renamed.loc[0, "B"] = -1.0        # only renamed changes; df stays the same`,
+  },
+];
+
 function codeFromUrl(): string | null {
   return new URLSearchParams(location.search).get("code");
 }
@@ -168,8 +252,9 @@ export function PlaygroundView(props: PlaygroundProps) {
 }
 
 function Playground({ backend, ops, onOpenOp, docked = false }: PlaygroundProps) {
-  const examples = backend === "numpy" ? NP_EXAMPLES : EXAMPLES;
-  const lib = backend === "numpy" ? "NumPy" : "PyTorch";
+  const examples = backend === "numpy" ? NP_EXAMPLES : backend === "pandas" ? PD_EXAMPLES : EXAMPLES;
+  const lib = backend === "numpy" ? "NumPy" : backend === "pandas" ? "pandas" : "PyTorch";
+  const noun = backend === "numpy" ? "array" : backend === "pandas" ? "DataFrame and Series" : "tensor";
   const [code, setCode] = useState(() => (docked ? null : codeFromUrl()) ?? loadDraft(backend) ?? examples[0].code);
   useEffect(() => saveDraft(backend, code), [backend, code]);
   const [result, setResult] = useState<ExecResult | null>(null);
@@ -249,7 +334,7 @@ function Playground({ backend, ops, onOpenOp, docked = false }: PlaygroundProps)
           <div className="crumbs">Visual {lib}</div>
           <h2 className="op-name">Code playground</h2>
           <p className="doc pg-intro">
-            Write {lib}, press Run, and watch the shape and values of every {backend === "numpy" ? "array" : "tensor"} after each line.
+            Write {lib}, press Run, and watch the shape and values of every {noun} after each line.
           </p>
         </div>
         <select
@@ -458,6 +543,7 @@ function Playground({ backend, ops, onOpenOp, docked = false }: PlaygroundProps)
 /** One new/changed variable: its shape & size drawing and its values. */
 function VarCard({ v }: { v: ExecVar }) {
   const tensor: TensorData | null = v.tensor ? { ...v.tensor, name: v.name === "_" ? "result" : v.name, role: "output" } : null;
+  const isTable = v.tensor ? v.tensor.kind === "table" || v.tensor.kind === "series" : v.dtype === "DataFrame";
   const shapeOnly: RunResult | null = tensor
     ? { version: 1, backend: "", op: "", code: "", tensors: [tensor], edges: [], traceNote: null, explain: { rule: "", items: null, note: null } }
     : null;
@@ -468,7 +554,11 @@ function VarCard({ v }: { v: ExecVar }) {
         <span className={`var-status ${v.status}`}>{v.status}</span>
         {v.shape && (
           <span className="muted var-meta">
-            {v.dtype} · {v.shape.reduce((a, b) => a * b, 1)} values
+            {isTable
+              ? v.shape.length === 2
+                ? `DataFrame · ${v.shape[0]} rows × ${v.shape[1]} columns`
+                : `Series · ${v.dtype} · ${v.shape[0]} rows`
+              : `${v.dtype} · ${v.shape.reduce((a, b) => a * b, 1)} values`}
           </span>
         )}
       </header>
@@ -483,7 +573,7 @@ function VarCard({ v }: { v: ExecVar }) {
         </div>
       ) : v.kind === "tensor" ? (
         <div className="var-big muted">
-          Shape ({v.shape?.join(", ")}) — too large to show every value.
+          Shape ({v.shape?.join(", ")}) — too large to show every {isTable ? "cell" : "value"}.
         </div>
       ) : (
         <pre className="var-repr">{v.repr}</pre>

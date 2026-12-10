@@ -1,0 +1,167 @@
+op: where
+summary: Keeps each value where a condition is True and replaces it with NaN (or a value you give) where it is False; the table's shape never changes.
+intuition: |
+  `df.where(cond)` lays a **stencil** over the table. `cond` is a table of True/False with the same labels;
+  wherever it says True the original value shows through, and wherever it says False the cell is blanked
+  to `NaN`. No row or column is removed, so the result has **exactly the same shape and labels** as `df`.
+
+  Read it as "keep **where** this holds". Its mirror image is `df.mask(cond)`, which hides values **where**
+  the condition holds. A second argument fills the holes with something other than NaN:
+  `df.where(df > 80, 0)` puts `0` in every failing cell.
+
+  Because blanked cells become `NaN`, an integer table usually turns into `float64`, since `int64` cannot
+  hold NaN.
+formula: |
+  With `cond = df > threshold` and the default `other = NaN`:
+  $$\text{out}[r, c] = \begin{cases} \text{df}[r, c] & \text{if } \text{df}[r, c] > \text{threshold} \\ \text{NaN} & \text{otherwise} \end{cases}$$
+shape_rule: |
+  Shape and labels are unchanged: a `[rows, cols]` table gives `[rows, cols]`. The 4 students × 3 subjects
+  of `scores` stay `[4, 3]` whatever the threshold. Only the dtype may change: `int64` becomes `float64` as
+  soon as at least one cell is blanked.
+worked: |
+  The first 4 students, with `threshold = 80`:
+
+  | name | math | physics | chem |
+  |---|---|---|---|
+  | Ana | 90 | 82 | 75 |
+  | Ben | 72 | 68 | 80 |
+  | Chen | 85 | 91 | 88 |
+  | Dev | 64 | 70 | 59 |
+
+  `df.where(df > 80)` →
+
+  | name | math | physics | chem |
+  |---|---|---|---|
+  | Ana | 90.0 | 82.0 | NaN |
+  | Ben | NaN | NaN | NaN |
+  | Chen | 85.0 | 91.0 | 88.0 |
+  | Dev | NaN | NaN | NaN |
+
+  Ben's chem score of exactly 80 is hidden because `>` is strict. 5 of the 12 cells survive, and the shape is
+  still `[4, 3]`, now as `float64`. Reductions skip the NaNs, so `.mean()` gives the average of the passing
+  scores only: math $(90 + 85)/2 = 87.5$, physics $86.5$, chem $88.0$.
+pitfalls:
+  - "`where` keeps the cells where the condition is **True**; `mask` is the opposite. Mixing them up blanks exactly the cells you wanted."
+  - "On a Series, `s[s > 80]` **drops** rows (math: 4 → 2), but `s.where(s > 80)` keeps all 4 with NaN in the gaps. On a DataFrame, `df[df > 80]` is the same as `df.where(df > 80)`: nothing is dropped."
+  - "Integer columns become `float64` once a NaN appears. Pass a fill value (`df.where(df > 80, 0)`) to keep `int64`."
+  - "`np.where(cond, x, y)` is a different function: it takes three arguments and returns a bare NumPy array without labels. `df.where(cond, other)` keeps the DataFrame, index and columns."
+  - "`cond` is aligned **by label**. Any row or column missing from `cond` counts as False, so those cells become NaN."
+  - "Under copy-on-write, `df['math'].where(df['math'] > 80, inplace=True)` changes nothing in `df` and only warns (`ChainedAssignmentError`). Assign instead: `df['math'] = df['math'].where(df['math'] > 80)`."
+related: [mask, clip, fillna, dropna, filter_rows, between, combine_first]
+example:
+  note: Keep only scores above 80 for 4 students; the rest become NaN, and the table stays [4, 3].
+  inputs:
+    df: {rows: 4}
+  params: {threshold: 80}
+presets:
+  - label: Gentle cut (> 70)
+    note: "Only 4 scores fail: Ben's 68, and all of Dev's row (64, 70, 59). 70 itself is not above 70."
+    inputs:
+      df: {rows: 4}
+    params: {threshold: 70}
+  - label: Strict cut (> 85)
+    note: "Only 3 scores pass: Ana's 90, Chen's 91 and 88. 85 itself is hidden."
+    inputs:
+      df: {rows: 4}
+    params: {threshold: 85}
+  - label: All 5 students
+    note: "Eli joins with 78, 74, 83: only chem passes 80. The shape is now [5, 3]."
+    inputs:
+      df: {rows: 5}
+    params: {threshold: 80}
+challenges:
+  - prompt: "Using only Ana's row, pick a threshold that blanks **nothing**: the output must be `90, 82, 75`."
+    hint: "Her lowest score is 75."
+    goal: {shape: [1, 3], values: [90, 82, 75]}
+    solution:
+      inputs:
+        df: {rows: 1}
+      params: {threshold: 70}
+  - prompt: "Show all 5 students with only scores **above 85** kept: a `[5, 3]` table."
+    hint: "The shape follows the rows; the threshold decides which cells show."
+    goal: {shape: [5, 3]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {threshold: 85}
+quiz:
+  - type: mcq
+    prompt: "`s` is the `math` column of 4 students: `[90, 72, 85, 64]`. What are the shapes of `s[s > 80]` and `s.where(s > 80)`?"
+    choices:
+      - "`[2]` and `[2]`"
+      - "`[4]` and `[4]`"
+      - "`[2]` and `[4]`"
+      - "`[4]` and `[2]`"
+    answer: 2
+    explain: "Boolean indexing a Series **filters** rows, leaving 2. `where` never changes the shape; it keeps all 4 rows and puts NaN in the 2 that fail."
+  - type: mcq
+    prompt: "All scores are `int64`. What dtype do the columns of `df.where(df > 80)` have when some cells fail?"
+    choices:
+      - "`int64`"
+      - "`float64`"
+      - "`object`"
+      - "`Int64` (nullable)"
+    answer: 1
+    explain: "NaN is a float, and `int64` cannot hold it, so the columns become `float64`. If nothing fails (e.g. Ana's row alone with `> 70`), they stay `int64`; with a fill value like `df.where(df > 80, 0)` they also stay `int64`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = scores.head(5)          # 5 students × math, physics, chem
+      out = df.where(df > 85)      # only 3 scores pass
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {threshold: 85}
+    answer: [5, 3]
+    explain: "`where` never drops anything: failing cells become NaN, so the shape stays `[5, 3]` however few scores pass."
+  - type: value
+    prompt: |
+      What is `out.loc['Ana', 'chem']`, i.e. `out.iloc[0, 2]`?
+      ```python
+      # Ana: math 90, physics 82, chem 75
+      out = df.where(df > 70)
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {threshold: 70}
+    index: [0, 2]
+    answer: 75
+    explain: "75 > 70, so the condition is True and the original value shows through: `75.0`."
+  - type: code
+    prompt: "You want every score of 80 or below replaced by `0`, keeping the table's shape and labels. Which line?"
+    choices:
+      - "`df.where(df > 80, 0)`"
+      - "`df.mask(df > 80, 0)`"
+      - "`np.where(df > 80, 0, df)`"
+      - "`df[df > 80]`"
+    answer: 0
+    explain: "`where` keeps the cells passing `> 80` and puts `0` in the others. `mask` would zero the **high** scores; `np.where(df > 80, 0, df)` also zeros the high scores and returns a bare array; `df[df > 80]` leaves NaN instead of 0."
+cards:
+  - front: "`where`, `mask` or `clip`? Which leaves Dev's 64 as `80`?"
+    frontCode: |
+      df.where(df > 80)
+      df.mask(df > 80)
+      df.clip(lower=80)
+    back: |
+      `clip(lower=80)` **raises** low values to the bound (64 → 80). `where(df > 80)` blanks it to NaN, and
+      `mask(df > 80)` keeps 64 as it is (it hides the high scores instead).
+  - front: "How do you drop the students with **no** score above 80 after a `where`?"
+    back: |
+      `where` keeps every row, so follow it with `dropna(how='all')`: Ben and Dev, whose rows are all NaN,
+      disappear.
+    backCode: |
+      df.where(df > 80).dropna(how='all')
+      #       math  physics  chem
+      # Ana   90.0     82.0   NaN
+      # Chen  85.0     91.0  88.0
+  - front: "`cond` covers only some labels. What happens to the cells it doesn't mention?"
+    frontCode: |
+      cond = pd.DataFrame({'math': [True, True]}, index=['Ana', 'Ben'])
+      df.where(cond)
+    back: |
+      They become **NaN**: missing labels count as False. Only `math` for Ana (90) and Ben (72) survives;
+      every other cell of the `[4, 3]` result is NaN.

@@ -8,7 +8,7 @@ import pytest
 from flowviz.backends import get_backends
 from flowviz.lessons import load_lessons
 
-BACKENDS = ["torch", "numpy"]
+BACKENDS = ["torch", "numpy", "pandas"]
 backend = get_backends()["torch"]
 lessons = load_lessons("torch")
 PILOT = ["matmul", "add", "sum", "reshape", "conv2d"]
@@ -57,7 +57,9 @@ def test_lesson_is_consistent(b, op):
             assert tensor(run(op, q.setup, b), q.output)["shape"] == q.answer, q.prompt
         elif q.type == "value":
             got = value_at(tensor(run(op, q.setup, b), q.output), q.index)
-            if math.isnan(q.answer):
+            if isinstance(q.answer, str):  # text cell (pandas)
+                assert got == q.answer, q.prompt
+            elif math.isnan(q.answer):
                 assert math.isnan(got)
             else:
                 assert got == pytest.approx(q.answer, rel=1e-3, abs=1e-3), q.prompt

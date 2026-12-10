@@ -1,0 +1,159 @@
+op: clip
+summary: Limits every value to a range. Values below `lower` become `lower`, values above `upper` become `upper`, and values in between are kept, so the shape never changes.
+intuition: |
+  `df.clip(lower=70, upper=85)` works cell by cell. A cell below 70 is **raised to 70**, a cell above 85 is **lowered to 85**,
+  and a cell inside the range is copied as it is. No row or column is added or removed.
+
+  This is called *capping*, *clamping* or *winsorizing by hand*. The outliers stay in the table but can't pull a mean too far.
+  You can give just one side: `df.clip(lower=0)` only replaces negatives, and `df.clip(upper=100)` only caps the top.
+
+  In the `scores` sample, 6 of the 15 cells change: three high scores (Ana's math 90, Chen's physics 91 and chem 88) are lowered to 85,
+  and three low ones (Ben's physics 68, Dev's math 64 and chem 59) are raised to 70.
+formula: |
+  $$\text{out}[r, c] = \min\big(\max(\text{df}[r, c],\ \text{lower}),\ \text{upper}\big)$$
+  A NaN cell stays NaN.
+shape_rule: |
+  The output has the **same shape** as the input: `(rows, 3)` → `(rows, 3)`, with the same index (`name`) and columns.
+  Integer bounds keep the columns `int64`. A float bound such as `70.5` makes the columns `float64`.
+worked: |
+  `df` = `scores` (index `name`), `df.clip(lower=70, upper=85)`:
+
+  | name | math | physics | chem |
+  |---|---|---|---|
+  | Ana | 90 → **85** | 82 | 75 |
+  | Ben | 72 | 68 → **70** | 80 |
+  | Chen | 85 | 91 → **85** | 88 → **85** |
+  | Dev | 64 → **70** | 70 | 59 → **70** |
+  | Eli | 78 | 74 | 83 |
+
+  The 6 bold cells change and the other 9 are copied. Chen's math is exactly 85, which is already inside the range, so it stays.
+  Shape `(5, 3)` → `(5, 3)`. Each column's mean changes. For example, math goes from 77.8 to 78.0.
+pitfalls:
+  - "clip needs numbers (or values that can be compared with the bounds). On a table with a date column, `sales.clip(2, 5)` raises `TypeError: Invalid comparison between dtype=datetime64[us] and int`. Select the numeric columns first: `df[['units', 'price']].clip(2, 5)`."
+  - "clip **caps** values but never removes them. Every row is still there, only with a changed value. To drop out-of-range rows, filter instead: `df[df['math'].between(70, 85)]`."
+  - "A float bound changes the dtype: `df.clip(70.5, 85)` turns every int64 column into float64, even cells that did not change."
+  - "Per-column bounds need `axis`. `df.clip(lower=pd.Series({'math': 80, 'physics': 70, 'chem': 60}))` raises `ValueError: Must specify axis=0 or 1`. Pass `axis=1` so the Series is matched to the column names."
+  - "`inplace=True` modifies `df` and, in pandas 3, returns `df` itself. Older pandas returned None. `df = df.clip(...)` works in every version."
+related: [where, mask, round, between, replace, fillna]
+example:
+  note: "Values below 70 are raised to 70 and values above 85 are lowered to 85. 6 of the 15 cells change."
+  inputs:
+    df: {rows: 5}
+  params: {lower: 70, upper: 85}
+presets:
+  - label: Clip to 70–85
+    note: "3 cells are raised to 70 and 3 are lowered to 85. Shape (5, 3) stays (5, 3)."
+    inputs:
+      df: {rows: 5}
+    params: {lower: 70, upper: 85}
+  - label: A wide range (0–100)
+    note: "Every score is already between 0 and 100, so nothing changes."
+    inputs:
+      df: {rows: 5}
+    params: {lower: 0, upper: 100}
+  - label: Only cap the top (0–85)
+    note: "With a lower bound of 0 only the high scores are affected. Dev's 59 stays."
+    inputs:
+      df: {rows: 5}
+    params: {lower: 0, upper: 85}
+  - label: lower = upper
+    note: "With a range of zero width, every cell becomes 80."
+    inputs:
+      df: {rows: 3}
+    params: {lower: 80, upper: 80}
+  - label: Bounds swapped (90, 80)
+    note: "pandas swaps two scalar bounds given in the wrong order, so this clips to 80–90. numpy instead sets every cell to 80."
+    inputs:
+      df: {rows: 5}
+    params: {lower: 90, upper: 80}
+challenges:
+  - prompt: "Make **every** score of the first 3 students exactly 80."
+    hint: "What happens when the range has zero width?"
+    goal: {values: [80, 80, 80, 80, 80, 80, 80, 80, 80]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {lower: 80, upper: 80}
+  - prompt: "Cap all 5 students' scores at 85 **without raising any low score**. Dev's 59 must stay 59."
+    hint: "Choose a lower bound that no score is below."
+    goal: {values: [85, 82, 75, 72, 68, 80, 85, 85, 85, 64, 70, 59, 78, 74, 83]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {lower: 0, upper: 85}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series([1.0, NaN, 9.0])`. What is `s.clip(2, 5)`?"
+    choices:
+      - "`[2.0, 2.0, 5.0]`: NaN is treated as below the range"
+      - "`[2.0, NaN, 5.0]`: NaN stays NaN"
+      - "`[2.0, 5.0]`: the NaN is dropped"
+      - "It raises `ValueError`"
+    answer: 1
+    explain: "A NaN can't be compared with the bounds, so clip leaves it alone. Use `fillna` if you want to fill it."
+  - type: mcq
+    prompt: "What does pandas do with `df.clip(lower=90, upper=80)`, where the bounds are in the wrong order?"
+    choices:
+      - "Sets every cell to 80, like `np.clip`"
+      - "Swaps the two scalar bounds, so it clips to 80–90"
+      - "Raises `ValueError: lower > upper`"
+      - "Sets every cell to 90"
+    answer: 1
+    explain: "When both bounds are scalars, pandas uses `min` and `max` of them, so Ana's math 90 stays 90 and Ben's math 72 becomes 80. `np.clip(a, 90, 80)` sets every element to 80."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = scores.head(4)          # index: name; columns: math, physics, chem
+      out = df.clip(lower=75, upper=85)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {lower: 75, upper: 85}
+    answer: [4, 3]
+    explain: "clip changes values, never the shape. 4 students × 3 subjects stays (4, 3)."
+  - type: value
+    prompt: |
+      What is `out.iloc[3, 2]` (Dev's chem)?
+      ```python
+      df = scores               # Dev: math 64, physics 70, chem 59
+      out = df.clip(lower=70, upper=85)
+      ```
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {lower: 70, upper: 85}
+    index: [3, 2]
+    answer: 70
+    explain: "59 is below the lower bound, so it is raised to 70."
+  - type: code
+    prompt: "Which line gives the same result as `df.clip(lower=70)`?"
+    choices:
+      - "`df[df >= 70]`"
+      - "`df.where(df >= 70, 70)`"
+      - "`df.where(df < 70, 70)`"
+      - "`df.replace(df < 70, 70)`"
+    answer: 1
+    explain: "`where` keeps cells where the condition is true and puts the second argument in every other cell. `df[df >= 70]` puts NaN in the low cells, and the third line has the condition reversed."
+cards:
+  - front: "Same call, different library. What do you get for `[90, 82, 75, 59]` with lower=90 and upper=80?"
+    frontCode: |
+      np.clip(a, 90, 80)
+      pd.Series(a).clip(90, 80)
+    back: |
+      - numpy: `[80, 80, 80, 80]`, because it applies max and then min, so upper wins
+      - pandas: `[90, 82, 80, 80]`, because two scalar bounds are put in order first (80–90)
+  - front: "Different floors for different columns: math ≥ 80, physics ≥ 70, chem ≥ 60."
+    back: |
+      Pass a Series of bounds and `axis=1` so it is matched to the column names. Without `axis` you get `ValueError: Must specify axis=0 or 1`.
+    backCode: |
+      lo = pd.Series({'math': 80, 'physics': 70, 'chem': 60})
+      df.clip(lower=lo, axis=1)   # Dev: 80, 70, 60
+  - front: "`clip`, `where` or `between`: which one removes outliers, and which one only flags them?"
+    back: |
+      None of them removes anything:
+      - `clip` **replaces** outliers with the bound
+      - `where(cond)` replaces failing cells with **NaN** (or a value you give)
+      - `between` returns a **True/False mask**, and `df[mask]` is what drops rows

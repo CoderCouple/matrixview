@@ -99,7 +99,7 @@ class ValueQuestion(Strict):
     setup: Setup
     output: str = "o0"
     index: list[int]  # coordinates of the element asked about
-    answer: float
+    answer: float | str  # str for text cells (pandas: 'PARIS', 'Saturday')
     explain: str
 
 

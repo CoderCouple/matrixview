@@ -1,0 +1,161 @@
+op: assign
+summary: Returns a **copy** of the DataFrame with new (or replaced) columns computed from existing ones — and a later column can use an earlier one via a `lambda`.
+intuition: |
+  `df.assign(name=value, …)` is the chain-friendly way to add columns. Each keyword becomes a column,
+  appended on the right in the order you write them. The original `df` is never modified.
+
+  A value can be a Series, a scalar (broadcast to every row) or a **function of the DataFrame** —
+  `lambda d: …`. The lambda receives the frame *as it is at that point*, including columns created by
+  earlier keywords in the same call. Here:
+
+  - `revenue = df['units'] * df['price']` — uses the original columns,
+  - `with_tax = lambda d: d['revenue'] * (1 + tax)` — needs `revenue`, which only exists inside the call.
+
+  That makes `assign` the backbone of method chains: `df.query(...).assign(...).groupby(...)`.
+formula: |
+  $$\text{revenue}[r] = \text{units}[r] \cdot \text{price}[r], \qquad \text{with\_tax}[r] = \text{revenue}[r]\,(1 + \text{tax})$$
+  All existing columns are copied unchanged.
+shape_rule: |
+  Rows never change; each **new** column name adds one column: `(rows, cols)` → `(rows, cols + k)`.
+  The sales table `(6, 5)` with two new columns → `(6, 7)`. Reusing an existing name replaces that column instead, so the width stays the same.
+worked: |
+  First rows of the sales table, with `tax = 0.1`:
+
+  | | units | price | revenue | with_tax |
+  |---|---|---|---|---|
+  | 0 | 3 | 2.5 | 7.5 | 8.25 |
+  | 1 | 5 | 4.0 | 20.0 | 22.0 |
+  | 2 | 2 | 4.0 | 8.0 | 8.8 |
+  | 3 | 7 | 2.5 | 17.5 | 19.25 |
+
+  (`date`, `city`, `product` are kept too.) Row 1: $5 \times 4.0 = 20.0$, then $20.0 \times 1.1 = 22.0$.
+  With `tax = 0.2` the same row gives $24.0$; with `tax = 0.0`, `with_tax` simply equals `revenue`.
+pitfalls:
+  - "`assign` returns a new DataFrame; `df.assign(revenue=...)` alone changes nothing. Write `df = df.assign(...)`."
+  - "To use a column created in the **same** call you need a lambda: `assign(revenue=df.units * df.price, with_tax=df['revenue'] * 1.1)` raises `KeyError: 'revenue'`, because `df['revenue']` is evaluated before `assign` runs."
+  - "Inside a chain, prefer `lambda d: d['x']` over `df['x']`: `df` refers to the frame *before* the chain, so it can't see columns or changes made by earlier steps (`KeyError`, or stale values). The lambda always gets the current frame."
+  - "A Series is aligned **by index label**, not position: assigning `pd.Series([1, 2], index=[5, 0])` puts 2 in row 0, 1 in row 5 and `NaN` everywhere else."
+  - "Keyword names must be valid Python identifiers. For a name with a space use `df.assign(**{'unit price': ...})`."
+  - "Don't fix a subset with chained assignment (`df[df.units > 3]['price'] = 0`): under copy-on-write it never changes `df` (pandas warns `ChainedAssignmentError`). Use `df.loc[df.units > 3, 'price'] = 0` or `assign` with `where`/`mask`."
+related: [apply, map, round, astype, where]
+example:
+  note: Two new columns on the right — revenue, then with_tax built from revenue → (6, 5) to (6, 7).
+  inputs:
+    df: {rows: 6}
+  params: {tax: 0.1}
+presets:
+  - label: No tax
+    note: "tax=0.0: with_tax equals revenue exactly."
+    inputs:
+      df: {rows: 6}
+    params: {tax: 0.0}
+  - label: 20% tax
+    note: "Row 1: 5 × 4.0 = 20.0 → 20.0 × 1.2 = 24.0."
+    inputs:
+      df: {rows: 6}
+    params: {tax: 0.2}
+  - label: All 10 sales
+    note: "assign works on every row at once — (10, 5) → (10, 7)."
+    inputs:
+      df: {rows: 10}
+    params: {tax: 0.1}
+challenges:
+  - prompt: "Add the two columns to all **10** sales rows — shape **(10, 7)**."
+    hint: "assign never changes the row count; pick how many rows to load."
+    goal: {shape: [10, 7]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {tax: 0.1}
+  - prompt: "Make `with_tax` identical to `revenue` on the first **3** rows — shape **(3, 7)**."
+    hint: "What tax rate leaves revenue unchanged?"
+    goal: {shape: [3, 7]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {tax: 0.0}
+quiz:
+  - type: mcq
+    prompt: |
+      What does this raise or return?
+      ```python
+      df.assign(revenue=df['units'] * df['price'],
+                with_tax=df['revenue'] * 1.1)
+      ```
+    choices:
+      - "A frame with `revenue` and `with_tax`"
+      - "`KeyError: 'revenue'`"
+      - "`with_tax` is all `NaN`"
+      - "`TypeError: assign() takes one keyword`"
+    answer: 1
+    explain: |
+      `df['revenue']` is evaluated by Python **before** `assign` is called, when `df` has no `revenue` column. Use `with_tax=lambda d: d['revenue'] * 1.1`.
+  - type: mcq
+    prompt: "After `out = df.assign(units=df['units'] * 2)`, what is true?"
+    choices:
+      - "`df['units']` is doubled too"
+      - "`out` has a second `units` column"
+      - "`out['units']` is doubled; `df` is unchanged and `out` has the same width"
+      - "It raises because `units` already exists"
+    answer: 2
+    explain: "An existing name **replaces** that column in the copy. `assign` never touches the original (copy-on-write)."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(4)      # (4, 5): date, city, product, units, price
+      out = df.assign(revenue=df['units'] * df['price'],
+                      with_tax=lambda d: d['revenue'] * 1.2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {tax: 0.2}
+    answer: [4, 7]
+    explain: "Rows are untouched; two new names add two columns: 5 + 2 = 7."
+  - type: value
+    prompt: |
+      Columns of `out` are `date, city, product, units, price, revenue, with_tax`. What is `out.iloc[1, 6]`?
+      ```python
+      # row 1: units = 5, price = 4.0
+      out = df.assign(revenue=df['units'] * df['price'],
+                      with_tax=lambda d: d['revenue'] * (1 + 0.2))
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {tax: 0.2}
+    index: [1, 6]
+    answer: 24
+    explain: "revenue = 5 × 4.0 = 20.0, then with_tax = 20.0 × 1.2 = 24.0."
+  - type: code
+    prompt: "Which line correctly adds a column named `unit price` (with a space)?"
+    choices:
+      - "`df.assign(unit price=df['price'])`"
+      - "`df.assign('unit price', df['price'])`"
+      - "`df.assign(**{'unit price': df['price']})`"
+      - "`df.assign(unit_price=df['price'], sep=' ')`"
+    answer: 2
+    explain: "Keyword names must be identifiers, so unpack a dict. The first line is a `SyntaxError`, the second a `TypeError` (assign takes only keywords)."
+cards:
+  - front: "`df['revenue'] = …` vs `df = df.assign(revenue=…)` — why prefer `assign` in a pipeline?"
+    back: |
+      Bracket assignment **mutates** `df` and returns nothing, so it breaks a chain. `assign` returns a new frame,
+      so it slots between other steps — and with a lambda it sees the frame *at that step* (e.g. after a filter).
+    backCode: |
+      (sales
+         .query('city == "Paris"')
+         .assign(revenue=lambda d: d.units * d.price)
+         ['revenue'].sum())
+  - front: "Predict the new column `x`."
+    frontCode: |
+      sales.head(6).assign(x=pd.Series([1, 2], index=[5, 0]))['x']
+    back: |
+      `[2.0, NaN, NaN, NaN, NaN, 1.0]` — the Series is matched **by label** (label 0 gets 2, label 5 gets 1),
+      missing labels become `NaN`, and the column turns float. Use `.to_numpy()` for positional assignment.
+  - front: "Does a scalar work in `assign`?"
+    back: |
+      Yes — it is broadcast to every row. Handy for tagging a frame before `concat`.
+    backCode: |
+      sales.head(6).assign(source='shop')['source']   # 'shop' on all 6 rows

@@ -262,6 +262,11 @@ function isCorrect(q: Question, response: string): boolean {
       return dims !== null && JSON.stringify(dims) === JSON.stringify(q.answer);
     }
     case "value": {
+      if (typeof q.answer === "string") {
+        // Text cell (pandas): case- and quote-insensitive.
+        const norm = (s: string) => s.trim().replace(/^['"]|['"]$/g, "").toLowerCase();
+        return response.trim() !== "" && norm(response) === norm(q.answer);
+      }
       const v = Number(response.replace("−", "-"));
       return response.trim() !== "" && Math.abs(v - q.answer) <= Math.max(0.01, Math.abs(q.answer) * 0.005);
     }

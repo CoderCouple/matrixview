@@ -1,0 +1,140 @@
+op: rename_columns
+summary: Gives columns new names — from a dict of old → new or a function applied to every name — without touching any value.
+intuition: |
+  `df.rename(columns={'units': 'qty'})` relabels the header and nothing else: every cell, every row label and every dtype
+  stays put. Names not in the dict are left alone, so you only list the ones you change.
+
+  Instead of a dict you can pass a **function**, called once per column name: `str.upper` gives `DATE, CITY, …`,
+  `str.title` gives `Date, City, …`. That is the quick way to clean messy headers.
+
+  It returns a **new** DataFrame (under copy-on-write the data isn't actually copied until one of them is modified),
+  so assign the result: `df = df.rename(columns=…)`.
+formula: |
+  $$\text{out}[r,\ \text{new}(c)] = \text{df}[r, c]$$
+  where $\text{new}(c) = \text{mapping}[c]$ if $c$ is a key, else $c$ — or $f(c)$ when a function is given.
+shape_rule: |
+  Unchanged: `(n, k)` → `(n, k)`. Only the labels on the column axis change — the sample `(4, 5)` sales table stays `(4, 5)`.
+worked: |
+  With 4 rows of the sales table (`date, city, product, units, price`):
+
+  - `columns=dict(units='qty')` → `date, city, product, qty, price`
+  - `columns=dict(city='town', product='item')` → `date, town, item, units, price`
+  - `columns=str.upper` → `DATE, CITY, PRODUCT, UNITS, PRICE`
+
+  The cells are identical: row 3 is still `2026-01-08, Lima, tea, 7, 2.5`, so `out.iloc[3, 3]` is **7** whatever the column is called.
+pitfalls:
+  - "`df.rename({'units': 'qty'})` **without** `columns=` renames **index labels** (axis 0 is the default) — the columns don't change and no error is raised."
+  - "Misspelled keys are silently ignored: `rename(columns={'unit': 'qty'})` returns the table unchanged. Pass `errors='raise'` to get a `KeyError` instead."
+  - "Forgetting to assign: `df.rename(columns=…)` returns a new frame and leaves `df` as it was. `inplace=True` returns `None` (and is deprecated in pandas 3.1), so `df = df.rename(…, inplace=True)` sets `df` to `None`."
+  - "Renaming two columns to the same name is allowed — then `df['x']` returns a **DataFrame** of both columns, not a Series."
+related: [drop_columns, select_columns, set_index, reset_index, astype]
+example:
+  note: Rename one column (units → qty) on 4 sales rows; values and shape (4, 5) are unchanged.
+  inputs:
+    df: {rows: 4}
+  params: {columns: "dict(units='qty')"}
+presets:
+  - label: Two at once
+    note: "city → town and product → item; the other columns keep their names."
+    inputs:
+      df: {rows: 4}
+    params: {columns: "dict(city='town', product='item')"}
+  - label: Shout the headers
+    note: "A function is applied to every column name: DATE, CITY, PRODUCT, UNITS, PRICE."
+    inputs:
+      df: {rows: 4}
+    params: {columns: str.upper}
+  - label: Title case
+    note: "str.title → Date, City, Product, Units, Price."
+    inputs:
+      df: {rows: 6}
+    params: {columns: str.title}
+challenges:
+  - prompt: "Uppercase **every** column name of a 3-row table — the result is still `(3, 5)`."
+    hint: "A function is applied to each name; you don't have to list them."
+    goal: {shape: [3, 5]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {columns: str.upper}
+  - prompt: "Rename `city` and `product` in one call on the full 10-row table — shape **(10, 5)**."
+    hint: "A dict can hold several old → new pairs."
+    goal: {shape: [10, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {columns: "dict(city='town', product='item')"}
+quiz:
+  - type: mcq
+    prompt: "What does `df.rename({'units': 'qty'})` do to the sales table's columns?"
+    choices:
+      - "Renames `units` to `qty`"
+      - "Nothing — it tries to rename an **index label** called `units`"
+      - "Raises a `KeyError`"
+      - "Adds a new column `qty`"
+    answer: 1
+    explain: "Without `columns=` (or `axis=1`) a dict renames index labels. There is no row labelled `units`, and missing keys are ignored, so nothing changes."
+  - type: mcq
+    prompt: "`out = df.rename(columns={'unit': 'qty'})` — note the typo. What happens?"
+    choices:
+      - "`KeyError: 'unit'`"
+      - "A new empty column `qty` is added"
+      - "`out` equals `df`; the typo is silently ignored"
+      - "`units` is renamed because it is the closest match"
+    answer: 2
+    explain: "rename ignores keys it can't find by default (`errors='ignore'`). Use `errors='raise'` to catch typos."
+  - type: shape
+    prompt: |
+      What is the shape of `out`?
+      ```python
+      df   # 6 rows: date, city, product, units, price
+      out = df.rename(columns=str.title)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {columns: str.title}
+    answer: [6, 5]
+    explain: "Renaming only changes labels: still 6 rows and 5 columns."
+  - type: value
+    prompt: |
+      What is `out.iloc[3, 3]`?
+      ```python
+      df   # units = [3, 5, 2, 7]
+      out = df.rename(columns={'units': 'qty'})
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {columns: "dict(units='qty')"}
+    index: [3, 3]
+    answer: 7
+    explain: "The column is now called `qty`, but its values are untouched: row 3 is still 7."
+  - type: code
+    prompt: "Which line renames `units` to `qty` and keeps the result in `df`?"
+    choices:
+      - "`df = df.rename(columns={'units': 'qty'}, inplace=True)`"
+      - "`df.rename(columns={'units': 'qty'})`"
+      - "`df = df.rename(columns={'units': 'qty'})`"
+      - "`df = df.rename({'units': 'qty'})`"
+    answer: 2
+    explain: "rename returns a new frame — assign it. With `inplace=True` it returns `None`, so the first line sets `df` to `None`; the second throws the result away; the last renames index labels."
+cards:
+  - front: "`rename` vs `df.columns = [...]` — when do you use which?"
+    back: |
+      `rename` changes **only the names you list** and is safe if the column order changes. Assigning `df.columns` replaces **all** names by position and must match the column count exactly.
+    backCode: |
+      df.columns = ['a', 'b']
+      # ValueError: Length mismatch: Expected axis has 5 elements,
+      #             new values have 2 elements
+  - front: "Predict the result: `df.rename(columns={'unit': 'qty'}, errors='raise')`."
+    back: |
+      `KeyError: "['unit'] not found in axis"` — `errors='raise'` turns the silent no-op into an error, catching typos in the mapping.
+  - front: "Prefix every column name with `s_` — without writing a dict?"
+    back: |
+      `add_prefix` (or `rename` with a function).
+    backCode: |
+      df.add_prefix('s_').columns
+      # ['s_date', 's_city', 's_product', 's_units', 's_price']
+      df.rename(columns=lambda c: 's_' + c)   # same

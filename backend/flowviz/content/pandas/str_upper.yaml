@@ -1,0 +1,138 @@
+op: str_upper
+summary: Upper-cases every string in a Series through the `.str` accessor, keeping the length, index and missing values.
+intuition: |
+  A Series has no `.upper()` method — that belongs to Python's `str`. The **`.str` accessor** is the bridge:
+  `s.str.upper()` calls `upper()` on **every element** and returns a new Series of the same length with the
+  same index. `Ana, Ben, Chen, Dev` becomes `ANA, BEN, CHEN, DEV`.
+
+  It is vectorised *and* missing-aware: a missing name stays missing (`NaN`) instead of crashing the way
+  `s.map(str.upper)` does. In pandas 3 text columns have the dedicated `str` dtype by default, and the
+  result keeps it.
+
+  Nothing is changed in place: like almost every pandas method it returns a **new** Series, so you must
+  assign it back — `df['name'] = df['name'].str.upper()`.
+formula: |
+  $$\text{out}[r] = \text{upper}(s[r]), \qquad \text{out}[r] = \text{NaN} \text{ if } s[r] \text{ is missing}$$
+  Python's Unicode rules apply per string, so a string can even get **longer**: `'straße'` → `'STRASSE'`.
+shape_rule: |
+  Same shape as the input: `[rows]` → `[rows]`, same index, same `name`, dtype `str`. The 4 `people` names
+  give a `[4]` Series; all 6 give `[6]`.
+worked: |
+  `people['name']` with 4 rows: `Ana, Ben, Chen, Dev`.
+
+  - row 0: `'Ana'.upper()` → `'ANA'`
+  - row 1: `'Ben'.upper()` → `'BEN'`
+  - row 2: `'Chen'.upper()` → `'CHEN'`
+  - row 3: `'Dev'.upper()` → `'DEV'`
+
+  So `out` is `ANA, BEN, CHEN, DEV` with index `0, 1, 2, 3`; the lengths `out.str.len()` are still `3, 3, 4, 3`.
+  `df['name']` itself is unchanged until you assign the result back.
+pitfalls:
+  - "`s.upper()` raises `AttributeError: 'Series' object has no attribute 'upper'` — string methods live behind `.str`."
+  - "`.str` only works on text: on an integer column it raises `AttributeError: Can only use .str accessor with string values`. In an `object` column mixing text and numbers, the non-strings silently become `NaN`."
+  - "It returns a new Series — `df['name'].str.upper()` on its own line changes nothing. Assign it: `df['name'] = df['name'].str.upper()`."
+  - "Upper-casing only some rows with `df[df['city'] == 'Paris']['name'] = ...` is chained assignment: under copy-on-write (pandas 3) it **never** updates `df` and emits `ChainedAssignmentError`. Use `df.loc[df['city'] == 'Paris', 'name'] = df['name'].str.upper()`."
+  - "`s.map(str.upper)` or `s.apply(lambda x: x.upper())` crash on a missing value (`TypeError` on a float `NaN`); `s.str.upper()` just keeps the `NaN`."
+  - "Upper-casing for a case-insensitive comparison works for English, but `str.casefold()` is the correct tool for Unicode (`'Straße'.casefold()` → `'strasse'`)."
+related: [str_contains, map, apply, replace, rename_columns, astype, dt_day_name]
+example:
+  note: "Four names → the same four names in capitals; length and index unchanged."
+  inputs:
+    s: {rows: 4}
+presets:
+  - label: All 6 people
+    note: "One output per input row, in the same order — [6] in, [6] out."
+    inputs:
+      s: {rows: 6}
+  - label: Just one name
+    note: "Still a Series (shape [1]), not a bare string."
+    inputs:
+      s: {rows: 1}
+challenges:
+  - prompt: "Upper-case the names of all **6** people — a Series of shape **(6,)** ending in `ELI, FAY`."
+    hint: "Use every row of the dataset."
+    goal: {shape: [6]}
+    solution:
+      inputs:
+        s: {rows: 6}
+  - prompt: "Produce exactly **two** capitalised names: `ANA, BEN` — shape **(2,)**."
+    hint: "The output has one row per input row."
+    goal: {shape: [2]}
+    solution:
+      inputs:
+        s: {rows: 2}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series(['Ana', None, 'dev'])` (dtype `str` in pandas 3). What is `s.str.upper().tolist()`?"
+    choices:
+      - "`['ANA', 'NONE', 'DEV']`"
+      - "`['ANA', nan, 'DEV']`"
+      - "`['ANA', 'DEV']`"
+      - "It raises `TypeError` because of the missing value"
+    answer: 1
+    explain: "`.str` methods skip missing values and keep them missing (the `str` dtype stores them as `NaN`). The length never changes, and nothing is dropped."
+  - type: mcq
+    prompt: "After running `df['name'].str.upper()` on its own line, what is in `df['name']`?"
+    choices:
+      - "The upper-case names — `.str` methods work in place"
+      - "The original names, unchanged"
+      - "`None`, like an `inplace=True` method"
+      - "A `ChainedAssignmentError`"
+    answer: 1
+    explain: "`str.upper()` returns a **new** Series and doesn't touch `df`. Assign it back: `df['name'] = df['name'].str.upper()`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      s = people['name'].head(5)   # Ana, Ben, Chen, Dev, Eli
+      out = s.str.upper()
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        s: {rows: 5}
+    answer: [5]
+    explain: "An element-wise string method returns one value per element: `[5]` in, `[5]` out."
+  - type: value
+    prompt: |
+      What is `out.iloc[2]`?
+      ```python
+      s = people['name'].head(4)   # Ana, Ben, Chen, Dev
+      out = s.str.upper()
+      ```
+    setup:
+      inputs:
+        s: {rows: 4}
+    index: [2]
+    answer: CHEN
+    explain: "Row 2 of the names is `'Chen'`; `.str.upper()` maps every character to upper case, so it becomes `'CHEN'`."
+  - type: code
+    prompt: "You want to upper-case the names of the **Paris** rows only, in `df` itself (pandas 3). Which line works?"
+    choices:
+      - "`df[df['city'] == 'Paris']['name'] = df['name'].str.upper()`"
+      - "`df.loc[df['city'] == 'Paris', 'name'] = df['name'].str.upper()`"
+      - "`df['name'].str.upper(inplace=True)`"
+      - "`df['name'] = df['name'].upper()`"
+    answer: 1
+    explain: "One `.loc[rows, col]` assignment writes into `df` (aligned on the index, so only the Paris rows change → `ANA, Ben, CHEN, Dev`). The first line is chained assignment — under copy-on-write it never updates `df`; `str.upper` has no `inplace`; and a Series has no `.upper()`."
+cards:
+  - front: "`.str.upper()` vs `.map(str.upper)` — what differs on a missing value?"
+    frontCode: |
+      s = pd.Series(['Ana', None])
+      s.str.upper()
+      s.map(str.upper)
+    back: |
+      `.str.upper()` → `['ANA', nan]`. `map(str.upper)` hands the `NaN` (a float) to `str.upper` →
+      `TypeError: descriptor 'upper' for 'str' objects doesn't apply to a 'float' object`.
+  - front: "The case-insensitive match idiom: which names equal `'ana'` ignoring case?"
+    frontCode: |
+      s = pd.Series(['Ana', 'ana', 'ANA'])
+      s == 'ana'
+    back: |
+      `==` is case-sensitive → `False, True, False`. Normalise both sides first:
+      `s.str.lower() == 'ana'` (or `.str.upper() == 'ANA'`) → `True, True, True`.
+  - front: "Can `str.upper()` change a string's length? Predict:"
+    frontCode: |
+      pd.Series(['straße']).str.upper().str.len()
+    back: |
+      `7` — German ß upper-cases to `SS`, so `'straße'` (6 characters) becomes `'STRASSE'`.

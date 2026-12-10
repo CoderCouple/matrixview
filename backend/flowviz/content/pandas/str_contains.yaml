@@ -1,0 +1,155 @@
+op: str_contains
+summary: Tests every string in a Series for a pattern (a regular expression by default) and returns a True/False Series of the same length, ready to filter rows with.
+intuition: |
+  `s.str.contains(pat)` asks one yes/no question of every cell: **does `pat` occur anywhere in this
+  string?** The answer is a boolean Series with the same index as `s`, which is exactly what
+  `df[...]` needs to keep matching rows:
+
+  `df[df['product'].str.contains('co')]` → only the coffee rows.
+
+  `pat` is a **regular expression** unless you pass `regex=False`. So `'co'` matches the letters c-o anywhere,
+  `'^c'` only at the start, `'e$'` only at the end, and `'tea|cake'` either word. The `.str` accessor is how
+  pandas applies a string method to each cell. It works on text columns, which have the `str` dtype by
+  default in pandas 3.
+formula: |
+  For every row $r$:
+  $$\text{out}[r] = \begin{cases} \text{True} & \text{if } \texttt{re.search(pat, s[r])} \text{ finds a match} \\ \text{False} & \text{otherwise} \end{cases}$$
+  With `regex=False` the test is the plain substring check `pat in s[r]`.
+shape_rule: |
+  One boolean per string: a Series of `[rows]` gives a Series of `[rows]` with the **same index**, so it
+  can be used directly as a row filter. 6 products → `[6]`, 10 products → `[10]`. The dtype is `bool`.
+worked: |
+  The first 6 products: `tea, coffee, coffee, tea, tea, cake`.
+
+  | pattern | meaning | result |
+  |---|---|---|
+  | `'e$'` | ends with e | `F, T, T, F, F, T` |
+  | `'co'` | contains "co" | `F, T, T, F, F, F` |
+  | `'^c'` | starts with c | `F, T, T, F, F, T` |
+  | `'ea'` | contains "ea" | `T, F, F, T, T, F` |
+
+  `tea` ends with **a**, so `'e$'` skips it even though it contains an e; coffee and cake end with e. `'ea'` finds
+  the letters e-a next to each other in `tea`; `cake` has both letters, but not side by side.
+
+  Each result is a boolean Series of shape `[6]`, and `.sum()` counts the matches: `'^c'` → 3.
+pitfalls:
+  - "`pat` is a **regular expression** by default. `s.str.contains('.')` is True for every non-empty string, because `.` means \"any character\". Use `regex=False` (or `re.escape`) to look for a literal dot, `$`, `(` or `+`."
+  - "Matching is **case-sensitive**: `'Tea'` does not contain `'t'`. Pass `case=False` to ignore case."
+  - "Missing values: in pandas 3 a text column has the `str` dtype, and missing cells give `False`. On an `object` column they give `NaN`, and `df[mask]` then raises `ValueError: Cannot mask with non-boolean array containing NA / NaN values`. Pass `na=False` to be safe either way."
+  - "`contains` searches **anywhere**; `str.match` anchors at the start and `str.fullmatch` needs the whole string. `s.str.match('o')` is all False, while `s.str.contains('o')` finds both coffees."
+  - "A pattern with a capture group such as `'(co)'` still works, but pandas warns that it has match groups and suggests `str.extract`. Use a non-capturing group `'(?:co)'` when you only need True/False."
+related: [str_upper, isin, filter_rows, query, map, replace]
+example:
+  note: Which of the 6 products end with "e"? The regex 'e$' gives a True/False Series of shape [6].
+  inputs:
+    s: {rows: 6}
+  params: {pat: "e$"}
+presets:
+  - label: Contains "co"
+    note: "Only the two coffee rows match: the letters c-o appear nowhere else."
+    inputs:
+      s: {rows: 6}
+    params: {pat: "co"}
+  - label: Starts with c (^c)
+    note: "coffee, coffee and cake: ^ anchors the match at the start."
+    inputs:
+      s: {rows: 6}
+    params: {pat: "^c"}
+  - label: Contains "ea"
+    note: "Only tea: cake has an e and an a, but not side by side."
+    inputs:
+      s: {rows: 6}
+    params: {pat: "ea"}
+  - label: All 10 rows, ends with e
+    note: "6 of 10 products end in e (the coffees and cakes); the 4 teas don't."
+    inputs:
+      s: {rows: 10}
+    params: {pat: "e$"}
+challenges:
+  - prompt: "Flag only the **tea** rows among the first 6 products: `True, False, False, True, True, False`."
+    hint: "Which pair of adjacent letters is unique to tea?"
+    goal: {shape: [6], values: [true, false, false, true, true, false]}
+    solution:
+      inputs:
+        s: {rows: 6}
+      params: {pat: "ea"}
+  - prompt: "Over the first 8 products, flag the **coffee** rows only (rows 1, 2 and 6)."
+    hint: "Cake also starts with c, so anchoring at the start is not enough."
+    goal: {shape: [8], values: [false, true, true, false, false, false, true, false]}
+    solution:
+      inputs:
+        s: {rows: 8}
+      params: {pat: "co"}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series(['tea', 'coffee', 'cake'])`. What is `s.str.contains('.').tolist()`?"
+    choices:
+      - "`[False, False, False]`"
+      - "`[True, True, True]`"
+      - "`[False, True, True]`"
+      - "It raises an error"
+    answer: 1
+    explain: "`.` is a regex meaning \"any character\", and every non-empty string has one. To search for a literal dot use `s.str.contains('.', regex=False)`, which gives `[False, False, False]` here."
+  - type: mcq
+    prompt: "`s` is an **`object`**-dtype column `['tea', None, 'cake']`. What happens with `s[s.str.contains('a')]`?"
+    choices:
+      - "Returns `['tea', 'cake']`"
+      - "Returns `['tea', None, 'cake']`"
+      - "Raises `ValueError`: cannot mask with non-boolean array containing NA / NaN values"
+      - "Returns an empty Series"
+    answer: 2
+    explain: "On `object` dtype a missing cell gives `NaN` instead of True/False, so the mask can't filter. Pass `na=False`, i.e. `s.str.contains('a', na=False)`, to get `['tea', 'cake']`. (A pandas 3 `str` column returns `False` for missing cells by itself.)"
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      s = sales['product'].head(10)
+      out = s.str.contains('e$')      # 6 of the 10 match
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        s: {rows: 10}
+      params: {pat: "e$"}
+    answer: [10]
+    explain: "`contains` doesn't filter; it answers True/False for **every** row: `[10]`. Filtering happens only when you use the result inside `df[...]`."
+  - type: value
+    prompt: |
+      Is `out[5]` True? Answer **1** for True, **0** for False.
+      ```python
+      s = sales['product'].head(6)   # tea, coffee, coffee, tea, tea, cake
+      out = s.str.contains('co')
+      ```
+    setup:
+      inputs:
+        s: {rows: 6}
+      params: {pat: "co"}
+    index: [5]
+    answer: 0
+    explain: "Row 5 is `cake`: it has a c and no o, so `'co'` is not found → False."
+  - type: code
+    prompt: "`df` has a `product` column. Which line keeps only the rows whose product mentions \"Tea\" or \"tea\"?"
+    choices:
+      - "`df[df['product'].str.contains('tea', case=False)]`"
+      - "`df[df['product'].contains('tea')]`"
+      - "`df['product'].str.contains('tea', case=False)`"
+      - "`df[df['product'] == 'tea']`"
+    answer: 0
+    explain: "`.str.contains(..., case=False)` builds the mask and `df[...]` applies it. A Series has no `.contains` method (you need the `.str` accessor), line 3 only builds the mask, and `== 'tea'` misses \"Tea\" and \"iced tea\"."
+cards:
+  - front: "Predict: `'tea' in sales['product']`"
+    back: |
+      **`False`**. `in` on a Series checks the **index** (0, 1, 2, …), not the values. Use
+      `s.str.contains('tea').any()` for "any cell contains tea", or `'tea' in s.values` for an exact value.
+  - front: "`contains`, `match`, `fullmatch` or `isin`? Which gives `True, False, False, True, True, False` for `tea, coffee, coffee, tea, tea, cake`?"
+    back: |
+      All of them can, but the patterns differ. `str.contains('ea')` searches anywhere, `str.match('t')`
+      anchors at the start, `str.fullmatch('tea')` needs the whole string, and `isin(['tea'])` compares exact
+      values with no regex at all.
+  - front: "Match several words at once?"
+    back: |
+      Join them with `|` (regex alternation), escaping any special characters first.
+    backCode: |
+      s.str.contains('tea|cake')
+      # [True, False, False, True, True, True]
+      s.str.contains('|'.join(map(re.escape, words)))

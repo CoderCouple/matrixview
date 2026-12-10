@@ -1,0 +1,156 @@
+op: value_counts
+summary: Counts how often each distinct value appears in a Series and returns those counts as a new Series, most frequent first.
+intuition: |
+  `s.value_counts()` is a tally sheet. It goes through the column, makes one bucket per distinct value,
+  and counts the cells that land in each bucket. The **distinct values become the index** of the result
+  and the counts become its values, so `vc['Paris']` reads like "how many Paris rows?".
+
+  By default the result is **sorted by count, largest first**, which makes it the quickest way to see the
+  most common categories. `ascending=True` flips that to rarest first. `normalize=True` divides by the total,
+  giving **shares** that add up to 1 instead of raw counts.
+
+  The result even names itself: the values are called `count` (or `proportion` with `normalize=True`) and
+  the index takes the original column's name, here `city`.
+formula: |
+  For each distinct value $v$ of $s$ (missing values skipped):
+  $$\text{out}[v] = \sum_{r} \mathbb{1}[\,s_r = v\,]$$
+  With `normalize=True`: $\text{out}[v] = \dfrac{\sum_r \mathbb{1}[s_r = v]}{\text{number of non-missing } s_r}$.
+shape_rule: |
+  A Series of `[rows]` gives a Series of `[distinct values]`, which depends on the **data**, not on the row
+  count. The first 3 cities (`Paris, Tokyo, Paris`) → `[2]`; the first 6 → `[3]`; all 10 → still `[3]`, since
+  there are only three cities. The values are `int64` counts, or `float64` shares with `normalize=True`.
+worked: |
+  The first 6 rows of `sales['city']`: `Paris, Tokyo, Paris, Lima, Tokyo, Paris`.
+
+  - Paris appears in rows 0, 2 and 5 → **3**
+  - Tokyo appears in rows 1 and 4 → **2**
+  - Lima appears in row 3 → **1**
+
+  `s.value_counts()` → `Paris 3, Tokyo 2, Lima 1` (shape `[3]`, named `count`, index named `city`).
+
+  With `normalize=True`: $3/6 = 0.5$, $2/6 \approx 0.333$, $1/6 \approx 0.167$ (named `proportion`).
+  With all 10 rows Tokyo and Lima tie at 3; the tie keeps the order of first appearance, so the result is
+  `Paris 4, Tokyo 3, Lima 3`.
+pitfalls:
+  - "Missing values are **not counted** by default (`dropna=True`), and with `normalize=True` they are left out of the total too. For `['a', 'b', None, 'a', None]` you get `a 0.667, b 0.333`; pass `dropna=False` to see `a 0.4, NaN 0.4, b 0.2`."
+  - "`value_counts` sorts by **count**, while `groupby('city').size()` sorts by the **key**: on 6 rows they give `Paris 3, Tokyo 2, Lima 1` versus `Lima 1, Paris 3, Tokyo 2`. Pass `sort=False` to keep the order of first appearance."
+  - "The result is a Series whose index holds the values. To get a table use `.reset_index()`, which gives columns `city` and `count` in pandas 2.0+ (older versions named them `index` and `city`, which breaks old code)."
+  - "`vc.iloc[0]` is the **largest count** (3), and `vc.index[0]` is the **most common value** (`'Paris'`). Mixing them up is a classic bug; `s.mode()` also gives the most common value."
+  - "On a DataFrame, `df.value_counts()` counts **whole-row combinations**, not each column separately. `df[['city', 'product']].value_counts()` on 6 rows gives six combinations, each with count 1."
+related: [count, unique, nunique, groupby_agg, crosstab, sort_values]
+example:
+  note: Tally the cities in 6 sales rows → Paris 3, Tokyo 2, Lima 1 (shape [3]).
+  inputs:
+    s: {rows: 6}
+  params: {normalize: false, ascending: false}
+presets:
+  - label: Shares (normalize=True)
+    note: "Divide by the 6 rows: 0.5, 0.333, 0.167. The column is now named proportion."
+    inputs:
+      s: {rows: 6}
+    params: {normalize: true, ascending: false}
+  - label: Rarest first (ascending=True)
+    note: "Lima 1, Tokyo 2, Paris 3: same counts, reversed order."
+    inputs:
+      s: {rows: 6}
+    params: {normalize: false, ascending: true}
+  - label: A tie (all 10 rows)
+    note: "Tokyo and Lima both appear 3 times; the tie keeps first-appearance order."
+    inputs:
+      s: {rows: 10}
+    params: {normalize: false, ascending: false}
+  - label: Only 3 rows
+    note: "Paris, Tokyo, Paris → just 2 distinct cities, so the shape shrinks to [2]."
+    inputs:
+      s: {rows: 3}
+    params: {normalize: false, ascending: false}
+challenges:
+  - prompt: "From the first 6 rows, get the counts `1, 2, 3`: rarest city first."
+    hint: "Flip the sort order."
+    goal: {shape: [3], values: [1, 2, 3]}
+    solution:
+      inputs:
+        s: {rows: 6}
+      params: {normalize: false, ascending: true}
+  - prompt: "Show each city's **share** of all 10 days: `0.4, 0.3, 0.3`."
+    hint: "Use every row, and divide by the total."
+    goal: {shape: [3], values: [0.4, 0.3, 0.3]}
+    solution:
+      inputs:
+        s: {rows: 10}
+      params: {normalize: true, ascending: false}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series(['a', 'b', None, 'a', None])`. What is `s.value_counts(normalize=True)['a']`?"
+    choices:
+      - "`0.4`"
+      - "`0.667`"
+      - "`2`"
+      - "`0.5`"
+    answer: 1
+    explain: "`dropna=True` (the default) drops the two missing values from the counts **and** from the total, so `a` is $2/3 \\approx 0.667$. With `dropna=False` it would be $2/5 = 0.4$."
+  - type: mcq
+    prompt: "`vc = sales['city'].head(6).value_counts()`. Which expression gives `'Paris'`, the most common city?"
+    choices:
+      - "`vc.iloc[0]`"
+      - "`vc.index[0]`"
+      - "`vc.max()`"
+      - "`vc.name`"
+    answer: 1
+    explain: "The distinct values live in the **index**, sorted by count, so `vc.index[0]` is `'Paris'`. `vc.iloc[0]` and `vc.max()` are the count (3), and `vc.name` is `'count'`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      s = sales['city'].head(3)      # Paris, Tokyo, Paris
+      out = s.value_counts()
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        s: {rows: 3}
+      params: {normalize: false, ascending: false}
+    answer: [2]
+    explain: "One entry per **distinct** value: Paris and Tokyo → `[2]`. The row count (3) does not set the length."
+  - type: value
+    prompt: |
+      What is `out.iloc[0]`?
+      ```python
+      s = sales['city']    # all 10 rows: Paris ×4, Tokyo ×3, Lima ×3
+      out = s.value_counts(normalize=True)
+      ```
+    setup:
+      inputs:
+        s: {rows: 10}
+      params: {normalize: true, ascending: false}
+    index: [0]
+    answer: 0.4
+    explain: "The largest share comes first: Paris appears 4 times out of 10 → `0.4`."
+  - type: code
+    prompt: "You want a two-column DataFrame with columns `city` and `count`, one row per city. Which line?"
+    choices:
+      - "`sales['city'].value_counts().to_frame()`"
+      - "`sales['city'].value_counts().reset_index()`"
+      - "`sales.value_counts()`"
+      - "`sales['city'].value_counts().T`"
+    answer: 1
+    explain: "`reset_index()` moves the index (`city`) into a column next to `count`. `to_frame()` gives one column with `city` still as the index, `sales.value_counts()` counts whole rows, and `.T` on a Series does nothing."
+cards:
+  - front: "Same column, two tallies. Why do these list the cities in a different order?"
+    frontCode: |
+      s.value_counts()               # Paris 3, Tokyo 2, Lima 1
+      df.groupby('city').size()      # Lima 1, Paris 3, Tokyo 2
+    back: |
+      `value_counts` sorts by **count** (largest first). `groupby` sorts by the **key** (alphabetically),
+      and `size()` keeps that order. Same numbers, different order.
+  - front: "How do you count values in numeric **ranges** instead of exact values?"
+    back: |
+      Pass `bins=`: pandas cuts the values into equal-width intervals (like `pd.cut`) and counts each one.
+    backCode: |
+      pd.Series([1, 2, 2, 5, 9]).value_counts(bins=2)
+      # (0.991, 5.0]    4
+      # (5.0, 9.0]      1
+  - front: "`count`, `nunique` or `value_counts`? For 6 cities `Paris, Tokyo, Paris, Lima, Tokyo, Paris`."
+    back: |
+      `s.count()` → **6** values present. `s.nunique()` → **3** distinct. `s.value_counts()` → how many of
+      **each**: `Paris 3, Tokyo 2, Lima 1`. Note that `len(s.value_counts()) == s.nunique()`.

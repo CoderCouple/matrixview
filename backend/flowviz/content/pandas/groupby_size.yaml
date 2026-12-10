@@ -1,0 +1,150 @@
+op: groupby_size
+summary: Counts how many rows fall in each group, giving one integer per group key as a Series.
+intuition: |
+  `df.groupby('city').size()` sorts the rows into buckets by their `city` value, then counts **rows** in each
+  bucket. It doesn't look at any value column, so it counts every row, including rows with missing values.
+
+  The result is a Series of length **number of groups**. The group keys become its index, **sorted** by
+  default (`Lima`, `Paris`, `Tokyo`), and its dtype is `int64`. This is the "how many orders per city?"
+  question, and the counts add up to `len(df)` (when no key is missing).
+formula: |
+  $$\text{out}[g] = \#\{\, r : \text{df}[r, \text{by}] = g \,\}$$
+  Every row is counted once, so $\sum_g \text{out}[g] = n$ as long as no key is `NaN`.
+shape_rule: |
+  `(n, cols)` → `(k,)`, where $k$ is the number of **distinct keys** in the `by` column. The keys become the
+  index (named after the column). With `as_index=False` you get a `(k, 2)` DataFrame with a `size` column instead.
+worked: |
+  The first 6 sales rows have `city = [Paris, Tokyo, Paris, Lima, Tokyo, Paris]`:
+
+  - **Lima**: row 3 → $1$
+  - **Paris**: rows 0, 2, 5 → $3$
+  - **Tokyo**: rows 1, 4 → $2$
+
+  So `df.groupby('city').size()` is `Lima 1, Paris 3, Tokyo 2` (keys sorted, not in order of first appearance),
+  and $1 + 3 + 2 = 6$ rows. By `product` (`tea, coffee, coffee, tea, tea, cake`) it is `cake 1, coffee 2, tea 3`.
+pitfalls:
+  - "`size()` counts **rows**; `count()` counts **non-missing values per column**. With a `NaN` in `v`, `groupby('k').size()` still counts that row but `groupby('k').count()` doesn't."
+  - "Rows whose **key** is `NaN` are dropped by default: keys `['a', 'b', None, 'a']` give `a 2, b 1`. Pass `dropna=False` to get a `NaN 1` group too."
+  - "Keys are **sorted** by default. Pass `sort=False` to keep first-appearance order (`Paris, Tokyo, Lima`), or call `.sort_values(ascending=False)` to rank the biggest groups."
+  - "The result has **no name** (`.name` is `None`), so `.reset_index()` gives a column called `0`. Use `.reset_index(name='n')` or `groupby(..., as_index=False).size()` (column `size`)."
+  - "`size` is a method: `df.groupby('city').size` without `()` is the bound method, not the counts."
+  - "Grouping a categorical column: pandas 3 defaults to `observed=True`, so categories with no rows are left out. Pass `observed=False` to list them with count 0."
+related: [value_counts, count, groupby_agg, groupby_multi, crosstab, nunique]
+example:
+  note: Count the 6 sales rows per city — Lima 1, Paris 3, Tokyo 2.
+  inputs:
+    df: {rows: 6}
+  params: {by: city}
+presets:
+  - label: Rows per product
+    note: tea appears 3 times, coffee twice, cake once in the first 6 days.
+    inputs:
+      df: {rows: 6}
+    params: {by: product}
+  - label: All 10 days by city
+    note: Lima 3, Paris 4, Tokyo 3 — the counts add up to 10.
+    inputs:
+      df: {rows: 10}
+    params: {by: city}
+  - label: Only 4 rows
+    note: With 4 rows no cake has been sold yet, so only 2 product groups exist.
+    inputs:
+      df: {rows: 4}
+    params: {by: product}
+challenges:
+  - prompt: "Produce a count Series with **exactly two groups**, each holding 2 rows."
+    hint: "Cake first appears on day 6 — use fewer rows and group by product."
+    goal: {shape: [2], values: [2, 2]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {by: product}
+  - prompt: "Count rows per city over **all 10 days**: Lima 3, Paris 4, Tokyo 3."
+    hint: "Use the whole dataset."
+    goal: {shape: [3], values: [3, 4, 3]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {by: city}
+quiz:
+  - type: mcq
+    prompt: "`d = pd.DataFrame({'k': ['a', 'b', 'a'], 'v': [1, np.nan, 4]})`. What is `d.groupby('k').size()` vs `d.groupby('k').count()`?"
+    choices:
+      - "Both give `a 2, b 1`"
+      - "`size`: Series `a 2, b 1`; `count`: DataFrame with `v` = `a 2, b 0`"
+      - "`size`: `a 2, b 0`; `count`: `a 2, b 1`"
+      - "`size` raises because `v` has a `NaN`"
+    answer: 1
+    explain: "`size` counts rows per group, whatever the values are. `count` counts non-missing values in each column, so group `b`, whose only `v` is `NaN`, gets `0`. It also returns a DataFrame, one column per value column."
+  - type: mcq
+    prompt: "In what order does `df.groupby('city').size()` list the groups for cities `[Paris, Tokyo, Paris, Lima]`?"
+    choices:
+      - "`Paris, Tokyo, Lima` (first appearance)"
+      - "`Paris, Lima, Tokyo` (largest group first)"
+      - "`Lima, Paris, Tokyo` (keys sorted)"
+      - "Random hash order"
+    answer: 2
+    explain: "`groupby` sorts the keys by default (`sort=True`). First-appearance order needs `sort=False`. Largest-first is what `value_counts()` gives."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df   # first 4 sales rows; product = [tea, coffee, coffee, tea]
+      out = df.groupby('product').size()
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {by: product}
+    answer: [2]
+    explain: "There are only two distinct products in 4 rows (coffee, tea), so the Series has one entry per group: length 2."
+  - type: value
+    prompt: |
+      What is `out.iloc[2]`?
+      ```python
+      df   # all 10 sales rows
+      # product = [tea, coffee, coffee, tea, tea, cake, coffee, cake, tea, cake]
+      out = df.groupby('product').size()
+      ```
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {by: product}
+    index: [2]
+    answer: 4
+    explain: "Sorted keys are `cake, coffee, tea`, so position 2 is `tea`, which appears in rows 0, 3, 4 and 8: 4 rows."
+  - type: code
+    prompt: "You want a **DataFrame** with columns `city` and `n` (rows per city). Which line works?"
+    choices:
+      - "`df.groupby('city').size().reset_index()`"
+      - "`df.groupby('city').size().reset_index(name='n')`"
+      - "`df.groupby('city').size.reset_index(name='n')`"
+      - "`df.groupby('city')['n'].size()`"
+    answer: 1
+    explain: "The size Series has no name, so a plain `reset_index()` calls the count column `0`. `name='n'` names it. Without `()`, `size` is a method object, and there is no `n` column to select."
+cards:
+  - front: "`groupby('city').size()` vs `df['city'].value_counts()` — what differs?"
+    back: |
+      Same counts, different order and name: `size` sorts by **key** and has no name; `value_counts` sorts by **count** (largest first) and is named `count`.
+    frontCode: |
+      df.groupby('city').size()      # Lima 1, Paris 3, Tokyo 2
+      df['city'].value_counts()      # Paris 3, Tokyo 2, Lima 1
+  - front: "Keys `['a', 'b', None, 'a']`: how do you count the missing-key row too?"
+    back: |
+      Pass `dropna=False`; by default rows with a `NaN` key are left out of every group.
+    frontCode: |
+      d.groupby('k', dropna=False).size()
+    backCode: |
+      k
+      a      2
+      b      1
+      NaN    1
+  - front: "What does `df.groupby('city', as_index=False).size()` return?"
+    back: |
+      A DataFrame, not a Series: the keys stay a column and the counts go in a column named `size`.
+    backCode: |2
+          city  size
+      0   Lima     1
+      1  Paris     3
+      2  Tokyo     2

@@ -1,0 +1,144 @@
+op: sort_index
+summary: Reorders the rows (or, with `axis=1`, the columns) by their **labels** instead of their values — each row moves whole.
+intuition: |
+  `sort_values` sorts by what is **in** a column; `sort_index` sorts by the **labels** on the axis. Here the sales
+  table is indexed by `product`, so `df.sort_index()` puts the `cake` row first, then the `coffee` rows, then `tea` —
+  and each row carries all its cells along.
+
+  With `axis=1` the **column names** are sorted instead: `date, city, units, price` → `city, date, price, units`.
+  Rows don't move.
+
+  Ties (the three `tea` rows) keep their original order with a stable sort (`kind='stable'`), even when `ascending=False`.
+  A sorted index also makes label slicing like `df.loc['coffee':'tea']` work and lookups faster.
+formula: |
+  $$\text{out}[i] = \text{df}[\pi(i)]$$
+  where $\pi$ is the stable permutation that puts the labels in order: $\text{label}[\pi(0)] \le \text{label}[\pi(1)] \le \dots$
+  (reversed for `ascending=False`). With `axis=1` the same permutation is applied to the columns.
+shape_rule: |
+  Unchanged: `(n, k)` → `(n, k)`. Only the order of rows (axis 0) or columns (axis 1) changes — the `(6, 4)` sample stays `(6, 4)`.
+worked: |
+  With 6 rows of sales indexed by `product`: labels `tea, coffee, coffee, tea, tea, cake`, units `3, 5, 2, 7, 4, 1`.
+
+  - `df.sort_index()` → labels `cake, coffee, coffee, tea, tea, tea`, units `1, 5, 2, 3, 7, 4`
+  - `df.sort_index(ascending=False)` → labels `tea, tea, tea, coffee, coffee, cake`, units `3, 7, 4, 5, 2, 1` — the tea rows keep their original order (stable)
+  - `df.sort_index(axis=1)` → columns `city, date, price, units`; row order unchanged
+
+  So after the ascending sort **out.iloc[0, 2]** (units of the first row, `cake`) is **1**.
+pitfalls:
+  - "`sort_index` sorts **labels**, `sort_values` sorts **cell values**. After `sort_values('units')`, `sort_index()` brings the original row order back (for a default 0, 1, 2 … index)."
+  - "Labels sort by their type: numbers stored as strings sort lexicographically — `['10', '2', '1']` → `'1', '10', '2'`. Uppercase comes before lowercase: `b, C, a` → `C, a, b` unless you pass `key=lambda i: i.str.lower()`."
+  - "`axis=1` sorts **column names**, not rows — easy to mix up with `axis` meaning \"along\" in `sum`."
+  - "Slicing an **unsorted** index with repeated labels fails: `df.loc['coffee':'tea']` raises `KeyError: Cannot get right slice bound for non-unique label: 'tea'`. Sort first."
+  - "It returns a new frame; `inplace=True` returns `None`, so `df = df.sort_index(inplace=True)` loses the table."
+related: [sort_values, set_index, reset_index, loc, rank, nlargest]
+example:
+  note: Six sales rows indexed by product are reordered alphabetically — cake, coffee, coffee, tea, tea, tea.
+  inputs:
+    df: {rows: 6}
+  params: {axis: 0, ascending: true}
+presets:
+  - label: Z → A (stable ties)
+    note: "Descending: tea, tea, tea, coffee, coffee, cake — the tea rows keep their original order."
+    inputs:
+      df: {rows: 6}
+    params: {axis: 0, ascending: false}
+  - label: Sort the columns
+    note: "axis=1: city, date, price, units — rows stay where they were."
+    inputs:
+      df: {rows: 6}
+    params: {axis: 1, ascending: true}
+  - label: All 10 rows
+    note: "Three cake, three coffee, four tea rows, each group in original order."
+    inputs:
+      df: {rows: 10}
+    params: {axis: 0, ascending: true}
+challenges:
+  - prompt: "Put the **columns** of the full 10-row table in reverse alphabetical order (`units, price, date, city`) — shape **(10, 4)**."
+    hint: "Column names live on axis 1."
+    goal: {shape: [10, 4]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {axis: 1, ascending: false}
+  - prompt: "Sort 8 rows by product label, A → Z — shape **(8, 4)**."
+    hint: "Rows are axis 0."
+    goal: {shape: [8, 4]}
+    solution:
+      inputs:
+        df: {rows: 8}
+      params: {axis: 0, ascending: true}
+quiz:
+  - type: mcq
+    prompt: "The sales table is indexed by `product`. What does `df.sort_index(axis=1)` reorder?"
+    choices:
+      - "The rows, by product name"
+      - "The columns, by column name"
+      - "The values inside each row"
+      - "The rows, by the first column"
+    answer: 1
+    explain: "`axis=1` is the column axis: the column labels are sorted (`city, date, price, units`); rows don't move."
+  - type: mcq
+    prompt: "`df = pd.DataFrame(index=['b', 'C', 'a'])`. What is `df.sort_index().index`?"
+    choices:
+      - "`['a', 'b', 'C']`"
+      - "`['C', 'a', 'b']`"
+      - "`['a', 'C', 'b']`"
+      - "`['b', 'C', 'a']`"
+    answer: 1
+    explain: "Strings sort by code point, and uppercase letters come before lowercase. Use `key=lambda i: i.str.lower()` for case-insensitive order."
+  - type: shape
+    prompt: |
+      What is the shape of `out`?
+      ```python
+      df   # 7 sales rows, index = product, columns date, city, units, price
+      out = df.sort_index(axis=1, ascending=False)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 7}
+      params: {axis: 1, ascending: false}
+    answer: [7, 4]
+    explain: "Sorting only reorders; nothing is added or removed: still 7 rows and 4 columns."
+  - type: value
+    prompt: |
+      What is `out.iloc[1, 2]` (the `units` of the second row)?
+      ```python
+      df   # index product: tea, coffee, coffee, tea, tea, cake
+           # units:         3,   5,      2,      7,   4,   1
+      out = df.sort_index(ascending=False, kind='stable')
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {axis: 0, ascending: false}
+    index: [1, 2]
+    answer: 7
+    explain: "Descending puts the three tea rows first, in their original order (stable): units 3, 7, 4. The second row has 7."
+  - type: code
+    prompt: "`df` is indexed by `product` in the order tea, coffee, coffee, tea, tea, cake. Which line returns the coffee and tea rows without an error?"
+    choices:
+      - "`df.loc['coffee':'tea']`"
+      - "`df.sort_index().loc['coffee':'tea']`"
+      - "`df.iloc['coffee':'tea']`"
+      - "`df.sort_values('city').loc['coffee':'tea']`"
+    answer: 1
+    explain: "Slicing a non-unique, unsorted index raises `KeyError: Cannot get right slice bound for non-unique label: 'tea'`. Sorting the index makes the slice well defined (5 rows); `iloc` needs integers."
+cards:
+  - front: "Undo a `sort_values` — get the rows back in their original order?"
+    frontCode: |
+      r = df.sort_values('units')       # index 5, 2, 0, 4, 1, 3
+    back: |
+      The index labels travelled with the rows, so sorting by them restores the original order.
+    backCode: |
+      r.sort_index()                    # index 0, 1, 2, 3, 4, 5
+  - front: "Sort columns case-insensitively: `b, C, a` → `a, b, C`?"
+    back: |
+      Pass a `key` — it is applied to the whole Index before sorting (the default puts uppercase first: `C, a, b`).
+    backCode: |
+      df.sort_index(axis=1, key=lambda i: i.str.lower())
+  - front: "Where does a missing (NaN) label go after `sort_index()`?"
+    frontCode: |
+      pd.Series([1, 2, 3], index=['b', np.nan, 'a']).sort_index()
+    back: |
+      To the **end** by default (`na_position='last'`): index `['a', 'b', nan]`. Pass `na_position='first'` to put it at the top.

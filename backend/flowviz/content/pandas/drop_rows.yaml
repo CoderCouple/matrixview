@@ -1,0 +1,157 @@
+op: drop_rows
+summary: "`df.drop(index=[...])` returns a copy of the table without the rows carrying those **index labels**; every other row keeps its label and position order."
+intuition: |
+  `drop` removes rows by **label**, not by position. Here the people table is indexed by `name`, so
+  `df.drop(index=['Ben', 'Dev'])` reads like a sentence: "the table, minus Ben and Dev".
+
+  Nothing is renumbered or reordered: the surviving rows keep their labels (`Ana`, `Chen`) in their original order,
+  and all columns stay. `df` itself is untouched — `drop` returns a **new** DataFrame, so assign it:
+  `df = df.drop(index=[...])`.
+
+  Every label you name must exist, or the whole call fails with a `KeyError`. Pass `errors='ignore'` to skip
+  labels that aren't there. The same method drops **columns** with `columns=[...]` (see `drop_columns`).
+formula: |
+  $$\text{out} = \text{df}\big[\ \text{df.index} \notin \{\text{first}, \text{second}\}\ \big]$$
+  i.e. the same as `df[~df.index.isin([first, second])]`, except that `drop` raises if a label is missing.
+shape_rule: |
+  `(rows, cols)` → `(rows − k, cols)`, where $k$ is the number of rows whose label was named (every row with a
+  repeated label counts). Dropping 2 of 4 people: `(4, 3)` → `(2, 3)`.
+worked: |
+  The first 4 people, indexed by `name`:
+
+  | name | id | city | age |
+  |---|---|---|---|
+  | Ana | 1 | Paris | 34 |
+  | Ben | 2 | Tokyo | 28 |
+  | Chen | 3 | Paris | 45 |
+  | Dev | 4 | Lima | 23 |
+
+  `df.drop(index=['Ben', 'Dev'])` gives the `(2, 3)` table
+
+  | name | id | city | age |
+  |---|---|---|---|
+  | Ana | 1 | Paris | 34 |
+  | Chen | 3 | Paris | 45 |
+
+  Ana and Chen keep their labels and order. With only 2 rows (Ana, Ben) the same call raises
+  `KeyError: "['Dev'] not found in axis"` — Ben is not dropped either, since the call fails as a whole.
+pitfalls:
+  - "`drop` uses **labels**, not positions. After filtering a default `RangeIndex` the labels have gaps: `df[df.age > 25]` keeps labels `[0, 1, 2]`, and `.drop(index=[3])` raises `KeyError` because label 3 is gone. Use `df.drop(df.index[[0, 2]])` to drop by position."
+  - "A label that doesn't exist raises `KeyError: \"['Dev'] not found in axis\"` and nothing is dropped. Pass `errors='ignore'` to skip missing labels."
+  - "`drop` returns a new frame — `df.drop(index=['Ben'])` alone changes nothing. `inplace=True` returns `None` and is deprecated in pandas 3.1 (`Pandas4Warning`), so assign: `df = df.drop(index=['Ben'])`."
+  - "The default axis is rows: `df.drop('age')` raises `KeyError: \"['age'] not found in axis\"`. Say `columns='age'` (or `axis=1`) to drop a column."
+  - "With duplicate labels, dropping one label removes **every** row that carries it."
+  - "Surviving rows are not renumbered — call `.reset_index(drop=True)` if you need `0, 1, 2 …` again."
+related: [drop_columns, filter_rows, query, isin, dropna, drop_duplicates, reset_index, loc]
+example:
+  note: Ben and Dev are removed by label; Ana and Chen keep their labels and order.
+  inputs:
+    df: {rows: 4}
+  params: {first: Ben, second: Dev}
+presets:
+  - label: Drop the first and third
+    note: "Ana and Chen go; Ben and Dev remain — labels, not positions, decide."
+    inputs:
+      df: {rows: 4}
+    params: {first: Ana, second: Chen}
+  - label: Six people, drop two
+    note: "(6, 3) → (4, 3): Ana, Chen, Eli and Fay survive in their original order."
+    inputs:
+      df: {rows: 6}
+    params: {first: Ben, second: Dev}
+  - label: Three people, keep one
+    note: Dropping Ana and Chen from Ana, Ben, Chen leaves only Ben.
+    inputs:
+      df: {rows: 3}
+    params: {first: Ana, second: Chen}
+challenges:
+  - prompt: "Leave exactly **one** person — shape **(1, 3)**."
+    hint: "Two labels are dropped, so start from a table with three people."
+    goal: {shape: [1, 3]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {first: Ana, second: Chen}
+  - prompt: "Drop two people and keep **four** — shape **(4, 3)**."
+    hint: "How many people must the table start with?"
+    goal: {shape: [4, 3]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {first: Ben, second: Dev}
+quiz:
+  - type: mcq
+    prompt: "`df` holds only Ana and Ben (indexed by name). What does `df.drop(index=['Ben', 'Dev'])` do?"
+    choices:
+      - "Drops Ben and ignores Dev"
+      - "Raises `KeyError: \"['Dev'] not found in axis\"` and drops nothing"
+      - "Drops Ben and returns a warning"
+      - "Returns `df` unchanged"
+    answer: 1
+    explain: "Every label must exist by default; the call fails as a whole. `errors='ignore'` would drop Ben and skip Dev."
+  - type: mcq
+    prompt: "`f = df[df.age > 25]` on a default `RangeIndex` leaves labels `[0, 1, 2]` (row 3 was filtered out). What does `f.drop(index=[2])` remove?"
+    choices:
+      - "The third remaining row — the one labelled `2`"
+      - "Nothing: positions start at 0, so it raises"
+      - "The row that was originally at position 3"
+      - "The row at position 2 after renumbering to 0, 1"
+    answer: 0
+    explain: "`drop` works on labels. Here label 2 happens to be the third row; had the filter removed row 1 instead, label 2 would still be the original row 2, wherever it now sits."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = people.head(5).set_index('name')   # Ana, Ben, Chen, Dev, Eli; columns id, city, age
+      out = df.drop(index=['Ana', 'Dev'])
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {first: Ana, second: Dev}
+    answer: [3, 3]
+    explain: "Two rows go, all 3 columns stay: `(5, 3)` → `(3, 3)` with Ben, Chen and Eli."
+  - type: value
+    prompt: |
+      What is `out.iloc[2, 2]` (the age in the third remaining row)?
+      ```python
+      df = people.set_index('name')
+      # Ana 34, Ben 28, Chen 45, Dev 23, Eli 39, Fay 31   (columns id, city, age)
+      out = df.drop(index=['Ben', 'Dev'])
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {first: Ben, second: Dev}
+    index: [2, 2]
+    answer: 39
+    explain: "The remaining rows are Ana, Chen, Eli, Fay — the third is Eli, aged 39."
+  - type: code
+    prompt: "You want to remove the **first and third rows by position**, whatever their labels. Which line?"
+    choices:
+      - "`df.drop(index=[0, 2])`"
+      - "`df.drop(df.index[[0, 2]])`"
+      - "`df.drop([0, 2], axis=1)`"
+      - "`df.iloc[[0, 2]]`"
+    answer: 1
+    explain: "`df.index[[0, 2]]` looks up the labels at positions 0 and 2, which `drop` then removes. `drop(index=[0, 2])` looks for labels 0 and 2 (a `KeyError` on a name index), `axis=1` targets columns, and `iloc[[0, 2]]` keeps those rows instead of removing them."
+cards:
+  - front: "`drop(index=...)` vs a boolean mask — when is each better?"
+    back: |
+      `drop` when you know **which labels** to remove (and want a `KeyError` if one is missing). A mask like
+      `df[~df.index.isin(['Ben', 'Dev'])]` or `df.query(...)` when rows go by a **condition**, or when missing labels should be silently ignored.
+  - front: "Predict the result: duplicate labels."
+    frontCode: |
+      d = pd.DataFrame({'v': [1, 2, 3]}, index=['a', 'b', 'a'])
+      d.drop(index='a')
+    back: |
+      Both `'a'` rows are removed — `drop` removes every row carrying the label.
+    backCode: |
+      # result:
+      #    v
+      # b  2
+  - front: "Predict the outcome: `df.drop('age')` on the people table."
+    back: |
+      `KeyError: "['age'] not found in axis"` — `drop` defaults to **rows** (`axis=0`), and no row is labelled `age`.
+      Use `df.drop(columns='age')`.

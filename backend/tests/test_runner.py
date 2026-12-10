@@ -174,13 +174,14 @@ def test_api_contract():
     assert set(m) == {"objects", "created", "freed", "mutated", "sources", "totalBytes", "storages"}
     assert set(m["objects"][0]) == {
         "oid", "storage", "shape", "dtype", "strides", "offset", "bytes", "storageBytes", "isView", "names", "tensor",
-        "preview",
+        "preview", "kind",
     }
+    assert m["objects"][0]["kind"] == "tensor"
     assert m["objects"][0]["tensor"]["id"] == "t1" and m["totalBytes"] == 20 and m["storages"] == 1
     v = step["vars"][0]
     assert set(v) == {"name", "status", "kind", "tensor", "shape", "dtype", "repr"}
     assert v["tensor"]["id"] == "v0" and v["tensor"]["role"] == "output" and v["tensor"]["shape"] == [5]
-    # the runner supports torch and numpy; any other backend is rejected
+    # the runner supports torch, numpy and pandas; any other backend is rejected
     assert client.post("/api/execute", json={"backend": "jax", "code": "x = 1"}).status_code == 400
 
 

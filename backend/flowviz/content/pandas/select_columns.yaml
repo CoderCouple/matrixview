@@ -1,0 +1,153 @@
+op: select_columns
+summary: "`df[[first, second]]` keeps only the listed columns, **in the order listed**, and every row — a new DataFrame, not a Series."
+intuition: |
+  Passing a **list** of column names inside the brackets picks those columns and nothing else.
+  The list also sets the **order**: `df[['units', 'city']]` puts `units` first even though `city` comes
+  earlier in `df`. Rows, their index labels and each column's dtype are untouched.
+
+  The double brackets matter. `df['city']` (one name) gives a **Series** of shape `(n,)`;
+  `df[['city']]` (a list with one name) gives a **DataFrame** of shape `(n, 1)`.
+
+  Under copy-on-write (pandas 3) the result behaves as an independent copy: changing it never changes `df`,
+  and there is no more `SettingWithCopyWarning`.
+formula: |
+  For each output position $j$ with listed name $c_j$:
+  $$\text{out}[r, j] = \text{df}[r, c_j] \quad \text{for every row } r$$
+shape_rule: |
+  `(n, k)` → `(n, len(list))`. Rows never change; the column count is the **length of the list**, even if a
+  name repeats: `df[['product', 'product']]` on 10 rows is `(10, 2)`.
+worked: |
+  The first 4 sales rows have columns `date, city, product, units, price`. `df[['city', 'units']]`:
+
+  | | city | units |
+  |---|---|---|
+  | 0 | Paris | 3 |
+  | 1 | Tokyo | 5 |
+  | 2 | Paris | 2 |
+  | 3 | Lima | 7 |
+
+  Shape `(4, 5)` → `(4, 2)`; `city` keeps dtype `str`, `units` keeps `int64`, index `0..3` is kept.
+pitfalls:
+  - "`df['city', 'units']` (one pair of brackets) looks up a **single** column named by the tuple `('city', 'units')` and raises `KeyError`. A list needs double brackets: `df[['city', 'units']]`."
+  - "A misspelt name raises `KeyError: \"['Units'] not in index\"` — the whole selection fails. `df.reindex(columns=[...])` instead adds the unknown name as an all-missing column."
+  - "Chained assignment never writes back under copy-on-write: `df[['city', 'units']].loc[0, 'units'] = 99` and `df['units'][0] = 100` leave `df` unchanged (pandas 3 emits a `ChainedAssignmentError` warning). Write `df.loc[0, 'units'] = 99`."
+  - "Repeating a name gives **duplicate columns**: `df[['product', 'product']]` has two columns both called `product`, and `out['product']` is then a DataFrame, not a Series."
+related: [loc, iloc, drop_columns, filter_rows, rename_columns, dtypes]
+example:
+  note: Keep only city and units — 4 rows, 5 columns → 4 rows, 2 columns.
+  inputs:
+    df: {rows: 4}
+  params: {first: city, second: units}
+presets:
+  - label: Reorder while selecting
+    note: "product, then price: the list order is the output order."
+    inputs:
+      df: {rows: 6}
+    params: {first: product, second: price}
+  - label: Dates with prices
+    note: "date keeps its datetime64 dtype; price keeps float64."
+    inputs:
+      df: {rows: 6}
+    params: {first: date, second: price}
+  - label: Same column twice
+    note: "['product', 'product'] → two columns with the same name."
+    inputs:
+      df: {rows: 4}
+    params: {first: product, second: product}
+  - label: All 10 rows
+    note: "Rows are never dropped: 10 rows in, 10 rows out."
+    inputs:
+      df: {rows: 10}
+    params: {first: city, second: price}
+challenges:
+  - prompt: "Get a **(5, 2)** table with city and units."
+    hint: "Rows come from the input; columns from the list."
+    goal: {shape: [5, 2]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {first: city, second: units}
+  - prompt: "Build a **(3, 2)** table where both columns are `product`."
+    hint: "Nothing stops a name from appearing twice in the list."
+    goal: {shape: [3, 2]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {first: product, second: product}
+quiz:
+  - type: mcq
+    prompt: "`df` has columns `date, city, product, units, price`. What are the columns of `df[['units', 'city']]`?"
+    choices:
+      - "`city, units` — the original order"
+      - "`units, city` — the order of the list"
+      - "`city, units` sorted alphabetically"
+      - "All five columns, with the others missing"
+    answer: 1
+    explain: "A list selection returns the columns in the order you list them."
+  - type: mcq
+    prompt: "What is the difference between `df['city']` and `df[['city']]`?"
+    choices:
+      - "None, both are a Series"
+      - "`df['city']` is a Series `(n,)`, `df[['city']]` a DataFrame `(n, 1)`"
+      - "`df[['city']]` is a copy, `df['city']` raises a warning"
+      - "`df['city']` is a DataFrame, `df[['city']]` a list"
+    answer: 1
+    explain: "A single label gives one column as a Series; a list of labels — even of length 1 — gives a DataFrame."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(10)               # 10 rows, 5 columns
+      out = df[['product', 'product']]
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {first: product, second: product}
+    answer: [10, 2]
+    explain: "One output column per list entry, duplicates included; all 10 rows kept."
+  - type: value
+    prompt: |
+      What is `out.iloc[5, 1]`?
+      ```python
+      df = sales.head(6)      # price: 2.5, 4.0, 4.0, 2.5, 2.5, 6.0
+      out = df[['date', 'price']]
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {first: date, second: price}
+    index: [5, 1]
+    answer: 6
+    explain: "Column 1 of `out` is `price`; row 5 (Paris, cake) costs 6.0."
+  - type: code
+    prompt: "Which line returns a DataFrame with just the `city` and `units` columns?"
+    choices:
+      - "`df['city', 'units']`"
+      - "`df[['city', 'units']]`"
+      - "`df.city.units`"
+      - "`df[('city', 'units')]`"
+    answer: 1
+    explain: "The inner list is what selects several columns. `df['city', 'units']` and `df[('city', 'units')]` look for one column named by the tuple and raise `KeyError`."
+cards:
+  - front: "Three ways to keep `city` and `units` — which one keeps every column **except** some instead?"
+    frontCode: |
+      df[['city', 'units']]
+      df.loc[:, ['city', 'units']]
+      df.drop(columns=['date', 'product', 'price'])
+    back: |
+      All three give the same `(n, 2)` table here. `drop(columns=...)` names what to **remove**, so it is shorter when you keep most columns — but a new column added later would survive it, while the list selection is explicit.
+  - front: "Predict the outcome under pandas 3 copy-on-write."
+    frontCode: |
+      sub = df[['city', 'units']]
+      sub.loc[0, 'units'] = 99
+      df.loc[0, 'units']
+    back: |
+      `3` — `df` is unchanged. `sub` behaves as an independent copy, and no `SettingWithCopyWarning` is raised any more; the edit only lands in `sub`.
+  - front: "Pick columns by **type** or **name pattern** instead of listing them."
+    back: |
+      On the sales table: `select_dtypes('number')` → `units, price`; `filter(like='p')` → `product, price`.
+    backCode: |
+      df.select_dtypes('number')
+      df.filter(like='p')

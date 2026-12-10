@@ -1,0 +1,167 @@
+op: pivot
+summary: Reshapes a long table into a wide one without aggregating — each distinct `index` value becomes a row, each distinct `columns` value a column, and each cell holds the one matching `values` entry.
+intuition: |
+  Long data has one row per **observation**: `(Ana, chem, 75)`, `(Ana, math, 90)`, … Wide data has one row per
+  **thing** and one column per **measurement**. `pivot` moves you from long to wide:
+
+  - `index='name'` — each distinct name becomes a **row label**;
+  - `columns='subject'` — each distinct subject becomes a **column**;
+  - `values='score'` — the score is dropped into the cell where its name and subject meet.
+
+  `pivot` does **no arithmetic**. Every (name, subject) pair must occur **at most once**; if one occurs twice
+  pandas cannot decide which score to keep and raises `ValueError: Index contains duplicate entries, cannot reshape`.
+  When you need to combine duplicates, use `pivot_table` (which aggregates). A pair that never occurs becomes `NaN`.
+
+  `melt` is the inverse: it turns the wide table back into long rows.
+formula: |
+  For every row label $r$ and column label $c$:
+  $$\text{out}[r, c] = \text{values}_k \quad\text{for the unique } k \text{ with } \text{index}_k = r,\ \text{columns}_k = c$$
+  and $\text{out}[r, c] = \text{NaN}$ when there is no such $k$. More than one such $k$ is an error.
+shape_rule: |
+  `(df[index].nunique(), df[columns].nunique())`. Here: one row per student, one column per subject.
+  6 long rows (2 students × 3 subjects) → `(2, 3)`; all 15 → `(5, 3)`. The cell count can exceed the row
+  count — missing pairs are filled with `NaN`.
+worked: |
+  The first 6 rows of the long scores table:
+
+  | | name | subject | score |
+  |---|---|---|---|
+  | 0 | Ana | chem | 75 |
+  | 1 | Ana | math | 90 |
+  | 2 | Ana | physics | 82 |
+  | 3 | Ben | chem | 80 |
+  | 4 | Ben | math | 72 |
+  | 5 | Ben | physics | 68 |
+
+  `df.pivot(index='name', columns='subject', values='score')` gives the `(2, 3)` table
+
+  | name | chem | math | physics |
+  |---|---|---|---|
+  | Ana | 75 | 90 | 82 |
+  | Ben | 80 | 72 | 68 |
+
+  **out[Ben, math]** is the score from the one row with `name == 'Ben'` and `subject == 'math'`: row 4, **72**.
+  The index is now named `name` and the column labels carry the name `subject`. With only 4 long rows Ben has just
+  his chem score, so his math and physics cells are `NaN` and every column turns `float64`.
+pitfalls:
+  - "A repeated (index, columns) pair raises `ValueError: Index contains duplicate entries, cannot reshape` — `pivot` never aggregates. Use `pivot_table(..., aggfunc=...)` or remove the duplicates first."
+  - "Missing pairs become `NaN`, which silently turns integer columns into `float64` (4 long rows → Ben's math and physics are `NaN`, the whole table is float)."
+  - "Leave out `values` and every remaining column is spread, so the columns become a **MultiIndex** like `('score', 'chem')`."
+  - "The result's row and column labels are **sorted**, not kept in first-seen order."
+  - "The output's columns have a name (`subject`) and the index is named `name` — call `.reset_index()` to get `name` back as an ordinary column, and `.rename_axis(columns=None)` to drop the `subject` label."
+related: [pivot_table, melt, unstack, stack, set_index, crosstab]
+example:
+  note: Six long rows (2 students × 3 subjects) become a (2, 3) grade sheet.
+  inputs:
+    df: {rows: 6}
+  params: {}
+presets:
+  - label: All 15 scores
+    note: "5 students × 3 subjects → (5, 3); every cell filled, still int64."
+    inputs:
+      df: {rows: 15}
+    params: {}
+  - label: Ben is incomplete
+    note: Only Ben's chem score is in the first 4 rows, so his math and physics are NaN and the table turns float64.
+    inputs:
+      df: {rows: 4}
+    params: {}
+  - label: A single score
+    note: "One long row → a (1, 1) table: Ana's chem score."
+    inputs:
+      df: {rows: 1}
+    params: {}
+  - label: Three students
+    note: "9 rows → (3, 3): Ana, Ben and Chen, one column per subject."
+    inputs:
+      df: {rows: 9}
+    params: {}
+challenges:
+  - prompt: "Build the grade sheet for **Ana, Ben and Chen** with every cell filled: `[[75, 90, 82], [80, 72, 68], [88, 85, 91]]`."
+    hint: "Each student contributes 3 long rows."
+    goal: {shape: [3, 3], values: [75, 90, 82, 80, 72, 68, 88, 85, 91]}
+    solution:
+      inputs:
+        df: {rows: 9}
+      params: {}
+  - prompt: "Get a wide table of shape **(5, 3)** — one row per student."
+    hint: "You need every long row."
+    goal: {shape: [5, 3]}
+    solution:
+      inputs:
+        df: {rows: 15}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "The long table has two rows for `(Ana, math)` (a retake). What does `df.pivot(index='name', columns='subject', values='score')` do?"
+    choices:
+      - "Keeps the first score"
+      - "Averages the two scores"
+      - "Raises `ValueError: Index contains duplicate entries, cannot reshape`"
+      - "Adds a second `math` column"
+    answer: 2
+    explain: "`pivot` only moves values; it never combines them. A repeated pair is an error — `pivot_table` with an `aggfunc` handles duplicates."
+  - type: mcq
+    prompt: "Which call turns the wide `(2, 3)` grade sheet back into 6 long rows of `name, subject, score`?"
+    choices:
+      - "`wide.pivot(index='subject', columns='name')`"
+      - "`wide.reset_index().melt(id_vars='name', var_name='subject', value_name='score')`"
+      - "`wide.T`"
+      - "`wide.stack().unstack()`"
+    answer: 1
+    explain: "`melt` is the inverse of `pivot`. `reset_index()` first turns the `name` index back into a column so it can be the id column. `.T` just swaps rows and columns, and `stack().unstack()` round-trips to the same wide table."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      long = scores_long.head(8)   # Ana ×3, Ben ×3, Chen: chem, math
+      out = long.pivot(index='name', columns='subject', values='score')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 8}
+      params: {}
+    answer: [3, 3]
+    explain: "3 distinct names and 3 distinct subjects → `(3, 3)`. Chen has no physics row, so that cell is `NaN`; the shape doesn't shrink."
+  - type: value
+    prompt: |
+      With all 15 long rows, what is `out.iloc[3, 1]`?
+      ```python
+      out = long.pivot(index='name', columns='subject', values='score')
+      # rows: Ana, Ben, Chen, Dev, Eli   columns: chem, math, physics
+      # Dev's rows: (Dev, chem, 59), (Dev, math, 64), (Dev, physics, 70)
+      ```
+    setup:
+      inputs:
+        df: {rows: 15}
+      params: {}
+    index: [3, 1]
+    answer: 64
+    explain: "Row 3 is Dev and column 1 is math; the single long row `(Dev, math, 64)` lands there."
+  - type: code
+    prompt: "`long` has columns `name, subject, score` and every (name, subject) pair is unique. Which line gives plain column labels `chem, math, physics` (not a MultiIndex)?"
+    choices:
+      - "`long.pivot(index='name', columns='subject')`"
+      - "`long.pivot(index='name', columns='subject', values='score')`"
+      - "`long.pivot(columns='name', index='subject', values='score')`"
+      - "`long.pivot_table(index='name', columns='score', values='subject')`"
+    answer: 1
+    explain: "Naming `values='score'` spreads just that one column, giving flat labels. Without `values` you get `('score', 'chem')`…; swapping `index` and `columns` puts names across the top; the last puts scores in the column labels."
+cards:
+  - front: "`pivot` vs `pivot_table` — what is the one real difference?"
+    back: |
+      `pivot` **never aggregates**: a repeated (index, columns) pair is a `ValueError`. `pivot_table` aggregates with
+      `aggfunc` (default `'mean'`), so duplicates are fine. On data without duplicates they give the same cells, but
+      `pivot_table` with its default mean can turn ints into floats.
+  - front: "`pivot` is `set_index` + `unstack`. Write the equivalent."
+    frontCode: |
+      long.pivot(index='name', columns='subject', values='score')
+    backCode: |
+      long.set_index(['name', 'subject'])['score'].unstack()
+    back: |
+      Make the two keys a MultiIndex, then move the inner level (`subject`) into the columns.
+  - front: "Predict the error: the 10-row sales table, `sales.pivot(index='city', columns='product', values='units')`."
+    back: |
+      `ValueError: Index contains duplicate entries, cannot reshape` — Paris sold tea on two days (rows 0 and 8).
+      With only the first 6 rows every (city, product) pair is unique and it works.

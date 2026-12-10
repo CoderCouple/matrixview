@@ -1,0 +1,139 @@
+op: Series
+summary: Builds a one-dimensional, labelled column from a list of values. Each value gets an index label, and all values are stored with one dtype.
+intuition: |
+  A Series is **values + an index**. `pd.Series([3, 5, 2, 7], index=['Paris', 'Tokyo', 'Lima', 'Oslo'])` pairs each value
+  with a label, so `s['Tokyo']` is `5`. Without `index=` the labels are `0, 1, 2, 3`.
+
+  Every value is stored as one **dtype**, and the dtype decides what operations do:
+
+  - `int64` / `float64`: numbers in a NumPy array. `s.sum()` is `17` (or `17.0`)
+  - `object`: references to plain Python objects (slower, anything goes). `sum()` is still `17`
+  - `string`: text. The digits become `'3', '5', '2', '7'` and `sum()` joins them into **`'3527'`**
+
+  A DataFrame is a set of Series that share one index, and each column of a DataFrame is a Series.
+formula: |
+  $$s = \big[(\text{index}_i,\ \text{values}_i)\big]_{i=0}^{n-1}, \qquad s[\text{index}_i] = \text{dtype}(\text{values}_i)$$
+  Arithmetic between two Series lines up **labels**, not positions: $(s + t)[\ell] = s[\ell] + t[\ell]$, and a label missing from either side gives NaN.
+shape_rule: |
+  The shape is `(n,)`, where $n$ is the number of values, here `(4,)`. The dtype only changes how the values are stored, never the shape.
+  The index must have the same length as the values: 2 values with 3 labels raises `ValueError: Length of values (2) does not match length of index (3)`.
+worked: |
+  `s = pd.Series([3, 5, 2, 7], index=['Paris', 'Tokyo', 'Lima', 'Oslo'], dtype=...)`:
+
+  | label | int64 | float64 | object | string |
+  |---|---|---|---|---|
+  | Paris | 3 | 3.0 | 3 | '3' |
+  | Tokyo | 5 | 5.0 | 5 | '5' |
+  | Lima | 2 | 2.0 | 2 | '2' |
+  | Oslo | 7 | 7.0 | 7 | '7' |
+  | `s.sum()` | 17 | 17.0 | 17 | **'3527'** |
+
+  Label alignment: with `t = pd.Series({'Tokyo': 10, 'Paris': 1, 'Rome': 4})`, `s + t` is
+  Paris **4.0**, Tokyo **15.0**, and NaN for Lima, Oslo and Rome. The result has 5 labels (the union, sorted), and its dtype is `float64` because of the NaN.
+pitfalls:
+  - "In pandas 3, `s[1]` on a Series with text labels raises **`KeyError: 1`**. The old fallback to positions is gone. Use `s.iloc[1]` for positions and `s.loc['Tokyo']` (or `s['Tokyo']`) for labels."
+  - "Arithmetic aligns by **label**, not position. Two Series with the same values in a different label order add up by name, and labels that are only on one side give NaN, which turns `int64` into `float64`."
+  - "An int column can't hold NaN. `pd.Series([3, 5, None])` is `float64`, and so is `s.reindex(['Paris', 'Rome'])` → `[3.0, nan]`. Use `dtype='Int64'` (capital I) if you need integers with missing values."
+  - "In pandas 3, text gets the **`str`** dtype by default, not `object`: `pd.Series(['a', 'b']).dtype` is `str`. `dtype='string'` asks for the other text dtype, which marks missing values with `<NA>` instead of `nan`."
+related: [from_dict, astype, dtypes, value_counts, unique, map]
+example:
+  note: "Four values, each paired with a city label, stored as int64."
+  params: {dtype: int64}
+presets:
+  - label: int64 (default for whole numbers)
+    note: "s.sum() is 17. The shape is (4,)."
+    params: {dtype: int64}
+  - label: float64
+    note: "The same numbers stored as floats: 3.0, 5.0, 2.0, 7.0."
+    params: {dtype: float64}
+  - label: object
+    note: "Each cell is a reference to a Python int. The values look the same but are slower to work with."
+    params: {dtype: object}
+  - label: string
+    note: "The digits are now text: '3', '5', '2', '7'. s.sum() joins them into '3527'."
+    params: {dtype: string}
+challenges:
+  - prompt: "Build the Series so that its values are the numbers **3, 5, 2, 7**, in that order."
+    hint: "Any numeric dtype works. The text dtype doesn't."
+    goal: {values: [3, 5, 2, 7]}
+    solution:
+      params: {dtype: int64}
+  - prompt: "Store the four values as **text**. What shape does the Series have? Target **(4,)**."
+    hint: "The dtype never changes the shape."
+    goal: {shape: [4]}
+    solution:
+      params: {dtype: string}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series([3, 5, 2, 7], index=['Paris', 'Tokyo', 'Lima', 'Oslo'])`. In pandas 3, what is `s[1]`?"
+    choices:
+      - "`5`: integer keys fall back to positions"
+      - "`KeyError: 1`: `[]` looks up labels, and there is no label 1"
+      - "`3`"
+      - "A Series with the first value"
+    answer: 1
+    explain: "pandas 3 removed the positional fallback for `[]` on a Series. Use `s.iloc[1]` to get 5."
+  - type: mcq
+    prompt: "`s` has labels Paris 3, Tokyo 5, Lima 2, Oslo 7. `t = pd.Series({'Tokyo': 10, 'Paris': 1, 'Rome': 4})`. What is `(s + t)['Tokyo']`, and what dtype is `s + t`?"
+    choices:
+      - "`6`, int64: the values are added by position"
+      - "`15.0`, float64: the values are added by label, and the missing labels give NaN"
+      - "`15`, int64"
+      - "It raises `ValueError`: the lengths differ"
+    answer: 1
+    explain: "Series arithmetic lines up labels: Tokyo 5 + 10 = 15. Lima, Oslo and Rome exist on only one side, so they get NaN, which makes the dtype float64."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      out = pd.Series([3, 5, 2, 7],
+                      index=['Paris', 'Tokyo', 'Lima', 'Oslo'],
+                      dtype='string')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      params: {dtype: string}
+    answer: [4]
+    explain: "One value per label: shape (4,). The dtype changes how the values are stored, not how many there are."
+  - type: value
+    prompt: |
+      What is `out.iloc[3]`?
+      ```python
+      out = pd.Series([3, 5, 2, 7],
+                      index=['Paris', 'Tokyo', 'Lima', 'Oslo'],
+                      dtype='float64')
+      ```
+    setup:
+      params: {dtype: float64}
+    index: [3]
+    answer: 7
+    explain: "Position 3 is Oslo, which holds 7, stored as 7.0."
+  - type: code
+    prompt: "`s` has labels Paris, Tokyo, Lima, Oslo. Which line returns Tokyo's value, `5`, without an error in pandas 3?"
+    choices:
+      - "`s[1]`"
+      - "`s.loc[1]`"
+      - "`s.iloc['Tokyo']`"
+      - "`s.loc['Tokyo']`"
+    answer: 3
+    explain: "`.loc` takes labels and `.iloc` takes positions. `s[1]` and `s.loc[1]` raise `KeyError: 1`, and `s.iloc['Tokyo']` raises `TypeError: Cannot index by location index with a non-integer key`."
+cards:
+  - front: "Same values, different dtype. Predict `s.sum()`:"
+    frontCode: |
+      pd.Series([3, 5, 2, 7], dtype='object').sum()
+      pd.Series([3, 5, 2, 7], dtype='string').sum()
+    back: |
+      - object: **17**, because the cells are still Python ints
+      - string: **'3527'**, because the digits became text and `+` joins strings
+
+      To get 17 back, convert first: `.astype('int64').sum()`.
+  - front: "pandas 3 has two text dtypes. How are `pd.Series(['a', None])` and `pd.Series(['a', None], dtype='string')` different?"
+    back: |
+      - default (`str`): `['a', nan]`. Missing values are NaN, as in numeric columns
+      - `dtype='string'`: `['a', <NA>]`. Missing values are `pd.NA`
+
+      Neither one is `object` any more, which was the default for text before pandas 3.
+  - front: "Why does `pd.Series([3, 5, 2, 7], index=['Paris', 'Tokyo', 'Lima', 'Oslo']).reindex(['Paris', 'Rome'])` come back as float64?"
+    back: |
+      Rome is a new label with no value, so it gets NaN, and an `int64` column can't hold NaN. The result is `[3.0, nan]` as float64.
+      `dtype='Int64'` (nullable) would keep integers and show `<NA>` instead.

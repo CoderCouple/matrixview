@@ -1,0 +1,151 @@
+op: round
+summary: "`df.round(decimals)` rounds every **numeric** column to that many decimal places and returns a new DataFrame; text columns pass through unchanged."
+intuition: |
+  `round` is cell-by-cell: `3.14159` → `3.14` with `decimals=2`, `3.1` with `1`, `3.0` with `0`.
+  A **negative** `decimals` rounds to the left of the point: `-1` rounds to the nearest ten (`12.3456` → `10.0`).
+  The `sensor` text column is simply skipped — no error, no change.
+
+  It rounds the **stored** numbers, so later math uses the rounded values. If you only want a tidier display,
+  format instead (`df.style.format('{:.2f}')` or `pd.set_option('display.precision', 2)`).
+
+  Ties go to the **even** neighbour (banker's rounding, as in NumPy): `0.125` → `0.12`, `2.5` → `2`, `1.5` → `2`.
+  And because floats are binary, a value like `2.675` isn't stored exactly — so the result can surprise you.
+formula: |
+  $$\text{out}[r, c] = \frac{\operatorname{rint}\!\big(\text{df}[r, c] \cdot 10^{d}\big)}{10^{d}}$$
+  for each numeric column $c$, where $d$ = `decimals` and `rint` rounds half to even. Non-numeric columns are copied as they are.
+shape_rule: |
+  Shape, columns, index and dtypes are all kept: `(rows, cols)` → `(rows, cols)`.
+  `float64` stays `float64` even with `decimals=0` (`3.0`, not `3`). The 5-row sensor table `(5, 3)` → `(5, 3)`.
+worked: |
+  The sensor table (first 4 rows):
+
+  | | sensor | value | weight |
+  |---|---|---|---|
+  | 0 | A | 3.14159 | 0.125 |
+  | 1 | B | 2.71828 | 2.675 |
+  | 2 | C | 1.41421 | 10.05 |
+  | 3 | D | 12.3456 | 1.005 |
+
+  `df.round(2)` → `value`: `3.14, 2.72, 1.41, 12.35`; `weight`: `0.12, 2.68, 10.05, 1.0`.
+  Note `0.125 → 0.12` (tie → even 2) and `1.005 → 1.0` (it's stored as 1.00499…).
+  `df.round(-1)` → `value`: `0.0, 0.0, 0.0, 10.0` — `12.3456` rounds to the nearest ten.
+pitfalls:
+  - "Ties round to **even**, not up: `0.125 → 0.12`, `pd.Series([1.5, 2.5]).round()` → `[2.0, 2.0]`, and integers too: `pd.Series([15, 25]).round(-1)` → `[20, 20]`."
+  - "`df.round(2)` returns a **new** frame; `df` is unchanged. Write `df = df.round(2)` (or round one column: `df['value'] = df['value'].round(2)`)."
+  - "Rounding changes the data, not just the display: summing rounded values can drift — on the 6 readings, `df.round(2)['value'].sum()` is `30.08` but `df['value'].sum().round(2)` is `30.07`. Round at the end, or format for display."
+  - "`decimals=0` keeps floats: you get `3.0`, not the integer `3`. Use `.round().astype('int64')` when you need ints (and handle NaN first — NaN can't be an int64)."
+  - "pandas/NumPy and Python's built-in `round` can disagree on binary-float edge cases: `round(2.675, 2)` is `2.67`, but `pd.Series([2.675]).round(2)` gives `2.68`."
+related: [astype, apply, map, clip, describe]
+example:
+  note: Every numeric cell of 5 sensor readings rounded to 2 decimals; the sensor names pass through → (5, 3).
+  inputs:
+    df: {rows: 5}
+  params: {decimals: 2}
+presets:
+  - label: Whole numbers
+    note: "decimals=0: 3.14159 → 3.0 — still float64, not int."
+    inputs:
+      df: {rows: 5}
+    params: {decimals: 0}
+  - label: One decimal
+    note: "10.05 → 10.0, not 10.1: 10.05 × 10 is the tie 100.5, and ties go to the even neighbour (100)."
+    inputs:
+      df: {rows: 5}
+    params: {decimals: 1}
+  - label: To the nearest ten
+    note: "decimals=-1: 12.3456 → 10.0, 9.87654 → 10.0, 3.14 → 0.0."
+    inputs:
+      df: {rows: 6}
+    params: {decimals: -1}
+challenges:
+  - prompt: "Round all **6** sensor readings to whole numbers — shape **(6, 3)**, every column kept."
+    hint: "How many digits after the point is a whole number?"
+    goal: {shape: [6, 3]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {decimals: 0}
+  - prompt: "Round the first **4** readings to the **nearest ten** — shape **(4, 3)**."
+    hint: "Tens are to the left of the decimal point."
+    goal: {shape: [4, 3]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {decimals: -1}
+quiz:
+  - type: mcq
+    prompt: "What is `pd.Series([0.5, 1.5, 2.5]).round().tolist()`?"
+    choices:
+      - "`[1.0, 2.0, 3.0]`"
+      - "`[0.0, 2.0, 2.0]`"
+      - "`[0.0, 1.0, 2.0]`"
+      - "`[1, 2, 3]`"
+    answer: 1
+    explain: "Exact ties go to the **even** neighbour: 0.5 → 0, 1.5 → 2, 2.5 → 2. The results stay floats."
+  - type: mcq
+    prompt: "`df` has a text column `sensor` and two float columns. What does `df.round(1)` do with `sensor`?"
+    choices:
+      - "Raises a `TypeError`"
+      - "Leaves it unchanged"
+      - "Drops it from the result"
+      - "Converts it to NaN"
+    answer: 1
+    explain: "`DataFrame.round` only touches numeric columns; the rest are copied as they are, so the shape stays `(rows, 3)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      readings = sensor_readings.head(6)   # columns: sensor, value, weight
+      out = readings.round(-1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {decimals: -1}
+    answer: [6, 3]
+    explain: "Rounding is cell-by-cell and skips the text column, so every row and column is kept: `(6, 3)`."
+  - type: value
+    prompt: |
+      Columns are `sensor, value, weight`. What is `out.iloc[3, 1]`?
+      ```python
+      # value: 3.14159, 2.71828, 1.41421, 12.3456, 0.57721
+      out = readings.round(-1)
+      ```
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {decimals: -1}
+    index: [3, 1]
+    answer: 10
+    explain: "`decimals=-1` rounds to the nearest ten: 12.3456 → 10.0."
+  - type: code
+    prompt: "You want `df` to **show** 2 decimals but keep full precision for later sums. Which line?"
+    choices:
+      - "`df.round(2)`"
+      - "`df = df.round(2)`"
+      - "`pd.set_option('display.precision', 2)`"
+      - "`df.astype('float16')`"
+    answer: 2
+    explain: "`display.precision` only changes how numbers are printed. `df = df.round(2)` changes the stored values (sums can drift), `df.round(2)` alone is thrown away, and `float16` loses precision."
+cards:
+  - front: "`round(2.675, 2)` (Python) vs `pd.Series([2.675]).round(2)` — same answer?"
+    back: |
+      No. 2.675 is stored as 2.67499999…, and Python rounds that exact value → **2.67**.
+      pandas (via NumPy) multiplies by 100 first; `267.5` is a tie → even → **2.68**.
+    backCode: |
+      round(2.675, 2)                 # 2.67
+      pd.Series([2.675]).round(2)[0]  # 2.68
+  - front: "Round each column differently — how?"
+    back: |
+      Pass a dict (or a Series) of column → decimals. Columns you don't list are left alone.
+    backCode: |
+      df.round({'value': 1})                 # weight untouched
+      df.round({'value': 0, 'weight': 1})
+  - front: "Sum then round, or round then sum?"
+    back: |
+      Sum then round. Rounding each cell first adds up the rounding errors:
+      on the 6 readings the two orders give different answers.
+    backCode: |
+      df['value'].sum().round(2)      # 30.07
+      df.round(2)['value'].sum()      # 30.08

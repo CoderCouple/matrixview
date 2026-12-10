@@ -1,0 +1,158 @@
+op: groupby_transform
+summary: Computes one statistic per group and writes it back onto **every row** of that group, so the result has the same length and index as `df`.
+intuition: |
+  `df.groupby('city')['units'].agg('mean')` gives **one row per city** — a short summary table.
+  `.transform('mean')` does the same math, then **broadcasts** each group's answer back to the rows it came from:
+  every Paris row gets the Paris mean, every Tokyo row the Tokyo mean.
+
+  Because the result is lined up with `df` (same index, same order), you can drop it straight into a new column
+  or compare it with the original column:
+
+  - `df['share'] = df['units'] / df.groupby('city')['units'].transform('sum')` — each row's share of its city
+  - `df[df.groupby('city')['units'].transform('count') >= 2]` — keep only cities with at least 2 rows
+
+  Think of it as "aggregate, then look the answer up for each row" in one step.
+formula: |
+  For row $r$ with group key $k_r = \text{df}[r, \text{by}]$:
+  $$\text{out}[r] = \operatorname{agg}\big(\{\ \text{df}[i, \text{value}] : k_i = k_r\ \}\big)$$
+  Rows with the same key always get the same number.
+shape_rule: |
+  The output is a **Series of length `len(df)`** with the same index as `df`: `(n, 5)` → `(n,)`.
+  Compare `agg`, which returns one row per **group**: 6 sales rows in 3 cities → `(3,)`.
+worked: |
+  The first 6 sales rows, `units` grouped by `city`:
+
+  | row | city | units | `transform('sum')` | `transform('mean')` |
+  |---|---|---|---|---|
+  | 0 | Paris | 3 | 6 | 2.0 |
+  | 1 | Tokyo | 5 | 9 | 4.5 |
+  | 2 | Paris | 2 | 6 | 2.0 |
+  | 3 | Lima | 7 | 7 | 7.0 |
+  | 4 | Tokyo | 4 | 9 | 4.5 |
+  | 5 | Paris | 1 | 6 | 2.0 |
+
+  Paris = rows 0, 2, 5 → 3 + 2 + 1 = **6**, mean **2.0**. `agg('mean')` would give just 3 rows
+  (Lima 7.0, Paris 2.0, Tokyo 4.5, keys **sorted**); `transform` keeps the original row order.
+pitfalls:
+  - "`agg` and `transform` differ in **shape**: `agg` gives one row per group (keys sorted), `transform` one value per original row. Assigning an `agg` result to a new column aligns on the index — city names vs 0..n-1 — and gives all `NaN`."
+  - "Rows whose group key is `NaN` are dropped from the groups by default (`dropna=True`), so `transform` gives them `NaN` — and an int column becomes `float64`. Pass `groupby(..., dropna=False)` to keep a NaN group."
+  - "`transform('count')` counts **non-missing** values in the group; `transform('size')` counts rows. On `sales_na` (units missing at row 2) Paris has count 2 but size 3."
+  - "`transform('mean')` on an int column returns `float64`; `sum`, `max` and `count` keep `int64`."
+related: [groupby_agg, groupby_size, groupby_multi, rank, map]
+example:
+  note: Every row gets the mean units of its city — same 6 rows, Paris rows all show 2.0.
+  inputs:
+    df: {rows: 6}
+  params: {by: city, value: units, agg: mean}
+presets:
+  - label: City total on every row
+    note: "Paris rows all show 6 (3 + 2 + 1), Tokyo rows 9, Lima 7."
+    inputs:
+      df: {rows: 6}
+    params: {by: city, value: units, agg: sum}
+  - label: Rows per product
+    note: "count: tea appears 3 times in the first 6 rows, coffee 2, cake 1."
+    inputs:
+      df: {rows: 6}
+    params: {by: product, value: units, agg: count}
+  - label: Best day per city
+    note: "max: compare with units to flag each city's top row."
+    inputs:
+      df: {rows: 10}
+    params: {by: city, value: units, agg: max}
+  - label: Average price per product
+    note: "Price is fixed per product, so the mean equals the price itself."
+    inputs:
+      df: {rows: 8}
+    params: {by: product, value: price, agg: mean}
+challenges:
+  - prompt: "With 6 rows, give every row the **total units of its city**: `6, 9, 6, 7, 9, 6`."
+    hint: "Group by city, add up units."
+    goal: {shape: [6], values: [6, 9, 6, 7, 9, 6]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {by: city, value: units, agg: sum}
+  - prompt: "With 6 rows, give every row the **largest units sold of its product**: `7, 5, 5, 7, 7, 1`."
+    hint: "tea rows are 0, 3, 4 with units 3, 7, 4."
+    goal: {shape: [6], values: [7, 5, 5, 7, 7, 1]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {by: product, value: units, agg: max}
+quiz:
+  - type: mcq
+    prompt: "`df` has 10 rows in 3 cities. What length is `df.groupby('city')['units'].transform('sum')`?"
+    choices:
+      - "3 — one per city"
+      - "10 — one per row of `df`"
+      - "1 — the grand total"
+      - "30 — every row times every city"
+    answer: 1
+    explain: "`transform` broadcasts each group's result back to its rows, so the output is aligned with `df`. `agg('sum')` would give 3."
+  - type: mcq
+    prompt: "One row has `city = NaN`. What does `df.groupby('city')['units'].transform('sum')` put on that row?"
+    choices:
+      - "The total of all rows"
+      - "`NaN` — NaN keys are dropped from the groups by default"
+      - "Its own units value"
+      - "It raises a `KeyError`"
+    answer: 1
+    explain: "`groupby` uses `dropna=True` by default, so the NaN-keyed row belongs to no group and gets `NaN` (the column also becomes `float64`). Use `dropna=False` to make NaN its own group."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(8)                    # 8 rows, 5 columns
+      out = df.groupby('product')['price'].transform('mean')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 8}
+      params: {by: product, value: price, agg: mean}
+    answer: [8]
+    explain: "One value per row of `df`, whatever the number of products: a Series of length 8."
+  - type: value
+    prompt: |
+      What is `out[3]`?
+      ```python
+      df = sales.head(6)
+      # product: tea, coffee, coffee, tea, tea, cake
+      # units:     3,      5,      2,   7,   4,    1
+      out = df.groupby('product')['units'].transform('sum')
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {by: product, value: units, agg: sum}
+    index: [3]
+    answer: 14
+    explain: "Row 3 is tea. The tea rows are 0, 3 and 4: 3 + 7 + 4 = 14."
+  - type: code
+    prompt: "Which line adds a column with each row's **share of its city's units** (Paris rows add up to 1)?"
+    choices:
+      - "`df['share'] = df['units'] / df.groupby('city')['units'].sum()`"
+      - "`df['share'] = df['units'] / df.groupby('city')['units'].transform('sum')`"
+      - "`df['share'] = df.groupby('city')['units'].agg(lambda s: s / s.sum())`"
+      - "`df['share'] = df['units'] / df['units'].sum()`"
+    answer: 1
+    explain: "`transform('sum')` is aligned row by row with `df`. The `.sum()` version is indexed by city name, so the division aligns 0..n-1 with 'Paris'… and gives all NaN; the last line divides by the grand total, not the city total."
+cards:
+  - front: "Same group mean, three ways — which ones keep one value per row of `df`?"
+    frontCode: |
+      a = df.groupby('city')['units'].mean()
+      b = df.groupby('city')['units'].transform('mean')
+      c = df['city'].map(df.groupby('city')['units'].mean())
+    back: |
+      `b` and `c` — both are aligned with `df` (`[2.0, 4.5, 2.0, 7.0, 4.5, 2.0]` on 6 rows). `a` has one row per city, indexed Lima, Paris, Tokyo. `transform` is the one-step version of "aggregate, then map back".
+  - front: "Keep only the rows of cities that appear at least twice — in one line."
+    back: |
+      Build a row-aligned count with `transform` and use it as a boolean mask. On 6 rows Lima (count 1) is dropped, leaving rows 0, 1, 2, 4, 5.
+    backCode: |
+      df[df.groupby('city')['units'].transform('count') >= 2]
+  - front: "Flag the top-selling row of each city without sorting."
+    back: |
+      Compare each value with its group's `max` broadcast back. On 6 rows: `[True, True, False, True, False, False]` (ties would all be `True`).
+    backCode: |
+      df['units'].eq(df.groupby('city')['units'].transform('max'))

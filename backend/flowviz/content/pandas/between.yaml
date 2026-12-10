@@ -1,0 +1,145 @@
+op: between
+summary: Returns a boolean Series that is True where each value lies inside a range — both ends included by default — ready to filter rows with.
+intuition: |
+  `s.between(2, 5)` asks every value the same question: "are you at least 2 and at most 5?". The answer is
+  a **boolean mask** with the same length and index as `s`, so it slots straight into `df[mask]` or
+  `df.loc[mask, 'city']`.
+
+  It is shorthand for `(s >= left) & (s <= right)`, the two comparisons you can't chain in pandas
+  (`2 <= s <= 5` raises `ValueError`). The `inclusive` argument decides what happens **exactly on a bound**:
+  `'both'` (default) keeps both edges, `'neither'` drops them, `'left'` keeps only the lower edge, `'right'`
+  only the upper one.
+
+  Missing values are never "between" anything: `NaN` gives `False`.
+formula: |
+  $$\text{out}[i] = (\text{left} \le s[i]) \wedge (s[i] \le \text{right})$$
+  with $\le$ turned into $<$ on the side(s) that `inclusive` excludes: `'neither'` → $\text{left} < s[i] < \text{right}$,
+  `'left'` → $\text{left} \le s[i] < \text{right}$ (a half-open interval $[\text{left}, \text{right})$), `'right'` → $(\text{left}, \text{right}]$.
+shape_rule: |
+  Same length and index as the input, dtype `bool`: `[rows]` → `[rows]`. The 6 sales units give a
+  `[6]` mask; filtering with it is what changes the size — `df[mask]` keeps only the `True` rows.
+worked: |
+  `units` for the 6 sales: `3, 5, 2, 7, 4, 1`.
+
+  - `between(2, 5)` → `True, True, True, False, True, False` — 2 and 5 sit on the edges and count
+  - `between(2, 5, inclusive='neither')` → `True, False, False, False, True, False` — only 3 and 4 are strictly inside
+  - `between(2, 5, inclusive='left')` → `True, False, True, False, True, False` — 2 counts, 5 doesn't
+
+  Using the default mask, `sales[sales['units'].between(2, 5)]` keeps 4 of the 6 rows (Paris, Tokyo, Paris, Tokyo).
+pitfalls:
+  - "Both ends are **included** by default — unlike Python's `range` or `iloc` slices. For a half-open bin like `[2, 5)` pass `inclusive='left'`."
+  - "`inclusive` takes a string in pandas 2+: `'both'`, `'neither'`, `'left'` or `'right'`. The old `inclusive=True` raises `ValueError`."
+  - "`2 <= s <= 5` doesn't work on a Series: Python expands it to `(2 <= s) and (s <= 5)` and `and` raises `ValueError: The truth value of a Series is ambiguous`. Use `between` or `(s >= 2) & (s <= 5)`."
+  - "If `left > right` nothing matches — `between(5, 2)` is all `False`, no error."
+  - "`NaN` is never inside a range: `pd.Series([1.0, nan, 3.0]).between(0, 5)` → `True, False, True`. Negating the mask (`~`) therefore **keeps** the `NaN` rows."
+  - "It returns a mask, not the matching values: use `s[s.between(2, 5)]` to get the numbers themselves."
+related: [isin, filter_rows, query, where, mask, clip, cut, loc]
+example:
+  note: "Which of the 6 sales sold between 2 and 5 units (both ends included)?"
+  inputs:
+    s: {rows: 6}
+  params: {left: 2, right: 5, inclusive: both}
+presets:
+  - label: Strictly inside
+    note: "inclusive='neither' drops the values sitting exactly on 2 and 5."
+    inputs:
+      s: {rows: 6}
+    params: {left: 2, right: 5, inclusive: neither}
+  - label: Half-open bin [3, 6)
+    note: "inclusive='left' keeps 3 but not 6 — the convention for binning without overlaps."
+    inputs:
+      s: {rows: 10}
+    params: {left: 3, right: 6, inclusive: left}
+  - label: Narrow range (3, 4]
+    note: "Only the upper edge counts: of all 10 sales, just the 4 passes."
+    inputs:
+      s: {rows: 10}
+    params: {left: 3, right: 4, inclusive: right}
+challenges:
+  - prompt: "Flag every one of the **10** sales that sold **exactly 3 or 4** units — a mask of shape **(10,)**."
+    hint: "A range from 3 to 4 with both ends counted."
+    goal: {shape: [10]}
+    solution:
+      inputs:
+        s: {rows: 10}
+      params: {left: 3, right: 4, inclusive: both}
+  - prompt: "For the first **8** sales, mark units in the half-open bin **[1, 4)** — 1 counts, 4 doesn't. Shape **(8,)**."
+    hint: "Keep only the left edge."
+    goal: {shape: [8]}
+    solution:
+      inputs:
+        s: {rows: 8}
+      params: {left: 1, right: 4, inclusive: left}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series([2, 3, 5])`. What is `s.between(2, 5).tolist()`?"
+    choices:
+      - "`[False, True, False]`"
+      - "`[True, True, False]`"
+      - "`[True, True, True]`"
+      - "`[3]`"
+    answer: 2
+    explain: "The default `inclusive='both'` counts values sitting on either edge, so 2 and 5 are inside. `between` returns a mask, never the values."
+  - type: mcq
+    prompt: "Why does `df[2 <= df['units'] <= 5]` fail?"
+    choices:
+      - "Comparison operators don't work on a Series"
+      - "Python turns the chain into `(2 <= s) and (s <= 5)`, and `and` needs a single True/False"
+      - "`units` is an integer column"
+      - "It doesn't fail — it's the same as `between(2, 5)`"
+    answer: 1
+    explain: "A chained comparison uses Python's `and`, which calls `bool()` on a Series → `ValueError: The truth value of a Series is ambiguous`. Write `df['units'].between(2, 5)` or `(df['units'] >= 2) & (df['units'] <= 5)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      s = sales['units']               # 10 sales: 3, 5, 2, 7, 4, 1, 6, 2, 5, 3
+      out = s.between(3, 4, inclusive='neither')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        s: {rows: 10}
+      params: {left: 3, right: 4, inclusive: neither}
+    answer: [10]
+    explain: "A mask always has one entry per input value — here all 10 are `False` (nothing lies strictly between 3 and 4), but the length is still 10."
+  - type: value
+    prompt: |
+      What is `out.iloc[1]`? Answer **1** for True, **0** for False.
+      ```python
+      # units: 3, 5, 2, 7, 4, 1
+      out = s.between(2, 5, inclusive='neither')
+      ```
+    setup:
+      inputs:
+        s: {rows: 6}
+      params: {left: 2, right: 5, inclusive: neither}
+    index: [1]
+    answer: 0
+    explain: "`s.iloc[1]` is 5, exactly the upper bound; `'neither'` excludes both edges, so it is False."
+  - type: code
+    prompt: "You want the **cities** of sales with 2 to 5 units (inclusive). Which line?"
+    choices:
+      - "`sales['units'].between(2, 5)['city']`"
+      - "`sales.loc[sales['units'].between(2, 5), 'city']`"
+      - "`sales[sales['units'].between(2, 5, inclusive=True)]['city']`"
+      - "`sales['city'].between(2, 5)`"
+    answer: 1
+    explain: "The mask selects rows inside `.loc`, and `'city'` picks the column → `Paris, Tokyo, Paris, Tokyo` for the first 6 sales. The mask itself has no `city` column, `inclusive=True` raises `ValueError` in modern pandas, and the last line compares city **names** with numbers."
+cards:
+  - front: "between vs isin: `s = [3, 5, 2, 7, 4, 1]`. What do `s.between(2, 4)` and `s.isin([2, 4])` keep?"
+    back: |
+      `between` is a **range**: 3, 2 and 4 → `True, False, True, False, True, False`.
+      `isin` is a **set of exact values**: only 2 and 4 → `False, False, True, False, True, False`.
+  - front: "Why does `inclusive='left'` exist? Think of splitting units into bins 1–3 and 3–5."
+    back: |
+      With `'both'`, a value of exactly 3 lands in **both** bins. Half-open bins `[1, 3)` and `[3, 5)` share
+      no edge, so every value is counted once — the same convention as `pd.cut(..., right=False)`.
+    backCode: |
+      s.between(1, 3, inclusive='left')
+      s.between(3, 5, inclusive='left')
+  - front: "It works on text too. Predict:"
+    frontCode: |
+      pd.Series(['apple', 'kiwi', 'pear']).between('b', 'm').tolist()
+    back: |
+      `[False, True, False]` — strings compare alphabetically, and only `'kiwi'` sorts between `'b'` and `'m'`.

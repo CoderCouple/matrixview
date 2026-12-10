@@ -1,0 +1,175 @@
+op: drop_duplicates
+summary: Removes repeated rows — rows whose values match an earlier row in every column (or in `subset`) — keeping the first, the last, or none of each set.
+intuition: |
+  `df.drop_duplicates()` walks down the table and asks of each row: *have I seen exactly these values before?*
+  If yes, the row is a repeat and is dropped. Kept rows are copied unchanged, in their original order,
+  **with their original index labels** — so gaps appear in the index (`0, 1, 3, …`).
+
+  Two knobs:
+
+  - `subset` — which columns must match. `None` = all columns; `'name'` = "one row per name".
+  - `keep` — which member of a group of repeats survives: `'first'`, `'last'`, or `False` (drop **every**
+    row that has a twin, keeping only rows that were unique to begin with).
+
+  It is exactly `df[~df.duplicated(subset, keep=keep)]`: `duplicated` marks the rows, `drop_duplicates` removes them.
+formula: |
+  With $k$ = the `subset` columns and `keep='first'`:
+  $$\text{keep row } r \iff \nexists\, r' < r : \text{df}[r', k] = \text{df}[r, k]$$
+  `keep='last'` looks for a later row ($r' > r$) instead; `keep=False` drops $r$ if **any** other row matches.
+shape_rule: |
+  Columns never change; rows can only shrink: `(rows, cols)` → `(unique rows, cols)`.
+  On the 6-row sign-ups table (3 columns): all columns → `(5, 3)`; `subset='name'` → `(3, 3)` (one per person);
+  `keep=False` → `(4, 3)`, because **both** copies of the repeated row go.
+worked: |
+  The first 6 sign-ups:
+
+  | | name | city | plan |
+  |---|---|---|---|
+  | 0 | Ana | Paris | free |
+  | 1 | Ben | Tokyo | pro |
+  | 2 | Ana | Paris | free |
+  | 3 | Chen | Paris | free |
+  | 4 | Ben | Lima | pro |
+  | 5 | Ana | Paris | pro |
+
+  - `drop_duplicates()` → rows `0, 1, 3, 4, 5`: row 2 equals row 0 in every column. Shape `(5, 3)`.
+  - `keep='last'` → rows `1, 2, 3, 4, 5`: now row **0** is the one dropped.
+  - `keep=False` → rows `1, 3, 4, 5`: both Ana/Paris/free rows go.
+  - `subset='name'` → rows `0, 1, 3`: the first Ana, Ben and Chen. Shape `(3, 3)`.
+  - `subset=['name', 'city']` → rows `0, 1, 3, 4`: Ben/Tokyo and Ben/Lima are different people now.
+pitfalls:
+  - "The index is **not** renumbered: after dropping row 2 you get labels `0, 1, 3, …`. Pass `ignore_index=True` (or `.reset_index(drop=True)`) if you need `0…n-1`, otherwise later `iloc`/`loc` mix-ups follow."
+  - "`keep=False` is not 'keep nothing special' — it drops **every** row that has a twin, so a value seen twice disappears completely."
+  - "Missing values count as equal: two rows that are both `NaN`/`None` in the same columns are duplicates, even though `NaN == NaN` is `False`."
+  - "`inplace=True` returns `None` (so `df = df.drop_duplicates(inplace=True)` wipes `df`), and in pandas 3.1 it is deprecated (PDEP-8) — just reassign: `df = df.drop_duplicates()`."
+  - "Strings must match exactly: `'Paris'` and `'paris '` are different values. Normalise with `.str.strip().str.lower()` first."
+related: [duplicated, unique, nunique, value_counts, groupby_agg]
+example:
+  note: Row 2 repeats row 0 in every column, so it is dropped; the index keeps its gap (0, 1, 3, 4, 5).
+  inputs:
+    df: {rows: 6}
+  params: {subset: "None", keep: "'first'"}
+presets:
+  - label: Keep the last copy
+    note: "keep='last': row 0 is dropped instead of row 2."
+    inputs:
+      df: {rows: 6}
+    params: {subset: "None", keep: "'last'"}
+  - label: Drop every repeated row
+    note: "keep=False removes both Ana/Paris/free rows: (6, 3) → (4, 3)."
+    inputs:
+      df: {rows: 6}
+    params: {subset: "None", keep: "False"}
+  - label: One row per name
+    note: "subset='name' keeps the first Ana, Ben, Chen and Dev: (8, 3) → (4, 3)."
+    inputs:
+      df: {rows: 8}
+    params: {subset: "'name'", keep: "'first'"}
+  - label: Match on two columns
+    note: "subset=['name', 'city']: Ben in Tokyo and Ben in Lima both survive."
+    inputs:
+      df: {rows: 8}
+    params: {subset: "['name', 'city']", keep: "'first'"}
+challenges:
+  - prompt: "From all **8** sign-ups, keep only each person's **most recent** row — shape **(4, 3)**."
+    hint: "Match on the name only, and keep the later copy."
+    goal: {shape: [4, 3]}
+    solution:
+      inputs:
+        df: {rows: 8}
+      params: {subset: "'name'", keep: "'last'"}
+  - prompt: "From the 8 sign-ups, keep only the names that appear **exactly once** — shape **(1, 3)**."
+    hint: "Match on name, and let no repeated name survive."
+    goal: {shape: [1, 3]}
+    solution:
+      inputs:
+        df: {rows: 8}
+      params: {subset: "'name'", keep: "False"}
+quiz:
+  - type: mcq
+    prompt: "`df.drop_duplicates()` removes row 2. What are the index labels of the result's first three rows?"
+    choices:
+      - "`0, 1, 2`"
+      - "`0, 1, 3`"
+      - "`1, 2, 3`"
+      - "It depends on `keep`"
+    answer: 1
+    explain: "Kept rows keep their labels, so the index has a gap at 2. Use `ignore_index=True` to renumber."
+  - type: mcq
+    prompt: "A value appears in 3 rows. How many of those rows does `drop_duplicates(keep=False)` keep?"
+    choices:
+      - "1 — the first"
+      - "1 — the last"
+      - "0"
+      - "3"
+    answer: 2
+    explain: "`keep=False` marks **every** member of a group of repeats as a duplicate, so all 3 rows go. Only rows that had no twin survive."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = signups.head(8)          # 8 rows: name, city, plan
+      # names: Ana Ben Ana Chen Ben Ana Dev Chen
+      out = df.drop_duplicates(subset=['name', 'city'])
+      # cities: Paris Tokyo Paris Paris Lima Paris Lima Paris
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 8}
+      params: {subset: "['name', 'city']", keep: "'first'"}
+    answer: [5, 3]
+    explain: "The (name, city) pairs Ana/Paris, Ben/Tokyo, Chen/Paris, Ben/Lima and Dev/Lima are distinct: 5 rows, all 3 columns kept."
+  - type: value
+    prompt: |
+      Long-format test scores (one row per student and subject). What is `out.iloc[1, 2]` (the second row's `score`)?
+      ```python
+      #    name  subject  score
+      # 0   Ana     chem     75
+      # 1   Ana     math     90
+      # 2   Ana  physics     82
+      # 3   Ben     chem     80
+      # 4   Ben     math     72
+      # 5   Ben  physics     68
+      out = scores.drop_duplicates(subset='name', keep='last')
+      ```
+    setup:
+      inputs:
+        df: {rows: 6, dataset: scores_long}
+      params: {subset: "'name'", keep: "'last'"}
+    index: [1, 2]
+    answer: 68
+    explain: "One row per name, keeping the last: rows 2 (Ana, 82) and 5 (Ben, 68). The second row's score is 68."
+  - type: code
+    prompt: "You want `df` without repeated rows. Which line is a bug?"
+    choices:
+      - "`df = df.drop_duplicates()`"
+      - "`df = df.drop_duplicates(inplace=True)`"
+      - "`df = df[~df.duplicated()]`"
+      - "`df = df.drop_duplicates(ignore_index=True)`"
+    answer: 1
+    explain: "With `inplace=True` the method returns `None`, so `df` becomes `None`. (pandas 3.1 also deprecates `inplace` here — just reassign.)"
+cards:
+  - front: "`s.unique()` vs `s.drop_duplicates()` on a Series — same values, what's different?"
+    back: |
+      `unique()` returns a bare **array** (no labels); `drop_duplicates()` returns a **Series** that keeps each
+      surviving value's original index label — handy when you need to know *where* each first appeared.
+    backCode: |
+      names.unique()           # ['Ana', 'Ben', 'Chen', 'Dev']
+      names.drop_duplicates()  # 0 Ana, 1 Ben, 3 Chen, 6 Dev
+  - front: "Predict: how many rows does this return?"
+    frontCode: |
+      d = pd.DataFrame({'a': [1, np.nan, np.nan],
+                        'b': ['x', None, None]})
+      d.drop_duplicates()
+    back: |
+      **2 rows.** For duplicate detection, missing values are equal to each other, so the two all-missing rows are twins —
+      even though `np.nan == np.nan` is `False`.
+  - front: "How do `drop_duplicates` and `duplicated` relate?"
+    back: |
+      `duplicated(subset, keep)` gives the True/False mask; `drop_duplicates` is that mask inverted as a filter.
+      Count the repeats first with `.duplicated().sum()` before you drop them.
+    backCode: |
+      df.drop_duplicates(subset='name')        # same rows as
+      df[~df.duplicated(subset='name')]
+      signups.duplicated().sum()               # 2 repeats in 8 rows

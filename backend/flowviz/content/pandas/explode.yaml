@@ -1,0 +1,154 @@
+op: explode
+summary: Turns a column of lists into one row per list item, repeating the other columns and the row label for every item.
+intuition: |
+  `df.explode('tags')` **unpacks** a column whose cells are lists. A row whose `tags` is
+  `['python', 'data']` becomes **two** rows — one with `python`, one with `data` — and the `post` value is
+  copied onto both. The original **index label is repeated** too, so you can always tell which input row an
+  output row came from.
+
+  Edge cases decide the row count: a one-item list gives one row, an **empty list gives one row with NaN**
+  (the post is kept, not dropped), and a plain scalar is passed through unchanged. Pass `ignore_index=True` to
+  renumber the result `0, 1, 2, …` instead of repeating labels.
+
+  It is the "long format" step for list data: after exploding you can `value_counts`, `groupby` or `merge` on
+  single tags.
+formula: |
+  For each input row $r$ with list $L_r = $ `df[r, column]`:
+  $$\text{rows out of } r = \max(1, |L_r|)$$
+  and output row $k$ of that block is $(\text{df}[r, \text{other cols}],\ L_r[k])$, with NaN when $L_r$ is empty.
+shape_rule: |
+  Columns are unchanged; rows become $\sum_r \max(1, |L_r|)$.
+
+  The 4 sample posts have lists of length `1, 2, 3, 0` → $1 + 2 + 3 + 1 = 7$ rows, so `[4, 2]` → `[7, 2]`.
+worked: |
+  The 4 posts:
+
+  | | post | tags |
+  |---|---|---|
+  | 0 | intro | `['python']` |
+  | 1 | pandas | `['python', 'data']` |
+  | 2 | numpy | `['arrays', 'python', 'math']` |
+  | 3 | plots | `[]` |
+
+  `df.explode('tags')` gives 7 rows with index `[0, 1, 1, 2, 2, 2, 3]`:
+  `intro/python`, `pandas/python`, `pandas/data`, `numpy/arrays`, `numpy/python`, `numpy/math`, `plots/NaN`.
+
+  Then `out['tags'].value_counts()` counts single tags: `python` 3, `data` 1, `arrays` 1, `math` 1.
+pitfalls:
+  - "The index **repeats** (`[0, 1, 1, 2, 2, 2, 3]`), so `out.loc[1]` returns **two** rows, not one. Use `ignore_index=True` (or `reset_index(drop=True)`) when you want unique labels."
+  - "An empty list becomes a row with **NaN**, not zero rows — `plots` is still there. Add `.dropna(subset=['tags'])` if you want it gone."
+  - "A comma-separated **string** is not a list: `'python,data'` stays one row. Split first: `df.assign(tags=df['tags'].str.split(',')).explode('tags')`."
+  - "Exploding several columns at once, `df.explode(['a', 'b'])`, needs equal list lengths in each row, otherwise `ValueError: columns must have matching element counts`. Chaining `.explode('a').explode('b')` instead gives every combination."
+  - "The result column keeps a loose dtype: lists of mixed things stay `object`; pandas 3 infers `str` here because every item is text. Check `dtypes` before doing maths on exploded numbers."
+related: [melt, stack, value_counts, groupby_size, reset_index]
+example:
+  note: Four posts with 1, 2, 3 and 0 tags become 7 rows — the empty list keeps its post with NaN.
+  inputs:
+    df: {rows: 4}
+  params: {column: tags, ignore_index: false}
+presets:
+  - label: Renumber the rows
+    note: ignore_index=True gives a fresh 0…6 index instead of repeating 0, 1, 1, 2, 2, 2, 3.
+    inputs:
+      df: {rows: 4}
+    params: {column: tags, ignore_index: true}
+  - label: Without the empty list
+    note: "Three posts with 1 + 2 + 3 tags → exactly 6 rows and no NaN."
+    inputs:
+      df: {rows: 3}
+    params: {column: tags, ignore_index: false}
+  - label: One post, one tag
+    note: A one-item list unpacks into a single row — the shape doesn't change.
+    inputs:
+      df: {rows: 1}
+    params: {column: tags, ignore_index: false}
+challenges:
+  - prompt: "Explode the posts into exactly **6** rows (shape `[6, 2]`) — no row should have a missing tag."
+    hint: "Which post has an empty list? Leave it out."
+    goal: {shape: [6, 2]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {column: tags, ignore_index: false}
+  - prompt: "Get a result of shape `[3, 2]`."
+    hint: "The first post has 1 tag and the second has 2."
+    goal: {shape: [3, 2]}
+    solution:
+      inputs:
+        df: {rows: 2}
+      params: {column: tags, ignore_index: true}
+quiz:
+  - type: mcq
+    prompt: "After `out = df.explode('tags')` on the 4 posts, what does `out.loc[1]` return?"
+    choices:
+      - "One row: `pandas, python`"
+      - "Two rows: `pandas, python` and `pandas, data`"
+      - "The second row of `out`: `pandas, python`"
+      - "A `KeyError`, because labels are renumbered"
+    answer: 1
+    explain: "`explode` repeats the original label for every item, so label 1 appears twice (index `[0, 1, 1, 2, 2, 2, 3]`). `.loc[1]` returns both rows. With `ignore_index=True` the labels would be `0…6` instead."
+  - type: mcq
+    prompt: "The `plots` post has `tags = []`. What happens to it in `df.explode('tags')`?"
+    choices:
+      - "It is dropped"
+      - "It stays as one row with `tags` = NaN"
+      - "It stays as one row with `tags` = `[]`"
+      - "`explode` raises a `ValueError`"
+    answer: 1
+    explain: "An empty list becomes exactly one row with a missing value, so no post disappears. Add `.dropna(subset=['tags'])` to drop it."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      # post    tags
+      # intro   ['python']
+      # pandas  ['python', 'data']
+      # numpy   ['arrays', 'python', 'math']
+      # plots   []
+      out = df.explode('tags')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {column: tags, ignore_index: false}
+    answer: [7, 2]
+    explain: "Rows = $1 + 2 + 3 + 1 = 7$ (the empty list still gives one NaN row); the 2 columns stay."
+  - type: value
+    prompt: |
+      The first 3 posts have tags `['python']`, `['python', 'data']` and `['arrays', 'python', 'math']`. What is the `tags` value in the **last** row of the result?
+      ```python
+      out = df.head(3).explode('tags')
+      out['tags'].iloc[-1]
+      ```
+    setup:
+      inputs:
+        df: {rows: 3}
+      params: {column: tags, ignore_index: false}
+    index: [5, 1]
+    answer: math
+    explain: "Each list becomes one row per element, in order: 1 + 2 + 3 = 6 rows, and the last one is the third post's last tag, `'math'`."
+  - type: code
+    prompt: "`df['tags']` holds strings like `'python,data'`. Which line gives one row per tag?"
+    choices:
+      - "`df.explode('tags')`"
+      - "`df.assign(tags=df['tags'].str.split(',')).explode('tags')`"
+      - "`df['tags'].str.split(',').explode(inplace=True)`"
+      - "`df.explode(['post', 'tags'])`"
+    answer: 1
+    explain: "`explode` only unpacks list-like cells; a string is a scalar, so it stays one row. Split it into lists first with `.str.split(',')`, then explode. `explode` has no `inplace`, and exploding `post` too needs both to be lists of equal length."
+cards:
+  - front: "How do you undo `explode` — collect the tags back into one list per post?"
+    back: |
+      Group by the repeated index label and aggregate to a list. Note the empty list comes back as `[nan]`.
+    frontCode: |
+      out = df.explode('tags')
+      out.groupby(level=0)['tags'].agg(list)
+    backCode: |
+      [['python'], ['python', 'data'], ['arrays', 'python', 'math'], [nan]]
+  - front: "`explode` vs `melt`: both make a table longer. What is the difference?"
+    back: |
+      `explode` unpacks **list cells** in one column (rows grow by list length). `melt` turns **columns** into rows (rows grow by the number of melted columns), no lists involved.
+  - front: "Predict: `df.explode(['a', 'b'])` with `a = [[1, 2], [3]]` and `b = [['x'], ['z']]`."
+    back: |
+      `ValueError: columns must have matching element counts` — row 0 has 2 items in `a` but 1 in `b`. With equal lengths the lists are unpacked **side by side** (zip), not as a cross product.

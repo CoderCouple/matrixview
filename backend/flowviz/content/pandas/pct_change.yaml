@@ -1,0 +1,138 @@
+op: pct_change
+summary: The **relative change** of each value from the value `periods` rows earlier — `0.2` means up 20% — with NaN where there is nothing to compare against.
+intuition: |
+  `df.pct_change()` answers "by what fraction did this go up or down since the previous row?". It divides each
+  value by the one before and subtracts 1 — exactly `df / df.shift(periods) - 1`.
+
+  The result is a **fraction**, not a percent: `0.208` means +20.8%. Multiply by 100 to show percent.
+
+  `periods` sets how far back to look: `1` = previous row, `2` = two rows back, and a **negative** value looks
+  **forward** (`-1` compares each row with the next one). The first `periods` rows (or the last ones, for negative
+  periods) have nothing to compare with and become NaN.
+formula: |
+  $$\text{out}[r] = \frac{x[r] - x[r - p]}{x[r - p]} = \frac{x[r]}{x[r - p]} - 1$$
+  with $p$ = `periods`, and NaN when row $r - p$ doesn't exist.
+shape_rule: |
+  Same shape as the input: a `[rows, cols]` DataFrame gives `[rows, cols]` (the 7-day temps table `[7, 1]` → `[7, 1]`),
+  a Series `[n]` gives `[n]`. The values are always `float64`, and $|p|$ rows at one edge are NaN.
+worked: |
+  Daily temperatures (index `day`, March 1–7): `12.0, 14.5, 13.0, 17.5, 16.0, 19.0, 18.5`.
+
+  - Mar 2: $14.5 / 12.0 - 1 = 0.2083$ → up 20.8%
+  - Mar 3: $13.0 / 14.5 - 1 = -0.1034$ → down 10.3%
+  - Mar 4: $17.5 / 13.0 - 1 = 0.3462$ → up 34.6%
+  - Mar 1 has no previous day → NaN
+
+  `df.pct_change().mul(100).round(1)` → `NaN, 20.8, -10.3, 34.6, -8.6, 18.8, -2.6`.
+  With `periods=2`, Mar 3 compares with Mar 1: $13 / 12 - 1 = 0.0833$.
+pitfalls:
+  - "The result is a fraction: `0.25` is 25%. Don't add a `%` sign without multiplying by 100."
+  - "pandas 3 no longer forward-fills gaps: `pd.Series([10, NaN, 12]).pct_change()` is all NaN. `fill_method` only accepts `None` now (`'ffill'` raises `ValueError`); call `.ffill()` yourself first if you want the old behaviour."
+  - "A zero in the earlier row divides by zero: `[0, 5, 0, 0]` → `NaN, inf, -1.0, NaN`. Filter or `replace([np.inf, -np.inf], np.nan)` before averaging."
+  - "`periods` counts **rows**, not time. With missing days in a date index, `periods=1` compares with the previous *row*; use `freq='D'` or `resample` first for true day-over-day changes."
+  - "Percentage changes don't add up: +10% then +10% is +21%, not +20%. Compound with `(1 + r).cumprod()`."
+related: [diff, shift, cumsum, rolling_mean, resample, expanding_sum]
+example:
+  note: Day-over-day change of 7 daily temperatures — the first day has nothing to compare with.
+  inputs:
+    df: {rows: 7}
+  params: {periods: 1}
+presets:
+  - label: Two days back (periods=2)
+    note: "Each day vs two days earlier: Mar 3 is 13 / 12 − 1 = 0.083; the first two rows are NaN."
+    inputs:
+      df: {rows: 7}
+    params: {periods: 2}
+  - label: Look ahead (periods=-1)
+    note: "Each day vs the next one: Mar 1 is 12 / 14.5 − 1 = −0.172; now the LAST row is NaN."
+    inputs:
+      df: {rows: 7}
+    params: {periods: -1}
+  - label: All 10 days
+    note: "The full table: 10 rows in, 10 rows out, one NaN at the top."
+    inputs:
+      df: {rows: 10}
+    params: {periods: 1}
+challenges:
+  - prompt: "On 5 days of temperatures, compare each day with the day **two days earlier**. The result keeps the input's shape **[5, 1]**."
+    hint: "How many rows back should it look?"
+    goal: {shape: [5, 1]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {periods: 2}
+  - prompt: "Use all **10** days and compare each with the **following** day, so the NaN ends up at the bottom. Shape **[10, 1]**."
+    hint: "A negative period looks forward."
+    goal: {shape: [10, 1]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {periods: -1}
+quiz:
+  - type: mcq
+    prompt: "`pd.Series([100, 110, 99]).pct_change()` returns…"
+    choices:
+      - "`[NaN, 10, -11]`"
+      - "`[NaN, 0.1, -0.1]`"
+      - "`[0.1, -0.1, NaN]`"
+      - "`[NaN, 1.1, 0.9]`"
+    answer: 1
+    explain: "110 / 100 − 1 = 0.1 and 99 / 110 − 1 = −0.1. The first row has nothing before it → NaN. `[NaN, 10, -11]` is `diff()`; `[NaN, 1.1, 0.9]` forgets the − 1."
+  - type: mcq
+    prompt: "In pandas 3, what is `pd.Series([10.0, np.nan, 12.0]).pct_change()`?"
+    choices:
+      - "`[NaN, 0.0, 0.2]` — the gap is forward-filled"
+      - "`[NaN, NaN, 0.2]`"
+      - "`[NaN, NaN, NaN]`"
+      - "It raises a `ValueError` about missing values"
+    answer: 2
+    explain: "pandas 3 doesn't fill gaps anymore. Row 1 is NaN / 10 and row 2 is 12 / NaN, so both are NaN. `s.ffill().pct_change()` gives the old `[NaN, 0.0, 0.2]`."
+  - type: shape
+    prompt: |
+      `df` holds 5 days of temperatures (one `temp` column). What is the shape of the result?
+      ```python
+      out = df.pct_change(periods=2)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {periods: 2}
+    answer: [5, 1]
+    explain: "`pct_change` keeps the shape; the first 2 rows are NaN rather than dropped."
+  - type: value
+    prompt: |
+      What is `out.iloc[1, 0]` (March 2)? Round to 3 decimals.
+      ```python
+      # temp: 12.0, 14.5, 13.0, 17.5, …
+      out = df.pct_change()
+      ```
+    setup:
+      inputs:
+        df: {rows: 7}
+      params: {periods: 1}
+    index: [1, 0]
+    answer: 0.208
+    explain: "14.5 / 12.0 − 1 = 0.2083: the temperature rose about 20.8% from March 1 to March 2."
+  - type: code
+    prompt: "Which line is **not** equivalent to `df.pct_change()` on a table without missing values?"
+    choices:
+      - "`df / df.shift(1) - 1`"
+      - "`df.diff() / df.shift(1)`"
+      - "`df / df.shift(-1) - 1`"
+      - "`(df - df.shift(1)) / df.shift(1)`"
+    answer: 2
+    explain: "`shift(-1)` brings the **next** row up, so it compares with the future — that's `pct_change(periods=-1)`. The others all divide the change by the previous row."
+cards:
+  - front: "`diff` vs `pct_change` on temps `12.0 → 14.5`?"
+    back: |
+      `diff` gives the **absolute** change, `+2.5` (degrees); `pct_change` gives the **relative** change, `0.208` (fraction). `pct_change = diff / shift`.
+  - front: "Daily returns are `[NaN, 0.1, 0.1]`. What is the total growth — 20%?"
+    back: |
+      No — 21%. Percentage changes compound: multiply growth factors with `(1 + r).cumprod()`.
+    backCode: |
+      pd.Series([100, 110, 121]).pct_change().add(1).cumprod()
+      # NaN, 1.10, 1.21   → +21% overall
+  - front: "Predict: `pd.Series([0.0, 5.0, 0.0, 0.0]).pct_change()`"
+    back: |
+      `[NaN, inf, -1.0, NaN]`. 5 / 0 is `inf`, 0 / 5 − 1 is `-1.0` (down 100%), and 0 / 0 is NaN. Clean `inf` before taking means.

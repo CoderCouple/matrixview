@@ -1,0 +1,185 @@
+op: pivot_table
+summary: Builds a spreadsheet-style summary table — one row per value of one column, one column per value of another, and each cell an aggregate of the rows that land there.
+intuition: |
+  `pivot_table` answers questions like "how many units did each **city** sell of each **product**?".
+  Pick three columns of a long table:
+
+  - `index` — its distinct values become the **row labels** (`Lima`, `Paris`, `Tokyo`);
+  - `columns` — its distinct values become the **column labels** (`cake`, `coffee`, `tea`);
+  - `values` — the numbers that get **aggregated** into each cell with `aggfunc`.
+
+  It is a `groupby` on two keys followed by `unstack`: `df.groupby(['city', 'product'])['units'].sum().unstack()`
+  gives the same table. Because it aggregates, several rows may land in one cell (they are summed, averaged…)
+  — that is what separates it from `pivot`, which refuses duplicates.
+
+  A (row, column) pair with **no** matching rows has nothing to aggregate, so the cell is `NaN` — even for
+  `sum` and `count`. Pass `fill_value=0` if you want zeros. Both the row and column labels come out **sorted**.
+formula: |
+  For every row label $r$ and column label $c$:
+  $$\text{out}[r, c] = \operatorname{aggfunc}\{\, \text{values}_k : \text{index}_k = r,\ \text{columns}_k = c \,\}$$
+  and $\text{out}[r, c] = \text{NaN}$ when no row $k$ matches.
+shape_rule: |
+  `(n_index, n_columns)` where $n$ counts the **distinct** values: `df[index].nunique()` rows by
+  `df[columns].nunique()` columns. The number of input rows only matters through how many distinct keys it holds:
+  the 6-row and 10-row sales tables both give `(3, 3)` for city × product.
+worked: |
+  The first 6 sales rows, `index='city'`, `columns='product'`, `values='units'`, `aggfunc='sum'`:
+
+  | date | city | product | units |
+  |---|---|---|---|
+  | 01-05 | Paris | tea | 3 |
+  | 01-06 | Tokyo | coffee | 5 |
+  | 01-07 | Paris | coffee | 2 |
+  | 01-08 | Lima | tea | 7 |
+  | 01-09 | Tokyo | tea | 4 |
+  | 01-10 | Paris | cake | 1 |
+
+  give the `(3, 3)` table
+
+  | city | cake | coffee | tea |
+  |---|---|---|---|
+  | Lima | NaN | NaN | 7.0 |
+  | Paris | 1.0 | 2.0 | 3.0 |
+  | Tokyo | NaN | 5.0 | 4.0 |
+
+  Each (city, product) pair appears once here, so every cell is just that row's units. Lima sold no cake or
+  coffee, so those cells are `NaN` — and because a column holding `NaN` must be float, the whole table is `float64`.
+  With all 10 rows Paris sells tea twice (3 and 5), so **out[Paris, tea]** = $3 + 5 = 8$, every cell is filled and
+  the result stays `int64`.
+pitfalls:
+  - "The default `aggfunc` is `'mean'`, not `'sum'` — `df.pivot_table(index='city', columns='product', values='units')` averages. Always pass `aggfunc` explicitly."
+  - "Empty combinations are `NaN`, even with `aggfunc='sum'` or `'count'`; use `fill_value=0` to get zeros (and keep an integer dtype)."
+  - "One `NaN` cell turns its whole column into `float64` — the 6-row city × product table is all floats, the 10-row one (no holes) is `int64`."
+  - "Rows whose `index` or `columns` key is missing (`NaN`/`None`) are **dropped** by default (`dropna=True`); pass `dropna=False` to keep a `NaN` row."
+  - "Using the same column for `index` and `columns` fails: `ValueError: Grouper for 'date' not 1-dimensional`."
+  - "Omit `values` and **every** other column is aggregated into **MultiIndex** columns like `('price', 'cake')` — on the sales table that includes `date`, so `aggfunc='sum'` raises `TypeError: datetime64 type does not support operation 'sum'`."
+related: [pivot, crosstab, groupby_agg, groupby_multi, unstack, melt]
+example:
+  note: Units per city (rows) and product (columns), summed — Lima sold no cake or coffee, so those cells are NaN.
+  inputs:
+    df: {rows: 6}
+  params: {index: city, columns: product, values: units, aggfunc: sum}
+presets:
+  - label: All 10 days, summed
+    note: Every city sold every product now, so there are no holes and the table stays int64. Paris tea = 3 + 5 = 8.
+    inputs:
+      df: {rows: 10}
+    params: {index: city, columns: product, values: units, aggfunc: sum}
+  - label: Average units (the default aggfunc)
+    note: "aggfunc='mean' is what you get if you leave it out. Paris tea = (3 + 5) / 2 = 4."
+    inputs:
+      df: {rows: 10}
+    params: {index: city, columns: product, values: units, aggfunc: mean}
+  - label: How many sales per cell
+    note: count gives 2 for Paris tea and 1 elsewhere — the number of rows that landed in each cell.
+    inputs:
+      df: {rows: 10}
+    params: {index: city, columns: product, values: units, aggfunc: count}
+  - label: One row per day
+    note: With date as the index each day is its own row; each day sold one product, so most cells are NaN.
+    inputs:
+      df: {rows: 4}
+    params: {index: date, columns: product, values: price, aggfunc: max}
+  - label: Days as columns
+    note: "Swap roles: cities down the side, dates across the top — a (3, 4) calendar of units."
+    inputs:
+      df: {rows: 4}
+    params: {index: city, columns: date, values: units, aggfunc: sum}
+challenges:
+  - prompt: "Build the complete city × product table of **total units** — no `NaN` holes: `[[3, 6, 7], [1, 2, 8], [2, 5, 4]]`."
+    hint: "Holes disappear once every city has sold every product — use more rows. Totals mean summing."
+    goal: {shape: [3, 3], values: [3, 6, 7, 1, 2, 8, 2, 5, 4]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {index: city, columns: product, values: units, aggfunc: sum}
+  - prompt: "Make a table with **one row per day** and **one column per product** of shape **(4, 2)**."
+    hint: "Dates go in the index. In the first 4 days only two products were sold."
+    goal: {shape: [4, 2]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {index: date, columns: product, values: units, aggfunc: sum}
+quiz:
+  - type: mcq
+    prompt: "What does `df.pivot_table(index='city', columns='product', values='units')` put in each cell when no `aggfunc` is given?"
+    choices:
+      - "The sum of the matching units"
+      - "The mean of the matching units"
+      - "The first matching value"
+      - "It raises an error: `aggfunc` is required"
+    answer: 1
+    explain: "`pivot_table`'s default is `aggfunc='mean'`. If you wanted totals you must say `aggfunc='sum'`."
+  - type: mcq
+    prompt: "In the 6-row sales table Lima sold only tea. With `aggfunc='sum'`, what is the Lima / cake cell?"
+    choices:
+      - "`0`"
+      - "`NaN`"
+      - "The row is dropped"
+      - "`KeyError`"
+    answer: 1
+    explain: "There are no rows to sum, so the cell is `NaN` (and the column becomes `float64`). Pass `fill_value=0` for zeros."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(6)        # 6 distinct dates; products tea, coffee, cake
+      out = df.pivot_table(index='date', columns='product',
+                           values='units', aggfunc='sum')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {index: date, columns: product, values: units, aggfunc: sum}
+    answer: [6, 3]
+    explain: "One row per distinct date (6) and one column per distinct product (3). Most cells are `NaN` because each day sold one product."
+  - type: value
+    prompt: |
+      Using all 10 sales rows, what is `out.loc['Paris', 'tea']`, i.e. position `[1, 2]`?
+      ```python
+      # Paris rows: tea 3, coffee 2, cake 1, tea 5
+      out = df.pivot_table(index='city', columns='product',
+                           values='units', aggfunc='mean')
+      # rows: Lima, Paris, Tokyo   columns: cake, coffee, tea
+      ```
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {index: city, columns: product, values: units, aggfunc: mean}
+    index: [1, 2]
+    answer: 4
+    explain: "Paris sold tea twice, 3 and 5 units; the mean is $(3 + 5) / 2 = 4$."
+  - type: code
+    prompt: "With all 10 sales rows, `df.pivot(index='city', columns='product', values='units')` raises `ValueError: Index contains duplicate entries, cannot reshape`. Which line gives total units per city and product instead?"
+    choices:
+      - "`df.pivot(index='city', columns='product', values='units').sum()`"
+      - "`df.pivot_table(index='city', columns='product', values='units')`"
+      - "`df.pivot_table(index='city', columns='product', values='units', aggfunc='sum')`"
+      - "`df.drop_duplicates().pivot(index='city', columns='product', values='units')`"
+    answer: 2
+    explain: "Paris/tea occurs twice, so a value must be aggregated — that is `pivot_table`, with `aggfunc='sum'` for totals. Without `aggfunc` it averages; `.sum()` after a failed pivot never runs; `drop_duplicates()` only removes fully identical rows (the two Paris/tea rows differ in date and units)."
+cards:
+  - front: "`pivot_table` is a shortcut for which `groupby` chain?"
+    frontCode: |
+      df.pivot_table(index='city', columns='product',
+                     values='units', aggfunc='sum')
+    back: |
+      Group by both keys, aggregate, then `unstack` the inner key into columns — same table, same `NaN` holes.
+    backCode: |
+      df.groupby(['city', 'product'])['units'].sum().unstack()
+  - front: "How do you get row and column **totals** on a pivot table?"
+    back: |
+      `margins=True` adds an `All` row and an `All` column, computed with the same `aggfunc` over the original rows.
+    backCode: |
+      df.pivot_table(index='city', columns='product', values='units',
+                     aggfunc='sum', margins=True)
+      # product  cake  coffee   tea  All
+      # Lima      NaN     NaN   7.0    7
+      # Paris     1.0     2.0   3.0    6
+      # Tokyo     NaN     5.0   4.0    9
+      # All       1.0     7.0  14.0   22
+  - front: "`pivot_table` vs `crosstab` — when would you reach for each?"
+    back: |
+      `pivot_table` is a DataFrame method that aggregates a **values** column. `pd.crosstab(df.city, df['product'])`
+      takes the key arrays directly and by default just **counts** rows per combination — filling empty pairs with `0`, not `NaN`.

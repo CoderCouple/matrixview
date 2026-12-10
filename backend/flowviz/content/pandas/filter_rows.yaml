@@ -1,0 +1,140 @@
+op: filter_rows
+summary: Keeps only the rows where a condition on a column is true (boolean indexing), and those rows keep their index labels.
+intuition: |
+  `df['units'] > 3` doesn't filter anything by itself: it builds a **boolean Series**, one `True`/`False`
+  per row, with the same index as `df`. Passing that mask back in, `df[mask]`, keeps the rows marked `True`
+  and drops the rest. All columns stay.
+
+  The surviving rows **keep their original index labels** (`1, 3, 4`, not `0, 1, 2`), so you can still trace
+  each one back to the source. The result is a new DataFrame: under pandas 3's copy-on-write, changing it
+  never changes `df`.
+formula: |
+  $$\text{mask}[r] = \big(\text{df}[r, \text{column}] > \text{threshold}\big)$$
+  $$\text{out} = \text{df}[\,\{ r : \text{mask}[r] \}\,]$$
+shape_rule: |
+  `(n, cols)` → `(m, cols)`, where $m$ = number of `True` values in the mask ($0 \le m \le n$). Columns never change.
+  If no row matches you get an empty `(0, cols)` table, not an error.
+worked: |
+  First 6 sales rows, `units = [3, 5, 2, 7, 4, 1]`, condition `units > 3`:
+
+  - mask = `[False, True, False, True, True, False]`, since $3 > 3$ is false (strict `>`)
+  - kept rows: labels **1** (Tokyo, coffee, 5), **3** (Lima, tea, 7), **4** (Tokyo, tea, 4)
+
+  So `df[df['units'] > 3]` has shape `(3, 5)` and index `[1, 3, 4]`. With `price > 3.0`
+  (`[2.5, 4.0, 4.0, 2.5, 2.5, 6.0]`) the kept labels are `[1, 2, 5]`.
+pitfalls:
+  - "Combine conditions with `&`, `|`, `~` and **parentheses**: `df[(df['units'] > 3) & (df['price'] > 3)]`. Python's `and`/`or` raise `ValueError: The truth value of a Series is ambiguous`."
+  - "Leaving out the parentheses can be **silently wrong**: `df['units'] > 3 & (df['price'] > 3)` parses as `units > (3 & mask)` and kept 5 of 6 rows instead of 1."
+  - "The index keeps its old labels: after filtering to `[1, 3, 4]`, `out.loc[0]` raises `KeyError`. Use `out.iloc[0]` for the first row, or `.reset_index(drop=True)` for a fresh `0, 1, 2`."
+  - "Chained assignment never writes back under copy-on-write: `df[df['units'] > 3]['price'] = 0` leaves `df` unchanged (pandas 3 warns with `ChainedAssignmentError`). Use `df.loc[df['units'] > 3, 'price'] = 0`."
+  - "Comparisons with `NaN` are always `False`, so `NaN` rows are dropped by `x > 2` **and** by `x <= 2`. But `~(x > 2)` keeps them."
+  - "`>` is strict: rows equal to the threshold are dropped. Use `>=` (or `.ge`) to keep them."
+related: [query, isin, between, loc, where, mask, drop_rows]
+example:
+  note: Keep the sales rows with more than 3 units — labels 1, 3 and 4 survive.
+  inputs:
+    df: {rows: 6}
+  params: {column: units, threshold: 3.0}
+presets:
+  - label: Expensive items
+    note: price > 3 keeps coffee (4.0) and cake (6.0); every tea row (2.5) goes.
+    inputs:
+      df: {rows: 6}
+    params: {column: price, threshold: 3.0}
+  - label: Nothing matches
+    note: No day sold more than 10 units, so the result is an empty (0, 5) table.
+    inputs:
+      df: {rows: 10}
+    params: {column: units, threshold: 10.0}
+  - label: Everything matches
+    note: Every units value is above 0, so all 10 rows stay.
+    inputs:
+      df: {rows: 10}
+    params: {column: units, threshold: 0.0}
+challenges:
+  - prompt: "From all 10 days, keep exactly the **6 non-tea rows** (the ones priced above 2.5)."
+    hint: "Tea always costs 2.5; test the price column."
+    goal: {shape: [6, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {column: price, threshold: 2.5}
+  - prompt: "From all 10 days, keep the **4 days with 5 or more units**."
+    hint: "The condition is a strict `>`, so pick the threshold just below 5."
+    goal: {shape: [4, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {column: units, threshold: 4.0}
+quiz:
+  - type: mcq
+    prompt: "`out = df[df['units'] > 3]` keeps the rows labelled `1, 3, 4`. What does `out.loc[0]` do?"
+    choices:
+      - "Returns the first kept row (label 1)"
+      - "Raises `KeyError: 0`"
+      - "Returns the original row 0"
+      - "Returns an empty row"
+    answer: 1
+    explain: "Filtering keeps the original labels, and `.loc` looks up by label, so label `0` is gone. `out.iloc[0]` gives the first kept row, and `reset_index(drop=True)` renumbers."
+  - type: mcq
+    prompt: "What does `df[df['units'] > 3]['price'] = 0` do in pandas 3?"
+    choices:
+      - "Sets price to 0 in the matching rows of `df`"
+      - "Raises `KeyError`"
+      - "Changes nothing in `df` and warns with `ChainedAssignmentError`"
+      - "Sets every price in `df` to 0"
+    answer: 2
+    explain: "Under copy-on-write, `df[mask]` behaves as a copy, so the assignment lands on a temporary object. Do it in one step: `df.loc[df['units'] > 3, 'price'] = 0`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df   # all 10 sales rows; units = [3, 5, 2, 7, 4, 1, 6, 2, 5, 3]
+      out = df[df['units'] > 4.0]
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {column: units, threshold: 4.0}
+    answer: [4, 5]
+    explain: "Units above 4 are 5, 7, 6 and 5 (rows 1, 3, 6, 8): 4 rows. All 5 columns are kept."
+  - type: value
+    prompt: |
+      What is `out.iloc[2, 3]` (the `units` of the third kept row)?
+      ```python
+      df   # first 6 sales rows
+      # price = [2.5, 4.0, 4.0, 2.5, 2.5, 6.0]
+      # units = [3,   5,   2,   7,   4,   1  ]
+      out = df[df['price'] > 3.0]
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {column: price, threshold: 3.0}
+    index: [2, 3]
+    answer: 1
+    explain: "Prices above 3 are at labels 1, 2 and 5. The third kept row is label 5 (Paris cake), whose units are 1."
+  - type: code
+    prompt: "Keep the rows with **more than 3 units and a price above 3**. Which line is correct?"
+    choices:
+      - "`df[df['units'] > 3 and df['price'] > 3]`"
+      - "`df[df['units'] > 3 & df['price'] > 3]`"
+      - "`df[(df['units'] > 3) & (df['price'] > 3)]`"
+      - "`df[(df['units'] > 3) and (df['price'] > 3)]`"
+    answer: 2
+    explain: "Element-wise AND is `&`, and each comparison needs parentheses because `&` binds tighter than `>`. `and` raises `ValueError` (truth value of a Series is ambiguous); without parentheses pandas evaluates `3 & df['price']` and raises `TypeError`."
+cards:
+  - front: "`df[mask]` vs `df.query('units > 3')` vs `df.loc[mask, cols]` — when to use which?"
+    back: |
+      All keep the same rows (`[1, 3, 4]` here). `query` reads well for long conditions; `.loc` also picks columns and is the one to use for **assigning** to the filtered rows.
+  - front: "Predict: `df[df['units'] > 3 & (df['price'] > 3)]` on 6 rows."
+    back: |
+      No error, but the wrong rows: it parses as `units > (3 & (price > 3))`, so 5 of 6 rows (labels 0 to 4) pass instead of 1.
+  - front: "`x = [1.0, NaN, 5.0]`. Which rows does `x[~(x > 2)]` keep?"
+    back: |
+      Labels 0 **and** 1: `NaN > 2` is `False`, so `~` makes it `True`. `x[x <= 2]` keeps only label 0.
+    backCode: |
+      (x > 2).tolist()     # [False, False, True]
+      (~(x > 2)).tolist()  # [True, True, False]
+      (x <= 2).tolist()    # [True, False, False]

@@ -127,9 +127,14 @@ DENY_ATTRS = {
     "ma", "rec", "char", "typing", "info", "source", "lookfor", "show_config", "show_runtime", "get_include",
     # callable-taking hooks
     "register_hook", "register_post_accumulate_grad_hook", "apply_", "map_", "map2_",
+    # str.format walks attributes and keys ("{0.f.__globals__[os]}"), past the dunder rule
+    "format", "format_map",
+    # library self-tests (np.test() runs pytest)
+    "test",
 }
+# The pandas track denies more (read_*/to_* IO, eval/query, options, plotting): runner_libs.PandasLib.deny_attr.
 
-ASSIGNABLE_ATTRS = {"requires_grad"}
+ASSIGNABLE_ATTRS = {"requires_grad", "columns", "index", "name"}
 
 
 def _deny_attr(attr: str) -> bool:
@@ -138,6 +143,11 @@ def _deny_attr(attr: str) -> bool:
 
 def validate(code: str, lib: str = "torch") -> ast.Module:
     importable = LIBS[lib].importable
+    extra_deny = getattr(LIBS[lib], "deny_attr", None)
+    allowed = getattr(LIBS[lib], "allow_attrs", set())  # e.g. pandas' set_index despite the set_ rule
+
+    def denied(attr: str) -> bool:
+        return attr not in allowed and (_deny_attr(attr) or bool(extra_deny and extra_deny(attr)))
     if len(code) > MAX_CODE_CHARS:
         raise Rejected(f"code is longer than {MAX_CODE_CHARS} characters")
     tree = ast.parse(code)  # SyntaxError is reported to the user as a normal error
@@ -156,7 +166,7 @@ def validate(code: str, lib: str = "torch") -> ast.Module:
             if node.id.startswith("_") or node.id in DENY_NAMES:
                 raise bad(node, f"name '{node.id}'")
         elif isinstance(node, ast.Attribute):
-            if _deny_attr(node.attr):
+            if denied(node.attr):
                 raise bad(node, f"attribute '.{node.attr}'")
         elif isinstance(node, ast.Import):
             for a in node.names:
@@ -166,7 +176,7 @@ def validate(code: str, lib: str = "torch") -> ast.Module:
             if node.level or node.module not in importable:
                 raise bad(node, f"import from '{node.module}'")
             for a in node.names:
-                if a.name == "*" or _deny_attr(a.name):
+                if a.name == "*" or denied(a.name):
                     raise bad(node, f"import of '{a.name}'")
         elif isinstance(node, (ast.Assign, ast.AugAssign)):
             targets = node.targets if isinstance(node, ast.Assign) else [node.target]
@@ -441,9 +451,10 @@ def _trace_run(code: str, stdout: io.StringIO, emit) -> None:
                 result = frame_ns(fr).get(RESULT_NAME, _MISSING)
             if kind == "return" and fr is current:
                 result, rname = ret, "return"
+            limit = getattr(LIB, "max_elements", MAX_TENSOR_ELEMENTS)
             for name, v in list(items.items()) + ([(rname, result)] if result is not _MISSING else []):
-                if LIB.is_array(v) and LIB.numel(v) > MAX_TENSOR_ELEMENTS:
-                    raise _StepError(p["line"], f"{LIB.noun.capitalize()} '{name}' has {LIB.numel(v):,} elements; the limit is {MAX_TENSOR_ELEMENTS:,}.")
+                if LIB.is_array(v) and LIB.numel(v) > limit:
+                    raise _StepError(p["line"], f"{LIB.noun.capitalize()} '{name}' has {LIB.numel(v):,} elements; the limit is {limit:,}.")
             vars_, prev_vars[id(fr)] = _snapshot(items, prev_vars.get(id(fr), {}), backend, result, rname)
             name = "<module>" if is_mod else fr.f_code.co_name
             frames_out.append({"name": name, "line": p["line"] if fr is p["frame"] else fr.f_lineno, "vars": vars_})
@@ -509,7 +520,8 @@ def _trace_run(code: str, stdout: io.StringIO, emit) -> None:
                 return local_trace
             stmt = info.stmt(line)
             # Still inside the same simple statement (multi-line, or an inlined comprehension looping).
-            if p is not None and stmt is p["stmt"] and isinstance(stmt, SIMPLE_STMTS) and (line != p["line"] or line in info.has_comp):
+            if p is not None and stmt is p["stmt"] and isinstance(stmt, SIMPLE_STMTS) and (line != p["line"] or line in info.has_comp or p.get("moved")):
+                p["moved"] = True  # back on the first line of a multi-line call is still the same step
                 return local_trace
             if p is not None:
                 snapshot("line", p, frame, next_line=line)
@@ -595,6 +607,8 @@ def _plan_op_call(stmt: ast.stmt | None, lookup, backend) -> dict | None:
         value = ast.BinOp(left=ast.Name(stmt.target.id, ast.Load()), op=stmt.op, right=stmt.value)
     if value is None:
         return None
+    if hasattr(LIB, "plan_value"):  # pandas maps method chains onto table ops itself
+        return LIB.plan_value(value, lookup, backend)
 
     tensors: list[tuple[str, Any]] = []  # (source, tensor) in input order
     params: dict[str, Any] = {}
@@ -712,6 +726,8 @@ def _run_plan(plan: dict, actual: Any, backend) -> tuple[dict | None, dict | Non
     """Replay the planned call through the catalog and keep it only if it reproduces the line."""
     import numpy as np
 
+    if hasattr(LIB, "run_plan"):
+        return LIB.run_plan(plan, actual, backend)
     rng = LIB.rng_state()  # the catalog run seeds the library; the user's random stream must not move
     try:
         inputs = {
@@ -797,9 +813,23 @@ def _is_plain(v: Any, depth: int = 0) -> bool:
     return False
 
 
+def _values_data(id: str, name: str, v: Any) -> dict | None:
+    """TensorData for an array's values (a table for pandas), or None if it can't be shown."""
+    from .core import TensorData
+
+    try:
+        if hasattr(LIB, "values_data"):
+            return LIB.values_data(id, name, v)
+        return TensorData.build(id, "output", name, LIB.to_numpy(v), LIB.dtype(v))
+    except Exception:  # odd dtypes, too many cells, ...: show the shape without values
+        return None
+
+
 def _fingerprint(v: Any):
     import numpy as np
 
+    if LIB.is_array(v) and hasattr(LIB, "fingerprint"):
+        return LIB.fingerprint(v)
     if LIB.is_array(v):
         a = LIB.to_numpy(v)
         if a.size <= 100_000:
@@ -819,14 +849,19 @@ def _same(a, b) -> bool:
     if a[1] != b[1] or a[2] != b[2]:
         return False
     x, y = a[3], b[3]
+    if a[0] == "p":  # pandas: a deep copy (compared with .equals: values, labels, dtypes) or a hash
+        if x is None or y is None or isinstance(x, int) or isinstance(y, int):
+            return x == y
+        try:
+            return type(x) is type(y) and bool(x.equals(y))
+        except Exception:
+            return False
     if isinstance(x, np.ndarray) and isinstance(y, np.ndarray):
         return bool(np.array_equal(x, y, equal_nan=x.dtype.kind in "fc"))
     return x == y
 
 
 def _snapshot(ns: dict, prev: dict, backend, result_value, result_name: str = "_") -> tuple[list[dict], dict]:
-    from .core import OpError, TensorData
-
     entries: list[tuple[str, Any]] = [(k, v) for k, v in ns.items() if k != "__builtins__"]
     if result_value is not _MISSING:
         entries.append((result_name, result_value))
@@ -850,11 +885,7 @@ def _snapshot(ns: dict, prev: dict, backend, result_value, result_name: str = "_
             entry["shape"] = list(v.shape)
             entry["dtype"] = LIB.dtype(v)
             if LIB.numel(v) <= SHOW_VALUES_UP_TO:
-                try:
-                    arr = LIB.to_numpy(v)
-                    entry["tensor"] = TensorData.build(f"v{k}", "output", name, arr, LIB.dtype(v))
-                except (OpError, TypeError, ValueError):
-                    pass
+                entry["tensor"] = _values_data(f"v{k}", name, v)
             k += 1
         r = repr(v)
         entry["repr"] = r if len(r) <= 300 else r[:297] + "..."
@@ -892,8 +923,9 @@ class MemoryTracker:
             self.oid_of[key] = f"t{len(self.oid_of) + 1}"
         return self.oid_of[key]
 
-    def _sid(self, t, oid: str) -> str:
-        key, _ = LIB.storage(t)
+    def _sid(self, t, oid: str, key: Any = None) -> str:
+        if key is None:
+            key, _ = LIB.storage(t)
         if key not in self.sid_of:
             self.sid_of[key] = f"s{len(self.sid_of) + 1}"
         sid = self.sid_of[key]
@@ -932,8 +964,6 @@ class MemoryTracker:
         return out
 
     def step(self, frames: list[tuple[str, dict, list]], reads: list[str]) -> dict:
-        from .core import OpError, TensorData
-
         known_before = set(self.oid_of.values()) - self.unborn
         self.unborn = set()
         live: dict[str, dict] = {}
@@ -949,11 +979,17 @@ class MemoryTracker:
         objects, storages_bytes = [], {}
         created, mutated = [], []
         fps: dict[str, Any] = {}
+        groups: dict[str, tuple[Any, int]] = {}
+        if hasattr(LIB, "storage_groups"):  # pandas: objects sharing column buffers form one storage
+            try:
+                groups = LIB.storage_groups(objs)
+            except Exception:
+                groups = {}
         for oid, td in objs.items():
-            sid = self._sid(td, oid)
-            sbytes = LIB.storage(td)[1]
+            key, sbytes = groups[oid] if oid in groups else LIB.storage(td)
+            sid = self._sid(td, oid, key)
             storages_bytes[sid] = sbytes
-            nbytes = int(LIB.numel(td) * LIB.element_size(td))
+            nbytes = int(LIB.nbytes(td)) if hasattr(LIB, "nbytes") else int(LIB.numel(td) * LIB.element_size(td))
             fp = _fingerprint(td)
             fps[oid] = fp
             if oid not in known_before or (oid not in self.prev_live and oid not in self.prev_fp):
@@ -961,15 +997,10 @@ class MemoryTracker:
             elif oid in self.prev_fp and not _same(self.prev_fp[oid], fp):
                 mutated.append(oid)
             names = live[oid]["names"]
-            tensor = None
-            if LIB.numel(td) <= SHOW_VALUES_UP_TO:
-                try:
-                    arr = LIB.to_numpy(td)
-                    tensor = TensorData.build(oid, "output", names[0], arr, LIB.dtype(td))
-                except (OpError, TypeError, ValueError):
-                    pass
+            tensor = _values_data(oid, names[0], td) if LIB.numel(td) <= SHOW_VALUES_UP_TO else None
             preview = _preview(td) if tensor is None else None
             objects.append({
+                "kind": LIB.kind(td) if hasattr(LIB, "kind") else "tensor",
                 "oid": oid,
                 "storage": sid,
                 "shape": list(td.shape),
@@ -1045,6 +1076,15 @@ def _qualname(call: ast.Call, ns: dict) -> tuple[str | None, Any]:
     'numpy.ndarray.reshape', callable) or (None, None)."""
     import types
 
+    if hasattr(LIB, "call_qualname"):  # pandas: method chains (df.groupby(...)[c].sum(), s.str.upper())
+        parts = _dotted(call.func)
+        if not (parts and isinstance(ns.get(parts[0]), types.ModuleType)):
+            try:
+                hit = LIB.call_qualname(call, ns.get)
+            except Exception:
+                hit = None
+            if hit:
+                return hit
     parts = _dotted(call.func)
     if not parts:
         # A method on an expression, e.g. torch.arange(6.).reshape(2, 3).
@@ -1059,7 +1099,7 @@ def _qualname(call: ast.Call, ns: dict) -> tuple[str | None, Any]:
             obj = getattr(obj, p, None)
         return ".".join([mod_name, *parts[1:]]), obj
     if LIB.is_array(base) and len(parts) == 2:
-        return LIB.method_qualname(parts[1]) or (None, None)
+        return LIB.method_qualname(parts[1], base) or (None, None)
     return None, None
 
 
@@ -1130,6 +1170,9 @@ def _explain(stmt: ast.stmt, ns: dict, before: dict, backend, result_value, prin
         t = next(t for t in stmt.targets if isinstance(t, ast.Subscript))
         base = _dotted(t.value)
         name = base[0] if base else f"the {LIB.noun}"
+        if LIB.name == "pandas":
+            return (f"Sets {ast.unparse(t)} — {name} is now{_shape_suffix(ns.get(name))}. Copy-on-write: only {name} "
+                    "changes, even if it shared data with another table (pandas copies the shared part first).")
         return f"Writes into {ast.unparse(t)} in place — {name} keeps its shape{_shape_suffix(ns.get(name))}."
 
     if isinstance(stmt, ast.AugAssign):
@@ -1154,7 +1197,7 @@ def _explain(stmt: ast.stmt, ns: dict, before: dict, backend, result_value, prin
         if qual:
             summary = _summary(qual)
             recv = []
-            if qual.startswith(("torch.Tensor.", "numpy.ndarray.")) and isinstance(value.func, ast.Attribute):
+            if qual.startswith(("torch.Tensor.", "numpy.ndarray.", "pandas.DataFrame.", "pandas.Series.")) and isinstance(value.func, ast.Attribute):
                 recv = _tensor_names_shapes([value.func.value], before)
             ins = recv + _tensor_names_shapes(list(value.args), before)
             inputs = f" Input{'s' if len(ins) > 1 else ''}: {', '.join(ins)}." if ins else ""
@@ -1176,6 +1219,8 @@ def _shape_suffix(v) -> str:
 
 def _op_of(stmt: ast.stmt, ns: dict, backend) -> str | None:
     value = stmt.value if isinstance(stmt, (ast.Assign, ast.Expr, ast.AugAssign)) else None
+    if hasattr(LIB, "op_of"):
+        return None if isinstance(stmt, ast.AugAssign) else LIB.op_of(value, ns.get, backend)
     if isinstance(stmt, ast.AugAssign) or isinstance(value, ast.BinOp):
         op = stmt.op if isinstance(stmt, ast.AugAssign) else value.op
         name = LIB.binops.get(type(op))
@@ -1203,7 +1248,7 @@ def _context():
 
 
 def execute(code: str, timeout: float = TIMEOUT_S, lib: str = "torch") -> dict:
-    """Validate and run `code` with `lib` ("torch" | "numpy"); raises Rejected for unsafe code."""
+    """Validate and run `code` with `lib` ("torch" | "numpy" | "pandas"); raises Rejected for unsafe code."""
     if lib not in LIBS:
         raise Rejected(f"unknown library '{lib}'")
     try:

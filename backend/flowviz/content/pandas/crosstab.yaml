@@ -1,0 +1,176 @@
+op: crosstab
+summary: Counts how often each pair of values from two columns occurs together, giving a table with one row per value of the first column and one column per value of the second.
+intuition: |
+  `pd.crosstab(df['city'], df['product'])` goes through the rows and keeps a tally for each **(city, product) pair**.
+  The distinct cities become the **row labels** and the distinct products become the **column labels**, both **sorted**.
+  Each cell holds the number of rows with that pair, and **0** when the pair never occurs.
+
+  You could build the same table yourself: `df.groupby(['city', 'product']).size().unstack(fill_value=0)`.
+  crosstab is the short way to write it, and it has extras:
+
+  - `margins=True` adds an **`All`** row and an **`All`** column with the totals
+  - `normalize='index'` turns each row into shares that add up to 1 (`'columns'` and `'all'` also work)
+  - `values=df['units'], aggfunc='sum'` adds up a third column instead of counting rows
+formula: |
+  $$\text{out}[a, b] = \#\{\, r : \text{df}[r, \text{index}] = a \ \text{and}\ \text{df}[r, \text{columns}] = b \,\}$$
+  With `margins=True`: $\text{out}[a, \text{All}] = \sum_b \text{out}[a, b]$, $\text{out}[\text{All}, b] = \sum_a \text{out}[a, b]$, and the corner $\text{out}[\text{All}, \text{All}]$ is the number of rows counted.
+shape_rule: |
+  $(\text{distinct values of index},\ \text{distinct values of columns})$, plus 1 in each direction with `margins=True`.
+  The shape depends on the **data**, not on the input's shape. The first 4 `sales` rows have 3 cities but only 2 products (no `cake` yet),
+  so they give `(3, 2)`. All 10 rows give `(3, 3)`, or `(4, 4)` with margins.
+worked: |
+  `df` = all 10 rows of `sales`. Only the two columns that matter:
+
+  | row | city | product |
+  |---|---|---|
+  | 0 | Paris | tea |
+  | 1 | Tokyo | coffee |
+  | 2 | Paris | coffee |
+  | 3 | Lima | tea |
+  | 4 | Tokyo | tea |
+  | 5 | Paris | cake |
+  | 6 | Lima | coffee |
+  | 7 | Tokyo | cake |
+  | 8 | Paris | tea |
+  | 9 | Lima | cake |
+
+  `pd.crosstab(df['city'], df['product'], margins=True)`:
+
+  | city | cake | coffee | tea | All |
+  |---|---|---|---|---|
+  | Lima | 1 | 1 | 1 | 3 |
+  | Paris | 1 | 1 | **2** | 4 |
+  | Tokyo | 1 | 1 | 1 | 3 |
+  | All | 3 | 3 | 4 | **10** |
+
+  Paris/tea is **2** because rows 0 and 8 both have that pair. Every other pair occurs once.
+  The labels are sorted (Lima, Paris, Tokyo), not in the order they first appear. The corner `All/All` = **10**, the number of rows.
+  Shape `(10, 5)` → `(4, 4)`.
+pitfalls:
+  - "crosstab takes **Series**, not column names. `pd.crosstab('city', 'product')` raises `ValueError: If using all scalar values, you must pass an index`, and `pd.crosstab(df['city'], 'product')` quietly counts the city column against the constant string 'product'. Write `pd.crosstab(df['city'], df['product'])`."
+  - "Rows whose key is **NaN are dropped** by default, so the counts can add up to fewer than `len(df)`. With one missing city in the 10 rows, the table sums to 9. Fill the key first (`df['city'].fillna('?')`), or pass `dropna=False` to get a `NaN` row."
+  - "The columns come from the **data**. A product that does not appear in the rows you have gets no column. Code that does `ct['cake']` works on 10 rows but raises `KeyError` on the first 4. Use `.reindex(columns=[...], fill_value=0)` when you need fixed columns."
+  - "With `values=` and `aggfunc=`, a missing pair is **NaN, not 0**, and the integer columns become `float64`. For example `pd.crosstab(d4['city'], d4['product'], values=d4['units'], aggfunc='sum')` has NaN at Lima/coffee. Add `.fillna(0)` if you want zeros."
+related: [pivot_table, groupby_size, value_counts, groupby_multi, unstack, pivot]
+example:
+  note: Each cell counts the rows with that (city, product) pair. Paris/tea is 2, every other pair is 1.
+  inputs:
+    df: {rows: 10}
+  params: {index: city, columns: product, margins: false}
+presets:
+  - label: City × product (10 rows)
+    note: "3 cities × 3 products: (10, 5) → (3, 3)."
+    inputs:
+      df: {rows: 10}
+    params: {index: city, columns: product, margins: false}
+  - label: With totals (margins)
+    note: "Adds an All row and an All column. The corner is 10, the number of rows."
+    inputs:
+      df: {rows: 10}
+    params: {index: city, columns: product, margins: true}
+  - label: Flipped (products as rows)
+    note: "Swapping index and columns transposes the table."
+    inputs:
+      df: {rows: 10}
+    params: {index: product, columns: city, margins: false}
+  - label: First 4 rows (no cake yet)
+    note: "Only coffee and tea appear in the first 4 rows, so there are 2 product columns. Shape (3, 2)."
+    inputs:
+      df: {rows: 4}
+    params: {index: city, columns: product, margins: false}
+  - label: A single row
+    note: "One row, one pair: a 1 × 1 table holding 1."
+    inputs:
+      df: {rows: 1}
+    params: {index: city, columns: product, margins: false}
+challenges:
+  - prompt: "Using the first 4 sales, build a table with **products as rows**, cities as columns, and totals in both directions. Target shape **(3, 4)**."
+    hint: "2 products + All by 3 cities + All."
+    goal: {shape: [3, 4]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {index: product, columns: city, margins: true}
+  - prompt: "Make the city × product table with totals whose bottom-right corner is **6**. Every cell must match."
+    hint: "The corner counts the rows you passed in."
+    goal: {values: [0, 0, 1, 1, 1, 1, 1, 3, 0, 1, 1, 2, 1, 2, 3, 6]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {index: city, columns: product, margins: true}
+quiz:
+  - type: mcq
+    prompt: "What does `margins=True` add to `pd.crosstab(df['city'], df['product'])`?"
+    choices:
+      - "A row and a column of percentages"
+      - "An `All` row and an `All` column with the totals; the corner is the number of rows counted"
+      - "A blank row between the groups"
+      - "A column with the number of distinct products per city"
+    answer: 1
+    explain: "Margins are sums: each city's total, each product's total, and the grand total in the corner (10 for all of `sales`)."
+  - type: mcq
+    prompt: "In the 10 `sales` rows, one `city` is set to NaN. What does the default `pd.crosstab(df['city'], df['product'])` add up to?"
+    choices:
+      - "10: NaN gets its own row"
+      - "9: the row with the missing key is dropped"
+      - "It raises `ValueError`"
+      - "0: one NaN makes every count NaN"
+    answer: 1
+    explain: "Like groupby, crosstab drops rows whose key is NaN by default. `dropna=False` keeps them as a `NaN` row, and filling the key first works too."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(4)   # cities: Paris, Tokyo, Paris, Lima
+                           # products: tea, coffee, coffee, tea
+      out = pd.crosstab(df['city'], df['product'])
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {index: city, columns: product, margins: false}
+    answer: [3, 2]
+    explain: "3 distinct cities and 2 distinct products. `cake` does not appear in these rows, so it gets no column."
+  - type: value
+    prompt: |
+      What is `out.loc['Paris', 'All']` (row 1, column 3)?
+      ```python
+      df = sales            # all 10 rows
+      out = pd.crosstab(df['city'], df['product'], margins=True)
+      ```
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {index: city, columns: product, margins: true}
+    index: [1, 3]
+    answer: 4
+    explain: "Paris appears in rows 0, 2, 5 and 8 (tea, coffee, cake, tea), so its total is 4."
+  - type: code
+    prompt: "Which line builds the same table as `pd.crosstab(df['city'], df['product'])`?"
+    choices:
+      - "`df.groupby('city')['product'].count()`"
+      - "`df.groupby(['city', 'product']).size().unstack(fill_value=0)`"
+      - "`df.pivot(index='city', columns='product')`"
+      - "`df[['city', 'product']].value_counts()`"
+    answer: 1
+    explain: "Group by both keys, count the rows, and spread the products into columns, filling missing pairs with 0. `count()` gives one number per city, `pivot` fails on the duplicate Paris/tea pair, and `value_counts` returns a long Series."
+cards:
+  - front: "Predict the result: `pd.crosstab('city', 'product')`"
+    back: |
+      `ValueError: If using all scalar values, you must pass an index`.
+      crosstab has no `data=` argument and does not know which table you mean. Pass the columns themselves: `pd.crosstab(df['city'], df['product'])`.
+  - front: "Three ways to get the city × product **count** table. Which give the same result?"
+    frontCode: |
+      pd.crosstab(df['city'], df['product'])
+      df.groupby(['city', 'product']).size().unstack(fill_value=0)
+      df.pivot_table(index='city', columns='product', aggfunc='size')
+    back: |
+      On `sales` all three give the same 3 × 3 counts (Paris/tea = 2).
+      crosstab takes Series, the other two take column names. When a pair is missing, `pivot_table` gives NaN and the other two give 0.
+  - front: "What share of Paris's sales are tea, for every product at once?"
+    back: |
+      `normalize='index'` divides each row by its total, so every row adds up to 1.
+    backCode: |
+      pd.crosstab(df['city'], df['product'], normalize='index')
+      # Paris: cake 0.25, coffee 0.25, tea 0.50

@@ -1,0 +1,149 @@
+op: cummax
+summary: Running maximum — each row becomes the largest value seen from the first row down to that row.
+intuition: |
+  Walk down the column keeping a "record so far". At each row, if the new value beats the record, the record
+  goes up; otherwise the old record is copied down. The result never decreases.
+
+  `df.cummax()` does this **independently for every column**, top to bottom (`axis=0`), and keeps the
+  shape and the index (here the `day` labels). It's the max-version of `cumsum`: same walk, but you keep the
+  biggest value instead of adding.
+
+  Missing values are skipped (`skipna=True`): the NaN stays NaN in its own row, and the running max carries on
+  after it as if it weren't there.
+formula: |
+  $$\text{out}[r] = \max\big(\text{df}[0], \text{df}[1], \dots, \text{df}[r]\big) = \max\big(\text{out}[r-1],\ \text{df}[r]\big)$$
+shape_rule: |
+  Same shape and index as the input: `(n, 1)` → `(n, 1)` for the one-column `temps` table. Nothing is reduced —
+  only the last row equals `df.max()`.
+worked: |
+  The first 7 days of `temps`: `12.0, 14.5, 13.0, 17.5, 16.0, 19.0, 18.5`.
+
+  | day | temp | running max |
+  |---|---|---|
+  | 03-01 | 12.0 | 12.0 |
+  | 03-02 | 14.5 | $\max(12.0, 14.5) = 14.5$ |
+  | 03-03 | 13.0 | $\max(14.5, 13.0) = 14.5$ |
+  | 03-04 | 17.5 | 17.5 |
+  | 03-05 | 16.0 | 17.5 |
+  | 03-06 | 19.0 | 19.0 |
+  | 03-07 | 18.5 | 19.0 |
+
+  Shape stays `(7, 1)`; the last value, 19.0, is the max of the whole week.
+pitfalls:
+  - "`cummax` keeps the shape — it is **not** `max()`. Use `df.max()` for one number per column, or `df.cummax().iloc[-1]` (same result, more work)."
+  - "On a table, every column is scanned **on its own**: `sales.cummax()` mixes cells from different rows (row 5 becomes `Tokyo, tea, 7, 6.0` — a row that never existed). String columns get a running alphabetical max."
+  - "With `skipna=False`, one NaN poisons every row after it: `[3, NaN, 1, 5]` → `[3, NaN, NaN, NaN]` (the default gives `[3, NaN, 3, 5]`)."
+  - "`axis=1` runs **across** a row instead: `[[1, 4], [5, 0]].cummax(axis=1)` → `[[1, 4], [5, 5]]`."
+  - "It only looks **backwards**. For 'max of the remaining rows' reverse first: `df[::-1].cummax()[::-1]`."
+related: [cumsum, expanding_sum, rolling_mean, diff, pct_change]
+example:
+  note: Running max of a week of temperatures — the record only ever goes up.
+  inputs:
+    df: {rows: 7}
+  params: {}
+presets:
+  - label: One week
+    note: "12 → 14.5 → 14.5 → 17.5 → 17.5 → 19 → 19: dips copy the old record."
+    inputs:
+      df: {rows: 7}
+    params: {}
+  - label: All ten days
+    note: "New records on days 1, 2, 4, 6, 8 and 10 — the last is 22.5."
+    inputs:
+      df: {rows: 10}
+    params: {}
+  - label: Three days
+    note: "The 13.0 on day 3 is below 14.5, so the running max stays at 14.5."
+    inputs:
+      df: {rows: 3}
+    params: {}
+challenges:
+  - prompt: "Produce the running max `[12.0, 14.5, 14.5, 17.5, 17.5]`."
+    hint: "How many days does that cover?"
+    goal: {shape: [5, 1], values: [12.0, 14.5, 14.5, 17.5, 17.5]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {}
+  - prompt: "Make the final running max reach **22.5** — shape **(10, 1)**."
+    hint: "22.5 is the hottest day; it's the last one."
+    goal: {shape: [10, 1]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series([3.0, NaN, 1.0, 5.0])`. What is `s.cummax()`?"
+    choices:
+      - "`[3.0, 3.0, 3.0, 5.0]`"
+      - "`[3.0, NaN, 3.0, 5.0]`"
+      - "`[3.0, NaN, NaN, NaN]`"
+      - "`[3.0, NaN, 1.0, 5.0]`"
+    answer: 1
+    explain: "With the default `skipna=True` the NaN stays in its own row and is skipped by the running max. `[3, NaN, NaN, NaN]` is `skipna=False`; `[3, 3, 3, 5]` is `s.expanding().max()`."
+  - type: mcq
+    prompt: "What does `df.cummax()` do on a table with several columns?"
+    choices:
+      - "Picks the row with the largest first column"
+      - "Runs a separate running max down **each column**"
+      - "Runs across each row"
+      - "Returns one max per column"
+    answer: 1
+    explain: "The default `axis=0` walks down every column independently; `axis=1` goes across rows; `df.max()` gives one value per column."
+  - type: shape
+    prompt: |
+      `df` is `temps` with 5 rows and one column, `temp`. What is the shape of the result?
+      ```python
+      df.cummax()
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {}
+    answer: [5, 1]
+    explain: "A cumulative op keeps the shape and index — only the values change."
+  - type: value
+    prompt: |
+      temps: `12.0, 14.5, 13.0, 17.5, 16.0, 19.0, 18.5, 21.0, 20.0, 22.5`. What is `out.iloc[8, 0]`?
+      ```python
+      out = df.cummax()
+      ```
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {}
+    index: [8, 0]
+    answer: 21.0
+    explain: "Day 9 is 20.0, but day 8 already set a record of 21.0, so the running max stays at 21.0."
+  - type: code
+    prompt: "Which line marks the days that **set or tie** a new temperature record (True/False per day)?"
+    choices:
+      - "`df['temp'] == df['temp'].max()`"
+      - "`df['temp'] == df['temp'].cummax()`"
+      - "`df['temp'].diff() > 0`"
+      - "`df['temp'].cummax().diff() > 0`"
+    answer: 1
+    explain: "A day is a record exactly when it equals the running max so far. For `[5, 1, 3, 5]` that gives `T, F, F, T`. `== max()` only flags the overall hottest day(s); `diff() > 0` flags any rise, so it marks the 3 even though 3 < 5; `cummax().diff() > 0` misses the first day and the tie, giving all False."
+cards:
+  - front: "`s.cummax()` vs `s.expanding().max()` — same thing?"
+    back: |
+      Same on complete data, different on NaN. `cummax` keeps the NaN in its row; `expanding().max()` fills it
+      with the max so far.
+    backCode: |
+      s = pd.Series([3.0, np.nan, 1.0, 5.0])
+      s.cummax()           # [3.0, NaN, 3.0, 5.0]
+      s.expanding().max()  # [3.0, 3.0, 3.0, 5.0]
+  - front: "How far below its running peak is each day? (the drawdown idiom)"
+    back: |
+      Divide by the running max: 0 on record days, negative otherwise. Traders use this on prices.
+    backCode: |
+      (df['temp'] / df['temp'].cummax() - 1).round(3)
+      # 0.0, 0.0, -0.103, 0.0, -0.086, 0.0, -0.026, ...
+  - front: "Running max **within each city** of the sales table?"
+    back: |
+      Group first — the running max restarts for every group and comes back in the original row order.
+    backCode: |
+      sales.groupby('city')['units'].cummax()
+      # 3, 5, 3, 7, 5, 3   (Paris: 3, 3, 3 · Tokyo: 5, 5 · Lima: 7)

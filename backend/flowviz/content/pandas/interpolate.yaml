@@ -1,0 +1,167 @@
+op: interpolate
+summary: Fills missing values in each column by drawing a straight line between the known values above and below the gap.
+intuition: |
+  A sensor logged `12.0`, then nothing, nothing, then `15.0`. `ffill` would repeat `12.0`; `interpolate` instead
+  assumes the value **changed steadily** and fills the gap with points on the line from 12 to 15: `13.0, 14.0`.
+  Each column is handled on its own, and the shape never changes — only `NaN` cells are rewritten.
+
+  How far apart are the rows? That is what `method` decides:
+
+  - `method='linear'` (the default) **ignores the index** and treats rows as equally spaced;
+  - `method='time'` uses the `DatetimeIndex`, so a row two days after its neighbour counts twice as far.
+
+  Gaps at the **edges** have no value on one side. `limit_direction` decides which edge gaps get filled:
+  `'forward'` (default) fills trailing `NaN`s with the last known value but leaves leading `NaN`s alone,
+  `'backward'` does the opposite, `'both'` fills both.
+formula: |
+  For a missing cell at position $t$ between known values $a$ at $t_a$ and $b$ at $t_b$:
+  $$\text{out}[t] = a + (b - a)\,\frac{t - t_a}{t_b - t_a}$$
+  With `method='linear'` the positions $t$ are row numbers $0, 1, 2, \dots$; with `method='time'` they are the
+  index dates (in days here). Edge gaps copy the nearest known value when `limit_direction` allows it.
+shape_rule: |
+  Same shape as the input — `(rows, cols)` in, `(rows, cols)` out. Cells move nowhere; only missing ones are
+  replaced. (Contrast `dropna`, which removes rows.)
+worked: |
+  The first 7 sensor readings (days 1, 2, 3, 5, 6, 8, 9 of April — note the skipped days):
+
+  | day | temp | humid |
+  |---|---|---|
+  | 04-01 | 12.0 | NaN |
+  | 04-02 | NaN | 68.0 |
+  | 04-03 | NaN | 66.0 |
+  | 04-05 | 15.0 | NaN |
+  | 04-06 | 16.0 | 63.0 |
+  | 04-08 | 17.5 | NaN |
+  | 04-09 | NaN | NaN |
+
+  `df.interpolate(method='linear', limit_direction='forward')`:
+
+  - **temp, rows 1–2**: from 12 (row 0) to 15 (row 3), 3 equal steps: $12 + 3\cdot\tfrac13 = 13$, $12 + 3\cdot\tfrac23 = 14$.
+  - **humid, row 3**: halfway between 66 (row 2) and 63 (row 4): $64.5$.
+  - **trailing gaps** (temp row 6, humid rows 5–6) copy the last known value: `17.5` and `63.0`.
+  - **humid, row 0** is a leading gap, so with `'forward'` it stays `NaN`.
+
+  With `method='time'` the temp gap spans 4 days (Apr 1 → Apr 5), so Apr 2 is $12 + 3\cdot\tfrac14 = 12.75$ and
+  Apr 3 is $13.5$.
+pitfalls:
+  - "`method='linear'` ignores the index entirely — rows are treated as equally spaced even when the dates (or numbers) in the index are not. Use `method='time'` (DatetimeIndex) or `method='index'` (numeric index) to respect the spacing."
+  - "`method='time'` on a frame without a `DatetimeIndex` raises `ValueError: time-weighted interpolation only works on Series or DataFrames with a DatetimeIndex`."
+  - "With the default `limit_direction='forward'` a **leading** `NaN` stays `NaN`, while **trailing** `NaN`s are filled by repeating the last value — that is flat extrapolation, not a trend. `limit_area='inside'` fills only gaps with values on both sides."
+  - "Text columns can't be interpolated: in pandas 3 a `str` column raises `TypeError: Cannot interpolate with str dtype`. Select the numeric columns first."
+  - "Under copy-on-write, `df['temp'].interpolate(inplace=True)` never changes `df` (pandas warns `ChainedAssignmentError`). Write `df['temp'] = df['temp'].interpolate()`."
+  - "`limit=1` fills only the first `NaN` of each run (temp becomes `12, 13, NaN, 15`) — the filled value is still on the full line, not re-spaced."
+related: [ffill, fillna, isna, dropna, resample, shift]
+example:
+  note: Straight lines through each column's gaps; the leading NaN in humid stays because limit_direction is forward.
+  inputs:
+    df: {rows: 7}
+  params: {method: linear, limit_direction: forward}
+presets:
+  - label: Respect the dates (time)
+    note: "Apr 1 → Apr 5 is 4 days, so Apr 2 = 12.75 and Apr 3 = 13.5 instead of 13 and 14."
+    inputs:
+      df: {rows: 10}
+    params: {method: time, limit_direction: forward}
+  - label: Fill both edges
+    note: limit_direction='both' also fills the leading humid NaN (68.0), so no gaps remain.
+    inputs:
+      df: {rows: 10}
+    params: {method: linear, limit_direction: both}
+  - label: Backward only
+    note: The leading humid gap is filled from below, but the trailing temp NaN on Apr 13 is left.
+    inputs:
+      df: {rows: 10}
+    params: {method: linear, limit_direction: backward}
+  - label: Linear, all 10 rows
+    note: "Apr 9 temp = halfway between 17.5 and 19.0 = 18.25; the last temp copies 21.0."
+    inputs:
+      df: {rows: 10}
+    params: {method: linear, limit_direction: forward}
+challenges:
+  - prompt: "Fill **every** gap in all 10 rows, treating rows as equally spaced — no `NaN` may remain."
+    hint: "Equally spaced rows is one setting; the leading and the trailing gaps need the other one to be filled."
+    goal: {shape: [10, 2], values: [12.0, 68.0, 13.0, 68.0, 14.0, 66.0, 15.0, 64.5, 16.0, 63.0, 17.5, 62.0, 18.25, 61.0, 19.0, 60.0, 21.0, 61.0, 21.0, 59.0]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {method: linear, limit_direction: both}
+  - prompt: "Using the first 5 days, make Apr 5's humidity **64.0** (it sits 2 days after 66 and 1 day before 63) and leave no `NaN`."
+    hint: "Weight by real time, and fill both edges."
+    goal: {shape: [5, 2], values: [12.0, 68.0, 12.75, 68.0, 13.5, 66.0, 15.0, 64.0, 16.0, 63.0]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {method: time, limit_direction: both}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series([np.nan, 2.0, np.nan])`. What is `s.interpolate()`?"
+    choices:
+      - "`[2.0, 2.0, 2.0]`"
+      - "`[NaN, 2.0, 2.0]`"
+      - "`[NaN, 2.0, NaN]`"
+      - "`[0.0, 2.0, 0.0]`"
+    answer: 1
+    explain: "The default `limit_direction='forward'` fills the trailing gap with the last known value but leaves the leading `NaN` — there is nothing before it. `limit_direction='both'` would give `[2.0, 2.0, 2.0]`."
+  - type: mcq
+    prompt: "`s = pd.Series([0.0, np.nan, 10.0], index=[0, 1, 10])`. What does `s.interpolate()` put at label 1?"
+    choices:
+      - "`1.0` — it is 1/10 of the way from 0 to 10"
+      - "`5.0` — rows are treated as equally spaced"
+      - "`0.0` — it copies the previous value"
+      - "`NaN` — the index is not a DatetimeIndex"
+    answer: 1
+    explain: "`method='linear'` ignores the index values and uses row positions, so the gap is halfway: 5.0. `method='index'` would use the labels and give 1.0."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = readings.head(7)    # 7 rows, columns temp and humid, 7 NaNs
+      out = df.interpolate(method='linear', limit_direction='forward')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 7}
+      params: {method: linear, limit_direction: forward}
+    answer: [7, 2]
+    explain: "`interpolate` rewrites missing cells in place and never adds or removes rows or columns — one `NaN` (the leading humid) even survives."
+  - type: value
+    prompt: |
+      All 10 readings, `method='time'`. What is humid on 2026-04-05 (position `[3, 1]`)?
+      ```python
+      # humid: Apr 3 = 66.0, Apr 5 = NaN, Apr 6 = 63.0
+      out = df.interpolate(method='time', limit_direction='forward')
+      ```
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {method: time, limit_direction: forward}
+    index: [3, 1]
+    answer: 64
+    explain: "Apr 5 is 2 of the 3 days from Apr 3 to Apr 6: $66 + (63 - 66)\\cdot\\tfrac23 = 64$. `method='linear'` would treat it as halfway and give 64.5."
+  - type: code
+    prompt: "You want to fill the gaps in the `temp` column of `df` (pandas 3, copy-on-write). Which line actually changes `df`?"
+    choices:
+      - "`df['temp'].interpolate(inplace=True)`"
+      - "`df['temp'] = df['temp'].interpolate()`"
+      - "`df.temp.interpolate()`"
+      - "`df[['temp']].interpolate(inplace=True)`"
+    answer: 1
+    explain: "Under copy-on-write `df['temp']` and `df[['temp']]` behave as copies, so an inplace call on them never reaches `df` (pandas emits a `ChainedAssignmentError` warning). Without assignment, `df.temp.interpolate()` just returns a new Series. Assign the result back."
+cards:
+  - front: "`ffill` vs `interpolate` on `[12, NaN, NaN, 15]` — what does each give?"
+    back: |
+      `ffill` repeats the last value: `[12, 12, 12, 15]`. `interpolate` draws a line: `[12, 13, 14, 15]`.
+      Use `ffill` for states that stay put until they change (a price, a status); `interpolate` for quantities that drift (temperature).
+  - front: "`limit_direction='forward'` vs `limit_area='inside'` on `[1, NaN, 3, NaN, NaN]`?"
+    frontCode: |
+      s = pd.Series([1.0, np.nan, 3.0, np.nan, np.nan])
+    back: |
+      The default fills the trailing NaNs by repeating `3.0`; `limit_area='inside'` refuses to extrapolate and only fills gaps with a value on both sides.
+    backCode: |
+      s.interpolate()                     # [1.0, 2.0, 3.0, 3.0, 3.0]
+      s.interpolate(limit_area='inside')  # [1.0, 2.0, 3.0, nan, nan]
+  - front: "Predict the error: `df.reset_index(drop=True).interpolate(method='time')`."
+    back: |
+      `ValueError: time-weighted interpolation only works on Series or DataFrames with a DatetimeIndex` —
+      dropping the `day` index left a plain `RangeIndex`, so there are no times to weight by.

@@ -1,0 +1,152 @@
+op: nunique
+summary: Counts the **distinct** values in each column and returns one integer per column — missing values are skipped unless `dropna=False`.
+intuition: |
+  `df.nunique()` answers "how many different values does each column hold?". For each column pandas
+  collects the set of values it contains and reports the size of that set. The result is a **Series**
+  whose index is the column names — the table turns on its side.
+
+  It's the quickest way to read a table's structure:
+
+  - a count equal to the number of rows → every value is different (an ID-like column, e.g. `date`);
+  - a small count → a **categorical** column you can group by (`city` has 3);
+  - a count of 1 → a constant column you can drop.
+
+  `NaN` is not counted by default. With `dropna=False` all missing cells together add **one** extra value.
+formula: |
+  $$\text{out}[c] = \bigl|\{\, \text{df}[r, c] : r = 0..n-1,\ \text{df}[r, c] \text{ present} \,\}\bigr|$$
+  With `dropna=False` the set also includes "missing" once if any cell of column $c$ is missing.
+shape_rule: |
+  One number per column: `[rows, cols]` → `[cols]`. The sales table always has 5 columns, so the
+  result is `[5]` for any row count. (`nunique(axis=1)` counts per row instead → `[rows]`.)
+worked: |
+  The first 6 rows of `sales_na` (units is missing in row 2, price in row 4):
+
+  | | date | city | product | units | price |
+  |---|---|---|---|---|---|
+  | 0 | 01-05 | Paris | tea | 3.0 | 2.5 |
+  | 1 | 01-06 | Tokyo | coffee | 5.0 | 4.0 |
+  | 2 | 01-07 | Paris | coffee | **NaN** | 4.0 |
+  | 3 | 01-08 | Lima | tea | 7.0 | 2.5 |
+  | 4 | 01-09 | Tokyo | tea | 4.0 | **NaN** |
+  | 5 | 01-10 | Paris | cake | 1.0 | 6.0 |
+
+  - `df.nunique()` → date **6**, city **3** (Paris, Tokyo, Lima), product **3**, units **5** ({3, 5, 7, 4, 1}), price **3** ({2.5, 4.0, 6.0}).
+  - `df.nunique(dropna=False)` → units **6**, price **4** — the NaN now counts as one more value; the other columns have no gaps and don't change.
+pitfalls:
+  - "`len(s.unique())` and `s.nunique()` disagree when there is a NaN: `unique()` **keeps** NaN (6 values for units in the first 6 rows) while `nunique()` drops it (5)."
+  - "`dropna=False` adds **one** for all missing cells together, not one per NaN: units with a single NaN goes 5 → 6, and two NaNs would still add only 1."
+  - "Distinct means exactly equal: `'Paris'`, `'paris'` and `'Paris '` are three values. Clean text with `.str.strip().str.lower()` first."
+  - "Python equality rules apply: `pd.Series([1, 1.0, True]).nunique()` is **1**, because `1 == 1.0 == True`."
+  - "On a DataFrame it returns a **Series**, on a Series a plain **int** — `df['city'].nunique()` is `3`, not a one-element Series."
+related: [unique, value_counts, count, drop_duplicates, groupby_agg, describe]
+example:
+  note: One count per column — date 6, city 3, product 3, units 5, price 3.
+  inputs:
+    df: {rows: 6}
+  params: {dropna: true}
+presets:
+  - label: Count NaN as a value
+    note: "dropna=False: units 5 → 6 and price 3 → 4."
+    inputs:
+      df: {rows: 6}
+    params: {dropna: false}
+  - label: First 4 rows
+    note: "date 4, city 3, product 2 (no cake yet), units 3, price 2."
+    inputs:
+      df: {rows: 4}
+    params: {dropna: true}
+  - label: All 10 days
+    note: "city and product stay at 3; units reaches 7 distinct values."
+    inputs:
+      df: {rows: 10}
+    params: {dropna: true}
+challenges:
+  - prompt: "Get a result where `units` has **8** distinct values (the missing cells counted as one)."
+    hint: "All 10 days, and don't skip missing values."
+    goal: {shape: [5], values: [10, 3, 3, 8, 4]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {dropna: false}
+  - prompt: "Find the smallest table in which `product` has only **2** distinct values and `units` has **3** — values `[4, 3, 2, 3, 2]`."
+    hint: "Cake first appears in row 5; units has a gap in row 2."
+    goal: {shape: [5], values: [4, 3, 2, 3, 2]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {dropna: true}
+quiz:
+  - type: mcq
+    prompt: "`units` in the first 6 rows is `[3, 5, NaN, 7, 4, 1]`. What are `len(df['units'].unique())` and `df['units'].nunique()`?"
+    choices:
+      - "6 and 6"
+      - "5 and 5"
+      - "6 and 5"
+      - "5 and 6"
+    answer: 2
+    explain: "`unique()` lists NaN as one of the values (6 items); `nunique()` skips missing values by default (5)."
+  - type: mcq
+    prompt: "A column holds `[1.0, NaN, NaN, NaN]`. What is its `nunique(dropna=False)`?"
+    choices:
+      - "1"
+      - "2"
+      - "4"
+      - "0"
+    answer: 1
+    explain: "All missing cells together count as **one** extra value: {1.0, NaN} → 2."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales_na              # all 10 rows, 5 columns
+      out = df.nunique()
+      ```
+      Answer as a comma-separated shape, e.g. `3`.
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {dropna: true}
+    answer: [5]
+    explain: "One count per column: the 10 rows collapse and the 5 column names become the index."
+  - type: value
+    prompt: |
+      What is `out['price']`, i.e. position `[4]`?
+      ```python
+      df = sales_na.head(6)      # price: 2.5, 4.0, 4.0, 2.5, NaN, 6.0
+      out = df.nunique(dropna=False)
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {dropna: false}
+    index: [4]
+    answer: 4
+    explain: "Distinct prices are 2.5, 4.0 and 6.0, plus the missing value counted once because `dropna=False`: 4."
+  - type: code
+    prompt: "Which line lists the columns that are useless because they hold a **single** value?"
+    choices:
+      - "`df.columns[df.nunique() == 1]`"
+      - "`df.columns[df.count() == 1]`"
+      - "`df.columns[df.unique() == 1]`"
+      - "`df[df.nunique() == 1]`"
+    answer: 0
+    explain: "`nunique()` gives one count per column, so comparing it with 1 makes a boolean mask over the columns. `count()` counts present cells, DataFrames have no `.unique()`, and `df[...]` with a column-indexed mask doesn't select columns."
+cards:
+  - front: "nunique vs value_counts vs unique — which answers what?"
+    back: |
+      `unique()` → **which** values (NaN included); `nunique()` → **how many** (NaN skipped); `value_counts()` → **how often** each one appears.
+    backCode: |
+      df['city'].unique()        # ['Paris', 'Tokyo', 'Lima']
+      df['city'].nunique()       # 3
+      df['city'].value_counts()  # Paris 3, Tokyo 2, Lima 1
+  - front: "How many different products did each city sell? (first 6 rows)"
+    back: |
+      `nunique` works per group too — a classic `groupby` aggregation.
+    backCode: |
+      df.groupby('city')['product'].nunique()
+      # Lima 1, Paris 3, Tokyo 2
+  - front: "Predict the output"
+    frontCode: |
+      pd.Series([1, 1.0, True]).nunique()
+    back: |
+      `1` — pandas uses Python equality, and `1 == 1.0 == True`, so all three are the same value.

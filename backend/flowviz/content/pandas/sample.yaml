@@ -1,0 +1,154 @@
+op: sample
+summary: Picks `n` rows **at random** (each row keeps its index label); a fixed `random_state` makes the pick repeatable, and `replace=True` lets a row be picked more than once.
+intuition: |
+  `df.sample(n=3, random_state=0)` is drawing 3 cards from a shuffled deck of rows. The rows come
+  back **whole and unchanged**, in the order they were drawn, still wearing their **original labels**
+  — so the index tells you exactly which rows were picked (`5, 2, 1`).
+
+  - `random_state` is the **seed**: same seed + same table → same rows, every run. Leave it out and
+    each call gives a different pick.
+  - `replace=False` (default) draws **without** putting cards back: every row at most once, so
+    `n` can't exceed the number of rows.
+  - `replace=True` puts each card back: rows can repeat and `n` can be larger than the table
+    (that's a **bootstrap** sample).
+formula: |
+  Without replacement, the output is the first $n$ rows of a seeded random permutation $\pi$:
+  $$\text{out}_i = \text{df}[\pi(i)],\quad i = 0..n-1,\ \ \pi(i) \text{ distinct}$$
+  With replacement, each $\pi(i)$ is drawn independently and uniformly from $\{0, \dots, \text{rows}-1\}$.
+shape_rule: |
+  `[rows, 5]` → `[n, 5]`. Columns are untouched. Without replacement $n \le$ rows (else `ValueError`);
+  with `replace=True` any $n$ works: 8 draws from 6 rows → `[8, 5]`.
+worked: |
+  The first 6 sales rows (labels 0–5), `df.sample(n=3, random_state=0)`:
+
+  | label | city | product | units | price |
+  |---|---|---|---|---|
+  | 5 | Paris | cake | 1 | 6.0 |
+  | 2 | Paris | coffee | 2 | 4.0 |
+  | 1 | Tokyo | coffee | 5 | 4.0 |
+
+  Shape `[3, 5]`; the labels `5, 2, 1` show which rows were drawn.
+  With `replace=True` (same seed) the draw is rows `4, 5, 0`; with `n=6, replace=True` it is
+  `4, 5, 0, 3, 3, 3` — row 3 three times.
+pitfalls:
+  - "Without `random_state` every run picks different rows — results (and bugs) won't reproduce. Fix the seed in notebooks, tests and splits."
+  - "The same seed on a **different-length** table picks different rows: `random_state=0, n=2` gives labels `5, 2` on 6 rows but `2, 3` on 4 rows."
+  - "`n` larger than the table with `replace=False` raises `ValueError: Cannot take a larger sample than population when 'replace=False'`."
+  - "Labels are kept, so a sampled frame's index is scrambled (`5, 2, 1`). Add `.reset_index(drop=True)` if you want `0, 1, 2` — e.g. after shuffling with `frac=1`."
+  - "Pass `n` **or** `frac`, never both: `df.sample(n=2, frac=0.5)` raises `ValueError`."
+related: [head, tail, iloc, sort_values, drop_duplicates]
+example:
+  note: Three random rows with seed 0 — labels 5, 2, 1 show which rows were drawn.
+  inputs:
+    df: {rows: 6}
+  params: {n: 3, random_state: 0, replace: false}
+presets:
+  - label: Another seed
+    note: "random_state=1 draws rows 2, 1, 4 instead."
+    inputs:
+      df: {rows: 6}
+    params: {n: 3, random_state: 1, replace: false}
+  - label: Shuffle every row
+    note: "n = number of rows without replacement is a shuffle: 5, 2, 1, 3, 0, 4."
+    inputs:
+      df: {rows: 6}
+    params: {n: 6, random_state: 0, replace: false}
+  - label: Bootstrap (with replacement)
+    note: "6 draws from 6 rows; row 3 is picked three times, rows 1 and 2 never."
+    inputs:
+      df: {rows: 6}
+    params: {n: 6, random_state: 0, replace: true}
+  - label: More rows than the table
+    note: "replace=True allows n > rows: 8 draws from 6 rows."
+    inputs:
+      df: {rows: 6}
+    params: {n: 8, random_state: 0, replace: true}
+challenges:
+  - prompt: "From the 6-row table, draw **8** rows — shape **[8, 5]**."
+    hint: "Without putting rows back you'd run out."
+    goal: {shape: [8, 5]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {n: 8, random_state: 0, replace: true}
+  - prompt: "Shuffle all **10** days into a random order — shape **[10, 5]**, every row exactly once."
+    hint: "Draw as many rows as there are, without replacement."
+    goal: {shape: [10, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {n: 10, random_state: 0, replace: false}
+quiz:
+  - type: mcq
+    prompt: "You run `df.sample(n=3, random_state=42)` twice on the same `df`. What do you get?"
+    choices:
+      - "Two different sets of rows"
+      - "The same 3 rows, in the same order"
+      - "The same 3 rows, in a different order"
+      - "An error: a seed can only be used once"
+    answer: 1
+    explain: "A fixed `random_state` makes the draw deterministic — same table, same seed, same rows in the same order."
+  - type: mcq
+    prompt: "`df` has 6 rows. What does `df.sample(n=8)` do?"
+    choices:
+      - "Returns all 6 rows"
+      - "Returns 8 rows, repeating 2"
+      - "Raises `ValueError`"
+      - "Returns 8 rows padded with NaN"
+    answer: 2
+    explain: "Without replacement you can't draw more rows than exist: `Cannot take a larger sample than population when 'replace=False'`. Pass `replace=True` to allow repeats."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(6)          # 6 rows, 5 columns
+      out = df.sample(n=8, random_state=0, replace=True)
+      ```
+      Answer as a comma-separated shape, e.g. `3, 5`.
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {n: 8, random_state: 0, replace: true}
+    answer: [8, 5]
+    explain: "With replacement each of the 8 draws picks any row, so `n` can exceed the table; columns are unchanged."
+  - type: value
+    prompt: |
+      What is `out.iloc[2]['units']` (position `[2, 3]`)?
+      ```python
+      df = sales.head(1)          # one row: Paris, tea, units 3, price 2.5
+      out = df.sample(n=3, random_state=0, replace=True)
+      ```
+    setup:
+      inputs:
+        df: {rows: 1}
+      params: {n: 3, random_state: 0, replace: true}
+    index: [2, 3]
+    answer: 3
+    explain: "There is only one row to draw, and with replacement it is drawn three times — every output row is that row, so units is 3."
+  - type: code
+    prompt: "Which lines give a reproducible 80 / 20 train / test split with **no row in both**?"
+    choices:
+      - "`train = df.sample(frac=0.8)`\n`test = df.sample(frac=0.2)`"
+      - "`train = df.sample(frac=0.8, random_state=0)`\n`test = df.drop(train.index)`"
+      - "`train = df.sample(frac=0.8, random_state=0, replace=True)`\n`test = df.drop(train.index)`"
+      - "`train = df.head(int(0.8 * len(df)))`\n`test = df.sample(frac=0.2, random_state=0)`"
+    answer: 1
+    explain: "Sample 80% with a fixed seed, then drop those labels for the test set. Two independent samples can overlap; `replace=True` repeats rows; the last one samples the test set from the whole table."
+cards:
+  - front: "Shuffle all rows of `df` and renumber them `0..n-1` — one line?"
+    back: |
+      `frac=1` draws every row once in random order; `reset_index(drop=True)` throws away the old labels.
+    backCode: |
+      df.sample(frac=1, random_state=0).reset_index(drop=True)
+  - front: "`head(3)` vs `sample(3)` — why sample before eyeballing data?"
+    back: |
+      `head` shows the **first** rows, which are often unrepresentative (sorted by date, one city first…). `sample` shows rows from **anywhere** — a quick sanity check of the whole table. Labels tell you where they came from.
+    backCode: |
+      df.head(3).index.tolist()                     # [0, 1, 2]
+      df.sample(3, random_state=0).index.tolist()   # [5, 2, 1]
+  - front: "Make high-`units` rows more likely to be drawn?"
+    back: |
+      Pass `weights=` — a column name or array; each row's chance is proportional to its weight.
+    backCode: |
+      df.sample(n=3, weights='units', random_state=0).index.tolist()
+      # [3, 2, 1]  (row 3 has units 7, the largest)

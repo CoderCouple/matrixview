@@ -1,0 +1,146 @@
+op: stack
+summary: "Wide → long: `df.stack()` moves the column labels into a new inner index level, giving a Series with one entry per (row, column) cell."
+intuition: |
+  Picture each row of the table being turned on its side. Ana's row `math 90, physics 82, chem 75` becomes three
+  entries stacked on top of each other, each labelled by **(row label, column label)**: `(Ana, math) → 90`,
+  `(Ana, physics) → 82`, `(Ana, chem) → 75`. Then Ben's row, and so on.
+
+  Nothing is computed — every value is copied once. Only its **address** changes: the column name stops being a
+  column and becomes the second level of a `MultiIndex`. Because there's only one column level left over, the
+  result is a **Series**, not a DataFrame.
+
+  `unstack()` is the exact inverse: it lifts the inner index level back up into columns.
+  `melt` does a similar wide → long reshape, but returns a flat DataFrame (`name, variable, value`) ordered column by column.
+formula: |
+  For a frame with row labels $r$ and column labels $c$:
+  $$\text{out}[(r, c)] = df[r, c]$$
+  Entries are in row-major order: all of row 0's columns, then row 1's, …
+shape_rule: |
+  $(n,\ k) \to (n \cdot k,)$ — a Series with one entry per cell. `scores` indexed by `name` has 3 columns
+  (`math, physics, chem`), so 4 students → `(12,)`. The index gains one level: `name` → `(name, None)`.
+worked: |
+  `df` = the first 3 rows of `scores` with `name` as the index:
+
+  | name | math | physics | chem |
+  |---|---|---|---|
+  | Ana | 90 | 82 | 75 |
+  | Ben | 72 | 68 | 80 |
+  | Chen | 85 | 91 | 88 |
+
+  `df.stack()` gives a Series of 9 values (shape `(3, 3)` → `(9,)`):
+  `(Ana, math) 90, (Ana, physics) 82, (Ana, chem) 75, (Ben, math) 72, (Ben, physics) 68, (Ben, chem) 80, (Chen, math) 85, …`
+
+  Entry 5 (0-based) is `(Ben, chem)` = **80** — row 1, column 2 of the table, at position $1 \cdot 3 + 2 = 5$.
+  Look it up by label with `s.loc['Ben', 'chem']`, or take all of Ben's with `s['Ben']` → `[72, 68, 80]`.
+pitfalls:
+  - "pandas 3 **keeps** missing cells: a NaN in the table becomes a NaN entry (old pandas silently dropped them). `df.stack(dropna=True)` now raises `ValueError` — call `.dropna()` on the result instead."
+  - "Set the identifier column as the index **first**. Stacking `scores` with `name` still a column also stacks the names in with the numbers: 4 rows × 4 columns → 16 entries of dtype `object`, not 12 `int64` scores."
+  - "The new index level has **no name** (`['name', None]`), so `.reset_index()` gives columns `name, level_1, 0`. Name things: `s.rename_axis(['name', 'subject']).reset_index(name='score')`."
+  - "With one column level the result is a Series, not a DataFrame — call `.to_frame('score')` if you need a table."
+related: [unstack, melt, pivot, transpose, swaplevel, reset_index]
+example:
+  note: A (4, 3) score table becomes a Series of 12 values, each labelled (student, subject).
+  inputs:
+    df: {rows: 4}
+presets:
+  - label: Two students
+    note: "(2, 3) → (6,): Ana's three subjects, then Ben's."
+    inputs:
+      df: {rows: 2}
+  - label: All five students
+    note: "(5, 3) → (15,) — the long form has rows × columns entries."
+    inputs:
+      df: {rows: 5}
+  - label: One student
+    note: "A single row turned on its side: (1, 3) → (3,)."
+    inputs:
+      df: {rows: 1}
+challenges:
+  - prompt: "Stack the scores so the result is exactly `90, 82, 75, 72, 68, 80` — Ana's three subjects, then Ben's."
+    hint: "How many students does that take?"
+    goal: {shape: [6], values: [90, 82, 75, 72, 68, 80]}
+    solution:
+      inputs:
+        df: {rows: 2}
+  - prompt: "Produce a long Series with **15** entries."
+    hint: "Every student contributes 3 entries."
+    goal: {shape: [15]}
+    solution:
+      inputs:
+        df: {rows: 5}
+quiz:
+  - type: mcq
+    prompt: "`df` is a `(4, 3)` table of scores indexed by `name` with columns `math, physics, chem`. What is `type(df.stack())`?"
+    choices:
+      - "A `(4, 3)` DataFrame"
+      - "A `(12,)` Series with a two-level index `(name, subject)`"
+      - "A `(12, 2)` DataFrame"
+      - "A `(3, 4)` DataFrame — the transpose"
+    answer: 1
+    explain: "Column labels move into the index, leaving one value per (row, column) pair: 4 · 3 = 12 entries in a Series."
+  - type: mcq
+    prompt: "In pandas 3, Ben's `physics` score is NaN. What does `df.stack()` do with it?"
+    choices:
+      - "Drops that cell, so the result has one entry fewer"
+      - "Keeps it as a NaN entry labelled `(Ben, physics)`"
+      - "Raises `ValueError`"
+      - "Replaces it with 0"
+    answer: 1
+    explain: "The pandas 3 implementation never drops cells — stack/unstack round-trip exactly. Use `.dropna()` afterwards if you don't want the gaps (passing `dropna=` now raises)."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = scores.head(4).set_index('name')   # (4, 3)
+      out = df.stack()
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+    answer: [12]
+    explain: "One entry per cell: 4 rows × 3 columns = 12, in a 1-D Series."
+  - type: value
+    prompt: |
+      What is `out.iloc[7]`?
+      ```python
+      df = scores.head(3).set_index('name')
+      #       math  physics  chem
+      # Ana     90       82    75
+      # Ben     72       68    80
+      # Chen    85       91    88
+      out = df.stack()
+      ```
+    setup:
+      inputs:
+        df: {rows: 3}
+    index: [7]
+    answer: 91
+    explain: "Row-major order: position 7 = row 2 (7 // 3), column 1 (7 % 3) → `(Chen, physics)` = 91."
+  - type: code
+    prompt: "`s = df.stack()`. Which line turns it back into the original wide table?"
+    choices:
+      - "`s.T`"
+      - "`s.unstack()`"
+      - "`s.melt()`"
+      - "`s.reset_index()`"
+    answer: 1
+    explain: "`unstack()` lifts the innermost index level (the subjects) back into columns — `s.unstack().equals(df)` is `True`. `reset_index()` gives a long DataFrame instead."
+cards:
+  - front: "`stack` vs `melt` on the same scores table: what's different about the output?"
+    back: |
+      Same 9 values, different packaging and order:
+      - `df.stack()` → a **Series** with a `(name, subject)` MultiIndex, **row by row**: Ana math, Ana physics, …
+      - `df.reset_index().melt(id_vars='name')` → a **DataFrame** `name, variable, value` with a 0…8 index, **column by column**: Ana math, Ben math, Chen math, …
+  - front: "Average score per subject from the stacked Series — which line?"
+    frontCode: |
+      s = df.stack()     # index levels: name, (unnamed)
+    back: |
+      Group on the inner index level. Groupby **sorts** the keys, so subjects come out alphabetically, not in column order.
+    backCode: |
+      s.groupby(level=1).mean()
+      # chem 81.0, math 82.33, physics 80.33   (3 students)
+  - front: "Predict: `df.stack().reset_index().columns`"
+    back: |
+      `['name', 'level_1', 0]` — the new index level has no name and the Series has no name, so pandas makes some up.
+      Use `df.rename_axis(columns='subject').stack().reset_index(name='score')` for `name, subject, score`.

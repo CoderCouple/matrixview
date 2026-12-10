@@ -1,0 +1,165 @@
+op: duplicated
+summary: Returns a boolean **Series, one flag per row** — `True` where the row repeats another row (on all columns, or just the `subset` you name).
+intuition: |
+  `df.duplicated()` reads the table top to bottom and asks of each row: *"have I seen these values before?"*
+  The first time a combination appears it gets `False`; every later copy gets `True`. Nothing is removed —
+  you get a mask you can count, inspect or filter with.
+
+  Two knobs:
+
+  - `subset` — which columns must match. `None` (all columns) finds exact copies; `'name'` finds people who
+    signed up more than once, whatever their city or plan.
+  - `keep` — which copy is *not* flagged: `'first'` (default), `'last'`, or `False` to flag **every** member
+    of a repeated group, the original included.
+
+  It is the "dry run" of `drop_duplicates`: `df[~df.duplicated()]` keeps exactly the rows
+  `df.drop_duplicates()` keeps.
+formula: |
+  With $K_r$ = the values of row $r$ in the `subset` columns:
+  $$\text{out}[r] = \exists\, r' < r : K_{r'} = K_r \quad (\texttt{keep='first'})$$
+  For `keep='last'` use $r' > r$; for `keep=False` use any $r' \ne r$.
+shape_rule: |
+  One flag per row: a `(rows, cols)` DataFrame → a boolean Series of shape `(rows,)` with the **same index**.
+  The 6-row sign-up table `(6, 3)` → `(6,)`, whatever `subset` and `keep` are.
+worked: |
+  The first 6 sign-ups (name, city, plan):
+
+  | label | name | city | plan |
+  |---|---|---|---|
+  | 0 | Ana | Paris | free |
+  | 1 | Ben | Tokyo | pro |
+  | 2 | Ana | Paris | free |
+  | 3 | Chen | Paris | free |
+  | 4 | Ben | Lima | pro |
+  | 5 | Ana | Paris | pro |
+
+  - `df.duplicated()` → `[F, F, T, F, F, F]`: only row 2 is an exact copy (of row 0). Row 5 differs in `plan`.
+  - `df.duplicated(subset='name')` → `[F, F, T, F, T, T]`: Ana's 2nd and 3rd sign-ups and Ben's 2nd.
+  - `df.duplicated(subset='name', keep=False)` → `[T, T, T, F, T, T]`: everyone who appears more than once — only Chen is unique.
+  - `df.duplicated(subset=['name', 'city'], keep='last')` → `[T, F, T, F, F, F]`: the *last* Ana/Paris (row 5) is the one kept.
+pitfalls:
+  - "`keep=False` flags **all** copies, including the first one — it answers \"is this row part of a repeated group?\", not \"is this a repeat?\". `df[df.duplicated(keep=False)]` shows every member of every group."
+  - "Without `subset`, every column must match. A single differing column (a timestamp, an auto id, a trailing space in `'Ana '`) makes rows look unique — choose the columns that define *the same thing*."
+  - "`duplicated` returns a mask, it does not remove anything. To drop the repeats use `df[~df.duplicated()]` or `df.drop_duplicates()` — and note that both keep the original index labels (with gaps)."
+  - "The index is ignored: two rows with identical values but different labels still count as duplicates. To find repeated *labels* use `df.index.duplicated()`."
+  - "Missing values match each other here: two rows that are both NaN in the subset columns count as duplicates, even though `NaN == NaN` is False."
+related: [drop_duplicates, value_counts, nunique, unique, filter_rows]
+example:
+  note: Six sign-ups — only row 2 is an exact copy of an earlier row.
+  inputs:
+    df: {rows: 6}
+  params: {subset: "None", keep: "'first'"}
+presets:
+  - label: Repeated names
+    note: "subset='name' → Ana's 2nd and 3rd sign-ups and Ben's 2nd are flagged."
+    inputs:
+      df: {rows: 6}
+    params: {subset: "'name'", keep: "'first'"}
+  - label: Flag every copy
+    note: "keep=False → all rows of a repeated name are True; only Chen is unique."
+    inputs:
+      df: {rows: 6}
+    params: {subset: "'name'", keep: "False"}
+  - label: Keep the last one
+    note: "keep='last' → the earlier copies are flagged, the last stays False."
+    inputs:
+      df: {rows: 6}
+    params: {subset: "['name', 'city']", keep: "'last'"}
+  - label: All 8 sign-ups
+    note: "Rows 2 and 7 repeat rows 0 and 3 exactly."
+    inputs:
+      df: {rows: 8}
+    params: {subset: "None", keep: "'first'"}
+challenges:
+  - prompt: "Among the 6 sign-ups, flag **every** row whose name appears more than once — the first sign-up included."
+    hint: "Match on the name only, and don't spare any copy."
+    goal: {shape: [6], values: [true, true, true, false, true, true]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {subset: "'name'", keep: "False"}
+  - prompt: "Using all 8 sign-ups, flag the rows `drop_duplicates(subset=['name', 'city'])` would remove (rows 2, 5 and 7)."
+    hint: "Same subset; the default keep spares the first copy."
+    goal: {shape: [8], values: [false, false, true, false, false, true, false, true]}
+    solution:
+      inputs:
+        df: {rows: 8}
+      params: {subset: "['name', 'city']", keep: "'first'"}
+quiz:
+  - type: mcq
+    prompt: "`df` has a name column `['Ana', 'Ben', 'Ana']`. What is `df.duplicated(subset='name', keep=False)`?"
+    choices:
+      - "`[False, False, True]`"
+      - "`[True, False, False]`"
+      - "`[True, False, True]`"
+      - "`[False, True, False]`"
+    answer: 2
+    explain: "`keep=False` flags every member of a repeated group — both Anas. `keep='first'` would give `[False, False, True]`, `keep='last'` `[True, False, False]`."
+  - type: mcq
+    prompt: "Rows 0 and 5 are both Ana / Paris, but row 0's plan is `free` and row 5's is `pro`. Is row 5 flagged by `df.duplicated()`?"
+    choices:
+      - "Yes — name and city match"
+      - "No — with no subset, every column must match"
+      - "Yes — `duplicated` only looks at the first column"
+      - "No — `duplicated` compares index labels"
+    answer: 1
+    explain: "`subset=None` means all columns; the plans differ, so row 5 is unique. `subset=['name', 'city']` would flag it."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = signups.head(8)        # 8 rows × 3 columns
+      out = df.duplicated(subset=['name', 'city'], keep=False)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 8}
+      params: {subset: "['name', 'city']", keep: "False"}
+    answer: [8]
+    explain: "One boolean per row, whatever subset and keep are: a Series of shape `(8,)`."
+  - type: value
+    prompt: |
+      Is row 4 flagged? Answer **1** for True, **0** for False.
+      ```python
+      # name: Ana, Ben, Ana, Chen, Ben, Ana
+      # city: Paris, Tokyo, Paris, Paris, Lima, Paris
+      out = df.duplicated(subset=['name', 'city'])
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {subset: "['name', 'city']", keep: "'first'"}
+    index: [4]
+    answer: 0
+    explain: "Row 4 is Ben / Lima; the earlier Ben (row 1) is in Tokyo, so the (name, city) pair is new → False."
+  - type: code
+    prompt: "Which line shows **all** rows of every repeated name, originals included, so you can inspect them?"
+    choices:
+      - "`df[df.duplicated(subset='name')]`"
+      - "`df[df.duplicated(subset='name', keep=False)]`"
+      - "`df.drop_duplicates(subset='name')`"
+      - "`df[~df.duplicated(subset='name')]`"
+    answer: 1
+    explain: "`keep=False` flags every member of each repeated group. The first line misses the first occurrence; the last two keep one row per name."
+cards:
+  - front: "`duplicated` vs `drop_duplicates` — how are they related?"
+    back: |
+      `drop_duplicates` is `duplicated` used as a filter: it keeps the rows the mask marks **False**.
+      Same `subset` and `keep` arguments, same index labels kept.
+    backCode: |
+      df[~df.duplicated(subset='name')].equals(df.drop_duplicates(subset='name'))   # True
+  - front: "How many sign-ups are repeats of an earlier name?"
+    frontCode: |
+      # name: Ana, Ben, Ana, Chen, Ben, Ana
+    back: |
+      The mask is boolean, so `.sum()` counts the Trues.
+    backCode: |
+      df.duplicated(subset='name').sum()   # 3
+  - front: "Two rows are `NaN` in the only subset column. Does `duplicated` treat them as equal?"
+    frontCode: |
+      pd.DataFrame({'x': [np.nan, np.nan, 1.0]}).duplicated()
+    back: |
+      **Yes** — missing values match each other here, even though `np.nan == np.nan` is False.
+    backCode: |
+      [False, True, False]

@@ -1,0 +1,157 @@
+op: set_index
+summary: Turns a column into the **row labels** (the index) — the column leaves the table by default, and every other cell stays where it was.
+intuition: |
+  Every DataFrame has an index: the labels on the left. Fresh tables get `0, 1, 2, …`, which carry no meaning.
+  `df.set_index('name')` replaces them with the values of the `name` column, so rows are now addressed by
+  *who* they are: `df.loc['Chen', 'age']`.
+
+  Nothing is reordered and no cell value changes — the chosen column just moves from the body of the table
+  into the label slot. With `drop=False` it is copied there instead, so it stays as a column too.
+
+  Why bother? The index is what pandas **aligns on**: `loc` lookups, `join`, and arithmetic between
+  Series all match rows by label, not by position. `reset_index()` undoes it.
+formula: |
+  $$\text{label}[r] = \text{df}[r, \text{keys}], \qquad \text{out}[r, c] = \text{df}[r, c] \;\; (c \ne \text{keys})$$
+  With `drop=False` the `keys` column is kept as well: $\text{out}[r, \text{keys}] = \text{df}[r, \text{keys}]$.
+shape_rule: |
+  Rows never change. `drop=True` (default): `(rows, cols)` → `(rows, cols − 1)` — the 4-row people table `(4, 4)` → `(4, 3)`.
+  `drop=False`: shape unchanged, `(4, 4)` → `(4, 4)`. The index itself is **not** counted as a column.
+worked: |
+  The people table:
+
+  | | id | name | city | age |
+  |---|---|---|---|---|
+  | 0 | 1 | Ana | Paris | 34 |
+  | 1 | 2 | Ben | Tokyo | 28 |
+  | 2 | 3 | Chen | Paris | 45 |
+  | 3 | 4 | Dev | Lima | 23 |
+
+  `df.set_index('name')` → columns `id, city, age`, index `Ana, Ben, Chen, Dev` (named `name`), shape `(4, 3)`.
+  Now `out.loc['Chen', 'age']` is **45** — the same cell as `out.iloc[2, 2]`.
+
+  `df.set_index('city')` works too, but the labels repeat (`Paris` twice): `out.loc['Paris']` returns a
+  2-row DataFrame instead of one row.
+pitfalls:
+  - "It returns a **new** DataFrame: `df.set_index('name')` on its own line does nothing to `df`. Reassign: `df = df.set_index('name')`. (`inplace=True` returns `None` and is deprecated in pandas 3.1.)"
+  - "pandas does not require unique labels: `set_index('city')` happily makes `Paris, Tokyo, Paris, …`, and then `loc['Paris']` returns several rows. Check `out.index.is_unique` (the old `verify_integrity=True` is deprecated in 3.1)."
+  - "After `set_index('id')` with integer ids, `loc[2]` means the row **labelled** 2 (Ben) while `iloc[2]` means the **third** row (Chen) — easy to confuse when labels are numbers."
+  - "The column is gone from `df.columns` (`df['name']` → `KeyError`); use `drop=False` to keep it, or reach it with `df.index`."
+  - "Arithmetic now aligns on the new labels: adding a Series indexed by `['Ana', 'Ben']` to the `age` column gives numbers for Ana and Ben and `NaN` for everyone else."
+related: [reset_index, loc, sort_index, join, pivot]
+example:
+  note: The name column becomes the row labels; id, city and age stay → (4, 4) to (4, 3).
+  inputs:
+    df: {rows: 4}
+  params: {keys: name, drop: true}
+presets:
+  - label: Keep the column too
+    note: "drop=False copies name into the index and keeps it as a column: shape stays (4, 4)."
+    inputs:
+      df: {rows: 4}
+    params: {keys: name, drop: false}
+  - label: Index by id
+    note: "Integer labels 1–6: now loc[2] (label) and iloc[2] (position) differ."
+    inputs:
+      df: {rows: 6}
+    params: {keys: id, drop: true}
+  - label: Repeated labels
+    note: "city repeats (Paris, Tokyo, Paris, …) — allowed, but loc['Paris'] returns several rows."
+    inputs:
+      df: {rows: 6}
+    params: {keys: city, drop: true}
+challenges:
+  - prompt: "Label all **6** people by name, dropping the column — shape **(6, 3)**."
+    hint: "Which column holds the names? Leave the default `drop`."
+    goal: {shape: [6, 3]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {keys: name, drop: true}
+  - prompt: "Index the first **5** people by `city` but keep `city` as a column as well — shape **(5, 4)**."
+    hint: "One flag decides whether the column leaves the table."
+    goal: {shape: [5, 4]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {keys: city, drop: false}
+quiz:
+  - type: mcq
+    prompt: "After `df = df.set_index('id')` (ids `1, 2, 3, 4`), what does `df.loc[2]` return?"
+    choices:
+      - "The third row (position 2)"
+      - "The row whose id is 2"
+      - "A `KeyError` — `loc` needs strings"
+      - "The second column"
+    answer: 1
+    explain: "`loc` looks up **labels**, and the labels are now the ids: `loc[2]` is Ben (id 2). `iloc[2]` would be the third row, Chen."
+  - type: mcq
+    prompt: "`df.set_index('city')` where Paris appears twice. What happens?"
+    choices:
+      - "`ValueError: duplicate labels`"
+      - "It works; the index has `Paris` twice and `loc['Paris']` returns 2 rows"
+      - "The second Paris row is dropped"
+      - "pandas renames them `Paris`, `Paris.1`"
+    answer: 1
+    explain: "pandas allows repeated labels. Lookups by a repeated label return every matching row. Check `out.index.is_unique` if you need uniqueness."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      people                   # 6 rows: id, name, city, age
+      out = people.set_index('id', drop=False)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {keys: id, drop: false}
+    answer: [6, 4]
+    explain: "`drop=False` keeps `id` as a column while also using it as the index, so all 4 columns remain. The index is not counted in the shape."
+  - type: value
+    prompt: |
+      After the call the columns are `id, city, age`. What is `out.iloc[2, 2]`?
+      ```python
+      #    id  name   city  age
+      # 0   1   Ana  Paris   34
+      # 1   2   Ben  Tokyo   28
+      # 2   3  Chen  Paris   45
+      # 3   4   Dev   Lima   23
+      out = people.set_index('name')
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {keys: name, drop: true}
+    index: [2, 2]
+    answer: 45
+    explain: "Rows don't move: position 2 is still Chen, and column 2 is now `age` (name left the columns). It's the same cell as `out.loc['Chen', 'age']` = 45."
+  - type: code
+    prompt: "Which snippet leaves `df` indexed by `name` afterwards?"
+    choices:
+      - "`df.set_index('name')`"
+      - "`df = df.set_index('name')`"
+      - "`df = df.set_index('name', inplace=True)`"
+      - "`df.index = 'name'`"
+    answer: 1
+    explain: "`set_index` returns a new DataFrame, so reassign it. The bare call is thrown away; `inplace=True` returns `None`; assigning a string to `df.index` raises an error."
+cards:
+  - front: "`set_index('name')` then `reset_index()` — do you get the original table back?"
+    back: |
+      Almost: the values come back, but `name` returns as the **first** column, not where it was.
+    backCode: |
+      people.set_index('name').reset_index().columns
+      # ['name', 'id', 'city', 'age']   (was id, name, city, age)
+  - front: "Predict the result of adding a 2-label Series to an indexed column."
+    frontCode: |
+      bonus = pd.Series([10, 20], index=['Ana', 'Ben'])
+      people.set_index('name')['age'] + bonus
+    back: |
+      Rows are matched **by label**: Ana `34+10 = 44`, Ben `28+20 = 48`, and every other name becomes `NaN`
+      (and the result turns float). Use `.add(bonus, fill_value=0)` to keep the others.
+  - front: "Why `set_index` before a lookup-heavy job instead of filtering with `df[df['name'] == 'Chen']`?"
+    back: |
+      The index is a lookup structure: `df.loc['Chen']` reads like a dictionary access, and `join`, `loc` and
+      Series arithmetic all line rows up by it. A boolean filter scans the whole column every time.
+    backCode: |
+      p = people.set_index('name')
+      p.loc['Chen', 'age']   # 45

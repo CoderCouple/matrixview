@@ -1,0 +1,155 @@
+op: sort_values
+summary: Reorders the **rows** of a DataFrame by the values in a column — every row moves whole and **keeps its index label**.
+intuition: |
+  `df.sort_values('units')` is "sort this spreadsheet by the units column": the rows are shuffled into a new
+  order, but nothing inside a row changes and nothing is added or removed. The shape stays the same.
+
+  The thing people miss is the **index**. Each row carries its label with it, so after sorting the labels read
+  `5, 2, 0, 4, 1, 3` instead of `0 … 5`. That is why `out.loc[0]` is still the *original* row 0 (now in third
+  place), while `out.iloc[0]` is the *new first* row. Add `ignore_index=True` (or `.reset_index(drop=True)`)
+  when you want fresh labels `0, 1, 2 …`.
+
+  Text sorts alphabetically, dates chronologically, and missing values go **last** whichever direction you
+  sort (`na_position='first'` moves them up).
+formula: |
+  Find the permutation $p$ that orders the key column, then take whole rows:
+  $$\text{out}[k, :] = \text{df}[p_k, :] \quad\text{with}\quad \text{df}[p_0, \text{by}] \le \text{df}[p_1, \text{by}] \le \dots$$
+  (≥ for `ascending=False`). With `kind='stable'`, equal keys keep their original relative order.
+shape_rule: |
+  The shape never changes: `(rows, cols)` → `(rows, cols)`. Only the row order — and therefore the order of the
+  index labels — changes. A `(6, 5)` sales table stays `(6, 5)`.
+worked: |
+  The 6-row sales table has `units = [3, 5, 2, 7, 4, 1]` at labels `0 … 5`.
+  `df.sort_values('units')` orders them `1, 2, 3, 4, 5, 7`, so the rows come out with labels
+  **`[5, 2, 0, 4, 1, 3]`** — the cake sale (1 unit, label 5) first, the Lima tea sale (7 units, label 3) last.
+
+  Sorting by `price` (`[2.5, 4.0, 4.0, 2.5, 2.5, 6.0]`) has ties. A stable sort keeps tied rows in their
+  original order: labels **`[0, 3, 4, 1, 2, 5]`**. With `ascending=False` it gives `[5, 1, 2, 0, 3, 4]` —
+  the ties *still* keep their original order (1 before 2), they are not reversed.
+pitfalls:
+  - "Labels travel with the rows: after `out = df.sort_values('units')`, `out.loc[0]` is the original row 0 (3 units), but `out.iloc[0]` is the new first row (1 unit). Use `ignore_index=True` if you want 0, 1, 2 … again."
+  - "`df.sort_values('units')` returns a new frame and leaves `df` alone. `inplace=True` returns **None** — so `df = df.sort_values('units', inplace=True)` wipes out `df` — and in pandas 3.1 `inplace` is deprecated anyway. Just reassign."
+  - "The default algorithm for a single key (`quicksort`) is **not stable**: tied rows may come out in any order. Pass `kind='stable'` (or sort by several columns) when the order of ties matters."
+  - "Missing values go **last** in both directions — `ascending=False` does not put NaN first. Use `na_position='first'` to change that."
+  - "Text sorts by code point, so uppercase comes before lowercase: `['b', 'B', 'a', 'A']` → `['A', 'B', 'a', 'b']`. Pass `key=lambda s: s.str.lower()` for a case-insensitive sort."
+related: [sort_index, nlargest, nsmallest, rank, reset_index]
+example:
+  note: Six sales sorted by units, smallest first — watch the index labels travel with their rows.
+  inputs:
+    df: {rows: 6}
+  params: {by: units, ascending: true}
+presets:
+  - label: Biggest sales first
+    note: "ascending=False → labels 3, 1, 4, 0, 2, 5 (7 units at the top)."
+    inputs:
+      df: {rows: 6}
+    params: {by: units, ascending: false}
+  - label: Ties keep their order
+    note: "Three rows cost 2.5 — a stable sort keeps them as 0, 3, 4."
+    inputs:
+      df: {rows: 6}
+    params: {by: price, ascending: true}
+  - label: Alphabetical by city
+    note: "Lima < Paris < Tokyo; the three Paris rows stay in their original order."
+    inputs:
+      df: {rows: 6}
+    params: {by: city, ascending: true}
+  - label: Newest date first
+    note: "Dates sort chronologically; descending simply reverses the labels 5 … 0."
+    inputs:
+      df: {rows: 6}
+    params: {by: date, ascending: false}
+  - label: All 10 rows by units
+    note: "With 10 rows units has ties (5, 3, 2): stable order keeps the earlier row first."
+    inputs:
+      df: {rows: 10}
+    params: {by: units, ascending: false}
+challenges:
+  - prompt: "Put the **most expensive** sale at the top of the 6-row table."
+    hint: "Sort by price, largest first."
+    goal: {shape: [6, 5]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {by: price, ascending: false}
+  - prompt: "Sort only the **first 4** sales alphabetically by city — what shape do you get?"
+    hint: "Sorting never adds or removes rows; set the row count to 4."
+    goal: {shape: [4, 5]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {by: city, ascending: true}
+quiz:
+  - type: mcq
+    prompt: "`out = df.sort_values('units')` on the 6-row sales table (units `[3, 5, 2, 7, 4, 1]`). What is `out.loc[0, 'units']`?"
+    choices:
+      - "`1` — the smallest value is now first"
+      - "`3` — label 0 still names the original row 0"
+      - "`7` — the largest value"
+      - "`KeyError` — label 0 no longer exists"
+    answer: 1
+    explain: "Labels move with their rows, so `.loc[0]` is still the original first sale (3 units). `out.iloc[0, 3]` — the first *position* — is 1."
+  - type: mcq
+    prompt: "What does `df = df.sort_values('units', inplace=True)` leave in `df`?"
+    choices:
+      - "The sorted DataFrame"
+      - "The original, unsorted DataFrame"
+      - "`None`"
+      - "A sorted copy of the `units` column"
+    answer: 2
+    explain: "With `inplace=True` the method sorts in place and **returns None**, which you then assign to `df`. (pandas 3.1 also deprecates `inplace`.) Write `df = df.sort_values('units')`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(4)          # 4 rows × 5 columns
+      out = df.sort_values('price', ascending=False)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {by: price, ascending: false}
+    answer: [4, 5]
+    explain: "Sorting only reorders rows — the shape is unchanged: `(4, 5)`."
+  - type: value
+    prompt: |
+      What is `out.iloc[0, 3]` (the units of the new first row)?
+      ```python
+      # 6 sales: units [3, 5, 2, 7, 4, 1]
+      out = df.sort_values('units', ascending=False)
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {by: units, ascending: false}
+    index: [0, 3]
+    answer: 7
+    explain: "Largest first, so the row with 7 units (label 3, Lima tea) comes to position 0."
+  - type: code
+    prompt: "You want the sales sorted by units with fresh row labels `0, 1, 2 …`. Which line does it?"
+    choices:
+      - "`df.sort_values('units', inplace=True).reset_index()`"
+      - "`df.sort_values('units', ignore_index=True)`"
+      - "`df.sort_index(by='units')`"
+      - "`df['units'].sort_values()`"
+    answer: 1
+    explain: "`ignore_index=True` relabels the result `0 … n-1`. The first line calls a method on `None`; `sort_index` sorts by labels and has no `by`; the last sorts just one column (a Series)."
+cards:
+  - front: "`sort_values` vs `sort_index` — what does each sort by?"
+    back: |
+      `sort_values` orders rows by the **values in a column**; `sort_index` orders them by their **index labels**.
+      So `df.sort_values('units').sort_index()` undoes the sort and gives back the original order.
+    backCode: |
+      df.sort_values('units').index.tolist()              # [5, 2, 0, 4, 1, 3]
+      df.sort_values('units').sort_index().index.tolist() # [0, 1, 2, 3, 4, 5]
+  - front: "Sort by city A → Z, and within each city by units **largest first** — one call?"
+    back: |
+      Pass a list of columns and a matching list of directions.
+    backCode: |
+      df.sort_values(['city', 'units'], ascending=[True, False])
+      # Lima 7 | Paris 3, 2, 1 | Tokyo 5, 4
+  - front: "Where does NaN end up in `pd.DataFrame({'u': [3, None, 1]}).sort_values('u', ascending=False)`?"
+    back: |
+      **Last** — `na_position='last'` is the default in both directions: `[3.0, 1.0, nan]`.
+      Use `na_position='first'` to put missing values on top.

@@ -1,0 +1,145 @@
+op: count
+summary: Counts the **non-missing** cells in each column (or, with `axis='columns'`, in each row) and returns them as an integer Series.
+intuition: |
+  `df.count()` walks down every column and tallies the cells that hold a real value, skipping
+  `NaN`, `None` and `NaT`. It answers "how complete is each column?", which `len(df)` can't:
+  `len(df)` counts **rows**, missing or not.
+
+  With `axis='columns'` it walks **across** each row instead, so you get one count per row:
+  "how many fields did this record fill in?"
+
+  Missing means missing **value**, not "looks empty": an empty string `''` or `0` is a real value
+  and is counted.
+formula: |
+  With `axis='index'` (the default), one number per column $c$:
+  $$\text{out}[c] = \sum_{r} \mathbb{1}[\,\text{df}[r, c] \text{ is not missing}\,]$$
+  With `axis='columns'`, one number per row $r$: $\text{out}[r] = \sum_{c} \mathbb{1}[\text{df}[r, c] \text{ not missing}]$.
+shape_rule: |
+  The counted axis disappears. A `[rows, cols]` table gives a Series of shape `[cols]`
+  (labelled by column name) with `axis='index'`, or `[rows]` (labelled by the row index) with
+  `axis='columns'`. The values are always `int64`. For the 6-row `sales_na` table (5 columns):
+  `axis='index'` → `[5]`, `axis='columns'` → `[6]`.
+worked: |
+  `sales_na` with 6 rows has two holes: `units` is missing in row 2 and `price` in row 4.
+
+  - `df.count()` → `date 6, city 6, product 6, units 5, price 5` — shape `[5]`
+  - `df.count(axis='columns')` → `[5, 5, 4, 5, 4, 5]` — rows 2 and 4 have only 4 filled cells
+  - `len(df)` → `6`, `df.size` → `30`: neither of them skips anything
+
+  This is why `df['units'].mean()` is `4.0` and not `20 / 6 ≈ 3.33`: the sum `3 + 5 + 7 + 4 + 1 = 20`
+  is divided by `count() = 5`, the number of values that are actually there.
+pitfalls:
+  - "`count` is not `len`: `len(df)` (and `df.shape[0]`) counts every row, `df.count()` only the non-missing cells per column. On `sales_na` (6 rows) `len(df)` is 6 but `df['units'].count()` is 5."
+  - "`groupby(...).count()` and `groupby(...).size()` differ: `count` skips missing cells per column, `size` counts rows. For Paris in `sales_na`, `size` is 3 but the `units` count is 2."
+  - "Only real missing markers are skipped. `''`, `0` and `'N/A'` as text all count; convert them first, e.g. `df.replace('', np.nan)`, if they mean \"missing\"."
+  - "`axis='index'` means \"collapse the index\" — one result **per column** — not \"one result per index label\". For per-row counts use `axis='columns'` (or `axis=1`)."
+related: [isna, notna, value_counts, nunique, groupby_size, describe, dropna, sum]
+example:
+  note: Count the filled cells in each column of a 6-row table with two holes → shape [5].
+  inputs:
+    df: {rows: 6}
+  params: {axis: index}
+presets:
+  - label: Per row (axis='columns')
+    note: "One count per row: rows 2 and 4 have a missing cell → 4 instead of 5."
+    inputs:
+      df: {rows: 6}
+    params: {axis: columns}
+  - label: No holes yet (2 rows)
+    note: "The first missing value is in row 2, so with 2 rows every column counts 2."
+    inputs:
+      df: {rows: 2}
+    params: {axis: index}
+  - label: All 10 rows
+    note: "units and price each have one hole: 10, 10, 10, 9, 9."
+    inputs:
+      df: {rows: 10}
+    params: {axis: index}
+challenges:
+  - prompt: "Get the counts `4, 4, 4, 3, 4` — one per column, where only `units` has a hole."
+    hint: "The `price` hole is in row 4 — leave it out."
+    goal: {shape: [5], values: [4, 4, 4, 3, 4]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {axis: index}
+  - prompt: "Get one count per **row** for the first 5 rows: `5, 5, 4, 5, 4`."
+    hint: "Count across each row."
+    goal: {shape: [5], values: [5, 5, 4, 5, 4]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {axis: columns}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series(['a', '', None])`. What is `s.count()`?"
+    choices:
+      - "`1`"
+      - "`2`"
+      - "`3`"
+      - "`0`"
+    answer: 1
+    explain: "Only `None` is missing. The empty string `''` is a real value, so 2 cells are counted."
+  - type: mcq
+    prompt: "In `sales_na`, Paris has 3 rows and one of them has `units` missing. What do `groupby('city').size()['Paris']` and `groupby('city')['units'].count()['Paris']` give?"
+    choices:
+      - "`3` and `3`"
+      - "`2` and `2`"
+      - "`3` and `2`"
+      - "`2` and `3`"
+    answer: 2
+    explain: "`size` counts rows in the group (3); `count` counts the non-missing `units` cells (2)."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales_na.head(4)        # 4 rows × 5 columns
+      out = df.count(axis='columns')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {axis: columns}
+    answer: [4]
+    explain: "`axis='columns'` collapses the columns, leaving one count per row: 4 rows → shape `[4]`."
+  - type: value
+    prompt: |
+      What is `out[4]`?
+      ```python
+      df = sales_na.head(6)        # price is missing in row 4
+      out = df.count(axis='columns')
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {axis: columns}
+    index: [4]
+    answer: 4
+    explain: "Row 4 has 5 cells; `price` is `NaN`, so 4 are counted."
+  - type: code
+    prompt: "You want the **share of missing values** in each column. Which line is right?"
+    choices:
+      - "`df.count() / len(df)`"
+      - "`1 - df.count() / len(df)`"
+      - "`df.count(axis='columns') / df.shape[1]`"
+      - "`df.isna().count() / len(df)`"
+    answer: 1
+    explain: "`df.count() / len(df)` is the share **present**; subtract from 1 (or use `df.isna().mean()`). `df.isna().count()` counts the True/False cells themselves — always `len(df)`."
+cards:
+  - front: "Why is `df['units'].mean()` 4.0 and not 20 / 6 on `sales_na` (6 rows, units sum 20, one NaN)?"
+    back: |
+      Reductions skip `NaN` in **both** numerator and denominator: `mean = sum / count = 20 / 5`.
+      To treat missing as 0 you must say so.
+    backCode: |
+      df['units'].mean()            # 4.0
+      df['units'].fillna(0).mean()  # 3.333...
+  - front: "Three ways to ask \"how many?\" — what does each count on a 6 × 5 table with 2 NaNs?"
+    frontCode: |
+      len(df); df.size; df.count().sum()
+    back: |
+      `len(df)` = **6** rows, `df.size` = **30** cells, `df.count().sum()` = **28** non-missing cells.
+  - front: "`count` vs `value_counts` vs `nunique` on a column — which answers what?"
+    back: |
+      `count` → how many values are **present** (one number). `value_counts` → how often **each** value
+      occurs (a Series). `nunique` → how many **distinct** values there are (one number).

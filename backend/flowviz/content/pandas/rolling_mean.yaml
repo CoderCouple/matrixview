@@ -1,0 +1,140 @@
+op: rolling_mean
+summary: A moving average — each row becomes the mean of itself and the `window − 1` rows before it, `NaN` until the window is full.
+intuition: |
+  Slide a box `window` rows tall down the column. At each row, average what is inside the box and write
+  the answer at the **bottom** row of the box (the box is trailing, looking backwards).
+
+  The first `window − 1` rows have too few rows above them, so they get `NaN` — by default
+  `min_periods` equals `window`. Pass `min_periods=1` to average whatever is available instead.
+
+  A bigger window smooths more (day-to-day jumps fade) but reacts later and loses more rows at the start.
+  The result keeps the input's index and columns: `(n, 1)` daily temperatures in, `(n, 1)` smoothed temperatures out.
+formula: |
+  With window $w$:
+  $$\text{out}[r] = \frac{1}{w}\sum_{i=r-w+1}^{r} \text{df}[i] \quad (r \ge w - 1), \qquad \text{out}[r] = \text{NaN} \ \ (r < w - 1)$$
+shape_rule: |
+  Same shape and index as the input: `(n, k)` → `(n, k)`. Only the first `window − 1` rows are `NaN`;
+  if `window > n` every row is `NaN`.
+worked: |
+  The first 5 temperatures are `12.0, 14.5, 13.0, 17.5, 16.0`. With `window=3`:
+
+  | day | temp | rolling(3).mean() |
+  |---|---|---|
+  | 03-01 | 12.0 | NaN |
+  | 03-02 | 14.5 | NaN |
+  | 03-03 | 13.0 | (12.0 + 14.5 + 13.0) / 3 = **13.1667** |
+  | 03-04 | 17.5 | (14.5 + 13.0 + 17.5) / 3 = **15.0** |
+  | 03-05 | 16.0 | (13.0 + 17.5 + 16.0) / 3 = **15.5** |
+pitfalls:
+  - "The window is **trailing**: the mean for row `r` uses rows `r − w + 1 … r` and lands on the **last** row. For a window centred on each row use `rolling(w, center=True)` (then the first and last rows are `NaN`)."
+  - "A single `NaN` inside a window makes that window's result `NaN` (with the default `min_periods = window`): `Series([1, NaN, 3, 4, 5]).rolling(2).mean()` is `NaN, NaN, NaN, 3.5, 4.5`. Lower `min_periods` to average the values present."
+  - "On a frame with text or date columns, `rolling(...).mean()` raises `DataError: Cannot aggregate non-numeric type` — select the numeric columns first or pass `numeric_only=True`."
+  - "`rolling(3)` counts **rows**, not days. If days are missing, use a time window on a DatetimeIndex: `rolling('3D')`, which also uses `min_periods=1` by default, so the first rows are not `NaN`."
+related: [expanding_sum, cumsum, shift, diff, resample, pct_change]
+example:
+  note: A 3-day moving average of 7 daily temperatures — the first 2 rows are NaN.
+  inputs:
+    df: {rows: 7}
+  params: {window: 3}
+presets:
+  - label: Short window (2)
+    note: "Average of today and yesterday: only the first row is NaN."
+    inputs:
+      df: {rows: 7}
+    params: {window: 2}
+  - label: Long window (4)
+    note: "Smoother, but the first 3 rows are NaN."
+    inputs:
+      df: {rows: 10}
+    params: {window: 4}
+  - label: Window as big as the table
+    note: "4 rows, window 4: only the last row has a value — the mean of everything."
+    inputs:
+      df: {rows: 4}
+    params: {window: 4}
+challenges:
+  - prompt: "Smooth **all 10 days** — the output must be shape **(10, 1)**."
+    hint: "Rolling never changes the shape; just ask for every row."
+    goal: {shape: [10, 1]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {window: 3}
+  - prompt: "Get a **(6, 1)** result where the first value appears on the 4th day."
+    hint: "The first window − 1 rows are NaN."
+    goal: {shape: [6, 1]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {window: 4}
+quiz:
+  - type: mcq
+    prompt: "With `df.rolling(4).mean()` on 10 rows, how many rows are `NaN`?"
+    choices:
+      - "0"
+      - "3 — the first window − 1 rows"
+      - "4"
+      - "6"
+    answer: 1
+    explain: "`min_periods` defaults to the window size, so rows 0, 1 and 2 (fewer than 4 values so far) are NaN."
+  - type: mcq
+    prompt: "Where does the mean of rows 2, 3 and 4 appear in `df.rolling(3).mean()`?"
+    choices:
+      - "Row 2"
+      - "Row 3"
+      - "Row 4"
+      - "It is not computed"
+    answer: 2
+    explain: "The default window is trailing: it ends at the current row, so rows 2–4 are averaged into row 4. `center=True` would place it at row 3."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = temps.head(5)       # 5 rows, 1 column (temp), indexed by day
+      out = df.rolling(4).mean()
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {window: 4}
+    answer: [5, 1]
+    explain: "Rolling keeps the shape; the first 3 rows are just NaN."
+  - type: value
+    prompt: |
+      What is `out.iloc[5, 0]`?
+      ```python
+      df = temps.head(7)   # temp: 12.0, 14.5, 13.0, 17.5, 16.0, 19.0, 18.5
+      out = df.rolling(4).mean()
+      ```
+    setup:
+      inputs:
+        df: {rows: 7}
+      params: {window: 4}
+    index: [5, 0]
+    answer: 16.375
+    explain: "Rows 2–5: (13.0 + 17.5 + 16.0 + 19.0) / 4 = 65.5 / 4 = 16.375."
+  - type: code
+    prompt: "You want a 3-row moving average **with no NaN at the start** (average whatever rows exist so far). Which line?"
+    choices:
+      - "`df.rolling(3).mean().fillna(0)`"
+      - "`df.rolling(3, min_periods=1).mean()`"
+      - "`df.expanding(3).mean()`"
+      - "`df.rolling(3, center=True).mean()`"
+    answer: 1
+    explain: "`min_periods=1` gives 12.0, 13.25, 13.1667, … — partial windows are averaged. `fillna(0)` invents zeros, `expanding` never drops old rows, `center=True` still has NaN at both ends."
+cards:
+  - front: "`rolling(3, min_periods=1)` vs `expanding()` — where do they first differ on `12.0, 14.5, 13.0, 17.5`?"
+    back: |
+      At row 3. Rolling forgets row 0: (14.5 + 13.0 + 17.5) / 3 = **15.0**. Expanding keeps everything: (12.0 + 14.5 + 13.0 + 17.5) / 4 = **14.25**. Rows 0–2 agree (12.0, 13.25, 13.1667).
+  - front: "Predict the error: `sales.rolling(2).mean()` on the full sales table."
+    back: |
+      `DataError: Cannot aggregate non-numeric type: datetime64[us]` — `date`, `city` and `product` can't be averaged. Pick the numbers first.
+    backCode: |
+      sales[['units', 'price']].rolling(2).mean()
+      # or: sales.rolling(2).mean(numeric_only=True)
+  - front: "How do you get a **forward-looking** 3-row mean (today and the next 2 rows)?"
+    back: |
+      Compute the trailing mean and shift it up by `window − 1`. On temps the first values become 13.167, 15.0, 15.5 and the last 2 rows are NaN.
+    backCode: |
+      df['temp'].rolling(3).mean().shift(-2)

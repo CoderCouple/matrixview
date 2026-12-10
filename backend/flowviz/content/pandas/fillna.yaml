@@ -1,0 +1,158 @@
+op: fillna
+summary: Returns a copy of the table with every **missing** cell (NaN, None, NaT) replaced by a value you choose; present cells and the shape are left alone.
+intuition: |
+  `df.fillna(value)` scans every cell. A cell that is missing gets `value`; any other cell is copied unchanged.
+  Nothing moves: no row or column is added or dropped, so the output has **exactly the input's shape**.
+
+  In the `sales_na` sample two cells are missing: `units` in row 2 and `price` in row 4. `df.fillna(0.0)` writes
+  `0.0` into both. Compare the neighbouring ops:
+
+  - `dropna` **removes** the rows that have gaps (the shape shrinks)
+  - `ffill` copies the **last known value above** into each gap
+  - `interpolate` draws a **straight line** between the known values around a gap
+  - `fillna` puts in **one value you pick**, or one value per column when you pass a dict: `df.fillna({'units': 0, 'price': 3.8})`
+formula: |
+  $$\text{out}[r, c] = \begin{cases} \text{value} & \text{if } df[r, c] \text{ is missing} \\ df[r, c] & \text{otherwise} \end{cases}$$
+  With a dict, `value` is looked up per column: $\text{value} = \text{mapping}[c]$, and columns not in the dict are left alone.
+shape_rule: |
+  The output has the **same shape** as the input: `(rows, 5)` → `(rows, 5)`. The column dtypes stay too:
+  a `float64` column filled with `0.0` is still `float64`, so `units` shows `0.0`, not `0`.
+worked: |
+  `df` = the first 6 rows of `sales_na` (columns `date, city, product, units, price`):
+
+  | row | units | price |
+  |---|---|---|
+  | 0 | 3.0 | 2.5 |
+  | 1 | 5.0 | 4.0 |
+  | 2 | **NaN** | 4.0 |
+  | 3 | 7.0 | 2.5 |
+  | 4 | 4.0 | **NaN** |
+  | 5 | 1.0 | 6.0 |
+
+  `df.fillna(0.0)` → `units` in row 2 becomes **0.0** and `price` in row 4 becomes **0.0**; the other 28 cells are copied. Shape `(6, 5)` → `(6, 5)`.
+
+  A smarter fill uses each column's own mean: `df.fillna(df.mean(numeric_only=True))` puts **4.0** (mean of 3, 5, 7, 4, 1) into row 2's `units`
+  and **3.8** (mean of 2.5, 4, 2.5, 6) into row 4's `price` — the Series of means is matched to the columns by name.
+pitfalls:
+  - "`df['units'].fillna(0, inplace=True)` does **nothing** to `df` under copy-on-write (pandas 3 raises a `ChainedAssignmentError` warning): `df['units']` is a copy. Write `df['units'] = df['units'].fillna(0)` or `df = df.fillna({'units': 0})`."
+  - "Filling a float column with `0` keeps it `float64` (`3.0, 5.0, 0.0 …`). If you want integers, convert afterwards: `df['units'].fillna(0).astype(int)` → `[3, 5, 0, 7, 4, 1]`."
+  - "A whole-table `df.fillna(0)` also targets text columns: a missing `city` would get the number `0`, turning the `str` column into `object` (pandas 3 warns that an incompatible fill value will raise in future). Fill per column with a dict instead: `df.fillna({'units': 0, 'city': 'unknown'})`."
+  - "`fillna(method='ffill')` is gone in pandas 3 (`TypeError: unexpected keyword argument 'method'`). Use `df.ffill()` / `df.bfill()`."
+related: [dropna, isna, ffill, interpolate, replace, where]
+example:
+  note: The two missing cells (units in row 2, price in row 4) become 0.0; every other cell is copied.
+  inputs:
+    df: {rows: 6}
+  params: {value: 0.0}
+presets:
+  - label: Fill with 0
+    note: "Both gaps become 0.0 — shape (6, 5) stays (6, 5)."
+    inputs:
+      df: {rows: 6}
+    params: {value: 0.0}
+  - label: A sentinel value (-1)
+    note: "-1 makes filled cells easy to spot — but it will drag a mean down if you forget it is there."
+    inputs:
+      df: {rows: 6}
+    params: {value: -1.0}
+  - label: Only one gap (3 rows)
+    note: "With 3 rows only units in row 2 is missing; price has no gap yet."
+    inputs:
+      df: {rows: 3}
+    params: {value: 0.0}
+  - label: Nothing missing (2 rows)
+    note: "No missing cells, so the output equals the input."
+    inputs:
+      df: {rows: 2}
+    params: {value: 0.0}
+challenges:
+  - prompt: "Fill the gaps of the full 10-row `sales_na` table with 0. What shape comes out?"
+    hint: "fillna never adds or removes rows or columns."
+    goal: {shape: [10, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {value: 0.0}
+  - prompt: "Fill a table that has **exactly one** missing cell, using the value 99. Result shape **(4, 5)**."
+    hint: "The price gap only appears from row 4 on — stop before it."
+    goal: {shape: [4, 5]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {value: 99.0}
+quiz:
+  - type: mcq
+    prompt: "In pandas 3, what does `df['units'].fillna(0, inplace=True)` do to `df`?"
+    choices:
+      - "Fills the gaps in `df['units']` — `inplace` updates the column"
+      - "Nothing: `df['units']` is a copy under copy-on-write, so `df` keeps its NaN (and pandas warns `ChainedAssignmentError`)"
+      - "Raises `KeyError`"
+      - "Fills every column of `df`, not just `units`"
+    answer: 1
+    explain: "Chained `df[col].method(inplace=True)` never reaches `df` under copy-on-write. Use `df['units'] = df['units'].fillna(0)` or `df.fillna({'units': 0})`."
+  - type: mcq
+    prompt: "`units` is `[3.0, 5.0, NaN]` (float64). What is `df['units'].fillna(0)`?"
+    choices:
+      - "`[3, 5, 0]` with dtype int64"
+      - "`[3.0, 5.0, 0.0]` with dtype float64"
+      - "`[3.0, 5.0]` — the NaN row is dropped"
+      - "`[3.0, 5.0, NaN]` — integers can't fill a float column"
+    answer: 1
+    explain: "fillna keeps the column's dtype; the gap just gets `0.0`. Add `.astype(int)` if you need integers again."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales_na.head(6)     # 6 rows, 5 columns, 2 missing cells
+      out = df.fillna(0.0)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {value: 0.0}
+    answer: [6, 5]
+    explain: "fillna only changes the values of missing cells — the shape is always the input's shape."
+  - type: value
+    prompt: |
+      What is `out.iloc[4, 4]` (the `price` in row 4)?
+      ```python
+      df = sales_na.head(6)    # price in row 4 is NaN
+      out = df.fillna(-1.0)
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {value: -1.0}
+    index: [4, 4]
+    answer: -1
+    explain: "Row 4's price is the missing cell, so it takes the fill value −1.0."
+  - type: code
+    prompt: "Which line fills missing `units` with 0 and missing `city` with `'unknown'`, without putting a number into the text column?"
+    choices:
+      - "`df.fillna(0).fillna('unknown')`"
+      - "`df.fillna({'units': 0, 'city': 'unknown'})`"
+      - "`df.fillna(method={'units': 0, 'city': 'unknown'})`"
+      - "`df['units', 'city'].fillna([0, 'unknown'])`"
+    answer: 1
+    explain: "A dict gives one fill value per column. The first line fills `city` with 0 too (the second fillna has nothing left to fill); `method=` no longer exists in pandas 3."
+cards:
+  - front: "Fill each numeric column's gaps with **that column's own mean** — in one call."
+    frontCode: |
+      #    units  price
+      # 2    NaN    4.0
+      # 4    4.0    NaN
+    back: |
+      Pass a Series of means: fillna matches it to the columns **by label**, like a dict.
+    backCode: |
+      df.fillna(df.mean(numeric_only=True))
+      # units gap -> 4.0, price gap -> 3.8
+  - front: "pandas 3: what does `df.fillna(0, inplace=True)` return — `None` or the frame? And `df.drop(columns='a', inplace=True)`?"
+    back: |
+      `fillna(inplace=True)` returns **`df` itself** in pandas 3 (PDEP-8: methods that can truly work in place return `self`).
+      `drop(inplace=True)` still returns `None` — and its `inplace` is deprecated in 3.1. Safest habit: `df = df.fillna(0)`.
+  - front: "`fillna`, `ffill` or `interpolate`? Gap between 15.0 and 17.0 in a sensor column."
+    back: |
+      - `fillna(0)` → **0.0** (a constant you choose)
+      - `ffill()` → **15.0** (the last value above)
+      - `interpolate()` → **16.0** (on the line between neighbours)

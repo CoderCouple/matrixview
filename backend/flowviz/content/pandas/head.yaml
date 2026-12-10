@@ -1,0 +1,154 @@
+op: head
+summary: Returns the **first `n` rows** (default 5) as a new DataFrame, keeping every column and the original index labels.
+intuition: |
+  `df.head(n)` is the "show me a peek" call: it slices off the top `n` rows, exactly like `df.iloc[:n]`.
+  Columns, dtypes and **index labels** are untouched — row `0` stays labelled `0`, so after a sort the
+  labels come out scrambled (`3, 6, …`) and that is fine: they still tell you where each row came from.
+
+  `head` is forgiving: asking for more rows than exist just returns them all, and a **negative** `n`
+  means "everything except the last `|n|` rows". Its mirror image is `tail(n)`, the bottom `n` rows.
+
+  Under copy-on-write (pandas 3) the result behaves as its own object — writing into it never changes `df`.
+formula: |
+  $$\text{out} = \text{df}[\,0 : n\,] \qquad n < 0:\ \text{out} = \text{df}[\,0 : \text{len} - |n|\,]$$
+  i.e. `df.head(n)` ≡ `df.iloc[:n]` (positional, end-exclusive).
+shape_rule: |
+  `(rows, cols)` → `(min(n, rows), cols)` for $n \ge 0$, and `(max(rows - |n|, 0), cols)` for $n < 0$.
+  The column count never changes: the 6-row, 5-column sales table with `n=3` → `(3, 5)`; `n=10` → `(6, 5)`; `n=-2` → `(4, 5)`.
+worked: |
+  The sales table has columns `date, city, product, units, price`. Its first rows:
+
+  | | date | city | product | units | price |
+  |---|---|---|---|---|---|
+  | 0 | 2026-01-05 | Paris | tea | 3 | 2.5 |
+  | 1 | 2026-01-06 | Tokyo | coffee | 5 | 4.0 |
+  | 2 | 2026-01-07 | Paris | coffee | 2 | 4.0 |
+  | 3 | 2026-01-08 | Lima | tea | 7 | 2.5 |
+
+  `df.head(3)` keeps rows `0, 1, 2` — shape `(3, 5)`. With a 6-row table, `df.head(-2)` keeps rows `0–3`
+  (shape `(4, 5)`), and `df.head(10)` simply returns all 6 rows.
+pitfalls:
+  - "`head` is **positional**, not label-based: after `sort_values('units', ascending=False)`, `head(2)` gives the two biggest rows, labelled `3` and `6` — not labels `0` and `1`."
+  - "`df.head()` with no argument shows **5** rows, not 10 — and asking for more rows than exist is not an error, you just get them all."
+  - "A negative `n` drops rows from the **end**: `df.head(-2)` is everything except the last 2 rows (that's `iloc[:-2]`), not the last 2 rows (that's `tail(2)`)."
+  - "Under copy-on-write, `top = df.head(3); top.loc[0, 'units'] = 99` changes only `top`; `df` keeps `3`. To change the original, write to `df.loc[...]` directly."
+related: [tail, iloc, sample, nlargest, sort_values]
+example:
+  note: The first 3 rows of a 6-row sales table, all 5 columns kept → (3, 5).
+  inputs:
+    df: {rows: 6}
+  params: {n: 3}
+presets:
+  - label: More rows than exist
+    note: "n=10 on a 6-row table returns all 6 rows — no error."
+    inputs:
+      df: {rows: 6}
+    params: {n: 10}
+  - label: Negative n
+    note: "n=-2 keeps everything except the last 2 rows: (6, 5) → (4, 5)."
+    inputs:
+      df: {rows: 6}
+    params: {n: -2}
+  - label: Just the first row
+    note: "n=1 still returns a DataFrame (1, 5), not a Series."
+    inputs:
+      df: {rows: 10}
+    params: {n: 1}
+  - label: Zero rows
+    note: "n=0 keeps the columns and dtypes but no rows: (0, 5)."
+    inputs:
+      df: {rows: 6}
+    params: {n: 0}
+challenges:
+  - prompt: "From the 6-row sales table, keep just the top **2** rows — shape **(2, 5)**."
+    hint: "How many rows from the top?"
+    goal: {shape: [2, 5]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {n: 2}
+  - prompt: "Load all **10** sales rows, then drop the **last 3** using `head` alone — shape **(7, 5)**."
+    hint: "A negative `n` counts from the end."
+    goal: {shape: [7, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {n: -3}
+quiz:
+  - type: mcq
+    prompt: "`df` has 6 rows. What does `df.head(-2)` return?"
+    choices:
+      - "The last 2 rows"
+      - "All rows except the last 2"
+      - "All rows except the first 2"
+      - "A `ValueError` — `n` must be positive"
+    answer: 1
+    explain: "A negative `n` means 'all but the last `|n|` rows', the same as `df.iloc[:-2]`. The last 2 rows are `df.tail(2)`."
+  - type: mcq
+    prompt: "`df.sort_values('units', ascending=False).head(2)` — what are the index labels of the result?"
+    choices:
+      - "`0, 1` — `head` renumbers the rows"
+      - "The original labels of the two largest-`units` rows (e.g. `3, 6`)"
+      - "`1, 2`"
+      - "There is no index after sorting"
+    answer: 1
+    explain: "`head` slices by position but keeps each row's label. Sorting moved rows `3` (7 units) and `6` (6 units) to the top, so those labels come back. Use `.reset_index(drop=True)` to renumber."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(4)     # a (4, 5) table
+      out = df.head(10)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {n: 10}
+    answer: [4, 5]
+    explain: "Asking for more rows than exist is not an error: `head` returns all 4 rows, and the 5 columns are always kept."
+  - type: value
+    prompt: |
+      Columns are `date, city, product, units, price`. What is `out.iloc[3, 3]` (the `units` of the 4th row)?
+      ```python
+      out = sales.head(4)
+      # units column: 3, 5, 2, 7, 4, 1, ...
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {n: 4}
+    index: [3, 3]
+    answer: 7
+    explain: "`head(4)` keeps rows 0–3 unchanged; row 3 is the Lima tea sale with 7 units."
+  - type: code
+    prompt: "Which line returns the **first row of each city** (not just the first row of the table)?"
+    choices:
+      - "`df.head(1)`"
+      - "`df.groupby('city').head(1)`"
+      - "`df.drop_duplicates().head(1)`"
+      - "`df.head(df['city'].nunique())`"
+    answer: 1
+    explain: "`GroupBy.head(n)` keeps the first `n` rows of every group, in the original row order — rows `0, 1, 3` (Paris, Tokyo, Lima) on the sales table. `df.head(1)` is just row 0."
+cards:
+  - front: "`df.head(3)` vs `df.iloc[:3]` vs `df.loc[:3]` — which one is the odd one out?"
+    back: |
+      `df.loc[:3]` — label slices are **inclusive**, so on a 0, 1, 2 … index it returns **4** rows.
+      `head(3)` and `iloc[:3]` are the same positional, end-exclusive slice (`head(3).equals(iloc[:3])` is `True`).
+    backCode: |
+      df.head(3).shape     # (3, 5)
+      df.iloc[:3].shape    # (3, 5)
+      df.loc[:3].shape     # (4, 5)
+  - front: "Top 2 rows by `units`: `sort_values(...).head(2)` or `nlargest(2, 'units')`?"
+    back: |
+      Same rows here (labels `3` and `6`), but `nlargest` says what you mean and doesn't sort the whole table.
+      `head` alone just takes the **top of the current order** — it never sorts.
+    backCode: |
+      df.sort_values('units', ascending=False).head(2).index  # [3, 6]
+      df.nlargest(2, 'units').index                           # [3, 6]
+  - front: "`df.groupby('city').head(1)` — what comes back?"
+    back: |
+      A DataFrame with the **first row of each group**, kept in original order and with original labels —
+      not one row per group sorted by key (that would be `groupby(...).first()`).
+    backCode: |
+      df.groupby('city').head(1).index   # [0, 1, 3]  → Paris, Tokyo, Lima

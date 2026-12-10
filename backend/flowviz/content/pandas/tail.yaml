@@ -1,0 +1,156 @@
+op: tail
+summary: Returns the **last `n` rows** (default 5) as a new DataFrame, keeping every column and the original index labels.
+intuition: |
+  `df.tail(n)` is the mirror image of `head`: it slices off the **bottom** `n` rows, exactly like `df.iloc[-n:]`.
+  Columns, dtypes and **index labels** are untouched — on a 10-row table `tail(3)` comes back labelled `7, 8, 9`,
+  not `0, 1, 2`, so you can still see where each row came from.
+
+  It's the quick way to check the **newest** rows of a log sorted by time, or the end of a file you just loaded.
+  Like `head`, it is forgiving: asking for more rows than exist returns them all, and a **negative** `n`
+  means "everything except the first `|n|` rows".
+
+  Under copy-on-write (pandas 3) the result behaves as its own object — writing into it never changes `df`.
+formula: |
+  $$\text{out} = \text{df}[\,\text{len} - n : \text{len}\,] \qquad n < 0:\ \text{out} = \text{df}[\,|n| : \text{len}\,]$$
+  i.e. `df.tail(n)` ≡ `df.iloc[-n:]` for $n > 0$, and `df.tail(-k)` ≡ `df.iloc[k:]`.
+shape_rule: |
+  `(rows, cols)` → `(min(n, rows), cols)` for $n \ge 0$, and `(max(rows - |n|, 0), cols)` for $n < 0$.
+  The column count never changes: the 10-row, 5-column sales table with `n=3` → `(3, 5)`; on 6 rows `n=10` → `(6, 5)`, `n=-2` → `(4, 5)`.
+worked: |
+  The sales table has columns `date, city, product, units, price`. Its last rows (10-row version):
+
+  | | date | city | product | units | price |
+  |---|---|---|---|---|---|
+  | 7 | 2026-01-12 | Tokyo | cake | 2 | 6.0 |
+  | 8 | 2026-01-13 | Paris | tea | 5 | 2.5 |
+  | 9 | 2026-01-14 | Lima | cake | 3 | 6.0 |
+
+  `df.tail(3)` returns exactly these rows, labels `7, 8, 9` — shape `(3, 5)`.
+  On the 6-row table, `df.tail(-2)` drops the first 2 rows and keeps labels `2–5` (shape `(4, 5)`),
+  and `df.tail(10)` simply returns all 6 rows.
+pitfalls:
+  - "`tail` keeps the original labels: `df.tail(3)` on 10 rows is labelled `7, 8, 9`, so `df.tail(3).loc[0]` raises a `KeyError`. Use `.iloc[0]` for the first row of the result, or `.reset_index(drop=True)` to renumber."
+  - "A negative `n` drops rows from the **start**: `df.tail(-2)` is everything except the first 2 rows (`iloc[2:]`), not the first 2 rows."
+  - "`tail(0)` returns an empty `(0, 5)` table, but the hand-written `df.iloc[-n:]` with `n = 0` becomes `iloc[0:]` — the **whole** table. `tail` handles that edge case for you."
+  - "`tail` is positional and never sorts: the 'last' rows are the last in the **current** order. To get the newest rows, sort by date first (or rely on the data already being sorted)."
+  - "Under copy-on-write, `t = df.tail(2); t.loc[5, 'units'] = 99` changes only `t`; `df.loc[5, 'units']` is still `1`."
+related: [head, iloc, sample, nlargest, sort_values]
+example:
+  note: The last 3 rows of a 10-row sales table, labels 7, 8, 9 kept → (3, 5).
+  inputs:
+    df: {rows: 10}
+  params: {n: 3}
+presets:
+  - label: More rows than exist
+    note: "n=10 on a 6-row table returns all 6 rows — no error."
+    inputs:
+      df: {rows: 6}
+    params: {n: 10}
+  - label: Negative n
+    note: "n=-2 drops the first 2 rows: (6, 5) → (4, 5), labels 2–5."
+    inputs:
+      df: {rows: 6}
+    params: {n: -2}
+  - label: Just the last row
+    note: "n=1 still returns a DataFrame (1, 5), not a Series — label 9."
+    inputs:
+      df: {rows: 10}
+    params: {n: 1}
+  - label: Zero rows
+    note: "n=0 keeps the columns and dtypes but no rows: (0, 5)."
+    inputs:
+      df: {rows: 6}
+    params: {n: 0}
+challenges:
+  - prompt: "From the 10-row sales table, keep just the bottom **4** rows — shape **(4, 5)**."
+    hint: "How many rows from the bottom?"
+    goal: {shape: [4, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {n: 4}
+  - prompt: "Load all **10** sales rows, then drop the **first 3** using `tail` alone — shape **(7, 5)**."
+    hint: "A negative `n` counts from the start."
+    goal: {shape: [7, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {n: -3}
+quiz:
+  - type: mcq
+    prompt: "`df` has 10 rows with the default index `0…9`. What are the index labels of `df.tail(3)`?"
+    choices:
+      - "`0, 1, 2` — `tail` renumbers the rows"
+      - "`7, 8, 9`"
+      - "`9, 8, 7` — newest first"
+      - "There is no index on the result"
+    answer: 1
+    explain: "`tail` slices by position but keeps each row's label and the original order: `7, 8, 9`."
+  - type: mcq
+    prompt: "`df` has 6 rows. What does `df.tail(-2)` return?"
+    choices:
+      - "The first 2 rows"
+      - "All rows except the first 2"
+      - "All rows except the last 2"
+      - "A `ValueError` — `n` must be positive"
+    answer: 1
+    explain: "A negative `n` means 'all but the first `|n|` rows', the same as `df.iloc[2:]` — labels `2, 3, 4, 5`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(4)     # a (4, 5) table
+      out = df.tail(10)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {n: 10}
+    answer: [4, 5]
+    explain: "Asking for more rows than exist is not an error: `tail` returns all 4 rows, and the 5 columns are always kept."
+  - type: value
+    prompt: |
+      Columns are `date, city, product, units, price`. What is `out.iloc[0, 3]` (the `units` of the first row of the result)?
+      ```python
+      out = sales.tail(3)    # sales has 10 rows
+      # units column: 3, 5, 2, 7, 4, 1, 6, 2, 5, 3
+      ```
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {n: 3}
+    index: [0, 3]
+    answer: 2
+    explain: "`tail(3)` keeps rows labelled 7, 8, 9; the first of them (label 7, Tokyo cake) sold 2 units. `iloc` counts positions in the result, not labels."
+  - type: code
+    prompt: "Which line returns the **last row of each city**, as whole rows with their original labels?"
+    choices:
+      - "`df.tail(1)`"
+      - "`df.groupby('city').tail(1)`"
+      - "`df.drop_duplicates().tail(3)`"
+      - "`df.sort_values('city').tail(1)`"
+    answer: 1
+    explain: "`GroupBy.tail(n)` keeps the last `n` rows of every group in the original order — labels `7, 8, 9` (Tokyo, Paris, Lima) on the 10-row table. `df.tail(1)` is only row 9."
+cards:
+  - front: "`n = 0`. What do `df.tail(n)` and `df.iloc[-n:]` return?"
+    back: |
+      `tail(0)` is empty, but `-0 == 0`, so `iloc[-0:]` is `iloc[0:]` — the **whole** table.
+      A classic off-by-zero bug when `n` comes from a variable.
+    backCode: |
+      df.tail(0).shape      # (0, 5)
+      df.iloc[-0:].shape    # (6, 5)
+  - front: "Bottom 2 rows by `units`: `sort_values('units').tail(2)` vs `nlargest(2, 'units')` — same order?"
+    back: |
+      Same rows, **opposite order**: the ascending sort puts the biggest last (labels `6, 3`),
+      while `nlargest` lists the biggest first (labels `3, 6`).
+    backCode: |
+      df.sort_values('units').tail(2).index   # [6, 3]
+      df.nlargest(2, 'units').index           # [3, 6]
+  - front: "`df.groupby('city').tail(1)` vs `df.groupby('city').last()` — what's different?"
+    back: |
+      `tail(1)` returns whole **rows** with their original labels and order (`7, 8, 9`).
+      `last()` returns one row **per key**, indexed by city and sorted (`Lima, Paris, Tokyo`), and it takes the last **non-missing** value per column.
+    backCode: |
+      df.groupby('city').tail(1).index   # [7, 8, 9]
+      df.groupby('city').last().index    # ['Lima', 'Paris', 'Tokyo']

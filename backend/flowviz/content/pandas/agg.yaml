@@ -1,0 +1,159 @@
+op: agg
+summary: Runs several aggregations over every column at once, giving a small table with one row per function and one column per input column.
+intuition: |
+  `df.agg(['sum', 'mean'])` is like calling `df.sum()` and `df.mean()` and **stacking the answers** as rows.
+  Every column is collapsed down to one number per function, and the function names become the row labels.
+
+  The input's row labels (here the students' names) disappear: no matter how many students you have, two
+  functions give a **2-row** result. It is the table-wide cousin of `groupby(...).agg(...)` — the same call
+  with no grouping, so the whole column is one big group.
+
+  Pass a **single** function (`df.agg('sum')`) and you get a Series instead; pass a **list** and you always get
+  a DataFrame, even with one function.
+formula: |
+  For functions $f_1, f_2$ and each column $c$ of `df`:
+  $$\text{out}[f_k,\ c] = f_k\big(\text{df}[c]\big)$$
+shape_rule: |
+  `(rows, cols)` → `(number of functions, cols)`. Two functions over the 3 subject columns always give `(2, 3)`,
+  whether there are 1 or 5 students. A single function name (not in a list) gives a Series of shape `[cols]`.
+worked: |
+  With 4 students (`math = [90, 72, 85, 64]`, `physics = [82, 68, 91, 70]`, `chem = [75, 80, 88, 59]`):
+
+  **sum** row: math $90 + 72 + 85 + 64 = 311$, physics $= 311$, chem $= 302$
+
+  **mean** row: math $311 / 4 = 77.75$, physics $77.75$, chem $302 / 4 = 75.5$
+
+  So `df.agg(['sum', 'mean'])` is a `(2, 3)` table with index `['sum', 'mean']`. Because `mean` is a float,
+  each column becomes `float64` and the sums print as `311.0`. With `['sum', 'max']` every result is an
+  integer, so the columns stay `int64`.
+pitfalls:
+  - "`df.agg('sum')` returns a **Series** (one value per column); `df.agg(['sum'])` returns a **(1, cols) DataFrame**. The list is what makes the function names into row labels."
+  - "`'std'` is the **sample** standard deviation (`ddof=1`): for 4 math scores it is 11.899, while `np.std` on the same numbers gives 10.305 (`ddof=0`). With a single row the sample std is `NaN`."
+  - "Missing values are skipped: on `[1, NaN, 3]`, `sum` is 4, `count` is 2 and `mean` is 2.0 — `count` counts **non-missing** cells, not rows."
+  - "Results are stored per column, so mixing an integer result (`sum`) with a float one (`mean`) upcasts the whole column to `float64` — `311` prints as `311.0`."
+  - "Passing the same function twice, `df.agg(['sum', 'sum'])`, raises `SpecificationError`: row labels must be unique."
+  - "A dict picks different functions per column, `df.agg({'math': 'sum', 'chem': ['min', 'max']})`, and fills combinations you didn't ask for with `NaN`."
+related: [sum, mean, describe, count, groupby_agg]
+example:
+  note: Sum and mean of every subject over 4 students — a (4, 3) table collapses to (2, 3).
+  inputs:
+    df: {rows: 4}
+  params: {first: sum, second: mean}
+presets:
+  - label: Range of scores (min and max)
+    note: Both results are integers, so the columns stay int64.
+    inputs:
+      df: {rows: 4}
+    params: {first: min, second: max}
+  - label: Count and std
+    note: count is 4 per subject; std is the sample std (ddof=1), 11.899 for math.
+    inputs:
+      df: {rows: 4}
+    params: {first: count, second: std}
+  - label: One student only
+    note: With a single row the sample std is NaN — there is no spread to measure.
+    inputs:
+      df: {rows: 1}
+    params: {first: sum, second: std}
+  - label: All 5 students, sum and median
+    note: Five rows still give two output rows; median of math [90, 72, 85, 64, 78] is 78.
+    inputs:
+      df: {rows: 5}
+    params: {first: sum, second: median}
+challenges:
+  - prompt: For the default 4 students, get the **lowest** score per subject in the first row and the **highest** in the second.
+    hint: "Two order statistics: the smallest and the largest."
+    goal: {shape: [2, 3], values: [64, 68, 59, 90, 91, 88]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {first: min, second: max}
+  - prompt: "Use all **5** students and make the first row the totals `389, 385, 385` and the second row the middle value of each subject."
+    hint: "Add every row, then take the value in the middle of the sorted scores."
+    goal: {shape: [2, 3], values: [389, 385, 385, 78, 74, 80]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {first: sum, second: median}
+quiz:
+  - type: mcq
+    prompt: "`df` has 4 rows (students) and 3 numeric columns. What is `df.agg(['min', 'max'])`?"
+    choices:
+      - "A Series of 6 values"
+      - "A `(2, 3)` DataFrame with index `['min', 'max']`"
+      - "A `(4, 2)` DataFrame — min and max for each student"
+      - "A `(3, 2)` DataFrame with columns `min` and `max`"
+    answer: 1
+    explain: "Each function collapses every column to one number and becomes a row label: 2 functions × 3 columns. The students' rows are gone; to aggregate across a row you would pass `axis=1`."
+  - type: mcq
+    prompt: "Why does `df.agg(['sum', 'mean'])` show the math total as `311.0` when every score is an integer?"
+    choices:
+      - "`sum` always returns floats in pandas"
+      - "Each column holds one dtype, and the `mean` in the same column is a float, so the column is upcast to `float64`"
+      - "pandas 3 stores every aggregation result as `float64`"
+      - "The input scores are secretly floats"
+    answer: 1
+    explain: "The result is a DataFrame and dtypes are per column. `77.75` forces the column to `float64`, so `311` becomes `311.0`. `df.agg(['sum', 'max'])` keeps `int64`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df  # 5 students × 3 subjects (math, physics, chem)
+      out = df.agg(['count', 'std'])
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {first: count, second: std}
+    answer: [2, 3]
+    explain: "One row per function, one column per input column. The 5 students are collapsed away."
+  - type: value
+    prompt: |
+      What is `out.loc['mean', 'chem']`?
+      ```python
+      df  # 4 students; chem = [75, 80, 88, 59]
+      out = df.agg(['sum', 'mean'])
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {first: sum, second: mean}
+    index: [1, 2]
+    answer: 75.5
+    explain: "$75 + 80 + 88 + 59 = 302$ and $302 / 4 = 75.5$."
+  - type: code
+    prompt: "You want a **DataFrame** with a single row labelled `sum` (one column per subject). Which line?"
+    choices:
+      - "`df.agg('sum')`"
+      - "`df.agg(['sum'])`"
+      - "`df.sum(axis=1)`"
+      - "`df.agg(['sum', 'sum'])`"
+    answer: 1
+    explain: "A list of functions always gives a DataFrame with the function names as rows: `(1, 3)`. `df.agg('sum')` is a Series, `axis=1` sums per student, and repeating a function raises `SpecificationError`."
+cards:
+  - front: "`df.agg` vs `df.describe()` — what's the difference?"
+    back: |
+      `describe()` is a fixed `agg`: 8 rows (`count, mean, std, min, 25%, 50%, 75%, max`). `agg` lets you choose exactly which rows you get.
+    frontCode: |
+      df.describe().shape   # df: 4 students × 3 subjects
+    backCode: |
+      (8, 3)
+  - front: "How do you name the output rows yourself and pick a column per row?"
+    back: |
+      Named aggregation: `name=(column, function)`. Cells you didn't ask for are `NaN`.
+    frontCode: |
+      df.agg(total=('math', 'sum'), best=('chem', 'max'))
+    backCode: |
+      #         math  chem
+      # total  311.0   NaN
+      # best     NaN  88.0
+  - front: "Can `agg` take your own function?"
+    back: |
+      Yes — any function that reduces a column to one value. A lambda over a Series gives one result per column.
+    frontCode: |
+      df.agg(lambda c: c.max() - c.min())
+    backCode: |
+      # math       26
+      # physics    23
+      # chem       29

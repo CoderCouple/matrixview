@@ -1,0 +1,138 @@
+op: map
+summary: "`s.map(mapping)` looks up every value of a Series in a dict (or passes it to a function) and returns the results in a new Series of the same length; values with no key become NaN."
+intuition: |
+  `map` is a **lookup table applied to a whole column**. For each cell it asks "what does the dict say for this
+  value?" and writes the answer in the same position. `Paris → France`, `Tokyo → Japan`.
+
+  The catch is the values the dict doesn't know: `Lima` has no key, so its output is **NaN**. `map` doesn't fall back
+  to the original value — that's what `replace` does (`s.replace(d)` would leave `Lima` as `Lima`).
+
+  You can also pass a function: `s.map(len)` → `[5, 5, 5, 4]`, `s.map(str.upper)` → `PARIS, TOKYO, …`.
+  The index and the Series name are kept, so the result lines up row for row with the original table and can be
+  assigned straight back: `df['country'] = df['city'].map(d)`.
+formula: |
+  $$\text{out}[r] = \begin{cases} \text{mapping}[s[r]] & \text{if } s[r] \text{ is a key} \\ \text{NaN} & \text{otherwise} \end{cases}$$
+  With a function $f$: $\text{out}[r] = f(s[r])$.
+shape_rule: |
+  One output per input: $(n,) \to (n,)$. Index labels and the name (`city`) are unchanged; only the values (and maybe the dtype) change.
+worked: |
+  `s` = the `city` column of the first 4 rows of `people`: `Paris, Tokyo, Paris, Lima`.
+
+  `s.map({'Paris': 'France', 'Tokyo': 'Japan'})`:
+
+  | index | city | → |
+  |---|---|---|
+  | 0 | Paris | France |
+  | 1 | Tokyo | Japan |
+  | 2 | Paris | France |
+  | 3 | Lima | **NaN** (no key) |
+
+  Shape `(4,)` → `(4,)`. Count the misses with `out.isna().sum()` → **1**. With all 6 people, both `Lima` rows miss → 2 NaNs.
+pitfalls:
+  - "Values missing from the dict become **NaN**, not themselves. Use `s.replace(d)` to leave unknown values alone, or `s.map(d).fillna(s)` / `.fillna('other')` to choose a fallback."
+  - "Keys must match **exactly**: `{'paris': 'France'}` maps nothing in a column of `'Paris'` — all 4 outputs are NaN. Normalise first (`s.str.lower().map(d)`)."
+  - "One miss changes the dtype: mapping to numbers `{'Paris': 1, 'Tokyo': 2}` gives `float64` `[1.0, 2.0, 1.0, NaN]`, because NaN can't live in an `int64` column."
+  - "A function receives missing cells too: `s.map(str.upper)` raises `TypeError` on a NaN. Pass `na_action='ignore'` to skip them."
+related: [replace, apply, str_upper, fillna, isin, assign]
+example:
+  note: Each city is looked up in {Paris → France, Tokyo → Japan}; Lima has no key, so it becomes NaN.
+  inputs:
+    s: {rows: 4}
+presets:
+  - label: Two cities, both known
+    note: "Paris and Tokyo are both keys — no NaN yet."
+    inputs:
+      s: {rows: 2}
+  - label: First miss (Lima)
+    note: "Row 3 is Lima, which isn't a key → NaN."
+    inputs:
+      s: {rows: 4}
+  - label: All six people
+    note: "(6,) → (6,): two Lima rows, two NaNs."
+    inputs:
+      s: {rows: 6}
+challenges:
+  - prompt: "Map a city column of **5** people to countries. Keep one output per input."
+    hint: "map never adds or drops rows."
+    goal: {shape: [5]}
+    solution:
+      inputs:
+        s: {rows: 5}
+  - prompt: "Map the longest city column the sample allows (6 rows)."
+    hint: "The shape is the input's shape."
+    goal: {shape: [6]}
+    solution:
+      inputs:
+        s: {rows: 6}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series(['Paris', 'Tokyo', 'Lima'])`. What is `s.map({'Paris': 'France', 'Tokyo': 'Japan'})`?"
+    choices:
+      - "`['France', 'Japan', 'Lima']`"
+      - "`['France', 'Japan', NaN]`"
+      - "`['France', 'Japan']`"
+      - "`KeyError: 'Lima'`"
+    answer: 1
+    explain: "A value with no key maps to NaN — no error, no row removed. `s.replace(d)` would keep `'Lima'`."
+  - type: mcq
+    prompt: "`s` is `Paris, Tokyo, Paris, Lima`. What dtype is `s.map({'Paris': 1, 'Tokyo': 2})`?"
+    choices:
+      - "`int64`"
+      - "`float64` — Lima becomes NaN, which needs a float column"
+      - "`object`"
+      - "`str`"
+    answer: 1
+    explain: "The result is `[1.0, 2.0, 1.0, NaN]`. Add `'Lima': 3` and every value is found, so the result is `int64`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      s = people['city'].head(6)   # Paris, Tokyo, Paris, Lima, Tokyo, Lima
+      out = s.map({'Paris': 'France', 'Tokyo': 'Japan'})
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        s: {rows: 6}
+    answer: [6]
+    explain: "One output per input — the two Lima rows become NaN but are not removed."
+  - type: value
+    prompt: |
+      Every output here is text except one. What number is stored in `out.iloc[3]`? (Type `NaN`.)
+      ```python
+      s = people['city'].head(4)   # Paris, Tokyo, Paris, Lima
+      out = s.map({'Paris': 'France', 'Tokyo': 'Japan'})
+      ```
+    setup:
+      inputs:
+        s: {rows: 4}
+    index: [3]
+    answer: .nan
+    explain: "Lima is not a key, so `map` stores the missing marker NaN (a float) there."
+  - type: code
+    prompt: "You want `city` translated to a country, but cities not in `d` should keep their own name. Which line?"
+    choices:
+      - "`df['city'].map(d)`"
+      - "`df['city'].replace(d)`"
+      - "`df['city'].map(d, na_action='ignore')`"
+      - "`df['city'].isin(d)`"
+    answer: 1
+    explain: "`replace` only swaps values that are keys and leaves the rest. `map` turns unknown values into NaN; `na_action='ignore'` only skips cells that were **already** missing."
+cards:
+  - front: "`map` vs `replace` with the same dict `{'Paris': 'France'}` on `Paris, Lima`?"
+    back: |
+      - `s.map(d)` → `France, NaN` — every value is looked up; misses become NaN
+      - `s.replace(d)` → `France, Lima` — only matches are swapped
+  - front: "Map with a default value for unknown keys — without a separate fillna?"
+    back: |
+      Pass a dict subclass that defines `__missing__`, such as `defaultdict`: `map` uses its default instead of NaN.
+    backCode: |
+      from collections import defaultdict
+      s.map(defaultdict(lambda: '?', d))
+      # France, Japan, France, ?
+  - front: "Is there a `DataFrame.map`? What does it do?"
+    back: |
+      Yes — it applies a function to **every cell** of the table (it's the old `applymap`, which no longer exists in pandas 3).
+      `Series.map` also accepts a dict; `DataFrame.map` takes only a function.
+    backCode: |
+      pd.DataFrame({'a': [1, 2]}).map(lambda x: x * 10)   # a: 10, 20

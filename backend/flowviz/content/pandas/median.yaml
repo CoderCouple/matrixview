@@ -1,0 +1,147 @@
+op: median
+summary: The **middle value** of each column (or each row) once its values are sorted; with an even count, the mean of the two middle values.
+intuition: |
+  `df.median()` sorts each column and reads off the value in the middle. Half the values sit at or below it,
+  half at or above — so one huge outlier barely moves it, unlike `mean`.
+
+  `axis` picks the direction, exactly as for `sum` and `mean`:
+
+  - `axis='index'` (the default, also `axis=0`) collapses **down** the rows → one median **per column**
+  - `axis='columns'` (`axis=1`) collapses **across** the columns → one median **per row**
+
+  The result is a **Series** labelled by whatever survived: the column names, or the row labels.
+  Missing values are skipped (`skipna=True`), and the result is always `float64`, even for integer columns.
+formula: |
+  Sort the $n$ non-missing values $v_{(1)} \le \dots \le v_{(n)}$ of a column, then
+  $$\text{median} = \begin{cases} v_{((n+1)/2)} & n \text{ odd} \\[2pt] \tfrac{1}{2}\left(v_{(n/2)} + v_{(n/2+1)}\right) & n \text{ even} \end{cases}$$
+shape_rule: |
+  A `[rows, cols]` DataFrame gives a Series: `axis='index'` → `[cols]` (one per column),
+  `axis='columns'` → `[rows]` (one per row). Scores with 4 students × 3 subjects: `[4, 3]` → `[3]` or `[4]`.
+worked: |
+  The scores table (index `name`) with 4 rows:
+
+  | name | math | physics | chem |
+  |---|---|---|---|
+  | Ana | 90 | 82 | 75 |
+  | Ben | 72 | 68 | 80 |
+  | Chen | 85 | 91 | 88 |
+  | Dev | 64 | 70 | 59 |
+
+  - `math` sorted is `64, 72, 85, 90` — an even count, so the median is $(72 + 85)/2 = 78.5$.
+  - `physics`: `68, 70, 82, 91` → $(70 + 82)/2 = 76$; `chem`: `59, 75, 80, 88` → $(75 + 80)/2 = 77.5$.
+
+  `df.median()` → `math 78.5, physics 76.0, chem 77.5` (shape `[3]`).
+  `df.median(axis='columns')` → Ana `75, 82, 90` → **82**, Ben 72, Chen 88, Dev 64 (shape `[4]`).
+pitfalls:
+  - "In pandas 3 a text column makes `df.median()` raise `TypeError: Cannot perform reduction 'median' with string dtype`. Put labels in the index (`set_index('name')`) or pass `numeric_only=True`."
+  - "`axis='index'` does **not** mean \"one result per row\" — it means \"collapse along the index\", giving one result per **column**. Use `axis='columns'` for a per-row median."
+  - "With an even count the median is the **mean of the two middle values**, so it can be a value that isn't in the data (`78.5` from integer scores) and the result is `float64`."
+  - "NaN is skipped by default: `pd.Series([1, 2, NaN, 10]).median()` is `2.0`. With `skipna=False` a single NaN makes the result NaN."
+related: [mean, sum, describe, agg, count, rank]
+example:
+  note: The median score of each subject across 4 students → one value per column.
+  inputs:
+    df: {rows: 4}
+  params: {axis: index}
+presets:
+  - label: Per student (axis='columns')
+    note: "Each row's 3 scores sorted, middle one kept: Ana 75, 82, 90 → 82."
+    inputs:
+      df: {rows: 4}
+    params: {axis: columns}
+  - label: Odd count, 5 students
+    note: "5 values per column: the median is the 3rd sorted value — math 78, physics 74, chem 80."
+    inputs:
+      df: {rows: 5}
+    params: {axis: index}
+  - label: Two students
+    note: "With 2 values the median equals the mean: math (90 + 72) / 2 = 81."
+    inputs:
+      df: {rows: 2}
+    params: {axis: index}
+challenges:
+  - prompt: "Get each of the first 4 students' **median score across subjects**: `82, 72, 88, 64`."
+    hint: "One value per row means collapsing across the columns."
+    goal: {shape: [4], values: [82, 72, 88, 64]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {axis: columns}
+  - prompt: "Make the per-subject medians come out as whole numbers `78, 74, 80` — no averaging of two middle values."
+    hint: "An odd number of students has a single middle value."
+    goal: {shape: [3], values: [78, 74, 80]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {axis: index}
+quiz:
+  - type: mcq
+    prompt: "`pd.Series([3, 1, 100, 2]).median()` returns…"
+    choices:
+      - "`2.0`"
+      - "`2.5`"
+      - "`26.5`"
+      - "`51.0`"
+    answer: 1
+    explain: "Sorted: `1, 2, 3, 100`. Even count → mean of the middle two, (2 + 3) / 2 = 2.5. The outlier 100 doesn't matter; the mean would be 26.5."
+  - type: mcq
+    prompt: "`df = pd.DataFrame({'name': ['Ana', 'Ben'], 'math': [90, 72]})`. What does `df.median()` do in pandas 3?"
+    choices:
+      - "Returns `math 81.0` and silently drops `name`"
+      - "Returns `name NaN, math 81.0`"
+      - "Raises `TypeError` because `name` is a string column"
+      - "Returns the median row, `Ben 72`"
+    answer: 2
+    explain: "Reductions no longer drop non-numeric columns silently: the `str` column raises `TypeError`. Use `df.median(numeric_only=True)` or move `name` into the index."
+  - type: shape
+    prompt: |
+      `df` is the scores table with 5 students (index `name`) and 3 subject columns. What is the shape of the result?
+      ```python
+      out = df.median(axis='columns')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {axis: columns}
+    answer: [5]
+    explain: "`axis='columns'` collapses across the 3 subject columns, leaving one median per student: a Series of length 5."
+  - type: value
+    prompt: |
+      What is `out['math']` (position 0)?
+      ```python
+      # math scores: Ana 90, Ben 72, Chen 85, Dev 64
+      out = df.median()
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {axis: index}
+    index: [0]
+    answer: 78.5
+    explain: "Sorted math: `64, 72, 85, 90`. Four values → mean of the middle two: (72 + 85) / 2 = 78.5."
+  - type: code
+    prompt: "`df` has a text column `name` and numeric score columns. Which line returns the median of every score column without an error?"
+    choices:
+      - "`df.median()`"
+      - "`df.median(axis='columns')`"
+      - "`df.set_index('name').median()`"
+      - "`df.median(skipna=False)`"
+    answer: 2
+    explain: "Moving `name` into the index leaves only numeric columns. The others still try to reduce the `str` column and raise `TypeError` (`numeric_only=True` would also work)."
+cards:
+  - front: "Median vs mean on `[1, 2, 3, 100]` — which one moves when the outlier appears?"
+    back: |
+      The **mean** jumps to 26.5; the **median** stays at 2.5. Median only looks at the middle of the sorted values, so it's the robust choice for skewed data (prices, salaries, latencies).
+    backCode: |
+      s = pd.Series([1, 2, 3, 100])
+      s.mean()    # 26.5
+      s.median()  # 2.5
+  - front: "`df.median()` and `df.quantile(0.5)` — same thing?"
+    back: |
+      Same values (the median *is* the 50% quantile), but `quantile` names the result Series `0.5`, and `quantile([0.25, 0.5, 0.75])` gives a DataFrame with one row per quantile.
+    backCode: |
+      df.quantile(0.5)   # math 78.0, physics 74.0, chem 80.0, Name: 0.5
+  - front: "Predict: `pd.Series([1, 2, np.nan, 10]).median(skipna=False)`"
+    back: |
+      `nan`. By default NaN is skipped (the median of `1, 2, 10` is `2.0`); `skipna=False` lets a single missing value poison the result.

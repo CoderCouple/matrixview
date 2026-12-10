@@ -1,0 +1,155 @@
+op: mean
+summary: Averages each column of a DataFrame (or each row with `axis='columns'`), giving a Series labelled by the axis that survives.
+intuition: |
+  `df.mean()` **collapses** one axis into a single number per label on the other axis. The default
+  `axis='index'` walks **down** the rows, so you get one average per **column**, labelled by the column names.
+  `axis='columns'` walks **across** each row, so you get one average per **row**, labelled by the index.
+
+  The result is a **Series**, not a DataFrame — its index is whatever axis survived. Missing values are
+  skipped (`skipna=True`), so the divisor is the number of *present* cells, not the number of rows.
+
+  In pandas 3 a text column makes `df.mean()` fail with
+  `TypeError: Cannot perform reduction 'mean' with string dtype` — move labels into the index
+  (as here, `name` is the index) or pass `numeric_only=True`.
+formula: |
+  For `axis='index'` (default), per column $c$:
+  $$\text{out}[c] = \frac{1}{n_c} \sum_{r} \text{df}[r, c]$$
+  where $n_c$ counts the non-missing cells of column $c$. For `axis='columns'`: $\text{out}[r] = \frac{1}{n_r}\sum_c \text{df}[r, c]$.
+shape_rule: |
+  A `[rows, cols]` DataFrame becomes a Series: `axis='index'` → `[cols]`, `axis='columns'` → `[rows]`.
+
+  `df.mean(axis=None)` averages every cell into one scalar (shape `[]`), and `df['math'].mean()` on a single
+  column is also a scalar like `np.float64(77.75)`.
+worked: |
+  The first 4 students (index `name`):
+
+  | name | math | physics | chem |
+  |---|---|---|---|
+  | Ana | 90 | 82 | 75 |
+  | Ben | 72 | 68 | 80 |
+  | Chen | 85 | 91 | 88 |
+  | Dev | 64 | 70 | 59 |
+
+  `df.mean()` → **math** $= (90 + 72 + 85 + 64) / 4 = 311 / 4 = 77.75$, physics $= 77.75$, chem $= 75.5$ — a
+  Series of shape `[3]`, dtype `float64` even though the inputs are `int64`.
+
+  `df.mean(axis='columns')` → **Chen** $= (85 + 91 + 88) / 3 = 88.0$; Ana $\approx 82.33$, Ben $\approx 73.33$,
+  Dev $\approx 64.33$ — shape `[4]`, labelled by name.
+pitfalls:
+  - "`axis='index'` (= `axis=0`) gives one value **per column** — the named axis is the one that disappears, just like NumPy."
+  - "A `str` column (pandas 3's default text dtype) makes `df.mean()` raise `TypeError: Cannot perform reduction 'mean' with string dtype`. Use `set_index('name')` or `numeric_only=True`."
+  - "NaN is skipped, so the divisor shrinks: `pd.Series([1, NaN, 3]).mean()` is `2.0`, not `4/3`. Use `skipna=False` to get NaN, or `fillna(0)` first if missing really means zero."
+  - "Index alignment: `df - df.mean(axis='columns')` aligns the row means against the **column labels** and gives an all-NaN `[4, 7]` table. Use `df.sub(df.mean(axis='columns'), axis='index')`."
+  - "`df.mean()` returns a Series, not a scalar. For one grand average use `df.mean(axis=None)` (or `df.stack().mean()`)."
+  - "The mean of column means equals the grand mean only when every column has the same count of non-missing values."
+related: [sum, median, agg, describe, groupby_agg, rolling_mean]
+example:
+  note: Average each subject over 4 students — one number per column, a Series of shape [3].
+  inputs:
+    df: {rows: 4}
+  params: {axis: index}
+presets:
+  - label: Per-student average (axis='columns')
+    note: Each row collapses to one number; the result is labelled by name.
+    inputs:
+      df: {rows: 4}
+    params: {axis: columns}
+  - label: Whole class (5 rows)
+    note: "Adding Eli changes every column mean: math becomes 77.8."
+    inputs:
+      df: {rows: 5}
+    params: {axis: index}
+  - label: Two students only
+    note: "With 2 rows each mean is just the midpoint: math (90 + 72) / 2 = 81."
+    inputs:
+      df: {rows: 2}
+    params: {axis: index}
+challenges:
+  - prompt: Get one average **per student** for the first 4 students (a Series of shape `[4]`).
+    hint: "Average across each row, not down each column."
+    goal: {shape: [4], values: [82.3333333, 73.3333333, 88.0, 64.3333333]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {axis: columns}
+  - prompt: "Produce the subject averages `[81, 75, 77.5]`."
+    hint: "Which students' scores average to 81 in math? Try fewer rows."
+    goal: {shape: [3], values: [81, 75, 77.5]}
+    solution:
+      inputs:
+        df: {rows: 2}
+      params: {axis: index}
+quiz:
+  - type: mcq
+    prompt: "`df` has index `name` and 3 numeric columns `math, physics, chem` over 4 rows. What does `df.mean()` return?"
+    choices:
+      - "A DataFrame of shape `[1, 3]`"
+      - "A Series of shape `[3]`, indexed by `math, physics, chem`"
+      - "A Series of shape `[4]`, indexed by name"
+      - "A single number"
+    answer: 1
+    explain: "The default `axis='index'` averages down the rows, so each column becomes one number and the result is a Series labelled by the column names. Per-student averages need `axis='columns'`."
+  - type: mcq
+    prompt: "`s = pd.Series([1, np.nan, 3])`. What is `s.mean()`?"
+    choices:
+      - "`nan`"
+      - "`1.333…` (4 / 3)"
+      - "`2.0`"
+      - "It raises a `TypeError`"
+    answer: 2
+    explain: "`skipna=True` by default: the NaN is dropped from **both** the sum and the count, so it is $(1 + 3) / 2 = 2.0$. `skipna=False` would give `nan`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = scores.head(5).set_index("name")   # columns: math, physics, chem
+      out = df.mean(axis="columns")
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3` (a Series has one number).
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {axis: columns}
+    answer: [5]
+    explain: "`axis='columns'` averages across each row, so you get one value per student: a Series of length 5."
+  - type: value
+    prompt: |
+      What is `out["Chen"]`?
+      ```python
+      #       math  physics  chem
+      # Ana     90       82    75
+      # Ben     72       68    80
+      # Chen    85       91    88
+      # Dev     64       70    59
+      out = df.mean(axis="columns")
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {axis: columns}
+    index: [2]
+    answer: 88
+    explain: "Chen's row is averaged: $(85 + 91 + 88) / 3 = 264 / 3 = 88.0$."
+  - type: code
+    prompt: "`df` holds only numeric score columns (index `name`). You want each score minus **that student's** average, keeping shape `[4, 3]`. Which line?"
+    choices:
+      - "`df - df.mean(axis='columns')`"
+      - "`df.sub(df.mean(axis='columns'), axis='index')`"
+      - "`df - df.mean()`"
+      - "`df.sub(df.mean(axis='index'), axis='columns', inplace=True)`"
+    answer: 1
+    explain: "`df - series` aligns the Series' labels with the **columns**; the row means are labelled by name, so plain `-` gives an all-NaN `[4, 7]` table. `.sub(..., axis='index')` aligns them with the rows instead. `df - df.mean()` subtracts the subject average, and `sub` has no `inplace` argument."
+cards:
+  - front: "Predict the result: `df.mean()` on the raw scores table where `name` is still a column (pandas 3)."
+    back: |
+      `TypeError: Cannot perform reduction 'mean' with string dtype` — `name` is a `str` column. Pass `numeric_only=True` or `set_index('name')` first.
+  - front: "How do you get **one** average over every cell of a DataFrame?"
+    back: |
+      `axis=None` reduces both axes to a scalar. (Here the column means are 77.75, 77.75, 75.5 and all columns have 4 values, so it equals their mean.)
+    frontCode: |
+      df.mean(axis=None)   # 4 students x 3 subjects
+    backCode: |
+      np.float64(77.0)
+  - front: "`mean` vs `median` on the 4 students' math scores `90, 72, 85, 64`?"
+    back: |
+      Mean $= 77.75$; median $= (72 + 85) / 2 = 78.5$ — the median ignores how far the extremes are, so one outlier moves the mean but barely the median.

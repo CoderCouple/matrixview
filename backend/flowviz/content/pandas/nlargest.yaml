@@ -1,0 +1,163 @@
+op: nlargest
+summary: Returns the `n` rows with the **largest** values in a column, biggest first — whole rows, original labels — with `keep` deciding which tied rows win.
+intuition: |
+  `df.nlargest(3, 'units')` answers "which 3 sales sold the most units?" It ranks rows by one
+  column, keeps the top `n`, and returns them **descending**, with every column and the original
+  index labels.
+
+  It reads like `df.sort_values('units', ascending=False).head(3)` but says what you mean and
+  doesn't sort the whole table. **Ties** are where it gets interesting: on `price`, rows 1 and 2 both
+  cost 4.0 — so who is "the second most expensive"? `keep` decides:
+
+  - `'first'` — among tied rows, the ones that appear **first** in the table win;
+  - `'last'` — the ones that appear **last** win;
+  - `'all'` — keep **every** tied row, even if that returns more than `n`.
+formula: |
+  Let $v_{(1)} \ge \dots \ge v_{(n)}$ be the $n$ largest values of `df[column]` (NaN is never large).
+  $$\text{out} = \{\ \text{rows } r : \text{df}[r, \text{column}] \ge v_{(n)} \ \}$$
+  sorted descending, trimmed to $n$ rows by order of appearance (`first` / `last`) — or not trimmed (`all`).
+shape_rule: |
+  `[rows, 5]` → `[n, 5]` (fewer if the table is shorter). With `keep='all'`, ties at the cut-off
+  can make it **longer**: `nlargest(2, 'price', keep='all')` on 6 rows → `[3, 5]`;
+  `nlargest(4, 'price', keep='all')` → `[6, 5]`.
+worked: |
+  The first 6 sales rows:
+
+  | | city | product | units | price |
+  |---|---|---|---|---|
+  | 0 | Paris | tea | 3 | 2.5 |
+  | 1 | Tokyo | coffee | 5 | 4.0 |
+  | 2 | Paris | coffee | 2 | 4.0 |
+  | 3 | Lima | tea | 7 | 2.5 |
+  | 4 | Tokyo | tea | 4 | 2.5 |
+  | 5 | Paris | cake | 1 | 6.0 |
+
+  - `nlargest(3, 'units')` → labels **3, 1, 4** (units 7, 5, 4) — shape `[3, 5]`.
+  - `nlargest(2, 'price')` — 6.0 is clearly first, then rows 1 and 2 tie at 4.0:
+    - `keep='first'` → **5, 1**
+    - `keep='last'` → **5, 2**
+    - `keep='all'` → **5, 1, 2** — 3 rows for `n=2`.
+pitfalls:
+  - "`keep='all'` can return **more than n rows** when values tie at the cut-off — `nlargest(4, 'price', keep='all')` on 6 rows returns all 6. Don't assume `len(out) == n`."
+  - "Ties are broken by row order (`first` / `last`), not by another column. To break ties meaningfully pass a list: `df.nlargest(3, ['price', 'units'])` → labels 9, 7, 5 on 10 rows (price 6.0 with units 3, 2, 1)."
+  - "Only numeric (and datetime) columns work: `df.nlargest(2, 'city')` raises `TypeError: Column 'city' has dtype str, cannot use method 'nlargest' with this dtype` — use `sort_values('city', ascending=False).head(2)` for text."
+  - "NaN is never 'large' — missing values go **last**. Ask for more rows than there are numbers and NaN rows fill the gap: on units `3, 5, NaN, 7, 4, NaN`, `nlargest(5, 'units')` → labels 3, 1, 4, 0, **2**."
+  - "Labels are kept, so the result's index is out of order (`3, 1, 4`). `out.loc[0]` looks up label 0, not the top row — use `out.iloc[0]`, or `.reset_index(drop=True)` for a fresh ranking."
+related: [nsmallest, sort_values, head, rank, groupby_agg]
+example:
+  note: The 3 rows with the most units — labels 3, 1, 4, biggest first.
+  inputs:
+    df: {rows: 6}
+  params: {n: 3, column: units, keep: first}
+presets:
+  - label: 2 priciest, ties → first
+    note: "6.0 wins; rows 1 and 2 tie at 4.0 and the first one in table order wins: 5, 1."
+    inputs:
+      df: {rows: 6}
+    params: {n: 2, column: price, keep: first}
+  - label: 2 priciest, ties → last
+    note: "Same tie, the later row wins: 5, 2."
+    inputs:
+      df: {rows: 6}
+    params: {n: 2, column: price, keep: last}
+  - label: 2 priciest, keep every tie
+    note: "keep='all' returns 3 rows for n=2."
+    inputs:
+      df: {rows: 6}
+    params: {n: 2, column: price, keep: all}
+  - label: Top units, all 10 days
+    note: "units 7, 6, 5, 5 — rows 3, 6, 1, 8."
+    inputs:
+      df: {rows: 10}
+    params: {n: 4, column: units, keep: first}
+challenges:
+  - prompt: "From the first 6 rows, ask for the **4** priciest sales and get the **whole table** back — shape **[6, 5]**."
+    hint: "Three rows share the 4th-highest price."
+    goal: {shape: [6, 5]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {n: 4, column: price, keep: all}
+  - prompt: "Over all 10 days, ask for the top **3** by units and get **4** rows back (units 7, 6, 5, 5)."
+    hint: "Two rows tie at 5 units at the cut-off."
+    goal: {shape: [4, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {n: 3, column: units, keep: all}
+quiz:
+  - type: mcq
+    prompt: "Price is `2.5, 4.0, 4.0, 2.5, 2.5, 6.0` (labels 0–5). Which labels does `df.nlargest(2, 'price', keep='last')` return?"
+    choices:
+      - "5, 1"
+      - "5, 2"
+      - "2, 5"
+      - "5, 1, 2"
+    answer: 1
+    explain: "6.0 (label 5) is first regardless. Labels 1 and 2 tie at 4.0, and `keep='last'` prefers the one that appears last — 2. `'first'` gives 5, 1; `'all'` gives 5, 1, 2."
+  - type: mcq
+    prompt: "`units` is `3, 5, NaN, 7, 4, NaN` (labels 0–5). What does `df.nlargest(5, 'units').index.tolist()` return?"
+    choices:
+      - "`[3, 1, 4, 0]` — NaN rows are dropped"
+      - "`[2, 5, 3, 1, 4]` — NaN sorts first"
+      - "`[3, 1, 4, 0, 2]` — NaN fills in last"
+      - "It raises `ValueError`"
+    answer: 2
+    explain: "NaN never ranks as large, but it isn't filtered out: with only 4 numbers, the 5th slot goes to the first NaN row, label 2."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(6)       # price: 2.5, 4.0, 4.0, 2.5, 2.5, 6.0
+      out = df.nlargest(4, 'price', keep='all')
+      ```
+      Answer as a comma-separated shape, e.g. `4, 5`.
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {n: 4, column: price, keep: all}
+    answer: [6, 5]
+    explain: "The top 3 are 6.0, 4.0, 4.0; the 4th slot is 2.5, which three rows share. `keep='all'` keeps all of them: 6 rows × 5 columns."
+  - type: value
+    prompt: |
+      What is the **units** of the first row, `out.iloc[0]['units']` (position `[0, 3]`)?
+      ```python
+      df = sales.head(6)       # units: 3, 5, 2, 7, 4, 1 ; price: 2.5, 4, 4, 2.5, 2.5, 6
+      out = df.nlargest(3, 'price')
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {n: 3, column: price, keep: first}
+    index: [0, 3]
+    answer: 1
+    explain: "The priciest sale is label 5 (cake, 6.0), and whole rows come along — it sold just 1 unit. The most expensive row isn't the best seller."
+  - type: code
+    prompt: "Which line gives the same rows, in the same order, as `df.nlargest(3, 'units')` (no ties in `units` here)?"
+    choices:
+      - "`df.sort_values('units').head(3)`"
+      - "`df.sort_values('units', ascending=False).head(3)`"
+      - "`df.sort_values('units').tail(3)`"
+      - "`df.nsmallest(3, 'units')`"
+    answer: 1
+    explain: "Sort descending and take the top 3. Ascending + head (or `nsmallest`) gives the smallest; ascending + tail gives the right rows but in ascending order."
+cards:
+  - front: "The best-selling row **per city** — nlargest inside a groupby?"
+    back: |
+      `groupby(...)['units'].nlargest(1)` works but returns a Series with a (city, label) index. For whole rows, take each group's `idxmax` and look them up with `.loc`:
+    backCode: |
+      df.loc[df.groupby('city')['units'].idxmax()].index.tolist()
+      # [3, 8, 1]   (Lima 7, Paris 5, Tokyo 5) — groups come out sorted by key
+  - front: "On a Series, what does `nlargest` return?"
+    frontCode: |
+      df['units'].nlargest(3)
+    back: |
+      A Series of the top values with their **row labels** — no `column` argument needed. On 10 rows:
+    backCode: |
+      3    7
+      6    6
+      1    5
+      Name: units, dtype: int64
+  - front: "Why prefer `nlargest(n, col)` over `sort_values(col, ascending=False).head(n)`?"
+    back: |
+      It states the intent, only selects the top `n` instead of ordering every row, and its `keep` option makes tie handling explicit (`'all'` has no one-liner with `sort_values`). For text columns, though, only `sort_values` works.

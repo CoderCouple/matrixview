@@ -1,0 +1,170 @@
+op: query
+summary: Keeps the rows where a condition written as a string is true, with the column names used as variables; all columns and the original row labels are kept.
+intuition: |
+  `df.query("units >= 3 and city != 'Lima'")` reads the string as an expression. Every name in it, like `units` or `city`,
+  refers to **that column**. pandas evaluates the expression for every row at once, which gives one True/False per row, and keeps the True rows.
+
+  It does the same as boolean indexing, but is easier to read:
+
+  - `df.query("units >= 3 and city != 'Lima'")`
+  - `df[(df['units'] >= 3) & (df['city'] != 'Lima')]`
+
+  Inside the string you can write `and` / `or` / `not` (or `&` / `|` / `~`), compare two columns (`units > price`),
+  do arithmetic (`units * price > 12`) and chain comparisons (`2 <= units <= 4`). Text values need **quotes**: `city == 'Paris'`.
+formula: |
+  $$\text{out} = \text{df}[\,\{ r : \text{expr}(\text{df}[r, :]) = \text{True} \}\,]$$
+  All columns are kept, and the kept rows stay in their original order with their **original index labels**.
+shape_rule: |
+  `(rows, cols)` → `(k, cols)`, where $k$ is the number of rows that satisfy the condition ($0 \le k \le \text{rows}$).
+  The number of columns never changes. With no matching rows you get an empty `(0, 5)` frame, not an error.
+worked: |
+  `df` = all 10 rows of `sales`. `df.query("units >= 3 and city != 'Lima'")` checks both parts for each row:
+
+  | row | city | units | units ≥ 3 | city ≠ Lima | kept |
+  |---|---|---|---|---|---|
+  | 0 | Paris | 3 | ✓ | ✓ | **yes** |
+  | 1 | Tokyo | 5 | ✓ | ✓ | **yes** |
+  | 2 | Paris | 2 | ✗ | ✓ | no |
+  | 3 | Lima | 7 | ✓ | ✗ | no |
+  | 4 | Tokyo | 4 | ✓ | ✓ | **yes** |
+  | 5 | Paris | 1 | ✗ | ✓ | no |
+  | 6 | Lima | 6 | ✓ | ✗ | no |
+  | 7 | Tokyo | 2 | ✗ | ✓ | no |
+  | 8 | Paris | 5 | ✓ | ✓ | **yes** |
+  | 9 | Lima | 3 | ✓ | ✗ | no |
+
+  Result: 4 rows with index labels **[0, 1, 4, 8]**. Shape `(10, 5)` → `(4, 5)`.
+  `out.iloc[2]` is the row labelled 4 (units = 4). `out.loc[2]` raises `KeyError`, because label 2 was filtered out.
+pitfalls:
+  - "Text needs quotes inside the string. `df.query(\"city == Paris\")` raises `UndefinedVariableError: name 'Paris' is not defined`, because the unquoted name is read as a variable. Write `city == 'Paris'`. The comparison is case-sensitive: `city == 'paris'` matches 0 rows."
+  - "`=` is not `==`. `df.query('units = 3')` raises `ValueError: cannot assign without a target object`."
+  - "The result keeps the **original labels** (`[0, 1, 4, 8]`), so `out.loc[2]` raises `KeyError`. Use `out.iloc[...]` for positions, or `.reset_index(drop=True)` for labels 0..k−1."
+  - "`df.query(..., inplace=True)` returns **None** and is deprecated in pandas 3.1 (`Pandas4Warning`). `df = df.query(...)` is the safe pattern. The result is a new frame: under copy-on-write, adding a column to it never touches `df`, and pandas no longer shows a `SettingWithCopyWarning`."
+  - "Column names that aren't valid Python names (`unit count`) need backticks: ``df.query('`unit count` > 5')``. Python variables need `@`: `df.query('units > @n')`. This playground allows neither and accepts plain column names only."
+related: [filter_rows, loc, isin, between, where, mask]
+example:
+  note: "Each row is checked against the condition. Rows 0, 1, 4 and 8 pass, and they keep those labels."
+  inputs:
+    df: {rows: 10}
+  params: {expr: "units >= 3 and city != 'Lima'"}
+presets:
+  - label: Two conditions with and
+    note: "4 of 10 rows pass. Shape (10, 5) → (4, 5), labels [0, 1, 4, 8]."
+    inputs:
+      df: {rows: 10}
+    params: {expr: "units >= 3 and city != 'Lima'"}
+  - label: Text equality
+    note: "Text values need quotes. The 4 Paris rows keep labels 0, 2, 5 and 8."
+    inputs:
+      df: {rows: 10}
+    params: {expr: "city == 'Paris'"}
+  - label: Compare two columns
+    note: "units > price, row by row: 6 rows pass."
+    inputs:
+      df: {rows: 10}
+    params: {expr: "units > price"}
+  - label: A chained range
+    note: "2 <= units <= 4 works as in maths: 5 rows."
+    inputs:
+      df: {rows: 10}
+    params: {expr: "2 <= units <= 4"}
+  - label: or
+    note: "Tea sales, or any sale of 6 or more units: 5 rows."
+    inputs:
+      df: {rows: 10}
+    params: {expr: "product == 'tea' or units >= 6"}
+  - label: Nothing matches
+    note: "No row has more than 99 units, so the result is empty with shape (0, 5). There is no error."
+    inputs:
+      df: {rows: 10}
+    params: {expr: "units > 99"}
+challenges:
+  - prompt: "From all 10 sales, keep **only the cake sales**. Target shape **(3, 5)**."
+    hint: "Compare the product column with a quoted string."
+    goal: {shape: [3, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {expr: "product == 'cake'"}
+  - prompt: "Keep the sales whose **revenue** (units × price) is above 12. Target shape **(5, 5)**."
+    hint: "You can do arithmetic on columns inside the string."
+    goal: {shape: [5, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {expr: "units * price > 12"}
+quiz:
+  - type: mcq
+    prompt: "What does `df.query(\"city == Paris\")` do?"
+    choices:
+      - "Keeps the Paris rows; the quotes are optional"
+      - "Raises `UndefinedVariableError: name 'Paris' is not defined`"
+      - "Returns an empty frame"
+      - "Keeps every row"
+    answer: 1
+    explain: "A bare name in the string is read as a column or a variable, and there is no `Paris` column. Quote the text: `city == 'Paris'`."
+  - type: mcq
+    prompt: "`out = df.query(\"units >= 3 and city != 'Lima'\")` keeps the rows labelled 0, 1, 4 and 8. What does `out.loc[2]` do?"
+    choices:
+      - "Returns the third kept row (label 4)"
+      - "Raises `KeyError`, because label 2 was filtered out"
+      - "Returns the original row 2"
+      - "Returns an empty row"
+    answer: 1
+    explain: "query keeps the original labels. `.loc` looks up labels, so 2 is gone. `out.iloc[2]` is the third row, labelled 4."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales        # 10 rows, 5 columns
+                        # units: 3, 5, 2, 7, 4, 1, 6, 2, 5, 3
+      out = df.query('2 <= units <= 4')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {expr: "2 <= units <= 4"}
+    answer: [5, 5]
+    explain: "The units 3, 2, 4, 2 and 3 (rows 0, 2, 4, 7 and 9) are in range: 5 rows, and all 5 columns are kept."
+  - type: value
+    prompt: |
+      What is `out.iloc[2, 3]` (the `units` of the third kept row)?
+      ```python
+      df = sales      # 10 rows
+      out = df.query("units >= 3 and city != 'Lima'")
+      ```
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {expr: "units >= 3 and city != 'Lima'"}
+    index: [2, 3]
+    answer: 4
+    explain: "The kept rows are labels 0, 1, 4 and 8. The third one is row 4 (Tokyo, tea), which has 4 units."
+  - type: code
+    prompt: "Which line gives the same rows as `df.query(\"units >= 3 and city != 'Lima'\")`?"
+    choices:
+      - "`df[df['units'] >= 3 & (df['city'] != 'Lima')]`"
+      - "`df[(df['units'] >= 3) and (df['city'] != 'Lima')]`"
+      - "`df[(df['units'] >= 3) & (df['city'] != 'Lima')]`"
+      - "`df.query(\"units >= 3 & city != Lima\")`"
+    answer: 2
+    explain: "Outside query you need `&` and parentheses around each comparison. Without the parentheses, `3 & mask` is evaluated first and the filter keeps all 10 rows. `and` raises `ValueError: The truth value of a Series is ambiguous`. The last option is missing the quotes around Lima."
+cards:
+  - front: "Predict how many rows come back (sales has 10):"
+    frontCode: |
+      df[df['units'] >= 3 & (df['city'] != 'Lima')]
+    back: |
+      **All 10**, with no error. `&` binds tighter than `>=`, so this is `units >= (3 & mask)`, and `3 & mask` is 0 or 1 for every row.
+      That's why boolean indexing needs `(a) & (b)`. In `query` you write the plain condition: `"units >= 3 and city != 'Lima'"`.
+  - front: "`query`, `loc` with a mask, or `where`: which one keeps the shape?"
+    back: |
+      - `df.query(cond)` and `df.loc[mask]` **drop** the failing rows: `(k, cols)`
+      - `df.where(mask)` **keeps** every row and puts NaN where the condition is false: the shape stays the same
+  - front: "How do you use a Python variable, or a column name with a space, inside `query`?"
+    back: |
+      Put `@` before the variable and backticks around the column name.
+    backCode: |
+      n = 4
+      df.query('units > @n')            # 4 rows
+      d.query('`unit count` > 5')       # backticks for odd names

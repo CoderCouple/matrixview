@@ -1,0 +1,158 @@
+op: combine_first
+summary: Fills each missing cell of `sales` with the value at the **same row label and column** in `estimates`, keeping every value `sales` already has.
+intuition: |
+  `sales.combine_first(estimates)` is "use mine; where mine is missing, use yours". The two tables are
+  **aligned by labels**, not positions: row `2` of `sales` is patched from row label `2` of `estimates`,
+  column `units` from column `units`.
+
+  `sales_na` has two holes in its first 6 rows — `units` at row 2 and `price` at row 4. `estimates` only
+  has `units` and `price` columns, so it patches exactly those two cells and leaves `date`, `city`,
+  `product` untouched.
+
+  Unlike `fillna(other)`, the result is the **union** of both tables: row labels or columns that exist only
+  in `estimates` are added too.
+formula: |
+  $$\text{out}[r, c] = \begin{cases} \text{sales}[r, c] & \text{if present and not missing} \\ \text{estimates}[r, c] & \text{otherwise (missing if absent there too)} \end{cases}$$
+  over every row label $r$ and column $c$ in **either** table.
+shape_rule: |
+  Rows = union of both row indexes, columns = union of both column sets (caller's columns first).
+  `sales (6, 5)` with `estimates (6, 2)` → `(6, 5)`. With `sales (4, 5)` and `estimates (6, 2)` → `(6, 5)`:
+  rows 4 and 5 come only from `estimates`, so their `date`, `city`, `product` are missing.
+worked: |
+  First 6 rows of `sales_na` and `estimates`:
+
+  | row | sales units | sales price | est. units | est. price | **out units** | **out price** |
+  |---|---|---|---|---|---|---|
+  | 0 | 3.0 | 2.5 | 4.0 | 2.5 | 3.0 | 2.5 |
+  | 1 | 5.0 | 4.0 | 5.0 | 4.0 | 5.0 | 4.0 |
+  | 2 | NaN | 4.0 | 3.0 | 4.0 | **3.0** | 4.0 |
+  | 3 | 7.0 | 2.5 | 6.0 | 2.5 | 7.0 | 2.5 |
+  | 4 | 4.0 | NaN | 4.0 | 3.0 | 4.0 | **3.0** |
+  | 5 | 1.0 | 6.0 | 2.0 | 6.0 | 1.0 | 6.0 |
+
+  Row 0's estimate of 4.0 units is **ignored** — `sales` already has 3.0. Only the two NaN cells change.
+pitfalls:
+  - "Alignment is by **index label**, not position. If `estimates` was sorted or filtered differently, row 2 of `sales` still takes label `2` of `estimates` — reset or set the same index on both first."
+  - "The result can **grow**: labels only in `estimates` are appended with the other columns missing. `sales.head(4).combine_first(estimates.head(6))` has 6 rows. Use `sales.fillna(estimates)` to keep exactly `sales`'s rows."
+  - "Order matters — the caller wins. `estimates.combine_first(sales)` keeps 4.0 units at row 0 and puts `units, price` first, then `date, city, product`."
+  - "It returns a new DataFrame; `sales` itself is unchanged. To patch in place use `sales.update(estimates)` — which goes the other way (non-NaN values of `estimates` **overwrite** `sales`)."
+related: [fillna, merge, join, concat_columns, where, mask]
+example:
+  note: Two holes in the 6-row sales table (units at row 2, price at row 4) are filled from the estimates.
+  inputs:
+    sales: {rows: 6}
+    estimates: {rows: 6}
+  params: {}
+presets:
+  - label: Estimates cover more rows
+    note: "sales has 4 rows, estimates 6 → 6 rows; rows 4–5 have no date, city or product."
+    inputs:
+      sales: {rows: 4}
+      estimates: {rows: 6}
+    params: {}
+  - label: Estimates too short
+    note: "estimates stops at row 2, so price at row 4 stays missing."
+    inputs:
+      sales: {rows: 6}
+      estimates: {rows: 3}
+    params: {}
+  - label: Full tables
+    note: "10 rows each: the same two holes, the rest passes through."
+    inputs:
+      sales: {rows: 10}
+      estimates: {rows: 10}
+    params: {}
+challenges:
+  - prompt: "Keep `sales` at 5 rows but make the result **8 rows** long, shape **(8, 5)**."
+    hint: "The rows of the result are the union of both indexes."
+    goal: {shape: [8, 5]}
+    solution:
+      inputs:
+        sales: {rows: 5}
+        estimates: {rows: 8}
+      params: {}
+  - prompt: "Get a **(7, 5)** result while `estimates` has only 3 rows."
+    hint: "The longer table decides the number of rows."
+    goal: {shape: [7, 5]}
+    solution:
+      inputs:
+        sales: {rows: 7}
+        estimates: {rows: 3}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "Row 0 has `units = 3.0` in `sales` and `4.0` in `estimates`. What is row 0's `units` in `sales.combine_first(estimates)`?"
+    choices:
+      - "4.0 — `estimates` overwrites"
+      - "3.0 — the caller's non-missing value wins"
+      - "3.5 — the two are averaged"
+      - "NaN — the values conflict"
+    answer: 1
+    explain: "`combine_first` only uses `estimates` where `sales` is missing. To let the other table overwrite, use `sales.update(estimates)`."
+  - type: mcq
+    prompt: "`a` has row labels 0–3, `b` has 0–5. How many rows do `a.combine_first(b)` and `a.fillna(b)` have?"
+    choices:
+      - "4 and 4"
+      - "6 and 4"
+      - "6 and 6"
+      - "4 and 6"
+    answer: 1
+    explain: "`combine_first` takes the **union** of the indexes (6 rows); `fillna(other)` only fills cells of `a`, so it keeps 4 rows."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      sales = sales_na.head(4)          # 4 rows: date, city, product, units, price
+      est = estimates.head(6)           # 6 rows: units, price
+      out = sales.combine_first(est)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        sales: {rows: 4}
+        estimates: {rows: 6}
+    answer: [6, 5]
+    explain: "Rows are the union of labels 0–3 and 0–5 (6 rows); columns the union of both column sets (the 5 sales columns)."
+  - type: value
+    prompt: |
+      What is `out.iloc[4, 4]` (the `price` of row 4)?
+      ```python
+      sales = sales_na.head(6)    # price: 2.5, 4.0, 4.0, 2.5, NaN, 6.0
+      est = estimates.head(6)     # price: 2.5, 4.0, 4.0, 2.5, 3.0, 6.0
+      out = sales.combine_first(est)
+      ```
+    setup:
+      inputs:
+        sales: {rows: 6}
+        estimates: {rows: 6}
+    index: [4, 4]
+    answer: 3
+    explain: "`sales` is missing price at row 4, so the estimate at the same label and column, 3.0, is used."
+  - type: code
+    prompt: "You want `sales` with its holes patched from `estimates`, but **never more rows than `sales` has**. Which line?"
+    choices:
+      - "`sales.combine_first(estimates)`"
+      - "`sales.fillna(estimates)`"
+      - "`estimates.combine_first(sales)`"
+      - "`pd.concat([sales, estimates])`"
+    answer: 1
+    explain: "`fillna` with a DataFrame aligns by label and fills only `sales`'s own cells. `combine_first` adds labels that only `estimates` has; `concat` stacks the rows."
+cards:
+  - front: "`update` vs `combine_first` — which one lets the **other** table win, and which one changes the caller?"
+    back: |
+      `sales.update(est)` overwrites `sales` **in place** with every non-NaN value of `est` (returns `None`).
+      `sales.combine_first(est)` returns a **new** frame where `sales` wins and `est` only fills holes.
+  - front: "Predict the result: the fallback is in a different row order."
+    frontCode: |
+      p = pd.DataFrame({'v': [None, 2.0]}, index=[0, 1])
+      q = pd.DataFrame({'v': [10.0, 20.0]}, index=[1, 0])
+      p.combine_first(q)
+    back: |
+      Row 0 gets **20.0**, not 10.0 — cells are matched by **label**, so `q`'s row with label 0 (its second row) fills it. Row 1 keeps 2.0.
+    backCode: |
+      #       v
+      # 0  20.0
+      # 1   2.0
+  - front: "`sales.head(4).combine_first(estimates.head(6))` — what is in `city` at rows 4 and 5?"
+    back: |
+      Missing. Those labels only exist in `estimates`, which has no `city` column, so the union adds rows with `NaT` dates and missing text.

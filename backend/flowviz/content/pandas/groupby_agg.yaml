@@ -1,0 +1,176 @@
+op: groupby_agg
+summary: Splits rows into groups by a key column, then **combines** each group's values into one number — one output row per distinct key, keys sorted.
+intuition: |
+  `df.groupby('city')['units'].agg('sum')` is **split → apply → combine**:
+
+  1. **split** — rows with the same `city` go into the same pile (Paris, Tokyo, Lima);
+  2. **apply** — `sum` squashes each pile's `units` into a single number;
+  3. **combine** — the answers are stacked into a Series whose **index is the keys**.
+
+  Think of it as "units *per* city". However many rows you start with, the output has exactly
+  **one row per distinct key**, and by default the keys come out **sorted** (`Lima, Paris, Tokyo`),
+  not in the order they first appeared.
+
+  Selecting one column with `['units']` gives a **Series**; selecting `[['units']]` (a list) gives a one-column **DataFrame**.
+formula: |
+  For each distinct key $g$ in the `by` column:
+  $$\text{out}[g] = \operatorname{agg}\big(\{\ \text{value}_r \;:\; \text{by}_r = g\ \}\big)$$
+  `count` counts the **non-missing** values in the group; `sum`, `mean`, `min`, `max` skip NaN.
+shape_rule: |
+  Input `[rows, 5]` → output Series `[k]`, where $k$ = number of **distinct keys** in the `by` column
+  (missing keys are dropped by default). The first 6 sales rows have 3 cities → `[3]`;
+  the first 4 rows have 2 products (tea, coffee) → `[2]`.
+worked: |
+  The first 6 sales rows:
+
+  | | city | product | units |
+  |---|---|---|---|
+  | 0 | Paris | tea | 3 |
+  | 1 | Tokyo | coffee | 5 |
+  | 2 | Paris | coffee | 2 |
+  | 3 | Lima | tea | 7 |
+  | 4 | Tokyo | tea | 4 |
+  | 5 | Paris | cake | 1 |
+
+  `df.groupby('city')['units'].agg('sum')`:
+
+  - **Lima** → rows 3 → 7
+  - **Paris** → rows 0, 2, 5 → 3 + 2 + 1 = **6**
+  - **Tokyo** → rows 1, 4 → 5 + 4 = 9
+
+  Result: `Lima 7, Paris 6, Tokyo 9` — shape `[3]`, index named `city`, keys sorted alphabetically.
+  With `agg='mean'` the same groups give `7.0, 2.0, 4.5`.
+pitfalls:
+  - "Keys come out **sorted** (`Lima, Paris, Tokyo`), not in first-seen order. Pass `sort=False` to keep appearance order (`Paris, Tokyo, Lima`)."
+  - "Rows whose key is **NaN are silently dropped** (`dropna=True` by default). Use `groupby('city', dropna=False)` to keep a `NaN` group."
+  - "`count` counts **non-missing values**, `size()` counts **rows**: on the gappy sales table Paris has 3 rows but `units` count 1, because two of its units are NaN."
+  - "In pandas 3, `df.groupby('city').mean()` on the whole table raises `TypeError` (the `str` and datetime columns can't be averaged). Select the numeric columns first or pass `numeric_only=True`."
+  - "The key becomes the **index**, not a column. Use `as_index=False` or `.reset_index()` when you need `city` back as a column (e.g. before a merge)."
+related: [groupby_size, groupby_transform, groupby_multi, pivot_table, value_counts, agg]
+example:
+  note: Total units per city — 6 rows collapse into 3 groups, keys sorted.
+  inputs:
+    df: {rows: 6}
+  params: {by: city, value: units, agg: sum}
+presets:
+  - label: Average price per city
+    note: "Paris (2.5, 4.0, 6.0) → 4.17; Tokyo (4.0, 2.5) → 3.25; Lima → 2.5."
+    inputs:
+      df: {rows: 6}
+    params: {by: city, value: price, agg: mean}
+  - label: Units per product
+    note: "cake 1, coffee 5 + 2 = 7, tea 3 + 7 + 4 = 14."
+    inputs:
+      df: {rows: 6}
+    params: {by: product, value: units, agg: sum}
+  - label: Rows per city (count)
+    note: "All 10 days: Lima 3, Paris 4, Tokyo 3."
+    inputs:
+      df: {rows: 10}
+    params: {by: city, value: units, agg: count}
+  - label: Best day per city (max)
+    note: "The largest units value in each group."
+    inputs:
+      df: {rows: 10}
+    params: {by: city, value: units, agg: max}
+challenges:
+  - prompt: "Using the first 6 days, get the **total units sold per product**: `cake 1, coffee 7, tea 14`."
+    hint: "Group by the product column and add up units."
+    goal: {shape: [3], values: [1, 7, 14]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {by: product, value: units, agg: sum}
+  - prompt: "Over all 10 days, how many sales did each city have? Reach `Lima 3, Paris 4, Tokyo 3`."
+    hint: "One aggregation counts values instead of adding them."
+    goal: {shape: [3], values: [3, 4, 3]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {by: city, value: units, agg: count}
+  - prompt: "Make the result have exactly **2** rows by changing only the number of input rows (group by city)."
+    hint: "Only Paris and Tokyo appear in the first few days."
+    goal: {shape: [2]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {by: city, value: units, agg: sum}
+quiz:
+  - type: mcq
+    prompt: "`df` has cities in the order Paris, Tokyo, Paris, Lima. In what order are the keys of `df.groupby('city')['units'].sum()`?"
+    choices:
+      - "Paris, Tokyo, Lima (first seen)"
+      - "Lima, Paris, Tokyo (sorted)"
+      - "Paris, Paris, Tokyo, Lima (one per row)"
+      - "Random — groups are a hash map"
+    answer: 1
+    explain: "`groupby` sorts the keys by default (`sort=True`). `sort=False` gives first-seen order."
+  - type: mcq
+    prompt: "A `city` cell is NaN in one row. What happens to that row in `df.groupby('city')['units'].sum()`?"
+    choices:
+      - "It forms its own `NaN` group"
+      - "It is added to the first group"
+      - "It is dropped — NaN keys are excluded by default"
+      - "pandas raises a `KeyError`"
+    answer: 2
+    explain: "`dropna=True` is the default for groupby keys, so the row silently disappears. `groupby('city', dropna=False)` keeps a `NaN` group."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(4)   # products: tea, coffee, coffee, tea
+      out = df.groupby('product')['units'].agg('sum')
+      ```
+      Answer as a comma-separated shape, e.g. `3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {by: product, value: units, agg: sum}
+    answer: [2]
+    explain: "One output row per distinct key: coffee and tea → a Series of length 2 (`coffee 7, tea 10`)."
+  - type: value
+    prompt: |
+      What is `out.iloc[2]` (round to 2 decimals)?
+      ```python
+      df = sales.head(6)   # tea units: 3, 7, 4
+      out = df.groupby('product')['units'].agg('mean')
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {by: product, value: units, agg: mean}
+    index: [2]
+    answer: 4.6667
+    explain: "Sorted keys are cake, coffee, tea, so position 2 is tea: (3 + 7 + 4) / 3 = 4.67."
+  - type: code
+    prompt: "You need a **DataFrame with `city` as a regular column** and total units next to it (ready to merge). Which line does it?"
+    choices:
+      - "`df.groupby('city')['units'].sum()`"
+      - "`df.groupby('city', as_index=False)['units'].sum()`"
+      - "`df.groupby('city')['units'].transform('sum')`"
+      - "`df.groupby('city').sum()`"
+    answer: 1
+    explain: "`as_index=False` keeps `city` as a column (same as `.reset_index()`). The first gives a Series indexed by city; `transform` returns one value per original row; the last raises `TypeError` in pandas 3 on the text/date columns."
+cards:
+  - front: "agg vs transform: same groups, what shape comes back?"
+    frontCode: |
+      df.groupby('city')['units'].agg('sum')
+      df.groupby('city')['units'].transform('sum')
+    back: |
+      `agg` collapses to **one row per group** (length 3). `transform` broadcasts the group result back to **every original row** (length 6) — handy for a new column like "share of city total".
+    backCode: |
+      # agg:       Lima 7, Paris 6, Tokyo 9
+      # transform: [6, 9, 6, 7, 9, 6]
+  - front: "Several aggregations with readable column names in one call?"
+    back: |
+      **Named aggregation**: `new_name=(column, func)`. The result is a DataFrame indexed by the key.
+    backCode: |
+      df.groupby('city').agg(total=('units', 'sum'),
+                             avg_price=('price', 'mean'))
+      #        total  avg_price
+      # Lima       7   2.500000
+      # Paris      6   4.166667
+      # Tokyo      9   3.250000
+  - front: "Predict the error (pandas 3): `sales.groupby('city').mean()`"
+    back: |
+      `TypeError` — the other columns are `str` and datetime, which can't be averaged. Pick columns first (`[['units', 'price']]`) or pass `numeric_only=True`.

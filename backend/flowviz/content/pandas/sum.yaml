@@ -1,0 +1,162 @@
+op: sum
+summary: Adds up each column of a DataFrame (or each row with `axis='columns'`), returning a Series labelled by whatever was not summed away.
+intuition: |
+  `df.sum()` **collapses one axis** of the table. The default, `axis='index'` (same as `axis=0`), walks **down**
+  the row labels and adds them up, so you get **one total per column** — a Series whose index is the column names
+  (`math`, `physics`, `chem`).
+
+  `axis='columns'` (same as `axis=1`) walks **across** each row instead, giving **one total per row** — a Series
+  that keeps the row index (`Ana`, `Ben`, …). The rule to remember: the axis you name is the one that **disappears**.
+
+  Missing values are skipped by default (`skipna=True`), so a NaN counts as 0 rather than poisoning the total.
+formula: |
+  With `axis='index'` (default): $$\text{out}[c] = \sum_{r} \text{df}[r, c]$$
+  With `axis='columns'`: $\text{out}[r] = \sum_{c} \text{df}[r, c]$. NaN cells are left out of the sum unless `skipna=False`.
+shape_rule: |
+  A `[rows, cols]` DataFrame becomes a **Series**: `axis='index'` → `[cols]`, `axis='columns'` → `[rows]`.
+
+  The scores table `[4, 3]` gives `[3]` (one per subject) or `[4]` (one per student). `df.sum(axis=None)` reduces
+  both axes to a scalar, shape `[]`.
+worked: |
+  The scores table, indexed by `name`:
+
+  | name | math | physics | chem |
+  |---|---|---|---|
+  | Ana | 90 | 82 | 75 |
+  | Ben | 72 | 68 | 80 |
+  | Chen | 85 | 91 | 88 |
+  | Dev | 64 | 70 | 59 |
+
+  `df.sum()` (down each column):
+
+  - **math** = $90 + 72 + 85 + 64 = 311$
+  - **physics** = $82 + 68 + 91 + 70 = 311$
+  - **chem** = $75 + 80 + 88 + 59 = 302$
+
+  `df.sum(axis='columns')` (across each row): **Ana** = $90 + 82 + 75 = 247$, Ben = 220, Chen = 264, Dev = 193.
+  Both results are `int64` Series; `df.sum(axis=None)` gives `np.int64(924)`.
+pitfalls:
+  - "The axis you name is the one that **vanishes**: `axis='index'` (0, the default) gives one total **per column**; `axis='columns'` (1) gives one total **per row**."
+  - "Text columns are not skipped: if `name` is a regular column instead of the index, `df.sum()` concatenates it into `'AnaBenChenDev'`, and `df.sum(axis=1)` raises `TypeError: can only concatenate str (not \"int\") to str`. Use `numeric_only=True` or `set_index('name')`."
+  - "NaN is skipped, so an all-NaN column sums to **0.0**, not NaN. Pass `min_count=1` to get NaN when there is nothing to add, or `skipna=False` to let any NaN propagate."
+  - "Python's built-in `sum(df)` iterates over the **column labels**, not the values — with a text column name it fails with `TypeError: unsupported operand type(s) for +: 'int' and 'str'`."
+  - "Summing a boolean Series counts the `True`s: `(df['units'] > 3).sum()` is a count, not a total of units."
+  - "A category column cannot be summed: `TypeError: 'Categorical' with dtype category does not support operation 'sum'`."
+related: [mean, count, cumsum, agg, groupby_agg]
+example:
+  note: Total each subject — the 4 student rows collapse into one number per column.
+  inputs:
+    df: {rows: 4}
+  params: {axis: index}
+presets:
+  - label: Per student (axis='columns')
+    note: "Add across each row: Ana 247, Ben 220, Chen 264, Dev 193."
+    inputs:
+      df: {rows: 4}
+    params: {axis: columns}
+  - label: All 5 students, per subject
+    note: "Eli joins: math 389, physics 385, chem 385."
+    inputs:
+      df: {rows: 5}
+    params: {axis: index}
+  - label: Just two rows
+    note: "Ana + Ben only: math 162, physics 150, chem 155."
+    inputs:
+      df: {rows: 2}
+    params: {axis: index}
+challenges:
+  - prompt: Get each of the **5** students' total score (a Series of length 5).
+    hint: "Use every row and add across the subjects."
+    goal: {shape: [5], values: [247, 220, 264, 193, 235]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {axis: columns}
+  - prompt: "Produce subject totals of **162, 150, 155**."
+    hint: "Those are Ana + Ben only — how many rows does that need, and which axis disappears?"
+    goal: {shape: [3], values: [162, 150, 155]}
+    solution:
+      inputs:
+        df: {rows: 2}
+      params: {axis: index}
+quiz:
+  - type: mcq
+    prompt: "`df` is the scores table indexed by `name` (4 students × 3 subjects). What is `df.sum()`?"
+    choices:
+      - "A Series of 4 totals, one per student"
+      - "A Series of 3 totals, indexed by `math`, `physics`, `chem`"
+      - "A single number, 924"
+      - "A 1-row DataFrame"
+    answer: 1
+    explain: "The default `axis='index'` adds down the rows, so the row axis disappears and each column keeps one total. The column names become the Series index. A single number needs `axis=None`."
+  - type: mcq
+    prompt: "`s = pd.Series([np.nan, np.nan])`. What does `s.sum()` return?"
+    choices:
+      - "`nan`"
+      - "`0.0`"
+      - "It raises `ValueError`"
+      - "`None`"
+    answer: 1
+    explain: "NaN is skipped (`skipna=True`), and an empty sum is 0 — so all-missing data sums to `0.0`. `s.sum(min_count=1)` returns `nan` instead."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = scores.head(5).set_index('name')   # 5 rows × 3 subjects
+      out = df.sum(axis='index')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {axis: index}
+    answer: [3]
+    explain: "`axis='index'` removes the 5 rows; one total is left per subject → a Series of length 3."
+  - type: value
+    prompt: |
+      What is `out.iloc[2]` (Chen's total)?
+      ```python
+      #       math  physics  chem
+      # Ana     90       82    75
+      # Ben     72       68    80
+      # Chen    85       91    88
+      # Dev     64       70    59
+      out = df.sum(axis='columns')
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {axis: columns}
+    index: [2]
+    answer: 264
+    explain: "`axis='columns'` adds across each row: Chen = $85 + 91 + 88 = 264$."
+  - type: code
+    prompt: "`raw` has a text column `name` plus `math`, `physics`, `chem`. Which line gives each student's total without an error?"
+    choices:
+      - "`raw.sum(axis=1)`"
+      - "`raw.sum()`"
+      - "`raw.set_index('name').sum(axis='columns')`"
+      - "`sum(raw)`"
+    answer: 2
+    explain: "Moving `name` into the index leaves only numbers, then `axis='columns'` adds across each row. `raw.sum(axis=1)` raises `TypeError` (it tries to add `'Ana'` to 90), `raw.sum()` gives column totals with the names glued into `'AnaBenChenDev'`, and `sum(raw)` adds the column labels."
+cards:
+  - front: "In pandas 3, what does `np.sum(df)` return for the 4×3 scores table?"
+    back: |
+      The **grand total** `np.int64(924)` — NumPy calls `df.sum(axis=None)`, which reduces both axes. `df.sum()` on its own gives per-column totals.
+  - front: "How do you turn column totals into each subject's **share** of all points?"
+    back: |
+      Divide the Series by its own sum; the column labels line up automatically.
+    frontCode: |
+      df.sum() / df.sum().sum()
+    backCode: |
+      math       0.33658
+      physics    0.33658
+      chem       0.32684
+      dtype: float64
+  - front: "Which student has the highest total score?"
+    back: |
+      Chain the row-wise sum with `idxmax`, which returns the **label**, not the position.
+    frontCode: |
+      df.sum(axis='columns').idxmax()
+    backCode: |
+      'Chen'

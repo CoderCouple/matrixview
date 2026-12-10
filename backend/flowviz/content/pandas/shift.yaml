@@ -1,0 +1,143 @@
+op: shift
+summary: Slides the values down (or up) by `periods` rows while the index stays put, so each row sees a neighbour's value; the gap fills with NaN.
+intuition: |
+  Think of the index as fixed slots (here: days) and the values as beads on a string. `df.shift(1)` slides the
+  beads **down one slot**: the value from 1 March now sits on 2 March, and 1 March is left empty (NaN). The
+  last value falls off the end.
+
+  That lines up every row with the **previous** row's value, which is exactly what you need for
+  "change since yesterday" (`df - df.shift(1)`, which is `diff`) or "yesterday's temperature" as a feature.
+  A **negative** `periods` slides values **up**, so each row sees the *next* value.
+
+  The shape never changes — values move, labels don't. (`shift(1, freq='D')` is different: it moves the
+  **index** by a day and keeps every value.)
+formula: |
+  $$\text{out}[r] = \begin{cases} \text{df}[r - p] & 0 \le r - p < n \\ \text{NaN} & \text{otherwise} \end{cases}$$
+  with $p$ = `periods` and $n$ rows. So $p > 0$ looks back, $p < 0$ looks ahead.
+shape_rule: |
+  Unchanged: `[rows, cols]` → `[rows, cols]`. Exactly $\min(|p|, n)$ rows become NaN — the first $p$ rows for
+  $p > 0$, the last $|p|$ rows for $p < 0$.
+worked: |
+  The first 4 days of `temps`:
+
+  | day | temp | `shift(1)` | `shift(-1)` |
+  |---|---|---|---|
+  | 2026-03-01 | 12.0 | NaN | 14.5 |
+  | 2026-03-02 | 14.5 | 12.0 | 13.0 |
+  | 2026-03-03 | 13.0 | 14.5 | 17.5 |
+  | 2026-03-04 | 17.5 | 13.0 | NaN |
+
+  `df - df.shift(1)` = `[NaN, 2.5, -1.5, 4.5]` — the day-over-day change, identical to `df.diff()`.
+  The 17.5 that "fell off" in `shift(1)` is simply gone.
+pitfalls:
+  - "`shift` moves **values**, not labels. To move the dates themselves use `shift(1, freq='D')` — that keeps all values and changes the index."
+  - "The NaN gap turns an `int64` column into `float64`: `pd.Series([1, 2, 3]).shift(1)` is `[nan, 1.0, 2.0]`. Pass `fill_value=0` to keep ints."
+  - "Sign: positive `periods` looks **back** (row r gets row r − p); `shift(-1)` looks **ahead** and is a classic source of look-ahead leakage in forecasting features."
+  - "On grouped data a plain `shift` leaks across groups — the first row of group `b` gets the last value of group `a`. Use `df.groupby('k')['v'].shift(1)`."
+  - "Rows are shifted by **position**, so sort by time first (`sort_index()` / `sort_values`) — on an unsorted table 'the previous row' isn't 'the previous day'."
+related: [diff, pct_change, rolling_mean, ffill, cumsum]
+example:
+  note: Each day sees the previous day's temperature; the first day has no yesterday, so it is NaN.
+  inputs:
+    df: {rows: 4}
+  params: {periods: 1}
+presets:
+  - label: Look ahead (periods=-1)
+    note: Values slide up; each day sees tomorrow, and the last day gets NaN.
+    inputs:
+      df: {rows: 4}
+    params: {periods: -1}
+  - label: Two days back
+    note: The first two rows have no value 2 days earlier, so both are NaN.
+    inputs:
+      df: {rows: 4}
+    params: {periods: 2}
+  - label: A full week
+    note: "7 days shifted by 2: 12.0 lands on 3 March, and 19.0 and 18.5 fall off the end."
+    inputs:
+      df: {rows: 7}
+    params: {periods: 2}
+challenges:
+  - prompt: "Line each day of a **full week** (7 days) up with the day before — shape `[7, 1]`."
+    hint: "One day back is `periods=1`; use 7 rows."
+    goal: {shape: [7, 1]}
+    solution:
+      inputs:
+        df: {rows: 7}
+      params: {periods: 1}
+  - prompt: "Build a 'tomorrow's temperature' column for 10 days (shape `[10, 1]`)."
+    hint: "Tomorrow is ahead of today, so the shift is negative."
+    goal: {shape: [10, 1]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {periods: -1}
+quiz:
+  - type: mcq
+    prompt: "`df` has a daily `DatetimeIndex`. What does `df.shift(1)` change?"
+    choices:
+      - "The index moves one day later; values stay"
+      - "Values move down one row; the index stays and the first row becomes NaN"
+      - "The last row is removed, so there is one row fewer"
+      - "Values move up one row; the last row becomes NaN"
+    answer: 1
+    explain: "`shift(periods)` moves the data and keeps the labels, so the shape is unchanged and the first row is NaN. Moving the index is `shift(1, freq='D')`; moving values up is `shift(-1)`."
+  - type: mcq
+    prompt: "`s = pd.Series([1, 2, 3])` (int64). What is `s.shift(1)`?"
+    choices:
+      - "`[0, 1, 2]` as int64"
+      - "`[nan, 1.0, 2.0]` as float64"
+      - "`[1, 2]`"
+      - "`[2, 3, nan]` as float64"
+    answer: 1
+    explain: "The empty slot is NaN, and NaN needs a float column, so ints are upcast to `float64`. `s.shift(1, fill_value=0)` gives `[0, 1, 2]` and stays `int64`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = temps.head(7)      # one column: temp
+      out = df.shift(-1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 7}
+      params: {periods: -1}
+    answer: [7, 1]
+    explain: "`shift` never adds or removes rows — the last row just becomes NaN. Still `[7, 1]`."
+  - type: value
+    prompt: |
+      What is `out.iloc[4, 0]` (the value shown on 5 March)?
+      ```python
+      # temp: [12.0, 14.5, 13.0, 17.5, 16.0, 19.0, 18.5]  (1–7 March)
+      out = df.shift(2)
+      ```
+    setup:
+      inputs:
+        df: {rows: 7}
+      params: {periods: 2}
+    index: [4, 0]
+    answer: 13
+    explain: "`out[r] = df[r − 2]`, so row 4 (5 March) gets row 2 (3 March): 13.0."
+  - type: code
+    prompt: "Rows hold sensor readings for several sensors (column `k`), sorted by time within each sensor. You want each reading's **previous reading from the same sensor**. Which line?"
+    choices:
+      - "`df['v'].shift(1)`"
+      - "`df.groupby('k')['v'].shift(1)`"
+      - "`df['v'].shift(-1)`"
+      - "`df.groupby('k')['v'].diff()`"
+    answer: 1
+    explain: "A plain `shift(1)` carries the last value of one sensor into the first row of the next. `groupby('k')` shifts inside each group, so each group's first row is NaN. `shift(-1)` looks ahead, and `diff` gives the change, not the previous value."
+cards:
+  - front: "Write `df.diff()` and `df.pct_change()` using only `shift`."
+    back: |
+      Both are one shift away — on the 4 temps they give `[nan, 2.5, -1.5, 4.5]` and `[nan, 0.2083, -0.1034, 0.3462]`.
+    backCode: |
+      df - df.shift(1)              # diff
+      df / df.shift(1) - 1          # pct_change
+  - front: "Predict: `df.shift(1)` vs `df.shift(1, freq='D')` on 4 daily temps — what is the first index label of each?"
+    back: |
+      `shift(1)`: still `2026-03-01` (value NaN). `freq='D'`: `2026-03-02` (value 12.0) — the dates moved and no value was lost.
+  - front: "What does `df.shift([1, 2])` return for the one-column `temps` table?"
+    back: |
+      Several lags at once: a `[n, 2]` table with columns `temp_1` and `temp_2` — handy for building lag features.

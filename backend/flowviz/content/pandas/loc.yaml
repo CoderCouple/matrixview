@@ -1,0 +1,152 @@
+op: loc
+summary: Selects rows and columns by their labels — and a label slice like `'Ben':'Dev'` includes both ends.
+intuition: |
+  `df.loc[rows, cols]` speaks the language of **labels**: the names in the index and the column names, never
+  positions. Here the table is indexed by `name`, so `df.loc['Ben':'Dev', ['city', 'age']]` reads as
+  "rows from Ben **through** Dev, columns city and age".
+
+  The big difference from Python slicing: a label slice is **inclusive** — `'Dev'` is part of the result.
+  That's natural for labels (what would "the label just before Dev" be?), but it's the opposite of
+  `iloc[1:3]`, which stops *before* position 3.
+
+  `.loc` is also the one right way to **write**: `df.loc[mask, 'city'] = 'X'` changes `df` in a single step.
+formula: |
+  For row labels $a$ … $b$ (inclusive) and a column list $[c_1, c_2]$:
+  $$\text{out}[r, c] = \text{df}[r, c] \quad \text{for } r \in [a, b],\ c \in [c_1, c_2]$$
+shape_rule: |
+  `(number of labels from start to stop, including both, number of listed columns)`. On 4 people,
+  `'Ben':'Dev'` covers Ben, Chen, Dev → 3 rows; two columns → `(3, 2)`. A list of columns always gives a
+  DataFrame, a single label (`'age'`) gives a Series, and a single row and column gives a scalar.
+worked: |
+  `df` (indexed by name, 4 rows):
+
+  | name | id | city | age |
+  |---|---|---|---|
+  | Ana | 1 | Paris | 34 |
+  | Ben | 2 | Tokyo | 28 |
+  | Chen | 3 | Paris | 45 |
+  | Dev | 4 | Lima | 23 |
+
+  `df.loc['Ben':'Dev', ['city', 'age']]` → rows Ben, Chen, Dev (Dev **included**) and two columns:
+  `Tokyo 28`, `Paris 45`, `Lima 23` — shape `(3, 2)`. The positional equivalent is `df.iloc[1:4, [1, 2]]`,
+  with stop **4**, one past Dev's position 3.
+pitfalls:
+  - "`loc` slices **include** the stop label (`'Ben':'Dev'` is 3 rows); `iloc` slices **exclude** the stop position (`iloc[1:3]` is 2 rows)."
+  - "On the default `0, 1, 2…` index, labels look like positions but aren't: `df.loc[1:2]` has **2** rows, `df.iloc[1:2]` has **1**."
+  - "Chained assignment never works under copy-on-write (pandas 3): `df[df['age'] > 30]['city'] = 'X'` leaves `df` unchanged and warns `ChainedAssignmentError`. Write `df.loc[df['age'] > 30, 'city'] = 'X'`."
+  - "A missing label raises `KeyError` (`df.loc['Zed']`, or `df.loc[['Ben', 'Zed']]`) — but in a slice on a **sorted** index a missing label is fine: `df.loc['B':'D']` gives Ben and Chen."
+  - "A slice whose start comes after its stop is **empty**, not an error: `df.loc['Dev':'Ben']` has shape `(0, 3)`."
+  - "`df.loc['Ben']` is a Series (one row); `df.loc[['Ben']]` is a `(1, 3)` DataFrame — the list keeps the dimension."
+related: [iloc, at, filter_rows, select_columns, query, set_index]
+example:
+  note: Rows Ben through Dev — Dev included — and two named columns.
+  inputs:
+    df: {rows: 4}
+  params: {start: Ben, stop: Dev, col_a: city, col_b: age}
+presets:
+  - label: From the first label
+    note: "'Ana':'Dev' covers every row: (4, 2)."
+    inputs:
+      df: {rows: 4}
+    params: {start: Ana, stop: Dev, col_a: city, col_b: age}
+  - label: One-row slice
+    note: "'Chen':'Chen' still gives a DataFrame with 1 row, because it's a slice."
+    inputs:
+      df: {rows: 4}
+    params: {start: Chen, stop: Chen, col_a: city, col_b: age}
+  - label: Stop label not in the table
+    note: "With only 3 people there is no Dev, yet the slice works: the index is sorted, so it stops at Chen."
+    inputs:
+      df: {rows: 3}
+    params: {start: Ana, stop: Dev, col_a: id, col_b: age}
+  - label: Same column twice
+    note: "['id', 'id'] repeats the column — loc returns exactly what you list."
+    inputs:
+      df: {rows: 6}
+    params: {start: Ana, stop: Dev, col_a: id, col_b: id}
+challenges:
+  - prompt: "Get the `id` and `age` of Ana **through** Chen from the default 4 people."
+    hint: "The stop label is included."
+    goal: {shape: [3, 2], values: [1, 34, 2, 28, 3, 45]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {start: Ana, stop: Chen, col_a: id, col_b: age}
+  - prompt: "Select exactly **one** person's row (two columns) — shape **(1, 2)**."
+    hint: "Start and stop can be the same label."
+    goal: {shape: [1, 2]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {start: Chen, stop: Chen, col_a: city, col_b: age}
+quiz:
+  - type: mcq
+    prompt: "`df` is indexed by name: Ana, Ben, Chen, Dev. How many rows does `df.loc['Ben':'Dev']` have?"
+    choices:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+    answer: 2
+    explain: "Label slices include both ends: Ben, Chen and Dev. `df.iloc[1:3]` would give only 2 rows."
+  - type: mcq
+    prompt: "In pandas 3, what does `df[df['age'] > 30]['city'] = 'X'` do to `df`?"
+    choices:
+      - "Sets city to 'X' for everyone over 30"
+      - "Nothing — it writes to a temporary copy and warns `ChainedAssignmentError`"
+      - "Raises `KeyError`"
+      - "Sets city to 'X' for every row"
+    answer: 1
+    explain: "Under copy-on-write, `df[mask]` is a new object, so assigning into it never reaches `df`. Use one `.loc` call: `df.loc[df['age'] > 30, 'city'] = 'X'`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df   # 6 people indexed by name: Ana, Ben, Chen, Dev, Eli, Fay
+      out = df.loc['Ana':'Dev', ['city', 'age']]
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {start: Ana, stop: Dev, col_a: city, col_b: age}
+    answer: [4, 2]
+    explain: "Ana, Ben, Chen, Dev (Dev included) → 4 rows; Eli and Fay come after the stop. Two listed columns."
+  - type: value
+    prompt: |
+      What is `out.iloc[1, 1]`?
+      ```python
+      df   # Ana 34, Ben 28, Chen 45, Dev 23 (ages)
+      out = df.loc['Ben':'Dev', ['city', 'age']]
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {start: Ben, stop: Dev, col_a: city, col_b: age}
+    index: [1, 1]
+    answer: 45
+    explain: "`out` has rows Ben, Chen, Dev; position 1 is Chen, and column 1 is `age`: 45."
+  - type: code
+    prompt: "`df` is indexed by name (Ana, Ben, Chen, Dev). Which line selects **Ben and Chen only**?"
+    choices:
+      - "`df.loc['Ben':'Dev']`"
+      - "`df.iloc[1:2]`"
+      - "`df.loc['Ben':'Chen']`"
+      - "`df.loc[1:3]`"
+    answer: 2
+    explain: "`loc` includes the stop label, so stop at Chen. `iloc[1:2]` is just Ben, and `loc[1:3]` raises `TypeError` — integers aren't labels of a name index."
+cards:
+  - front: "Why are `loc` slices inclusive when Python slices aren't?"
+    back: |
+      Labels have no "next one" to stop before — to end at Dev you'd have to know the label after Dev. Including the stop lets you write the last label you want.
+  - front: "Predict: the index is **shuffled** (Chen, Dev, Ben, Ana). What is `df.loc['Ben':'Dev']`?"
+    back: |
+      An **empty** table. On an unsorted (but unique) index the slice goes by position from Ben (position 2) to Dev (position 1) — backwards, so nothing.
+    backCode: |
+      df.loc['Ben':'Dev'].shape   # (0, 3)
+  - front: "Write to some cells safely under copy-on-write."
+    back: |
+      One `.loc` call with a row mask and a column label updates `df` itself.
+    backCode: |
+      df.loc[df['age'] > 30, 'city'] = 'X'
+      # city: ['X', 'Tokyo', 'X', 'Lima']

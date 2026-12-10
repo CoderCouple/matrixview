@@ -1,0 +1,133 @@
+op: dtypes
+summary: A Series with **one data type per column**, indexed by column name — the first thing to check after loading a table.
+intuition: |
+  A DataFrame is a set of columns, and each column holds **one** type for all of its cells.
+  `df.dtypes` lists them: here `name` is text (`str`), `age` whole numbers (`int64`), `height` decimals (`float64`),
+  `member` True/False (`bool`) and `joined` dates (`datetime64[us]`).
+
+  The dtype decides what works: `.mean()` on `int64`, `.str.upper()` on `str`, `.dt.year` on dates.
+  A number column that shows up as `str` or `object` usually means the file had a stray text value in it.
+
+  `dtypes` is an **attribute**, not a method — `df.dtypes`, no parentheses. It doesn't depend on the number of rows:
+  4 members or 5, you get the same 5 entries.
+formula: |
+  $$\text{out}[c] = \text{dtype}(\text{df}[c]) \quad \text{for each column } c$$
+  — the single type that can hold every value of that column.
+shape_rule: |
+  A frame with $n$ columns gives a Series of shape $(n,)$, whatever the number of rows: `(4, 5)` → `(5,)`.
+  Its index is the column names; its own dtype is `object` (it holds dtype objects).
+worked: |
+  `members` (4 rows):
+
+  | name | age | height | member | joined |
+  |---|---|---|---|---|
+  | Ana | 34 | 1.62 | True | 2024-03-01 |
+  | Ben | 28 | 1.80 | False | NaT |
+  | Chen | 45 | 1.75 | True | 2025-01-15 |
+  | Dev | 23 | 1.68 | True | 2023-11-30 |
+
+  `members.dtypes` → `name: str`, `age: int64`, `height: float64`, `member: bool`, `joined: datetime64[us]` — shape `(5,)`.
+  Ben's missing join date is `NaT` ("not a time"), so `joined` stays a datetime column.
+pitfalls:
+  - "In pandas 3, text columns are `str` (a `StringDtype`), not `object`: `df['name'].dtype == object` is **False**, while `== 'str'` is True. Old code that checks for `object` misses them."
+  - "One missing value turns an int column into `float64` (`pd.Series([1, None])` → `float64`) and a bool column into `object`. Use `'Int64'` / `'boolean'` nullable dtypes to keep them."
+  - "`df.dtypes` is an attribute; `df.dtypes()` raises `TypeError: 'Series' object is not callable`. A single column uses `df['age'].dtype` (singular)."
+  - "A number column read as `str`/`object` won't add up the way you expect — convert with `pd.to_numeric` or `astype`."
+  - "Transposing a mixed frame (`df.T`) makes every column `object`: each new column mixes text, numbers and dates."
+related: [astype, describe, head, select_columns]
+example:
+  note: One dtype per column — text, int, float, bool and datetime — as a Series indexed by column name.
+  inputs:
+    df: {rows: 4}
+presets:
+  - label: All 5 members
+    note: "More rows, same answer: dtypes depends on the columns, not the row count."
+    inputs:
+      df: {rows: 5}
+  - label: Just 2 members
+    note: "Still 5 dtypes — one per column."
+    inputs:
+      df: {rows: 2}
+challenges:
+  - prompt: "Get the dtype of every column of the 5-row `members` table — shape **(5,)**."
+    hint: "One entry per column."
+    goal: {shape: [5]}
+    solution:
+      inputs:
+        df: {rows: 5}
+  - prompt: "With only **3** members, how long is `dtypes`? Make it — shape **(5,)**."
+    hint: "Rows don't matter."
+    goal: {shape: [5]}
+    solution:
+      inputs:
+        df: {rows: 3}
+quiz:
+  - type: mcq
+    prompt: "In pandas 3, what is `pd.Series(['a', 'b']).dtype`?"
+    choices:
+      - "`object`"
+      - "`str` (a string dtype)"
+      - "`category`"
+      - "`<U1`"
+    answer: 1
+    explain: "pandas 3 infers text as the `str` dtype (`StringDtype` with `NaN` as its missing value), no longer `object`."
+  - type: mcq
+    prompt: "What is `pd.Series([1, 2, None]).dtype`?"
+    choices:
+      - "`int64`"
+      - "`float64`"
+      - "`object`"
+      - "`Int64`"
+    answer: 1
+    explain: "`None` becomes `NaN`, which `int64` can't store, so the column is `float64`. You'd only get `Int64` by asking for it."
+  - type: shape
+    prompt: |
+      What is the shape of `members.dtypes`?
+      ```python
+      members   # 4 rows; columns name, age, height, member, joined
+      out = members.dtypes
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+    answer: [5]
+    explain: "One entry per column: 5. The 4 rows don't matter."
+  - type: value
+    prompt: |
+      `members.dtypes['age']` is `int64`. So what exactly is stored in `members.iloc[2, 1]` (Chen's age)?
+      ```python
+      # age: 34, 28, 45, 23
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+    output: i0
+    index: [2, 1]
+    answer: 45
+    explain: "`int64` stores whole numbers exactly: 45 (not 45.0 — that would be a `float64` column)."
+  - type: code
+    prompt: "Which line keeps only the numeric columns of `members` (`age`, `height`)?"
+    choices:
+      - "`members[members.dtypes == 'number']`"
+      - "`members.select_dtypes('number')`"
+      - "`members.dtypes('number')`"
+      - "`members.astype('number')`"
+    answer: 1
+    explain: "`select_dtypes('number')` picks int and float columns — here `age` and `height`; `bool` is not counted as a number."
+cards:
+  - front: "`members.select_dtypes('number').columns` — is `member` (bool) included?"
+    back: |
+      No — only `['age', 'height']`. `bool` is not a number dtype for `select_dtypes`; ask for it with `include=['number', 'bool']`.
+  - front: "Why might `df['name'].dtype == object` be **False** for a text column in pandas 3?"
+    back: |
+      pandas 3 stores text as the new `str` dtype. Test with `== 'str'` or `pd.api.types.is_string_dtype(...)` instead of comparing to `object`.
+    backCode: |
+      df['name'].dtype == object   # False
+      df['name'].dtype == 'str'    # True
+  - front: "Predict the dtype of each column after one `None` sneaks in."
+    frontCode: |
+      pd.Series([1, None]).dtype
+      pd.Series([True, None]).dtype
+    back: |
+      `float64` and `object` — `NaN` forces ints to float, and a bool column with a missing value falls back to `object`. Nullable `'Int64'` / `'boolean'` avoid both.

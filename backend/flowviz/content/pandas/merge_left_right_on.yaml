@@ -1,0 +1,167 @@
+op: merge_left_right_on
+summary: Joins two tables whose key columns have different names (people.city ↔ cities.town), keeping both key columns in the result.
+intuition: |
+  A merge glues a row of `people` to a row of `cities` whenever their **keys are equal**. Usually the key has
+  the same name on both sides (`on='city'`). When it doesn't — `people` calls it `city`, `cities` calls it
+  `town` — you name each side: `left_on='city', right_on='town'`.
+
+  Because the two names differ, pandas can't fold them into one column: **both** `city` and `town` are kept,
+  side by side. On matched rows they hold the same value; on unmatched rows one of them is missing.
+
+  `how` decides which unmatched rows survive: `inner` keeps only matches, `left` keeps every person,
+  `right` keeps every town, `outer` keeps everything.
+formula: |
+  For each pair of rows $(i, j)$ with $\text{people.city}_i = \text{cities.town}_j$:
+  $$\text{out row} = \text{people}_i \,\Vert\, \text{cities}_j$$
+  `left` adds every unmatched $\text{people}_i \Vert \text{NaN}$, `right` every unmatched $\text{NaN} \Vert \text{cities}_j$, `outer` both.
+shape_rule: |
+  Columns: $4 + 2 = 6$ — every column of both tables (no key is dropped, since the names differ).
+
+  Rows: $\sum_{\text{key}} n_{\text{left}}(\text{key}) \times n_{\text{right}}(\text{key})$ over matching keys, plus
+  unmatched rows for `left` / `right` / `outer`. A key found 2 times on one side and 1 time on the other gives 2 rows.
+
+  4 people × 3 cities: `inner (3, 6)`, `left (4, 6)`, `right (4, 6)`, `outer (5, 6)`.
+worked: |
+  `people` (4 rows): Ana/Paris, Ben/Tokyo, Chen/Paris, Dev/Lima. `cities` (3 rows): Paris/France, Lima/Peru, Oslo/Norway.
+
+  - **inner** → Ana·Paris·France, Chen·Paris·France, Dev·Lima·Peru — `(3, 6)`. Ben (Tokyo) and Oslo have no partner.
+  - **left** → those 3 plus Ben with `town`, `country` = NaN — `(4, 6)`, in people's order.
+  - **right** → Ana, Chen, Dev plus an all-NaN person for Oslo — `(4, 6)`, in cities' order.
+  - **outer** → `(5, 6)`, **sorted by key**: Lima, Oslo, Paris, Paris, Tokyo. Missing `id` and `age` turn
+    those `int64` columns into `float64` (`4.0`, `23.0`), because NaN is a float.
+
+  Paris appears once in `cities` but twice in `people`, so France is copied onto 2 rows.
+pitfalls:
+  - "`on='city'` fails here: `cities` has no `city` column → `KeyError: 'city'`. Use `left_on` / `right_on` when the names differ."
+  - "Both key columns are kept. Drop the redundant one afterwards: `.drop(columns='town')` → 5 columns."
+  - "**Duplicate keys multiply rows**: add a second `Paris` row to `cities` and the inner merge grows from 3 to 5 rows. Pass `validate='many_to_one'` to get a `MergeError` instead of silent duplication."
+  - "An outer (or right) merge turns integer columns with gaps into `float64` — `id` 4 becomes `4.0`."
+  - "`how='outer'` **sorts** the result by key; `left` keeps the left table's row order and `right` the right's."
+  - "Non-key columns with the same name on both sides get suffixes: two `name` columns become `name_x` and `name_y`."
+  - "Unlike SQL, pandas **matches NaN keys to each other**: a missing city merges with a missing town."
+related: [merge, join, concat_columns, concat_rows, combine_first]
+example:
+  note: 4 people, 3 cities, inner join on people.city == cities.town → 3 matches, 6 columns.
+  inputs:
+    people: {rows: 4}
+    cities: {rows: 3}
+  params: {how: inner}
+presets:
+  - label: Inner — matches only
+    note: "Ben (Tokyo) and Oslo have no partner → 3 rows."
+    inputs:
+      people: {rows: 4}
+      cities: {rows: 3}
+    params: {how: inner}
+  - label: Left — keep every person
+    note: "Ben stays, with town and country missing → 4 rows."
+    inputs:
+      people: {rows: 4}
+      cities: {rows: 3}
+    params: {how: left}
+  - label: Outer — keep everything
+    note: "5 rows sorted by key; id and age become floats because of the gaps."
+    inputs:
+      people: {rows: 4}
+      cities: {rows: 3}
+    params: {how: outer}
+  - label: Everyone matches
+    note: "6 people, 4 cities incl. Tokyo: every person finds a town, so inner == left (6, 6)."
+    inputs:
+      people: {rows: 6}
+      cities: {rows: 4}
+    params: {how: inner}
+challenges:
+  - prompt: "Keep **every person**, even those whose city is not in `cities`. With 4 people and 3 cities, get shape **(4, 6)** with Ben still in it."
+    hint: "The people table is the left one."
+    goal: {shape: [4, 6]}
+    solution:
+      inputs:
+        people: {rows: 4}
+        cities: {rows: 3}
+      params: {how: left}
+  - prompt: "Get **7** rows: every person and every town, even unmatched ones."
+    hint: "With 6 people, Oslo is the only town nobody lives in."
+    goal: {shape: [7, 6]}
+    solution:
+      inputs:
+        people: {rows: 6}
+        cities: {rows: 4}
+      params: {how: outer}
+quiz:
+  - type: mcq
+    prompt: "`people` has a `city` column, `cities` has a `town` column. What does `pd.merge(people, cities, on='city')` do?"
+    choices:
+      - "Matches city to town automatically"
+      - "Raises `KeyError: 'city'`"
+      - "Returns an empty table"
+      - "Does a cross join"
+    answer: 1
+    explain: "`on` needs a column of that name in **both** tables. `cities` has none, so pandas raises `KeyError`. Use `left_on='city', right_on='town'`."
+  - type: mcq
+    prompt: "`cities` gets a second `Paris` row (Paris, Texas). How many rows does the inner merge of 4 people with these 4 cities give?"
+    choices:
+      - "3"
+      - "4"
+      - "5"
+      - "6"
+    answer: 2
+    explain: "Ana and Chen each match both Paris rows (2 × 2 = 4), Dev matches Lima (1): 5 rows. Duplicate keys multiply."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      # people: 4 rows (Paris, Tokyo, Paris, Lima)
+      # cities: 3 rows (Paris, Lima, Oslo)
+      pd.merge(people, cities, left_on='city', right_on='town', how='outer')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        people: {rows: 4}
+        cities: {rows: 3}
+      params: {how: outer}
+    answer: [5, 6]
+    explain: "3 matched rows + Ben (no town) + Oslo (no person) = 5 rows; 4 + 2 = 6 columns, both keys kept."
+  - type: value
+    prompt: |
+      What is `out.iloc[0, 0]` (the `id` of the first row)?
+      ```python
+      out = pd.merge(people, cities, left_on='city', right_on='town', how='outer')
+      # people ids 1–4: Ana/Paris, Ben/Tokyo, Chen/Paris, Dev/Lima
+      # cities: Paris, Lima, Oslo
+      ```
+    setup:
+      inputs:
+        people: {rows: 4}
+        cities: {rows: 3}
+      params: {how: outer}
+    index: [0, 0]
+    answer: 4
+    explain: "An outer merge sorts by key, so Lima comes first: that's Dev, id `4.0` (a float now, because Oslo's row has a missing id)."
+  - type: code
+    prompt: "Which line joins the tables and leaves **one** copy of the key?"
+    choices:
+      - "`pd.merge(people, cities, left_on='city', right_on='town')`"
+      - "`pd.merge(people, cities, on='city')`"
+      - "`pd.merge(people, cities.rename(columns={'town': 'city'}), on='city')`"
+      - "`pd.merge(people, cities, left_on='town', right_on='city')`"
+    answer: 2
+    explain: "Renaming `town` to `city` lets `on='city'` work, and a shared key appears once: `id, name, city, age, country`. With `left_on`/`right_on` both columns stay; swapping them raises `KeyError`."
+cards:
+  - front: "`merge(left_on=, right_on=)` vs `join()` — when do you reach for which?"
+    back: |
+      `merge` matches **columns** (any names, any side). `join` matches the right table's **index** (and by
+      default the left's index too). Here `town` is an ordinary column, so `merge` with `left_on`/`right_on` is the natural fit;
+      `join` would first need `cities.set_index('town')` and `on='city'`.
+  - front: "How do you see which rows matched after a left merge?"
+    back: |
+      Pass `indicator=True`: a `_merge` column says `both`, `left_only` or `right_only`.
+    backCode: |
+      pd.merge(people, cities, left_on='city', right_on='town',
+               how='left', indicator=True)['_merge']
+      # both, left_only, both, both   (Ben is left_only)
+  - front: "Predict: does `how='left'` ever return **more** rows than the left table?"
+    back: |
+      Yes — when a key repeats on the **right**. Every left row is copied once per matching right row.
+      Guard it with `validate='many_to_one'`, which raises `MergeError` if right keys aren't unique.

@@ -1,0 +1,172 @@
+op: corr
+summary: Measures how strongly every pair of numeric columns moves together, returning a square, symmetric table of coefficients between -1 and 1.
+intuition: |
+  `df.corr()` asks the same question of every pair of columns: **when one goes up, does the other go up
+  too?** The answer is one number per pair: `1` means they rise together perfectly, `-1` that one falls
+  exactly as the other rises, and `0` that there is no straight-line link.
+
+  The rows are not summarised; the **columns** are compared with each other. So a `[rows, cols]` table becomes
+  a `[cols, cols]` table with the column names on both axes. The diagonal is always `1` (each column against
+  itself), and the table is symmetric: `out['math', 'chem']` equals `out['chem', 'math']`.
+
+  `method` chooses what "together" means:
+
+  - `'pearson'` (default): a **linear** link between the raw values.
+  - `'spearman'`: Pearson on the **ranks**, so any steadily increasing link scores 1, even a curved one.
+  - `'kendall'`: counts pairs of rows that agree vs disagree in order, $(C - D) / (C + D)$ when there are no ties.
+formula: |
+  Pearson, for columns $a$ and $b$ over the rows $i$:
+  $$\text{out}[a, b] = \frac{\sum_i (a_i - \bar a)(b_i - \bar b)}{\sqrt{\sum_i (a_i - \bar a)^2 \,\sum_i (b_i - \bar b)^2}}$$
+  Spearman is the same formula applied to `df.rank()`. Kendall with no ties is $\tau = \frac{C - D}{\binom{n}{2}}$,
+  where $C$ and $D$ count the concordant and discordant pairs of rows.
+shape_rule: |
+  A `[rows, cols]` table of numbers gives a `[cols, cols]` table: the row count never shows up in the shape.
+  The 4-row `scores` table (`math`, `physics`, `chem`, indexed by `name`) → `[3, 3]`, and so does the 5-row one.
+  Every value is `float64`.
+worked: |
+  The first 4 students:
+
+  | name | math | physics | chem |
+  |---|---|---|---|
+  | Ana | 90 | 82 | 75 |
+  | Ben | 72 | 68 | 80 |
+  | Chen | 85 | 91 | 88 |
+  | Dev | 64 | 70 | 59 |
+
+  Both `math` and `physics` average $77.75$. The deviations are `math` → $12.25, -5.75, 7.25, -13.75$ and
+  `physics` → $4.25, -9.75, 13.25, -7.75$.
+
+  - Sum of products: $52.06 + 56.06 + 96.06 + 106.56 = 310.75$
+  - Sums of squares: $424.75$ (math) and $348.75$ (physics)
+
+  **out['math', 'physics']** $= \dfrac{310.75}{\sqrt{424.75 \times 348.75}} \approx 0.807$
+
+  The full Pearson table is `[[1, 0.807, 0.654], [0.807, 1, 0.625], [0.654, 0.625, 1]]`. With
+  `method='spearman'` the ranks give `0.6, 0.4, 0.4`, and with `method='kendall'` every pair is `0.333`.
+pitfalls:
+  - "In pandas 2.0 and later, `corr` no longer drops text columns silently. `sales.corr()` raises `ValueError: could not convert string to float: 'Paris'`. Pass `numeric_only=True` or pick the columns first, e.g. `df.select_dtypes('number').corr()`."
+  - "Missing values are dropped **pair by pair**: each coefficient uses only the rows where both columns have a value, so two cells of the same table can come from different rows. Use `min_periods=` to require enough rows, or call `dropna()` first so every pair uses the same rows."
+  - "A column that never changes (zero variance) has no correlation with anything. Its whole row and column are `NaN`, the diagonal included."
+  - "With very few rows the numbers mean little: with 2 rows every coefficient is exactly `1` or `-1`, and with 1 row everything is `NaN`."
+  - "`s1.corr(s2)` lines the two Series up **by index label**, not by position. Two Series holding the same values in reversed order with matching labels give `1.0`, not `-1.0`."
+  - "Pearson only sees straight-line links. A perfect curve such as $y = x^2$ for $x > 0$ scores below 1; use `method='spearman'` when you only care that both go up together."
+related: [mean, describe, rank, agg, transpose]
+example:
+  note: Pearson correlation between math, physics and chem for 4 students → a [3, 3] table with 1s on the diagonal.
+  inputs:
+    df: {rows: 4}
+  params: {method: pearson}
+presets:
+  - label: Spearman (ranks)
+    note: "Same 4 students, compared by rank order: 0.6, 0.4, 0.4."
+    inputs:
+      df: {rows: 4}
+    params: {method: spearman}
+  - label: Kendall (agreeing pairs)
+    note: "Each pair of columns agrees on 4 of the 6 pairs of students: (4 − 2) / 6 = 0.333."
+    inputs:
+      df: {rows: 4}
+    params: {method: kendall}
+  - label: Only 3 students
+    note: "Without Dev, math and chem become slightly negatively correlated (−0.14)."
+    inputs:
+      df: {rows: 3}
+    params: {method: pearson}
+  - label: Only 2 students
+    note: "Two points always lie on a line, so every coefficient is exactly 1 or −1."
+    inputs:
+      df: {rows: 2}
+    params: {method: pearson}
+challenges:
+  - prompt: "Make **every** coefficient exactly `1` or `-1`."
+    hint: "How many points always lie on a straight line?"
+    goal: {shape: [3, 3], values: [1, 1, -1, 1, 1, -1, -1, -1, 1]}
+    solution:
+      inputs:
+        df: {rows: 2}
+      params: {method: pearson}
+  - prompt: "With the first 4 students, get a table where every off-diagonal value is exactly `1/3`."
+    hint: "Count the pairs of students that agree and the pairs that disagree."
+    goal: {shape: [3, 3], values: [1, 0.3333333333, 0.3333333333, 0.3333333333, 1, 0.3333333333, 0.3333333333, 0.3333333333, 1]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {method: kendall}
+quiz:
+  - type: mcq
+    prompt: "`sales` has columns `date`, `city`, `product`, `units`, `price`. What does `sales.corr()` do in pandas 3?"
+    choices:
+      - "Returns a `[2, 2]` table for `units` and `price`, skipping the rest"
+      - "Raises a `ValueError` because `city` holds text"
+      - "Returns a `[5, 5]` table with `NaN` for the text columns"
+      - "Returns a single number"
+    answer: 1
+    explain: "Since pandas 2.0, `numeric_only` defaults to `False`, so text columns are no longer dropped silently: `could not convert string to float: 'Paris'`. `sales.corr(numeric_only=True)` gives the `[2, 2]` table (units vs price is about −0.653)."
+  - type: mcq
+    prompt: "`y` always grows when `x` grows, but along a curve rather than a straight line. Which method gives exactly `1.0`?"
+    choices:
+      - "`'pearson'`"
+      - "`'spearman'`"
+      - "None of them: a curve can never give 1"
+      - "Only `'pearson'` with `min_periods=1`"
+    answer: 1
+    explain: "Spearman correlates the **ranks**. If `y` rises whenever `x` rises, both rank lists are identical, so the coefficient is 1. Pearson measures a straight-line fit and comes out below 1 for a curve."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = scores.head(5)        # 5 rows: math, physics, chem (index: name)
+      out = df.corr(method='spearman')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {method: spearman}
+    answer: [3, 3]
+    explain: "`corr` compares columns with columns: 3 numeric columns → `[3, 3]`. The 5 rows never show up in the shape."
+  - type: value
+    prompt: |
+      What is `out.iloc[0, 1]` (math vs physics)?
+      ```python
+      # math    [90, 72, 85, 64]  → ranks [4, 2, 3, 1]
+      # physics [82, 68, 91, 70]  → ranks [3, 1, 4, 2]
+      out = df.corr(method='spearman')
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {method: spearman}
+    index: [0, 1]
+    answer: 0.6
+    explain: "With no ties Spearman is $1 - \\frac{6\\sum d^2}{n(n^2-1)}$. The rank differences are $1, 1, -1, -1$, so $\\sum d^2 = 4$ and $1 - \\frac{24}{60} = 0.6$."
+  - type: code
+    prompt: "You want the correlation of every numeric column of `sales` with `units`, as one Series. Which line works?"
+    choices:
+      - "`sales.corr()['units']`"
+      - "`sales.corrwith(sales['units'])`"
+      - "`sales.select_dtypes('number').corr()['units']`"
+      - "`sales['units'].corr(sales)`"
+    answer: 2
+    explain: "`sales.corr()` raises on the text columns, and `corrwith` without `numeric_only=True` does too. `Series.corr` expects another Series; passing the whole table raises a `ValueError`. Keeping only the numeric columns and taking the `units` column of the matrix gives `units 1.0, price −0.653`."
+cards:
+  - front: "Predict: two Series with the same labels hold the same values in reversed **positional** order. What is `a.corr(b)`?"
+    frontCode: |
+      a = pd.Series([1, 2, 3], index=['x', 'y', 'z'])
+      b = pd.Series([3, 2, 1, 0], index=['z', 'y', 'x', 'w'])
+      a.corr(b)
+    back: |
+      `1.0`. pandas lines the Series up **by label** first (`x→1`, `y→2`, `z→3` in both), and drops `w`,
+      which has no partner. Position never matters.
+  - front: "Why can two cells of one `df.corr()` table be computed from **different rows**?"
+    back: |
+      NaNs are dropped **pair by pair**. With `math` missing for Ana only, math vs physics uses 3 rows but
+      physics vs chem still uses all 4, so that cell is unchanged (0.625). `df.dropna().corr()` makes every
+      pair use the same rows.
+  - front: "How do you find the most correlated **pair** of different columns in one line?"
+    back: |
+      Hide the diagonal of 1s, stack the table into a Series keyed by pair, and take `idxmax`.
+    backCode: |
+      c = df.corr()
+      c.where(~np.eye(len(c), dtype=bool)).stack().idxmax()
+      # ('math', 'physics')

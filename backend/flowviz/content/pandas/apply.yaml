@@ -1,0 +1,160 @@
+op: apply
+summary: Calls a function once **per column** (`axis=0`) or once **per row** (`axis=1`), passing each as a Series, and collects the results — here `f = max − min`, the spread.
+intuition: |
+  `df.apply(f)` is a loop pandas writes for you: it slices the table into Series, calls `f` on each one, and
+  glues the answers back together, labelled by what each slice was.
+
+  - `axis=0` (the default): each **column** is passed in — `f(df['math'])`, `f(df['physics'])`, … — and the
+    result is indexed by the column names. "The spread of each subject."
+  - `axis=1`: each **row** is passed in, indexed by the column names, with `row.name` = its label — and the
+    result is indexed by the row labels. "The spread of each student."
+
+  Read `axis` as "the direction you travel inside `f`": `axis=0` runs down the rows of a column, `axis=1`
+  runs across the columns of a row.
+
+  When `f` returns a scalar you get a Series. If it returns a Series of the same length (like `s * 2`), the
+  result is a DataFrame again.
+formula: |
+  With $f(s) = \max(s) - \min(s)$:
+  $$\text{axis}=0:\ \text{out}[c] = f(\text{df}[:, c]) \qquad \text{axis}=1:\ \text{out}[r] = f(\text{df}[r, :])$$
+shape_rule: |
+  A scalar-returning `f` collapses the axis you passed along: `(rows, cols)` → `(cols,)` with `axis=0`,
+  `(rows,)` with `axis=1`. The `(4, 3)` scores table → `(3,)` per subject, or `(4,)` per student.
+worked: |
+  The first 4 scores, indexed by name:
+
+  | name | math | physics | chem |
+  |---|---|---|---|
+  | Ana | 90 | 82 | 75 |
+  | Ben | 72 | 68 | 80 |
+  | Chen | 85 | 91 | 88 |
+  | Dev | 64 | 70 | 59 |
+
+  - `axis=0`: math $90 - 64 = 26$, physics $91 - 68 = 23$, chem $88 - 59 = 29$ → **`[26, 23, 29]`**, indexed `math, physics, chem`.
+  - `axis=1`: Ana $90 - 75 = 15$, Ben $80 - 68 = 12$, Chen $91 - 85 = 6$, Dev $70 - 59 = 11$ → **`[15, 12, 6, 11]`**, indexed by name.
+
+  The same numbers come from the vectorised `df.max() - df.min()` and `df.max(axis=1) - df.min(axis=1)`, which
+  run in compiled code instead of a Python loop.
+pitfalls:
+  - "`axis=0` is the default and means **one call per column**, not per row. Writing `df.apply(lambda r: r['math'] > 80)` without `axis=1` raises `KeyError: 'math'` because each call receives a column."
+  - "`apply` is a Python loop. For arithmetic, use the vectorised form — `df['units'] * df['price']` instead of `df.apply(lambda r: r['units'] * r['price'], axis=1)`: same result, far faster on big frames."
+  - "With `axis=1` on mixed columns, each row Series has a common dtype — usually `object` — so numbers arrive as Python objects and dtype-specific methods may not behave as you expect."
+  - "Elementwise is a different method: `df.map(f)` calls `f` on every **cell**. `applymap` was removed in pandas 3.0 — `df.applymap` raises AttributeError."
+  - "If `f` returns a list, `axis=1` gives a Series of lists, not new columns. Return a `pd.Series` (or pass `result_type='expand'`) to get columns."
+related: [map, agg, groupby_transform, assign, mean]
+example:
+  note: The spread (max − min) of each subject — one call per column of the 4-student table.
+  inputs:
+    df: {rows: 4}
+  params: {axis: 0}
+presets:
+  - label: Spread per student
+    note: "axis=1 → one call per row: Ana 15, Ben 12, Chen 6, Dev 11."
+    inputs:
+      df: {rows: 4}
+    params: {axis: 1}
+  - label: Two students only
+    note: "With 2 rows each column's spread is just |a − b|: math 18, physics 14, chem 5."
+    inputs:
+      df: {rows: 2}
+    params: {axis: 0}
+  - label: All five students
+    note: "Eli (78, 74, 83) widens no subject's range, so axis=0 still gives 26, 23, 29."
+    inputs:
+      df: {rows: 5}
+    params: {axis: 0}
+  - label: One student
+    note: "A single row: every column's spread is 0."
+    inputs:
+      df: {rows: 1}
+    params: {axis: 0}
+challenges:
+  - prompt: "Get each **student's** spread for the first 3 students: `[15, 12, 6]`."
+    hint: "One call per row, three rows."
+    goal: {shape: [3], values: [15, 12, 6]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {axis: 1}
+  - prompt: "Find the subject spreads using only the first **3** students: `[18, 23, 13]`."
+    hint: "One call per column; how many rows?"
+    goal: {shape: [3], values: [18, 23, 13]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {axis: 0}
+quiz:
+  - type: mcq
+    prompt: "In `df.apply(f, axis=1)`, what does each call to `f` receive?"
+    choices:
+      - "One cell value"
+      - "One row, as a Series indexed by the column names"
+      - "One column, as a Series indexed by the row labels"
+      - "The whole DataFrame"
+    answer: 1
+    explain: "`axis=1` passes rows; `row.name` is the row's label. `axis=0` (default) passes columns. For single cells use `df.map(f)`."
+  - type: mcq
+    prompt: "Which call returns the same values as `df.apply(lambda s: s.max() - s.min())`?"
+    choices:
+      - "`df.max(axis=1) - df.min(axis=1)`"
+      - "`df.max() - df.min()`"
+      - "`df.map(lambda v: v.max() - v.min())`"
+      - "`(df - df.min()).max(axis=1)`"
+    answer: 1
+    explain: "`apply` with the default `axis=0` works per column, and so do `df.max()` and `df.min()` — the vectorised version gives `[26, 23, 29]` too."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = scores.head(5).set_index('name')   # (5, 3): math, physics, chem
+      out = df.apply(lambda s: s.max() - s.min(), axis=1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {axis: 1}
+    answer: [5]
+    explain: "`axis=1` calls `f` once per row and each call returns one number: 5 rows → shape `(5,)`."
+  - type: value
+    prompt: |
+      What is `out['chem']`?
+      ```python
+      # chem: Ana 75, Ben 80, Chen 88, Dev 59
+      out = df.apply(lambda s: s.max() - s.min(), axis=0)
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {axis: 0}
+    index: [2]
+    answer: 29
+    explain: "One call per column; for chem, max 88 − min 59 = 29. It's position 2 of `[26, 23, 29]`."
+  - type: code
+    prompt: "You want a Series flagging students with math above 80. Which line works?"
+    choices:
+      - "`df.apply(lambda r: r['math'] > 80)`"
+      - "`df.apply(lambda r: r['math'] > 80, axis=1)`"
+      - "`df.map(lambda r: r['math'] > 80)`"
+      - "`df.apply(lambda r: r.math > 80, axis=0)`"
+    answer: 1
+    explain: "Rows need `axis=1`. Without it each call gets a *column* and `r['math']` raises KeyError; `map` passes single cells. (Simplest of all: `df['math'] > 80`.)"
+cards:
+  - front: "`apply`, `map`, `agg` on a DataFrame — what does `f` receive in each?"
+    back: |
+      - `df.apply(f)` — a whole **column** (or row with `axis=1`) as a Series.
+      - `df.map(f)` — one **cell** at a time.
+      - `df.agg(['min', 'max'])` — several reductions per column at once, one result row each.
+  - front: "Make **two new columns** (lo, hi) from each row in one `apply`."
+    back: |
+      Return a `pd.Series` — its index becomes the column names. Returning a list gives a Series of lists instead.
+    backCode: |
+      df.apply(lambda r: pd.Series({'lo': r.min(), 'hi': r.max()}), axis=1)
+      #       lo  hi
+      # Ana   75  90
+      # Ben   68  80
+  - front: "Predict the error: `df.applymap(lambda v: v + 1)` in pandas 3."
+    back: |
+      `AttributeError` — `applymap` was renamed to `DataFrame.map` and removed in pandas 3.0.
+    backCode: |
+      df.map(lambda v: v + 1)

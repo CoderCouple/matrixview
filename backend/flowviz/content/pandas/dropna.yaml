@@ -1,0 +1,166 @@
+op: dropna
+summary: Removes the **rows** that have missing values — any missing, or all missing — looking at every column or only the columns in `subset`.
+intuition: |
+  `dropna` is a row filter whose test is "is something missing here?". For each row it looks at the
+  checked cells (all columns, or just `subset`) and asks:
+
+  - `how='any'` — drop the row if **at least one** checked cell is missing (the strict default);
+  - `how='all'` — drop the row only if **every** checked cell is missing (gentle).
+
+  Kept rows are copied **unchanged** and keep their **index labels**, so the labels get gaps
+  (`0, 1, 3`) — nothing is renumbered. Missing means `NaN`, `None` or `NaT`; an empty string `''` is
+  **not** missing.
+formula: |
+  With $C$ = the checked columns (`subset`, or all columns):
+  $$\text{keep row } r \iff \begin{cases} \forall c \in C:\ \text{df}[r, c] \text{ present} & \text{how = any} \\ \exists c \in C:\ \text{df}[r, c] \text{ present} & \text{how = all} \end{cases}$$
+shape_rule: |
+  Columns never change; only rows go: `[rows, 5]` → `[k, 5]` with $k \le$ rows.
+  On the first 6 gappy rows: `how='any'` → `[3, 5]`; `subset=['units']` → `[4, 5]`;
+  `how='all', subset=['units', 'price']` → `[5, 5]`.
+worked: |
+  The first 6 rows of the gappy sales table (date column omitted):
+
+  | | city | product | units | price |
+  |---|---|---|---|---|
+  | 0 | Paris | tea | 3.0 | 2.5 |
+  | 1 | Tokyo | coffee | 5.0 | 4.0 |
+  | 2 | Paris | coffee | **NaN** | 4.0 |
+  | 3 | Lima | tea | 7.0 | 2.5 |
+  | 4 | Tokyo | tea | 4.0 | **NaN** |
+  | 5 | Paris | cake | **NaN** | **NaN** |
+
+  - `df.dropna()` (how='any', all columns) → rows **0, 1, 3** — shape `[3, 5]`.
+  - `df.dropna(subset=['units'])` → only the `units` column counts → rows 0, 1, 3, 4 — `[4, 5]`.
+  - `df.dropna(how='all', subset=['units', 'price'])` → only row 5 has *both* missing → rows 0–4 — `[5, 5]`.
+
+  In the first result, `out.iloc[2]` is the row labelled **3** (Lima, 7.0) — positions and labels no longer match.
+pitfalls:
+  - "`dropna` returns a **new** DataFrame; `df.dropna()` on its own line changes nothing. `df = df.dropna(inplace=True)` sets `df` to **None** — and pandas 3.1 deprecates `inplace` here anyway."
+  - "The index keeps its gaps (`0, 1, 3`): `out.loc[2]` raises `KeyError`. Use `.iloc` for positions or `.reset_index(drop=True)` to renumber."
+  - "`how='any'` with no `subset` is aggressive — one NaN in a column you don't even use drops the whole row. Pass `subset=` with the columns that matter."
+  - "Dropping NaNs does **not** restore the dtype: `units` stays `float64` (NaN forced it there). Call `.astype('int64')` afterwards if you need integers."
+  - "Empty strings are not missing: `pd.Series(['a', None, '']).dropna()` keeps `''`. Replace them with `pd.NA` first if they mean 'no value'."
+related: [isna, notna, fillna, ffill, interpolate, drop_duplicates]
+example:
+  note: Drop every row with any missing cell — 6 rows become 3, labels 0, 1, 3 kept.
+  inputs:
+    df: {rows: 6}
+  params: {how: any, subset: "None"}
+presets:
+  - label: Only care about units
+    note: "Rows 2 and 5 miss units → dropped; row 4 (missing price) survives."
+    inputs:
+      df: {rows: 6}
+    params: {how: any, subset: "['units']"}
+  - label: Drop rows missing both
+    note: "how='all' on units + price drops only row 5."
+    inputs:
+      df: {rows: 6}
+    params: {how: all, subset: "['units', 'price']"}
+  - label: how='all' on every column
+    note: "No row is entirely empty (date is always there), so nothing is dropped."
+    inputs:
+      df: {rows: 6}
+    params: {how: all, subset: "None"}
+  - label: All 10 days, strict
+    note: "Row 8 has a missing city, so it goes too: 10 → 6 rows."
+    inputs:
+      df: {rows: 10}
+    params: {how: any, subset: "None"}
+challenges:
+  - prompt: "From the first 6 rows, keep every row that has a **units** value (price may be missing) — shape **[4, 5]**."
+    hint: "Restrict which columns are checked."
+    goal: {shape: [4, 5]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {how: any, subset: "['units']"}
+  - prompt: "Over all 10 days, drop only the rows where units **and** price are both missing — shape **[9, 5]**."
+    hint: "Two columns checked, and the gentle mode."
+    goal: {shape: [9, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {how: all, subset: "['units', 'price']"}
+  - prompt: "Over all 10 days, keep rows with both units and price present — but a missing **city** is fine. Shape **[7, 5]**."
+    hint: "Default `how`, but don't check every column."
+    goal: {shape: [7, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {how: any, subset: "['units', 'price']"}
+quiz:
+  - type: mcq
+    prompt: "A row has `units = NaN` and `price = 4.0`. Which call **keeps** it?"
+    choices:
+      - "`df.dropna()`"
+      - "`df.dropna(subset=['units'])`"
+      - "`df.dropna(how='all', subset=['units', 'price'])`"
+      - "`df.dropna(how='any', subset=['units', 'price'])`"
+    answer: 2
+    explain: "`how='all'` drops a row only when **every** checked cell is missing; price is present, so the row stays. The others drop it because units is missing."
+  - type: mcq
+    prompt: "After `out = df.dropna()` the index is `0, 1, 3`. What does `out.loc[2]` do?"
+    choices:
+      - "Returns the row labelled 3 (the third row)"
+      - "Raises `KeyError` — there is no label 2"
+      - "Returns the original row 2 with NaN"
+      - "Returns an empty row"
+    answer: 1
+    explain: "`dropna` keeps the original labels. `.loc` looks up labels, and 2 was dropped. Use `out.iloc[2]` for the third row, or `reset_index(drop=True)`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales_gaps            # all 10 rows, 5 columns
+      out = df.dropna()          # rows 2, 4, 5, 8 have a gap
+      ```
+      Answer as a comma-separated shape, e.g. `3, 5`.
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {how: any, subset: "None"}
+    answer: [6, 5]
+    explain: "Rows 2 (units), 4 (price), 5 (both) and 8 (city) are dropped: 10 − 4 = 6 rows; columns never change."
+  - type: value
+    prompt: |
+      What is `out.iloc[2]['units']`, i.e. the cell at position `[2, 3]`?
+      ```python
+      df = sales_gaps.head(6)    # units: 3, 5, NaN, 7, 4, NaN; price: 2.5, 4, 4, 2.5, NaN, NaN
+      out = df.dropna()
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {how: any, subset: "None"}
+    index: [2, 3]
+    answer: 7
+    explain: "Kept labels are 0, 1, 3. Position 2 is the row **labelled 3** (Lima, tea) with units 7.0."
+  - type: code
+    prompt: "Which line actually removes the incomplete rows from `df`?"
+    choices:
+      - "`df.dropna()`"
+      - "`df = df.dropna(inplace=True)`"
+      - "`df = df.dropna()`"
+      - "`df[df.isna()] = None`"
+    answer: 2
+    explain: "`dropna` returns a new frame — assign it back. A bare `df.dropna()` throws the result away, and `inplace=True` returns `None` (and is deprecated in pandas 3.1)."
+cards:
+  - front: "dropna vs fillna — when to reach for which?"
+    back: |
+      `dropna` **removes rows** (shape shrinks, labels get gaps); `fillna` **keeps every row** and writes a value into the holes (shape unchanged). Drop when the row is useless without the value; fill when a sensible default exists.
+    backCode: |
+      df.dropna(subset=['units']).shape   # (4, 5)
+      df.fillna({'units': 0}).shape       # (6, 5)
+  - front: "Keep rows that have **at least 4** present cells — which argument?"
+    back: |
+      `thresh=4` counts present cells per row. It can't be combined with `how` — pandas raises `TypeError: You cannot set both the how and thresh arguments`.
+    backCode: |
+      df.dropna(thresh=4).index.tolist()   # [0, 1, 2, 3, 4] — row 5 has only 3
+  - front: "Predict the output: does the result of `dropna` share data with `df`?"
+    frontCode: |
+      out = df.dropna()
+      out.loc[0, 'units'] = 99
+      df.loc[0, 'units']
+    back: |
+      `3.0` — under pandas 3 **copy-on-write**, `out` behaves as an independent copy; editing it never changes `df` (and no `SettingWithCopyWarning`).

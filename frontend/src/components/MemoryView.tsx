@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ExecStep, ExecVar, MemObject, MemPreview } from "../api";
 import { axisColor, cellColor, makeFormatter, type TensorData } from "../tensor";
+import { TableBody } from "./TableView";
 
 /**
  * The playground as a live view of memory. Everything here is derived from the
@@ -10,7 +11,9 @@ import { axisColor, cellColor, makeFormatter, type TensorData } from "../tensor"
  *   created   → the block pops in, fed by streams from the objects the statement read
  *   freed     → the block dissolves where it was
  *   mutated   → the block flashes (changed in place)
- *   views     → several objects inside one storage frame ("shares memory")
+ *   views     → several objects inside one storage frame ("shares memory"); for pandas,
+ *               DataFrames/Series whose column buffers are shared (copy-on-write has
+ *               not copied them yet)
  *   RAM meter → total bytes / tensors / storages after the step
  *
  * Blocks that survive a step glide to their new place (FLIP).
@@ -253,8 +256,13 @@ export function MemoryView({
             {storages.map(([sid, objs]) => (
               <section key={sid} className={`mem-storage${objs.length > 1 ? " shared" : ""}`}>
                 <div className="mem-storage-label">
-                  storage {sid} · {human(objs[0].storageBytes)}
-                  {objs.length > 1 && <b> · {objs.length} views share this memory</b>}
+                  {isTableObj(objs[0]) ? "data" : "storage"} {sid} · {human(objs[0].storageBytes)}
+                  {objs.length > 1 &&
+                    (isTableObj(objs[0]) ? (
+                      <b> · {objs.length} objects share these columns (copy-on-write: a write copies first)</b>
+                    ) : (
+                      <b> · {objs.length} views share this memory</b>
+                    ))}
                 </div>
                 <div className="mem-objs">
                   {objs.map((o) => (
@@ -311,7 +319,7 @@ function MemBlockImpl({ o, isNew, mutated }: { o: MemObject; isNew: boolean; mut
         ))}
         {isNew && <span className="mem-tag new">new</span>}
         {mutated && <span className="mem-tag mut">changed in place</span>}
-        {o.isView && <span className="mem-tag view">view</span>}
+        {o.isView && <span className="mem-tag view">{isTableObj(o) ? "shares data" : "view"}</span>}
       </header>
       <div className="mem-shape">
         {o.shape.length === 0 ? (
@@ -325,11 +333,16 @@ function MemBlockImpl({ o, isNew, mutated }: { o: MemObject; isNew: boolean; mut
           ))
         )}
         <span className="muted mem-bytes">
-          {o.dtype} · {human(o.bytes)}
+          {o.kind === "table" ? "DataFrame" : o.kind === "series" ? `Series · ${o.dtype}` : o.kind === "index" ? `Index · ${o.dtype}` : o.dtype} ·{" "}
+          {human(o.bytes)}
         </span>
       </div>
       <Measured shape={o.shape}>
-        {o.tensor ? (
+        {o.tensor && (o.tensor.kind === "table" || o.tensor.kind === "series") && o.tensor.size <= TABLE_CELLS_UP_TO ? (
+          <div className="mem-table">
+            <TableBody t={o.tensor} highlight={NO_HIGHLIGHT} />
+          </div>
+        ) : o.tensor ? (
           o.tensor.size <= NUMBERS_UP_TO ? (
             <MiniGrid t={o.tensor} />
           ) : (
@@ -359,6 +372,11 @@ function layoutPos(el: HTMLElement, root: HTMLElement): { left: number; top: num
 }
 
 const NUMBERS_UP_TO = 64; // above this, cells are coloured but unlabeled (hover for the value)
+const TABLE_CELLS_UP_TO = 120; // pandas: small tables are drawn as tables (names, index, text cells)
+const NO_HIGHLIGHT = { active: false, marks: new Map() };
+
+/** pandas DataFrame / Series / Index (the runner sends kind; older results don't have it). */
+const isTableObj = (o: MemObject) => o.kind === "table" || o.kind === "series" || o.kind === "index";
 
 /** The rows/cols of the matrix as dimension brackets, like the shape diagrams. */
 function Measured({ shape, children }: { shape: number[]; children: React.ReactNode }) {
@@ -524,7 +542,9 @@ export function MemoryMeter({ steps, step }: { steps: ExecStep[]; step: number }
       </div>
       <span className="mem-meter-num">{human(mem.totalBytes)}</span>
       <span className="muted mem-meter-sub">
-        {mem.objects.length} tensor{mem.objects.length === 1 ? "" : "s"} · {mem.storages} storage{mem.storages === 1 ? "" : "s"}
+        {mem.objects.length} {mem.objects.some(isTableObj) ? "object" : "tensor"}
+        {mem.objects.length === 1 ? "" : "s"} · {mem.storages} {mem.objects.some(isTableObj) ? "data block" : "storage"}
+        {mem.storages === 1 ? "" : "s"}
         {mem.freed.length > 0 && <span className="mem-freed-note"> · freed {mem.freed.map((f) => f.names.join("/") || f.oid).join(", ")}</span>}
         <span className="mem-peak"> · peak {human(maxBytes)}</span>
       </span>

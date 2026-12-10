@@ -1,0 +1,160 @@
+op: mask
+summary: Replaces each value **where the condition is True** with `NaN` (or a value you pass) and keeps the rest — the mirror image of `where`.
+intuition: |
+  Think of a stencil laid over the table: `df.mask(cond)` **hides** every cell where `cond` is True and
+  leaves the others untouched. Shape, labels and positions never change — only cell contents do.
+
+  Here the condition is `df > threshold`, so with 80 every score above 80 becomes `NaN`:
+  Ana's 90 and 82 disappear, her 75 stays.
+
+  `mask` and `where` are the same tool facing opposite ways:
+
+  - `df.where(cond)` **keeps** where True, hides the rest;
+  - `df.mask(cond)` **hides** where True, keeps the rest — so `df.mask(cond)` equals `df.where(~cond)`.
+
+  Pass a second argument to replace instead of blanking: `df.mask(df > 80, 80)` caps every score at 80.
+formula: |
+  $$\text{out}[r, c] = \begin{cases} \text{other} \ (\text{NaN by default}) & \text{cond}[r, c] \\ \text{df}[r, c] & \text{otherwise} \end{cases}$$
+  Here $\text{cond}[r, c] = \text{df}[r, c] > \text{threshold}$.
+shape_rule: |
+  Element-wise, so the shape is unchanged: `[rows, 3]` → `[rows, 3]` (scores has 3 subject columns,
+  `name` is the index). Only the **dtype** can change: hiding an `int64` value with `NaN` turns the
+  column into `float64`.
+worked: |
+  The first 4 students (`name` is the index):
+
+  | name | math | physics | chem |
+  |---|---|---|---|
+  | Ana | 90 | 82 | 75 |
+  | Ben | 72 | 68 | 80 |
+  | Chen | 85 | 91 | 88 |
+  | Dev | 64 | 70 | 59 |
+
+  `df.mask(df > 80)`:
+
+  | name | math | physics | chem |
+  |---|---|---|---|
+  | Ana | NaN | NaN | 75.0 |
+  | Ben | 72.0 | 68.0 | **80.0** |
+  | Chen | NaN | NaN | NaN |
+  | Dev | 64.0 | 70.0 | 59.0 |
+
+  Ben's 80 stays because `80 > 80` is False. Five cells are hidden, and every column is now `float64`
+  (`72` became `72.0`). Now `.mean()` averages only the visible scores: math → (72 + 64) / 2 = **68.0**.
+pitfalls:
+  - "`mask` hides where the condition is **True** — the opposite of `where` and of boolean filtering `df[df > 80]`, which keeps the True cells. Swapping them silently gives you the complement."
+  - "Masking with NaN turns `int64` columns into `float64` (72 → 72.0). Pass a replacement of the same type, e.g. `df.mask(df > 80, 80)`, to keep `int64`."
+  - "Chained in-place masking does nothing under copy-on-write: `df['math'].mask(df['math'] > 80, 0, inplace=True)` raises a `ChainedAssignmentError` warning and `df` is unchanged. Write `df['math'] = df['math'].mask(df['math'] > 80, 0)`."
+  - "The condition is aligned by **labels**: a boolean Series like `df['math'] > 80` is matched to the row index, so it hides **whole rows** (Ana and Chen) rather than single cells."
+  - "Comparisons are strict: `df > 80` keeps the 80s. Use `df >= 80` if the boundary itself should be hidden."
+related: [where, clip, filter_rows, between, fillna, isna]
+example:
+  note: Every score above 80 becomes NaN; the rest is kept, the shape stays [4, 3].
+  inputs:
+    df: {rows: 4}
+  params: {threshold: 80}
+presets:
+  - label: Hide above 70
+    note: "Only Ben's 68 and Dev's 64, 70 and 59 survive."
+    inputs:
+      df: {rows: 4}
+    params: {threshold: 70}
+  - label: Hide above 85
+    note: "Only the top scores go: 90, 91, 88 (85 itself stays)."
+    inputs:
+      df: {rows: 4}
+    params: {threshold: 85}
+  - label: All 5 students
+    note: "Eli's 78 and 74 stay, his 83 in chem is hidden."
+    inputs:
+      df: {rows: 5}
+    params: {threshold: 80}
+challenges:
+  - prompt: "Hide the scores above **85** for all **5** students — shape **[5, 3]**."
+    hint: "mask never changes the shape; pick the right threshold and row count."
+    goal: {shape: [5, 3]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {threshold: 85}
+  - prompt: "Show only the first **3** students with every score above 70 hidden — shape **[3, 3]**. (Only Ben's 68 survives!)"
+    hint: "The lowest threshold, the first three rows."
+    goal: {shape: [3, 3]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {threshold: 70}
+quiz:
+  - type: mcq
+    prompt: "Ana's scores are `90, 82, 75`. What does `df.mask(df > 80)` give for her row?"
+    choices:
+      - "`90, 82, NaN`"
+      - "`NaN, NaN, 75.0`"
+      - "`80, 80, 75`"
+      - "Her row is dropped"
+    answer: 1
+    explain: "`mask` hides the cells where the condition is True (90 and 82) and keeps the others. `90, 82, NaN` is what `where` would give; nothing is ever dropped."
+  - type: mcq
+    prompt: "Which call gives exactly the same result as `df.mask(df > 80)`?"
+    choices:
+      - "`df.where(df > 80)`"
+      - "`df[df > 80]`"
+      - "`df.where(~(df > 80))`"
+      - "`df.clip(upper=80)`"
+    answer: 2
+    explain: "`mask(cond)` is `where(~cond)`. `where(df > 80)` and `df[df > 80]` keep the high scores instead; `clip` replaces them with 80 rather than NaN."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = scores.set_index('name')   # 5 students × 3 subjects
+      out = df.mask(df > 70)
+      ```
+      Answer as a comma-separated shape, e.g. `4, 3`.
+    setup:
+      inputs:
+        df: {rows: 5}
+      params: {threshold: 70}
+    answer: [5, 3]
+    explain: "`mask` works cell by cell: 11 of the 15 cells become NaN, but no row or column is removed."
+  - type: value
+    prompt: |
+      What is `out.iloc[1, 2]` (Ben, chem)?
+      ```python
+      df = scores.set_index('name')   # Ben: math 72, physics 68, chem 80
+      out = df.mask(df > 80)
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {threshold: 80}
+    index: [1, 2]
+    answer: 80
+    explain: "`80 > 80` is False, so the cell is kept — as `80.0`, because the NaNs elsewhere made the column `float64`."
+  - type: code
+    prompt: "You want to cap every score at 80 **and keep the int64 dtype**. Which line?"
+    choices:
+      - "`df.mask(df > 80)`"
+      - "`df.mask(df > 80, 80)`"
+      - "`df.where(df > 80, 80)`"
+      - "`df['math'].mask(df['math'] > 80, 80, inplace=True)`"
+    answer: 1
+    explain: "With an int replacement no NaN appears, so the columns stay `int64`. The first line blanks instead of capping, `where` caps the **low** scores, and the chained in-place call never touches `df` under copy-on-write."
+cards:
+  - front: "mask vs where vs boolean indexing — what does each keep?"
+    back: |
+      `where(cond)` and `df[cond]` keep the True cells; `mask(cond)` keeps the **False** cells. All three keep the shape and fill the rest with NaN.
+    backCode: |
+      df.mask(df > 80).equals(df.where(~(df > 80)))   # True
+      df[df > 80].equals(df.where(df > 80))           # True
+  - front: "`df.mask(df > 80, 80)` and `df.clip(upper=80)` — same result?"
+    back: |
+      Yes, for an upper cap. `clip` is the idiom for bounds; `mask` is the general tool when the condition isn't about the value itself (e.g. hide scores of absent students).
+    backCode: |
+      df.clip(upper=80).equals(df.mask(df > 80, 80))   # True
+  - front: "Predict the dtypes"
+    frontCode: |
+      df.mask(df > 80).dtypes.tolist()
+      df.mask(df > 80, 0).dtypes.tolist()
+    back: |
+      `[float64, float64, float64]` then `[int64, int64, int64]` — NaN can't live in an int64 column, but `0` can.

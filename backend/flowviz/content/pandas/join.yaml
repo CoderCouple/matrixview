@@ -1,0 +1,173 @@
+op: join
+summary: Adds another table's columns to a DataFrame, matching rows by their index labels.
+intuition: |
+  `people.join(contacts)` looks at each row label of `people` (here the person `id`), finds the row with the
+  **same label** in `contacts`, and glues its columns on the right. Row *positions* don't matter — only labels.
+
+  `how` decides which labels survive:
+
+  - `left` (the default) — every row of `people`, in its order; no match → missing (`NaN`)
+  - `inner` — only labels found in **both** tables
+  - `outer` — every label from either table, **sorted**
+  - `right` — every row of `contacts`, in **its** order
+
+  `join` is a shortcut for `pd.merge(people, contacts, left_index=True, right_index=True, how='left')`:
+  merging on the index rather than on a column.
+formula: |
+  For each kept label $i$:
+  $$\text{out}[i] = \big(\text{people}[i],\ \text{contacts}[i]\big)$$
+  where a side is all-missing if it has no row labelled $i$.
+shape_rule: |
+  Columns: `people` columns + `contacts` columns (3 + 2 = 5). Rows depend on `how` and on which labels match
+  (assuming unique labels): `left` → rows of `people`; `right` → rows of `contacts`;
+  `inner` → $|L \cap R|$; `outer` → $|L \cup R|$. With 4 people (ids 1–4) and 3 contacts (ids 2, 3, 5):
+  `left` `(4, 5)`, `inner` `(2, 5)`, `outer` `(5, 5)`, `right` `(3, 5)`.
+worked: |
+  `people` has ids `[1, 2, 3, 4]` (Ana, Ben, Chen, Dev); `contacts` has ids `[2, 3, 5]`.
+
+  With `how='left'`:
+
+  - id 1 Ana — no contact row → email, plan = `NaN`
+  - id 2 Ben → `ben@mail.io`, `pro`
+  - id 3 Chen → `chen@mail.io`, `free`
+  - id 4 Dev — no contact row → `NaN`
+
+  Result: `(4, 5)`. With `how='outer'` id 5 is added as a row with no name, city or age — and since `age`
+  now holds a `NaN`, it changes from `int64` to `float64` (`34` prints as `34.0`).
+pitfalls:
+  - "`join` matches on the **index**, not on a column with the same name. Two tables with the default `0, 1, 2…` index are paired **row by row**, which is silently wrong — call `set_index('id')` first, or use `on='id'`."
+  - "If both tables have a column with the same name, `join` raises `ValueError: columns overlap but no suffix specified`. In pandas 3.1 pass `suffixes=('', '_r')` (`lsuffix`/`rsuffix` are deprecated)."
+  - "`how='outer'` **sorts** the labels and adds rows that exist only on the right; their left columns are `NaN`, which turns integer columns like `age` into `float64`."
+  - "A label repeated in the right table **duplicates** the left row: joining a table with two rows labelled 2 gives Ben twice (4 people → 5 rows)."
+  - "`how='right'` keeps the **right** table's row order (2, 3, 5), not the left's."
+related: [merge, concat_columns, combine_first, set_index]
+example:
+  note: Left join — every person stays; Ana and Dev have no contact row, so their email and plan are missing.
+  inputs:
+    people: {rows: 4}
+    contacts: {rows: 3}
+  params: {how: left}
+presets:
+  - label: Inner — only matches
+    note: Only ids 2 and 3 appear in both tables → (2, 5).
+    inputs:
+      people: {rows: 4}
+      contacts: {rows: 3}
+    params: {how: inner}
+  - label: Outer — every id
+    note: Ids 1–5, sorted; id 5 has no person, so age becomes float64.
+    inputs:
+      people: {rows: 4}
+      contacts: {rows: 3}
+    params: {how: outer}
+  - label: Right — contacts' order
+    note: Rows follow contacts (2, 3, 5); Eli (id 5) isn't in people yet.
+    inputs:
+      people: {rows: 4}
+      contacts: {rows: 3}
+    params: {how: right}
+  - label: Everyone has contacts
+    note: With 6 contact rows (ids 2, 3, 5, 1, 7, 4) every one of the 4 people matches.
+    inputs:
+      people: {rows: 4}
+      contacts: {rows: 6}
+    params: {how: left}
+challenges:
+  - prompt: With 4 people and 3 contacts, keep **only** the people who have contact details — shape **(2, 5)**.
+    hint: "Keep a label only if both tables have it."
+    goal: {shape: [2, 5]}
+    solution:
+      inputs:
+        people: {rows: 4}
+        contacts: {rows: 3}
+      params: {how: inner}
+  - prompt: With 4 people and all 6 contacts, keep **every id from either table** — shape **(6, 5)**.
+    hint: "Contacts include ids 5 and 7, who aren't in the 4 people."
+    goal: {shape: [6, 5]}
+    solution:
+      inputs:
+        people: {rows: 4}
+        contacts: {rows: 6}
+      params: {how: outer}
+quiz:
+  - type: mcq
+    prompt: "`a` and `b` both have the default `RangeIndex` (0, 1, 2, …) and an `id` column you want to match on. What does `a.join(b.drop(columns='id'))` do?"
+    choices:
+      - "Matches rows by `id`"
+      - "Pairs row 0 with row 0, row 1 with row 1, … regardless of `id`"
+      - "Raises an error because no key was given"
+      - "Builds every combination of rows"
+    answer: 1
+    explain: "`join` always aligns on the index. With two default indexes, labels 0, 1, 2… match by position. Use `a.join(b.set_index('id'), on='id')` or `pd.merge(a, b, on='id')`."
+  - type: mcq
+    prompt: "`people` (ids 1–4) is joined with `contacts` (ids 2, 3, 5) using `how='outer'`. What happens to the `age` column?"
+    choices:
+      - "It stays `int64`"
+      - "It becomes `float64`, because id 5 has no age (`NaN`)"
+      - "It becomes `object`"
+      - "The row for id 5 is dropped, so nothing changes"
+    answer: 1
+    explain: "Outer keeps id 5, whose person columns are missing. A NumPy `int64` column can't hold `NaN`, so pandas upcasts it to `float64`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      people    # 4 rows, ids 1, 2, 3, 4; columns name, city, age
+      contacts  # 3 rows, ids 2, 3, 5;    columns email, plan
+      out = people.join(contacts, how='outer')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        people: {rows: 4}
+        contacts: {rows: 3}
+      params: {how: outer}
+    answer: [5, 5]
+    explain: "Outer keeps the union of labels {1, 2, 3, 4, 5} → 5 rows, and 3 + 2 = 5 columns."
+  - type: value
+    prompt: |
+      What is `out.iloc[1, 2]` (the `age` of the second row)?
+      ```python
+      people    # ids 1–4: Ana 34, Ben 28, Chen 45, Dev 23
+      contacts  # ids 2, 3, 5
+      out = people.join(contacts, how='right')
+      ```
+    setup:
+      inputs:
+        people: {rows: 4}
+        contacts: {rows: 3}
+      params: {how: right}
+    index: [1, 2]
+    answer: 45
+    explain: "`how='right'` follows the right table's order 2, 3, 5. The second row is id 3, Chen, aged 45 (stored as `45.0`, since id 5 has no age)."
+  - type: code
+    prompt: "`people` and `extra` are both indexed by `id` and **both** have a `city` column. Which line joins them without an error?"
+    choices:
+      - "`people.join(extra)`"
+      - "`people.join(extra, suffixes=('', '_extra'))`"
+      - "`people.join(extra, on='city')`"
+      - "`people + extra`"
+    answer: 1
+    explain: "Overlapping column names raise `ValueError: columns overlap but no suffix specified`. `suffixes` renames the clash (`city`, `city_extra`); `on='city'` matches people's city strings against extra's integer `id` index (a `ValueError` about str vs int64 keys), and `+` adds values."
+cards:
+  - front: "`join` vs `merge` — when do you reach for each?"
+    back: |
+      `join` matches on the **index** (default `how='left'`); `merge` matches on **columns** (default `how='inner'`). These two lines give the same table:
+    backCode: |
+      people.join(contacts)
+      pd.merge(people, contacts, left_index=True,
+               right_index=True, how='left')
+  - front: "Predict: both tables have a default `0, 1, 2…` index and an `id` column."
+    frontCode: |
+      people.join(contacts, suffixes=('', '_c'))
+    back: |
+      No error — rows are paired **by position**, so Ana (id 1) gets the contact for id 2. A silent bug: set the index to `id` first.
+    backCode: |
+      #    id  name  …  id_c        email
+      # 0   1   Ana  …   2.0  ben@mail.io
+      # 1   2   Ben  …   3.0 chen@mail.io
+  - front: "Can `join` take a key column on the left instead of the index?"
+    back: |
+      Yes — `on='id'` matches the left **column** against the right **index**. The left keeps its own index.
+    frontCode: |
+      people.join(contacts.set_index('id'), on='id')

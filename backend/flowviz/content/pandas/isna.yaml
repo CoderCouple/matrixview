@@ -1,0 +1,147 @@
+op: isna
+summary: Returns a same-shaped table of booleans — **True** where a cell is missing (`NaN`, `None`, `NaT`), **False** everywhere else.
+intuition: |
+  `df.isna()` is an X-ray for holes. It keeps the exact shape, column names and index labels of `df`,
+  and replaces every cell with a yes/no answer to "is this missing?". Nothing is removed or filled —
+  it only **marks**.
+
+  The power comes from what you do next, because `True` counts as 1 and `False` as 0:
+
+  - `df.isna().sum()` — missing cells **per column**;
+  - `df.isna().any(axis=1)` — which **rows** have at least one gap (a filter for `df[...]`);
+  - `df.isna().mean()` — the **fraction** missing per column.
+
+  Missing means `NaN`, `None`, `NaT` or `pd.NA`. An empty string `''`, `0` and `inf` are **values**, not gaps.
+formula: |
+  $$\text{out}[r, c] = \begin{cases} \text{True} & \text{df}[r, c] \in \{\text{NaN}, \text{None}, \text{NaT}, \text{NA}\} \\ \text{False} & \text{otherwise} \end{cases}$$
+  `isnull` is an exact alias; `notna` is the element-wise opposite: $\text{notna} = \lnot\,\text{isna}$.
+shape_rule: |
+  Shape, column names and index are unchanged: `[rows, cols]` → `[rows, cols]`, every column becomes `bool`.
+  The first 6 gappy sales rows: `[6, 5]` → `[6, 5]`. Reductions after it shrink the shape:
+  `.sum()` → `[5]` (one count per column), `.any(axis=1)` → `[6]` (one flag per row).
+worked: |
+  The first 6 rows of the gappy sales table (date column omitted):
+
+  | | city | product | units | price |
+  |---|---|---|---|---|
+  | 0 | Paris | tea | 3.0 | 2.5 |
+  | 1 | Tokyo | coffee | 5.0 | 4.0 |
+  | 2 | Paris | coffee | **NaN** | 4.0 |
+  | 3 | Lima | tea | 7.0 | 2.5 |
+  | 4 | Tokyo | tea | 4.0 | **NaN** |
+  | 5 | Paris | cake | **NaN** | **NaN** |
+
+  `df.isna()` is all `False` except `[2, 'units']`, `[4, 'price']`, `[5, 'units']` and `[5, 'price']`.
+
+  - `df.isna().sum(axis=1)` → `[0, 0, 1, 0, 1, 2]` — gaps per row.
+  - Over all 10 rows, `df.isna().sum()` → date 0, city **1** (row 8), product 0, units 2, price 2.
+  - `df.isna().any(axis=1)` is True for rows **2, 4, 5, 8** — exactly the 4 rows `dropna()` removes.
+pitfalls:
+  - "Never test with `== np.nan`: `NaN` is not equal to anything, itself included, so `(df['units'] == np.nan).sum()` is **0**. Use `df['units'].isna()`."
+  - "Empty strings are not missing: `pd.Series(['a', None, '']).isna()` → `[False, True, False]`. Replace `''` with `pd.NA` first if it means 'no value'."
+  - "`0` and `inf` are not missing either: `pd.Series([0, np.inf]).isna()` → `[False, False]`."
+  - "`df.isna().sum()` gives counts **per column**; for the grand total you need `df.isna().sum().sum()` (5 on the full gappy table) — or `.to_numpy().sum()`."
+  - "In pandas 3 a missing text cell in a `str` column is `NaN` (not `None`): `df.loc[8, 'city']` is `nan`, a float — `isna` catches it either way, `is None` does not."
+related: [notna, dropna, fillna, count, mask]
+example:
+  note: Every cell becomes True if it is missing — 4 True cells in the first 6 rows.
+  inputs:
+    df: {rows: 6}
+presets:
+  - label: First 4 rows
+    note: "Only one hole: units in row 2."
+    inputs:
+      df: {rows: 4}
+  - label: All 10 days
+    note: "5 True cells, including the missing city in row 8."
+    inputs:
+      df: {rows: 10}
+  - label: Only clean rows
+    note: "The first 2 rows have no gaps: an all-False mask."
+    inputs:
+      df: {rows: 2}
+challenges:
+  - prompt: "Show a missing-value mask for the first **5** days — shape **[5, 5]**."
+    hint: "isna never changes the shape, so only the row count matters."
+    goal: {shape: [5, 5]}
+    solution:
+      inputs:
+        df: {rows: 5}
+  - prompt: "Show the mask for **every** day in the table, so that the missing city appears — shape **[10, 5]**."
+    hint: "The city gap is in row 8."
+    goal: {shape: [10, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+quiz:
+  - type: mcq
+    prompt: "`units` is `[3.0, 5.0, NaN, 7.0]`. What does `(df['units'] == np.nan).sum()` return?"
+    choices:
+      - "`1`"
+      - "`0`"
+      - "`4`"
+      - "It raises `TypeError`"
+    answer: 1
+    explain: "`NaN == NaN` is False, so the comparison is False everywhere and the sum is 0. `df['units'].isna().sum()` gives the right answer, 1."
+  - type: mcq
+    prompt: "Which of these values does `isna` mark as **True**?"
+    choices:
+      - "`''` (empty string)"
+      - "`0`"
+      - "`np.inf`"
+      - "`pd.NaT`"
+    answer: 3
+    explain: "`NaT` is the missing value for datetimes. An empty string, zero and infinity are real values, so `isna` says False for them."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales_gaps.head(6)    # 6 rows, 5 columns
+      out = df.isna()
+      ```
+      Answer as a comma-separated shape, e.g. `3, 5`.
+    setup:
+      inputs:
+        df: {rows: 6}
+    answer: [6, 5]
+    explain: "`isna` is element-wise: one boolean per cell, same rows and columns as the input."
+  - type: value
+    prompt: |
+      Is cell `out.iloc[5, 4]` (row 5, `price`) True? Answer **1** for True, **0** for False.
+      ```python
+      df = sales_gaps.head(6)    # price: 2.5, 4.0, 4.0, 2.5, NaN, NaN
+      out = df.isna()
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+    index: [5, 4]
+    answer: 1
+    explain: "Row 5 (Paris, cake) misses both units and price, so `out.iloc[5, 4]` is True."
+  - type: code
+    prompt: "Which line lists only the rows of `df` that have **at least one** missing cell?"
+    choices:
+      - "`df[df.isna()]`"
+      - "`df[df.isna().any(axis=1)]`"
+      - "`df[df.isna().sum()]`"
+      - "`df.isna().any()`"
+    answer: 1
+    explain: "`.any(axis=1)` collapses each row to one flag, which filters rows. `df[df.isna()]` keeps the shape and blanks non-missing cells; `.any()` without `axis=1` answers per **column**."
+cards:
+  - front: "Fraction of missing values per column — in one line?"
+    back: |
+      `isna().mean()` — the mean of booleans is the share of True values (on all 10 gappy rows).
+    backCode: |
+      df.isna().mean()
+      # date 0.0, city 0.1, product 0.0, units 0.2, price 0.2
+  - front: "isna vs count — how do they relate?"
+    back: |
+      `df.count()` counts **present** cells per column, so `df.count() + df.isna().sum() == len(df)` for every column. Use `isna` when you need the *positions* of gaps, `count` when you only need totals.
+    backCode: |
+      df.count()['units'], df.isna().sum()['units']   # (8, 2) on 10 rows
+  - front: "Predict the output"
+    frontCode: |
+      s = pd.Series(['a', None, ''])
+      s.isna().tolist()
+    back: |
+      `[False, True, False]` — `None` is missing (and stored as `NaN` in the `str` column); the empty string is a real value.

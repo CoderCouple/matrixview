@@ -1,0 +1,152 @@
+op: unstack
+summary: Long → wide — one level of a two-level row index is lifted up to become the column labels.
+intuition: |
+  The input is a Series of scores whose index has **two levels**: `(name, subject)`. `s.unstack(level='subject')`
+  takes the `subject` level off the rows and turns its values into **columns**: what is left (`name`) labels the rows,
+  and every score lands where its name meets its subject.
+
+  Pick the other level (`level='name'`) and the grid is transposed: one row per subject, one column per name.
+  Labels come out **sorted** (`chem, math, physics`).
+
+  Any (name, subject) pair that doesn't exist becomes **NaN** — and because NaN is a float, integer columns turn into
+  `float64`. `stack()` is the inverse.
+formula: |
+  $$\text{out}[a, b] = s[(a, b)]$$
+  where $b$ runs over the values of the unstacked level and $a$ over the remaining level; missing pairs give NaN.
+shape_rule: |
+  A Series with index levels of $A$ and $B$ distinct labels → a DataFrame `(A, B)` when the second level is unstacked,
+  `(B, A)` when the first one is. The 6-row sample (2 names × 3 subjects) → `(2, 3)` with `level='subject'`, `(3, 2)` with `level='name'`.
+  The size is $A \cdot B$ even if some pairs are missing — the holes become NaN.
+worked: |
+  With 6 rows of `scores_long` as a Series indexed by `(name, subject)`:
+
+  | name / subject | score |
+  |---|---|
+  | Ana / chem | 75 |
+  | Ana / math | 90 |
+  | Ana / physics | 82 |
+  | Ben / chem | 80 |
+  | Ben / math | 72 |
+  | Ben / physics | 68 |
+
+  `s.unstack(level='subject')` → shape `(2, 3)`:
+
+  | name | chem | math | physics |
+  |---|---|---|---|
+  | Ana | 75 | 90 | 82 |
+  | Ben | 80 | 72 | 68 |
+
+  With only 4 rows (Ben has just `chem`), the grid is still `(2, 3)` but Ben's math and physics are **NaN** and every column becomes `float64`.
+pitfalls:
+  - "Missing combinations become NaN, which silently turns `int64` columns into `float64`. Pass `fill_value=0` to keep integers."
+  - "A repeated (name, subject) pair raises `ValueError: Index contains duplicate entries, cannot reshape`. Aggregate first (`groupby(...).mean()`) or use `pivot_table`."
+  - "The default is `level=-1`, the **innermost** level. `level=0` unstacks the outer one and gives the transposed grid."
+  - "In pandas 3 `stack()` keeps NaN rows, so `s.unstack().stack()` on data with holes comes back **longer** (holes included) and as float. Add `.dropna()` to get the original rows."
+related: [stack, pivot, pivot_table, melt, swaplevel, transpose]
+example:
+  note: A 6-value Series indexed by (name, subject) becomes a (2, 3) grid — names down, subjects across.
+  inputs:
+    s: {rows: 6}
+  params: {level: subject}
+presets:
+  - label: Subjects down, names across
+    note: "level='name' lifts the outer level instead: (3, 2)."
+    inputs:
+      s: {rows: 6}
+    params: {level: name}
+  - label: Holes become NaN
+    note: "Only 4 scores (Ben has chem only): still (2, 3), with two NaN cells — and float64 columns."
+    inputs:
+      s: {rows: 4}
+    params: {level: subject}
+  - label: The whole class
+    note: "15 scores = 5 names × 3 subjects → (5, 3)."
+    inputs:
+      s: {rows: 15}
+    params: {level: subject}
+challenges:
+  - prompt: "Build the grid `[[75, 90, 82], [80, 72, 68]]` — Ana and Ben as rows, chem / math / physics as columns."
+    hint: "Two students = 6 scores; the subject level should go to the columns."
+    goal: {shape: [2, 3], values: [75, 90, 82, 80, 72, 68]}
+    solution:
+      inputs:
+        s: {rows: 6}
+      params: {level: subject}
+  - prompt: "Make a table with one **column per student** for all five students — shape **(3, 5)**."
+    hint: "All 15 scores, and the name level becomes the columns."
+    goal: {shape: [3, 5]}
+    solution:
+      inputs:
+        s: {rows: 15}
+      params: {level: name}
+quiz:
+  - type: mcq
+    prompt: "`s` has a `(name, subject)` index. What does `s.unstack()` with no arguments do?"
+    choices:
+      - "Moves `name` to the columns"
+      - "Moves `subject` (the innermost level) to the columns"
+      - "Raises an error — `level` is required"
+      - "Returns a flat Series with a single-level index"
+    answer: 1
+    explain: "The default is `level=-1`, the last (innermost) level — here `subject`."
+  - type: mcq
+    prompt: "After unstacking, Ben has no math score. The score column was `int64`. What do you get?"
+    choices:
+      - "A `0` in that cell, columns stay `int64`"
+      - "A `KeyError` for the missing pair"
+      - "`NaN` in that cell, and the columns become `float64`"
+      - "Ben's row is dropped"
+    answer: 2
+    explain: "Missing pairs become NaN, which only fits in a float column. `fill_value=0` avoids it."
+  - type: shape
+    prompt: |
+      What is the shape of `out`?
+      ```python
+      s     # 15 scores: 5 names × 3 subjects, index (name, subject)
+      out = s.unstack(level='name')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        s: {rows: 15}
+      params: {level: name}
+    answer: [3, 5]
+    explain: "The 5 names become columns; the 3 subjects stay as rows."
+  - type: value
+    prompt: |
+      What is `out.iloc[1, 2]`?
+      ```python
+      s     # 9 scores for Ana, Ben, Chen; Chen: chem 88, math 85, physics 91
+      out = s.unstack(level='name')   # rows chem, math, physics; columns Ana, Ben, Chen
+      ```
+    setup:
+      inputs:
+        s: {rows: 9}
+      params: {level: name}
+    index: [1, 2]
+    answer: 85
+    explain: "Row 1 is `math` (sorted: chem, math, physics) and column 2 is `Chen`: Chen's math score, 85."
+  - type: code
+    prompt: "`s` has a `(name, subject)` index but **some pairs appear twice**. Which line gives a name × subject grid?"
+    choices:
+      - "`s.unstack('subject')`"
+      - "`s.groupby(level=['name', 'subject']).mean().unstack('subject')`"
+      - "`s.stack()`"
+      - "`s.unstack('subject', fill_value=0)`"
+    answer: 1
+    explain: "unstack needs unique pairs — duplicates raise `ValueError: Index contains duplicate entries, cannot reshape`, with or without `fill_value`. Aggregate to one value per pair first."
+cards:
+  - front: "Keep integer columns when some (name, subject) pairs are missing?"
+    back: |
+      `fill_value` — the holes get that value instead of NaN, so `int64` survives.
+    backCode: |
+      s.unstack(fill_value=0)
+      # subject  chem  math  physics
+      # Ana        75    90       82
+      # Ben        80     0        0
+  - front: "`unstack('name')` vs `unstack('subject').T` — same thing?"
+    back: |
+      Yes: unstacking the other level gives the **transposed** grid (for a two-level index). Both give subjects as rows and names as columns.
+  - front: "`unstack` vs `pivot` — when do you reach for which?"
+    back: |
+      `unstack` works on the **index** (a MultiIndex Series/DataFrame). `pivot` does the same reshape from ordinary **columns**: `df.pivot(index='name', columns='subject', values='score')` ≡ `df.set_index(['name', 'subject'])['score'].unstack()`.

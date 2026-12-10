@@ -1,0 +1,149 @@
+op: ffill
+summary: Forward-fill — every missing cell takes the **last known value above it** in the same column; `limit` caps how many gaps in a row get filled.
+intuition: |
+  Think of a sensor that only reports when something changes: until a new reading arrives, the old one still holds.
+  `df.ffill()` walks down each column and carries the last non-missing value into the `NaN`s below it.
+
+  Each column is filled **on its own** — `temp`'s gaps are filled from `temp`, `humid`'s from `humid`.
+  A gap at the **very top** has nothing above it, so it stays `NaN` (here `humid` on the first day).
+
+  `limit=n` fills at most `n` consecutive missing cells per gap; the rest of a longer gap stays `NaN`.
+  That keeps a stale value from being copied over a long outage.
+formula: |
+  $$\text{out}[r, c] = \begin{cases} \text{df}[r, c] & \text{if present} \\ \text{df}[r', c],\ r' = \max\{r' < r : \text{df}[r', c] \text{ present}\} & \text{otherwise} \end{cases}$$
+  With `limit=n`, the fill happens only if $r - r' \le n$; with no such $r'$, the cell stays `NaN`.
+shape_rule: |
+  Shape, columns, index and dtypes are unchanged: a `(7, 2)` frame stays `(7, 2)`. Only cell values change.
+worked: |
+  The 7-row `readings` frame (index = `day`):
+
+  | day | temp | humid | → | temp | humid |
+  |---|---|---|---|---|---|
+  | 04-01 | 12.0 | NaN | | 12.0 | **NaN** |
+  | 04-02 | NaN | 68.0 | | **12.0** | 68.0 |
+  | 04-03 | NaN | 66.0 | | **12.0** | 66.0 |
+  | 04-05 | 15.0 | NaN | | 15.0 | **66.0** |
+  | 04-06 | 16.0 | 63.0 | | 16.0 | 63.0 |
+  | 04-08 | 17.5 | NaN | | 17.5 | **63.0** |
+  | 04-09 | NaN | NaN | | **17.5** | **63.0** |
+
+  7 missing cells become 1 — only `humid` on 04-01, which has nothing above it.
+  With `limit=1`, `temp` on 04-03 stays `NaN` (second gap in a row), as does `humid` on 04-09.
+pitfalls:
+  - "Leading gaps survive: `ffill` can't fill the first rows of a column. Chain `.ffill().bfill()` if you must have no `NaN` at all."
+  - "On grouped data a plain `df.ffill()` leaks values from one group into the next. Use `df.groupby('k')['v'].ffill()` to fill within each group."
+  - "`df.fillna(method='ffill')` is gone in pandas 3 — it raises `TypeError: ... unexpected keyword argument 'method'`. Use `df.ffill()`."
+  - "Under copy-on-write, `df['temp'].ffill(inplace=True)` never changes `df` (pandas warns with `ChainedAssignmentError`). Write `df['temp'] = df['temp'].ffill()`."
+  - "ffill fills by **row order**, not by date: sort by time first (`sort_index()`), or you'll carry values backwards in time."
+  - "`axis=1` fills across a row from the column on its left — almost never what you want for mixed columns like temp and humidity."
+related: [fillna, interpolate, isna, dropna, shift]
+example:
+  note: Each gap takes the reading above it; humid on the first day has nothing above, so it stays NaN.
+  inputs:
+    df: {rows: 7}
+  params: {limit: "None"}
+presets:
+  - label: Fill only 1 gap in a row
+    note: "limit=1: temp on 04-03 and humid on 04-09 stay NaN — each is the 2nd gap in a run."
+    inputs:
+      df: {rows: 7}
+    params: {limit: "1"}
+  - label: Fill up to 2 in a row
+    note: "limit=2 covers every run in this data (none is longer than 2)."
+    inputs:
+      df: {rows: 7}
+    params: {limit: "2"}
+  - label: All 10 days
+    note: "The last temp (04-13) is filled with 21.0 from 04-12."
+    inputs:
+      df: {rows: 10}
+    params: {limit: "None"}
+challenges:
+  - prompt: "Forward-fill all 10 days of readings, with no cap on how many gaps in a row — shape **(10, 2)**, one `NaN` left."
+    hint: "No limit."
+    goal: {shape: [10, 2]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {limit: "None"}
+  - prompt: "Fill the first 7 days but never copy a reading over **more than one** missing day in a row — shape **(7, 2)**."
+    hint: "`limit` counts consecutive fills per gap."
+    goal: {shape: [7, 2]}
+    solution:
+      inputs:
+        df: {rows: 7}
+      params: {limit: "1"}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series([np.nan, 5.0, np.nan])`. What is `s.ffill().tolist()`?"
+    choices:
+      - "`[5.0, 5.0, 5.0]`"
+      - "`[nan, 5.0, 5.0]`"
+      - "`[0.0, 5.0, 5.0]`"
+      - "`[nan, 5.0, nan]`"
+    answer: 1
+    explain: "The leading `NaN` has no value above it, so it stays missing. Only the gap after 5.0 is filled."
+  - type: mcq
+    prompt: "In pandas 3, what does `df['temp'].ffill(inplace=True)` do to `df`?"
+    choices:
+      - "Fills the gaps in `df['temp']`"
+      - "Nothing — `df['temp']` behaves as a copy under copy-on-write"
+      - "Fills every column of `df`"
+      - "Raises `KeyError`"
+    answer: 1
+    explain: "Chained in-place calls act on a temporary copy, so `df` is untouched (pandas emits `ChainedAssignmentError`). Assign instead: `df['temp'] = df['temp'].ffill()`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      readings   # 10 rows, columns temp and humid, indexed by day
+      out = readings.ffill(limit=1)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {limit: "1"}
+    answer: [10, 2]
+    explain: "ffill only replaces values; the shape never changes."
+  - type: value
+    prompt: |
+      What is `out.iloc[6, 0]` (temp on 04-09)?
+      ```python
+      # temp: 12.0, NaN, NaN, 15.0, 16.0, 17.5, NaN
+      out = readings.ffill(limit=1)
+      ```
+    setup:
+      inputs:
+        df: {rows: 7}
+      params: {limit: "1"}
+    index: [6, 0]
+    answer: 17.5
+    explain: "It's a single gap, so `limit=1` allows it: the value above, 17.5, is carried down."
+  - type: code
+    prompt: "`df` has columns `store` and `sales`, rows sorted by store. Which line fills `sales` gaps **without** carrying one store's value into the next store?"
+    choices:
+      - "`df['sales'] = df['sales'].ffill()`"
+      - "`df['sales'] = df.groupby('store')['sales'].ffill()`"
+      - "`df['sales'].ffill(inplace=True)`"
+      - "`df = df.ffill(axis=1)`"
+    answer: 1
+    explain: "`groupby(...).ffill()` restarts at each group, so a store's first gap stays `NaN` instead of inheriting the previous store's value."
+cards:
+  - front: "`temp = [12, NaN, NaN, 15]`. Compare `ffill`, `bfill` and `interpolate`."
+    back: |
+      - `ffill` → `12, 12, 12, 15` (last known value)
+      - `bfill` → `12, 15, 15, 15` (next known value)
+      - `interpolate` → `12, 13, 14, 15` (straight line between)
+  - front: "Why does `ffill` leave a value-free gap at the top, and what's the idiom to get rid of it?"
+    back: |
+      Nothing comes before the first row. Chain a backward fill for the leading gap: on all 10 readings, `ffill().bfill()` leaves **0** missing cells.
+    backCode: |
+      readings.ffill().bfill().isna().sum().sum()   # 0
+  - front: "Predict: what goes wrong here?"
+    frontCode: |
+      g = pd.DataFrame({'k': ['a', 'a', 'b', 'b'],
+                        'v': [1, np.nan, np.nan, 4]})
+      g['v'] = g['v'].ffill()
+    back: |
+      Row 2 (group `b`) gets `1.0` from group `a`. Use `g.groupby('k')['v'].ffill()`, which gives `[1.0, 1.0, NaN, 4.0]`.

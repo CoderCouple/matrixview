@@ -85,6 +85,12 @@ class PandasBackend(Backend):
             kwargs = {p.name: p.coerce(params.get(p.name, p.default)) for p in spec.params}
         except (TypeError, ValueError) as e:
             raise OpError(f"Bad parameter: {e}") from e
+        return self.run_frames(op_name, frames, kwargs, seed)[0]
+
+    def run_frames(self, op_name: str, frames: list, kwargs: dict, seed: int = 0) -> tuple[dict, list[tuple[str, Any]]]:
+        """Run an op on given tables (the code playground's own DataFrames, not sample
+        datasets): (the RunResult, the raw outputs)."""
+        spec = self.ops[op_name]
         self.seed(seed)
         outputs = self._call(spec, frames, kwargs)
 
@@ -100,7 +106,7 @@ class PandasBackend(Backend):
         else:
             edges = self._trace(spec, frames, kwargs, seed, outputs)
 
-        return {
+        return ({
             "version": SCHEMA_VERSION,
             "backend": self.name,
             "op": spec.name,
@@ -109,7 +115,7 @@ class PandasBackend(Backend):
             "edges": edges,
             "traceNote": note,
             "explain": self._explain_tables(spec, frames, kwargs, outputs, edges),
-        }
+        }, outputs)
 
     def _trace(self, spec: OpSpec, frames: list, kwargs: dict, seed: int, outputs: list) -> list[list]:
         """Nudge one input cell at a time; an output cell depends on it if, at the same

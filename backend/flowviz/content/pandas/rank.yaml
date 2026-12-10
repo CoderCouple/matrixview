@@ -1,0 +1,158 @@
+op: rank
+summary: Replaces each value with its position in sorted order (1 = smallest), keeping the original row order; `method` decides what tied values get.
+intuition: |
+  `s.rank()` answers "where would this value land if I sorted the column?" — but it writes the answer **back in
+  place**, so row 0 still describes row 0. Unlike `sort_values`, nothing moves.
+
+  The interesting part is **ties**. The price column `[2.5, 4.0, 4.0, 2.5, 2.5, 6.0]` has three 2.5s competing for
+  places 1–3 and two 4.0s for places 4–5. `method` picks what they get:
+
+  - `average` (default): the mean of the places → 2.5s get **2**, 4.0s get **4.5**
+  - `min`: the lowest place (sports-style "1, 1, 1, 4") → 1 and 4
+  - `max`: the highest place → 3 and 5
+  - `first`: break ties by row order → 1, 2, 3 for the 2.5s
+  - `dense`: like `min` but with no gaps → 1, 2, 3
+
+  `ascending=False` ranks from the largest value down. The result is always `float64`.
+formula: |
+  With $L = \#\{j : s_j < s_r\}$ (smaller values) and $T = \#\{j : s_j = s_r\}$ (ties, including itself):
+  $$\text{average} = L + \frac{T + 1}{2}, \quad \text{min} = L + 1, \quad \text{max} = L + T$$
+  `dense` = (number of **distinct** smaller values) + 1. `first` = $L$ + 1 + (ties that appear earlier in the Series).
+shape_rule: |
+  Same shape as the input: a Series `[rows]` stays `[rows]` with the same index — the price column `[6]` → `[6]`.
+  On a DataFrame, `df.rank()` ranks each column separately and keeps `[rows, cols]`.
+worked: |
+  `s` = the first 6 prices: `[2.5, 4.0, 4.0, 2.5, 2.5, 6.0]`.
+
+  For **4.0** (row 1): $L = 3$ values are smaller (the three 2.5s), $T = 2$ ties.
+
+  - average = $3 + \frac{2 + 1}{2} = 4.5$
+  - min = $3 + 1 = 4$, max = $3 + 2 = 5$
+  - dense = 1 distinct smaller value (2.5) + 1 = **2**
+
+  | method | ranks |
+  |---|---|
+  | average | 2.0, 4.5, 4.5, 2.0, 2.0, 6.0 |
+  | min | 1, 4, 4, 1, 1, 6 |
+  | max | 3, 5, 5, 3, 3, 6 |
+  | first | 1, 4, 5, 2, 3, 6 |
+  | dense | 1, 2, 2, 1, 1, 3 |
+
+  With `ascending=False` and `min`, 6.0 is rank 1 and the 2.5s share rank 4: `4, 2, 2, 4, 4, 1`.
+pitfalls:
+  - "The default `method='average'` gives **fractional** ranks for ties (4.5). For leaderboards use `min` (1, 1, 3) or `dense` (1, 1, 2)."
+  - "Ranks are always `float64`, even with `dense` — call `.astype('int64')` if you need integers (only safe when there is no NaN)."
+  - "NaN stays NaN and is ignored when ranking the others: `pd.Series([3, np.nan, 1]).rank()` → `[2.0, nan, 1.0]`. Use `na_option='bottom'` (or `'top'`) to rank it."
+  - "`rank` is not `argsort`: `pd.Series([3, 1, 2]).rank()` is `[3, 1, 2]` (each value's place), while `.argsort()` is `[1, 2, 0]` (which row comes first)."
+  - "Rank 1 is the **smallest** by default. For 'highest score = 1st' pass `ascending=False`."
+  - "`df.rank()` ranks each **column** independently (`axis=0`); use `axis=1` to rank across a row, or `df.groupby('city')['price'].rank()` to rank within groups."
+related: [sort_values, nlargest, nsmallest, groupby_transform, cumsum]
+example:
+  note: Rank six prices with the default 'average' method — the three 2.5s share rank 2.
+  inputs:
+    s: {rows: 6}
+  params: {method: average, ascending: true}
+presets:
+  - label: Leaderboard style (min)
+    note: "Ties share the lowest place, then a gap: 1, 4, 4, 1, 1, 6."
+    inputs:
+      s: {rows: 6}
+    params: {method: min, ascending: true}
+  - label: No gaps (dense)
+    note: "Three distinct prices → ranks 1, 2, 3 only."
+    inputs:
+      s: {rows: 6}
+    params: {method: dense, ascending: true}
+  - label: Ties by row order (first)
+    note: "Every rank is unique: the earlier 2.5 gets 1, the next 2, then 3."
+    inputs:
+      s: {rows: 6}
+    params: {method: first, ascending: true}
+  - label: Most expensive first
+    note: "ascending=False with max: 6.0 → 1, the 4.0s → 3, the 2.5s → 6."
+    inputs:
+      s: {rows: 6}
+    params: {method: max, ascending: false}
+challenges:
+  - prompt: "Rank the six prices so they read **1, 2, 2, 1, 1, 3** — no fractions and no gaps."
+    hint: "Which method skips no numbers after a tie?"
+    goal: {shape: [6], values: [1, 2, 2, 1, 1, 3]}
+    solution:
+      inputs:
+        s: {rows: 6}
+      params: {method: dense, ascending: true}
+  - prompt: "Make the most expensive item rank 1 and let ties share their **best** place: `4, 2, 2, 4, 4, 1`."
+    hint: "Flip the order, and choose the method that gives ties the lowest place number."
+    goal: {shape: [6], values: [4, 2, 2, 4, 4, 1]}
+    solution:
+      inputs:
+        s: {rows: 6}
+      params: {method: min, ascending: false}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series([2.5, 4.0, 4.0, 2.5])`. What is `s.rank().tolist()`?"
+    choices:
+      - "`[1, 3, 3, 1]`"
+      - "`[1.5, 3.5, 3.5, 1.5]`"
+      - "`[1.0, 3.0, 4.0, 2.0]`"
+      - "`[1.0, 2.0, 2.0, 1.0]`"
+    answer: 1
+    explain: "The two 2.5s share places 1–2 and the default `average` gives both 1.5; the 4.0s share places 3–4 → 3.5. `[1, 2, 2, 1]` would be `dense`, `[1, 3, 4, 2]` is `first`."
+  - type: mcq
+    prompt: "What dtype does `pd.Series([3, 1, 2]).rank(method='dense')` have?"
+    choices:
+      - "`int64`"
+      - "`float64`"
+      - "`Int64`"
+      - "the input's dtype"
+    answer: 1
+    explain: "`rank` always returns `float64` (so `average` can hold 4.5 and NaN can stay NaN), whatever the method."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      s = sales.head(8)['price']
+      out = s.rank(method='first', ascending=False)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        s: {rows: 8}
+      params: {method: first, ascending: false}
+    answer: [8]
+    explain: "`rank` gives one rank per value and keeps the index, so 8 values → shape `[8]`."
+  - type: value
+    prompt: |
+      What is `out.iloc[0]`?
+      ```python
+      s = pd.Series([2.5, 4.0, 4.0, 2.5, 2.5, 6.0])
+      out = s.rank(method='max')
+      ```
+    setup:
+      inputs:
+        s: {rows: 6}
+      params: {method: max, ascending: true}
+    index: [0]
+    answer: 3
+    explain: "The three 2.5s occupy places 1, 2, 3; `max` gives each of them the highest of those, 3."
+  - type: code
+    prompt: "A quiz leaderboard: highest score is 1st, two people tied for 1st means the next is **3rd**. Which call?"
+    choices:
+      - "`s.rank(ascending=False)`"
+      - "`s.rank(method='dense', ascending=False)`"
+      - "`s.rank(method='min', ascending=False)`"
+      - "`s.sort_values(ascending=False)`"
+    answer: 2
+    explain: "`min` gives tied values the best shared place and leaves a gap (1, 1, 3). `dense` would make the next person 2nd, the default `average` gives 1.5, and `sort_values` reorders rows instead of numbering them."
+cards:
+  - front: "`rank(pct=True)` on the prices `[2.5, 4.0, 4.0, 2.5, 2.5, 6.0]` — what do you get?"
+    back: |
+      The average rank divided by the count: `[0.333, 0.75, 0.75, 0.333, 0.333, 1.0]` — a percentile, handy for comparing columns of different sizes.
+  - front: "How do you rank prices **within each city**?"
+    back: |
+      Group first; the result is aligned to the original rows, like `transform`.
+    frontCode: |
+      df.groupby('city')['price'].rank(method='dense')
+  - front: "`rank` vs `sort_values` vs `nlargest` — what does each return?"
+    back: |
+      `rank`: same rows, same order, a number per row. `sort_values`: the same values, reordered. `nlargest(n)`: only the top n rows, reordered.

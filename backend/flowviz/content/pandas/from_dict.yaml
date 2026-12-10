@@ -1,0 +1,131 @@
+op: from_dict
+summary: Builds a DataFrame from a dict of lists, with each key becoming a column (or a row with orient='index').
+intuition: |
+  A dict of equal-length lists is the most natural way to type a small table by hand:
+  `{'city': [...], 'units': [...], 'price': [...]}`. `pd.DataFrame.from_dict(data)` turns each **key into a
+  column** and each list into that column's values, top to bottom. You get a fresh `RangeIndex` `0, 1, 2`.
+
+  `orient='index'` flips the reading: each **key becomes a row label**, and the list positions become the
+  columns `0, 1, 2`. The shape is the same here (3 keys × 3 values), but the meaning is transposed, and every
+  column now holds a mix of text and numbers, so the column dtypes become `object`.
+formula: |
+  `orient='columns'` (default): $\text{out}[r, k] = \text{data}[k][r]$
+
+  `orient='index'`: $\text{out}[k, c] = \text{data}[k][c]$
+shape_rule: |
+  With $K$ keys and lists of length $L$: `orient='columns'` → `(L, K)`; `orient='index'` → `(K, L)`.
+
+  Here $K = L = 3$, so both give `(3, 3)`, but the row and column labels swap.
+worked: |
+  `data = {'city': ['Paris', 'Tokyo', 'Lima'], 'units': [3, 5, 7], 'price': [2.5, 4.0, 6.0]}`
+
+  **orient='columns'** — columns `city, units, price`, index `0, 1, 2`:
+
+  | | city | units | price |
+  |---|---|---|---|
+  | 0 | Paris | 3 | 2.5 |
+  | 1 | Tokyo | 5 | 4.0 |
+  | 2 | Lima | 7 | 6.0 |
+
+  Dtypes: `str`, `int64`, `float64` (pandas 3 infers the `str` dtype for text).
+
+  **orient='index'** — index `city, units, price`, columns `0, 1, 2`. Column `0` holds `Paris, 3, 2.5`, a mix,
+  so all three columns are `object`.
+pitfalls:
+  - "With the default orient, lists of **different lengths** raise `ValueError: All arrays must be of the same length`. `orient='index'` pads short rows with `NaN` instead (pandas 3.1 warns that this is deprecated)."
+  - "`columns=` only works with `orient='index'`; `from_dict(data, columns=[...])` raises `ValueError: cannot use columns parameter with orient='columns'`."
+  - "A dict of **scalars** (`{'a': 1, 'b': 2}`) fails in `pd.DataFrame(...)` with `If using all scalar values, you must pass an index`; `from_dict(..., orient='index')` makes a one-column table instead."
+  - "`orient='index'` on mixed data gives `object` columns: numbers lose their `int64`/`float64` dtype and math on them is slow or fails. Keep each column one type, so prefer the default orient."
+  - "Text columns are pandas 3's `str` dtype, not `object`. Code that checks `dtype == object` to find text columns no longer matches them."
+related: [Series, dtypes, transpose, astype, set_index]
+example:
+  note: Keys become columns — a 3 × 3 table with a str, an int64 and a float64 column.
+  params: {orient: columns}
+presets:
+  - label: Keys as rows (orient='index')
+    note: city, units and price become row labels; columns are 0, 1, 2 and all object dtype.
+    params: {orient: index}
+  - label: Keys as columns (default)
+    note: The usual way to build a table from a dict of lists.
+    params: {orient: columns}
+challenges:
+  - prompt: "Build the table so that `city`, `units` and `price` are the **row labels** (shape `(3, 3)`)."
+    hint: "Change how the dict keys are read."
+    goal: {shape: [3, 3]}
+    solution:
+      params: {orient: index}
+  - prompt: "Build a tidy `(3, 3)` table where each column has a single dtype."
+    hint: "Keys should name columns, so each list stays one type."
+    goal: {shape: [3, 3]}
+    solution:
+      params: {orient: columns}
+quiz:
+  - type: mcq
+    prompt: "`pd.DataFrame.from_dict({'city': ['Paris', 'Tokyo', 'Lima'], 'units': [3, 5, 7], 'price': [2.5, 4.0, 6.0]}, orient='index')`: what are the column dtypes?"
+    choices:
+      - "`str`, `int64`, `float64`"
+      - "`object`, `object`, `object`"
+      - "`float64` for all three"
+      - "`str` for all three"
+    answer: 1
+    explain: "With `orient='index'` each column takes one value from each key, e.g. column `0` is `Paris, 3, 2.5`. A mix of text and numbers can only be stored as `object`."
+  - type: mcq
+    prompt: "What does `pd.DataFrame.from_dict({'a': [1, 2], 'b': [1, 2, 3]})` do?"
+    choices:
+      - "Pads `a` with `NaN` to length 3"
+      - "Truncates `b` to length 2"
+      - "Raises `ValueError: All arrays must be of the same length`"
+      - "Makes a `(2, 3)` table"
+    answer: 2
+    explain: "With the default `orient='columns'` every list is a column, and all columns must have the same length. Only `orient='index'` pads short rows with `NaN`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      data = {'city': ['Paris', 'Tokyo', 'Lima'], 'units': [3, 5, 7], 'price': [2.5, 4.0, 6.0]}
+      out = pd.DataFrame.from_dict(data, orient='index')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      params: {orient: index}
+    answer: [3, 3]
+    explain: "3 keys become 3 rows, and each list of 3 values fills columns `0, 1, 2`, so the shape is `(3, 3)`."
+  - type: value
+    prompt: |
+      What is `out.iloc[1, 2]`?
+      ```python
+      data = {'city': ['Paris', 'Tokyo', 'Lima'], 'units': [3, 5, 7], 'price': [2.5, 4.0, 6.0]}
+      out = pd.DataFrame.from_dict(data, orient='index')
+      ```
+    setup:
+      params: {orient: index}
+    index: [1, 2]
+    answer: 7
+    explain: "Row 1 is the key `units` (`3, 5, 7`); column 2 is the third value, `7`."
+  - type: code
+    prompt: "You have `{'Paris': [3, 2.5], 'Tokyo': [5, 4.0]}` (one list per city) and want rows `Paris, Tokyo` with columns `units, price`. Which line?"
+    choices:
+      - "`pd.DataFrame.from_dict(d, columns=['units', 'price'])`"
+      - "`pd.DataFrame.from_dict(d, orient='index', columns=['units', 'price'])`"
+      - "`pd.DataFrame.from_dict(d)`"
+      - "`pd.DataFrame(d, index=['units', 'price']).T.columns`"
+    answer: 1
+    explain: "Each key is a row, so use `orient='index'`, and `columns=` names the positions. `columns=` with the default orient raises `ValueError`. Plain `from_dict(d)` makes the cities columns, and the last option returns only the column labels."
+cards:
+  - front: "A dict of **dicts**: what does `from_dict` do with the inner keys?"
+    back: |
+      Inner keys become the other axis. With `orient='index'`, outer keys are rows and inner keys are columns, and each column keeps one dtype.
+    frontCode: |
+      d = {'Paris': {'units': 3, 'price': 2.5},
+           'Tokyo': {'units': 5, 'price': 4.0}}
+      pd.DataFrame.from_dict(d, orient='index')
+    backCode: |2
+             units  price
+      Paris      3    2.5
+      Tokyo      5    4.0
+  - front: "`from_dict(data)` vs `pd.DataFrame(data)` for a dict of lists?"
+    back: |
+      Same table (`.equals` is `True`). `from_dict` is worth it for `orient='index'` or `orient='tight'`, the round trip of `to_dict(orient='tight')`.
+  - front: "Why does `orient='index'` followed by `.infer_objects()` still leave `object` columns?"
+    back: |
+      Each column really is mixed (`Paris, 3, 2.5`), so there is no single dtype to infer. Build with keys as columns instead.

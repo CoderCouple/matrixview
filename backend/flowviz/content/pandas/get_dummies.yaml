@@ -1,0 +1,157 @@
+op: get_dummies
+summary: One-hot encodes a category column — the column is replaced by one 0/1 indicator column per distinct value, named `<column>_<value>`.
+intuition: |
+  Models want numbers, not words. `pd.get_dummies(df, columns=['city'])` removes `city` and adds
+  one **indicator** column per distinct city — `city_Lima`, `city_Paris`, `city_Tokyo` — holding 1 in
+  the rows that had that city and 0 elsewhere. Every row has exactly one 1 among them.
+
+  The new columns go at the **end** of the table, sorted by value, and the other columns are left alone.
+
+  `drop_first=True` leaves out the first category (`city_Lima`): a row of all zeros now **means** Lima.
+  That removes a redundant column, which matters for linear regression (the "dummy variable trap").
+
+  Since pandas 2.0 the indicators are `bool` by default; pass `dtype=int` for 0/1 integers.
+formula: |
+  For each distinct value $v$ of the encoded column (minus the first one if `drop_first`):
+  $$\text{out}[r,\ \texttt{column\_}v] = \begin{cases} 1 & \text{df}[r, \text{column}] = v \\ 0 & \text{otherwise} \end{cases}$$
+  so $\sum_v \text{out}[r, \texttt{column\_}v] = 1$ for every row (0 for the dropped category when `drop_first=True`).
+shape_rule: |
+  Rows never change. Columns: $\text{cols} - 1 + k$, where $k$ is the number of **distinct values present**
+  in the column ($k - 1$ with `drop_first=True`). `sales` with 6 rows has 3 cities and 3 products, so
+  `[6, 5]` → `[6, 7]` (or `[6, 6]` with `drop_first`). With only 4 rows there are just 2 products
+  (tea, coffee), so encoding `product` gives `[4, 6]`.
+worked: |
+  `sales` (6 rows), `pd.get_dummies(df, columns=['city'], dtype=int)`:
+
+  | city | → | city_Lima | city_Paris | city_Tokyo |
+  |---|---|---|---|---|
+  | Paris | | 0 | 1 | 0 |
+  | Tokyo | | 0 | 0 | 1 |
+  | Paris | | 0 | 1 | 0 |
+  | Lima | | 1 | 0 | 0 |
+  | Tokyo | | 0 | 0 | 1 |
+  | Paris | | 0 | 1 | 0 |
+
+  Columns become `date, product, units, price, city_Lima, city_Paris, city_Tokyo` — shape `[6, 7]`.
+  With `drop_first=True`, `city_Lima` disappears and row 3 (Lima) is `0, 0`.
+pitfalls:
+  - "The default dtype is `bool` (`True`/`False`), not 0/1 — pass `dtype=int` if you need integers."
+  - "Columns come from the values **in this data**. Encode a training set and a test set separately and they can get different columns (a city only one of them has). Fix the columns with `test.reindex(columns=train.columns, fill_value=0)`, or make the column a `Categorical` with fixed categories first."
+  - "Without `columns=`, every text/category column is encoded — including ids or free text you meant to keep. Name the columns explicitly."
+  - "Missing values get **no** indicator: a `NaN` row is all zeros, which looks just like the dropped category under `drop_first=True`. Use `dummy_na=True` to give missing values their own column."
+  - "Many distinct values → many columns. A column with 10 000 unique ids becomes 10 000 columns."
+related: [value_counts, unique, astype, cut, pivot, crosstab]
+example:
+  note: Replace the city column by three 0/1 indicator columns, one per city → [6, 5] becomes [6, 7].
+  inputs:
+    df: {rows: 6}
+  params: {column: city, dtype: int, drop_first: false}
+presets:
+  - label: Drop the first category
+    note: "city_Lima is left out; a row of zeros now means Lima → [6, 6]."
+    inputs:
+      df: {rows: 6}
+    params: {column: city, dtype: int, drop_first: true}
+  - label: Encode product, as bool
+    note: "product_cake, product_coffee, product_tea — True/False, the pandas default."
+    inputs:
+      df: {rows: 6}
+    params: {column: product, dtype: bool, drop_first: false}
+  - label: Fewer rows, fewer columns
+    note: "The first 4 rows only have tea and coffee, so product gives 2 indicators → [4, 6]."
+    inputs:
+      df: {rows: 4}
+    params: {column: product, dtype: int, drop_first: false}
+challenges:
+  - prompt: "Encode a column of the full 6-row table so the result is **(6, 6)**."
+    hint: "3 categories would give 7 columns — make one of them implicit."
+    goal: {shape: [6, 6]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {column: city, dtype: int, drop_first: true}
+  - prompt: "Get a **(3, 5)** result: 3 rows, and the encoded column replaced by a single indicator column."
+    hint: "The first 3 rows have only 2 cities (Paris, Tokyo). One of the two can be dropped."
+    goal: {shape: [3, 5]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {column: city, dtype: int, drop_first: true}
+quiz:
+  - type: mcq
+    prompt: "What dtype do the new columns of `pd.get_dummies(df, columns=['city'])` have in pandas 2.x / 3.x?"
+    choices:
+      - "`int64`"
+      - "`bool`"
+      - "`float64`"
+      - "`category`"
+    answer: 1
+    explain: "Since pandas 2.0 the default is `bool`. Pass `dtype=int` to get 0/1 integers."
+  - type: mcq
+    prompt: "With `drop_first=True` on a column with values `Lima`, `Paris`, `Tokyo`, which indicator column is left out?"
+    choices:
+      - "`city_Tokyo` — the last one"
+      - "`city_Paris` — the most frequent one"
+      - "`city_Lima` — the first in sorted order"
+      - "Whichever value appears in row 0"
+    answer: 2
+    explain: "Categories are sorted (`Lima, Paris, Tokyo`) and the first one is dropped; a row of all zeros now means Lima."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(4)   # 5 columns; product = tea, coffee, coffee, tea
+      out = pd.get_dummies(df, columns=['product'], dtype=int)
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {column: product, dtype: int, drop_first: false}
+    answer: [4, 6]
+    explain: "Only 2 distinct products appear, so `product` (1 column) becomes 2 columns: 5 − 1 + 2 = 6."
+  - type: value
+    prompt: |
+      What is `out.iloc[5, 4]`?
+      ```python
+      df = sales.head(6)   # product in row 5 is 'cake'
+      out = pd.get_dummies(df, columns=['product'], dtype=int, drop_first=True)
+      # columns: date, city, units, price, product_coffee, product_tea
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {column: product, dtype: int, drop_first: true}
+    index: [5, 4]
+    answer: 0
+    explain: "`cake` is first alphabetically, so `product_cake` was dropped. Row 5 is cake, so both remaining indicators are 0."
+  - type: code
+    prompt: "`train` has cities Lima, Paris, Tokyo; `test` only has Paris and Oslo. Which line gives `test` exactly the training columns?"
+    choices:
+      - "`X_test = pd.get_dummies(test, columns=['city'])`"
+      - "`X_test = pd.get_dummies(test, columns=['city']).reindex(columns=X_train.columns, fill_value=0)`"
+      - "`X_test = pd.get_dummies(pd.concat([train, test]), columns=['city'])`"
+      - "`X_test = pd.get_dummies(test, columns=['city'], drop_first=True)`"
+    answer: 1
+    explain: "Encoding `test` alone gives `city_Oslo, city_Paris`. `reindex` adds the missing training columns as 0 and drops `city_Oslo`, which the model never saw. Concatenating encodes train and test together, but returns both, not `X_test`."
+cards:
+  - front: "Predict the columns: `pd.get_dummies(pd.Series(['a', 'b', None]), dtype=int)`."
+    back: |
+      Only `a` and `b` — the missing row is **all zeros**. Add `dummy_na=True` to get a third column for `NaN`.
+    backCode: |2
+         a  b
+      0  1  0
+      1  0  1
+      2  0  0
+  - front: "How do you guarantee the same dummy columns for every batch of data?"
+    back: |
+      Make the column a `Categorical` with fixed categories: `get_dummies` then makes one column per
+      **category**, even those absent from this batch.
+    backCode: |
+      s = pd.Series(pd.Categorical(['b'], categories=['a', 'b', 'z']))
+      pd.get_dummies(s).columns.tolist()   # ['a', 'b', 'z']
+  - front: "`get_dummies` vs `value_counts` vs `crosstab` on a city column — what does each give?"
+    back: |
+      `get_dummies` → **one row per input row**, one 0/1 column per city (for models).
+      `value_counts` → one number **per city** (how many rows). `crosstab` → counts per **pair** of columns.
+      Summing the dummy columns gives `value_counts`.

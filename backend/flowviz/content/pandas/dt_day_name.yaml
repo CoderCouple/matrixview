@@ -1,0 +1,143 @@
+op: dt_day_name
+summary: Turns each date of a datetime Series into its **weekday name** (`'Monday'` … `'Sunday'`) through the `.dt` accessor — same length, same index, text out.
+intuition: |
+  A datetime column hides a lot of calendar facts, and the `.dt` accessor pulls them out cell by cell:
+  `.dt.year`, `.dt.month`, `.dt.day_of_week` (a number) and `.dt.day_name()` (a word).
+
+  `s.dt.day_name()` looks at each timestamp and writes the English name of its weekday. Nothing is
+  aggregated or reordered — row 0 in, row 0 out — so you can attach it as a new column and then group by
+  it: "which weekday sells the most?".
+
+  The sales dates start on **Monday 5 January 2026** and run daily, so the names simply cycle:
+  Monday, Tuesday, … Sunday, Monday again.
+formula: |
+  $$\text{out}[r] = \text{names}\bigl[\text{day\_of\_week}(s[r])\bigr], \quad \text{names} = [\text{Monday}, \dots, \text{Sunday}]$$
+  `day_of_week` is 0 for Monday and 6 for Sunday. A missing date (`NaT`) gives a missing name (`NaN`).
+shape_rule: |
+  Element-wise on a Series: `[rows]` → `[rows]`, index unchanged. The dtype goes from `datetime64[us]`
+  to text (`str` in pandas 3). All 10 sales dates: `[10]` → `[10]`.
+worked: |
+  The `date` column of the sales table, first 7 days:
+
+  | | date | day_name() | day_of_week |
+  |---|---|---|---|
+  | 0 | 2026-01-05 | Monday | 0 |
+  | 1 | 2026-01-06 | Tuesday | 1 |
+  | 2 | 2026-01-07 | Wednesday | 2 |
+  | 3 | 2026-01-08 | Thursday | 3 |
+  | 4 | 2026-01-09 | Friday | 4 |
+  | 5 | 2026-01-10 | **Saturday** | 5 |
+  | 6 | 2026-01-11 | **Sunday** | 6 |
+
+  With all 10 days the cycle restarts: rows 7, 8, 9 are Monday, Tuesday, Wednesday — so
+  `out.value_counts()` gives Monday, Tuesday and Wednesday **2** each and the other days 1.
+pitfalls:
+  - "`.dt` only works on datetime dtype: on dates stored as text, `s.dt.day_name()` raises `AttributeError: Can only use .dt accessor with datetimelike values`. Convert first with `pd.to_datetime(s)`."
+  - "`day_name()` is a **method** (call it with `()`), while `day_of_week`, `month`, `year` are properties. `s.dt.day_name` without brackets returns the bound method, not names."
+  - "Grouping or sorting by the names is **alphabetical**: Friday, Monday, Saturday, Sunday, … Group by `s.dt.day_of_week` (0 = Monday) or use an ordered `Categorical` to keep calendar order."
+  - "`dayofweek` and `weekday` are deprecated in pandas 3.1 — use `s.dt.day_of_week`."
+  - "On a `DatetimeIndex` there is no `.dt`: call `df.index.day_name()` directly."
+related: [str_upper, groupby_agg, value_counts, resample, map]
+example:
+  note: Seven consecutive days starting on a Monday → Monday … Sunday.
+  inputs:
+    s: {rows: 7}
+presets:
+  - label: First 4 days
+    note: "Monday to Thursday."
+    inputs:
+      s: {rows: 4}
+  - label: All 10 days
+    note: "The week wraps: rows 7–9 are Monday, Tuesday, Wednesday again."
+    inputs:
+      s: {rows: 10}
+  - label: Workweek only
+    note: "The first 5 days are Monday to Friday — no weekend yet."
+    inputs:
+      s: {rows: 5}
+challenges:
+  - prompt: "Name the days up to and including the **first Saturday** — shape **[6]**."
+    hint: "5 January 2026 is a Monday; count to Saturday."
+    goal: {shape: [6]}
+    solution:
+      inputs:
+        s: {rows: 6}
+  - prompt: "Make a result in which **Monday** appears twice — as short as possible, shape **[8]**."
+    hint: "The second Monday is one week after the first."
+    goal: {shape: [8]}
+    solution:
+      inputs:
+        s: {rows: 8}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series(['2026-01-05', '2026-01-06'])` (text, not dates). What does `s.dt.day_name()` do?"
+    choices:
+      - "Returns `['Monday', 'Tuesday']`"
+      - "Returns `[NaN, NaN]`"
+      - "Raises `AttributeError`"
+      - "Returns `[0, 1]`"
+    answer: 2
+    explain: "The `.dt` accessor only exists for datetime values: `Can only use .dt accessor with datetimelike values`. Use `pd.to_datetime(s).dt.day_name()`."
+  - type: mcq
+    prompt: "`df.groupby(df['date'].dt.day_name())['units'].sum()` — in which order are the days listed?"
+    choices:
+      - "Monday, Tuesday, …, Sunday"
+      - "In order of first appearance"
+      - "Alphabetical: Friday, Monday, Saturday, …"
+      - "By total units, largest first"
+    answer: 2
+    explain: "`groupby` sorts its keys, and the keys are strings, so the order is alphabetical. Group by `dt.day_of_week` (0–6) for calendar order."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      s = sales['date']           # all 10 days
+      out = s.dt.day_name()
+      ```
+      Answer as a comma-separated shape, e.g. `7`.
+    setup:
+      inputs:
+        s: {rows: 10}
+    answer: [10]
+    explain: "One name per date: 10 dates in, 10 names out, same index. Repeated weekdays are not merged."
+  - type: value
+    prompt: |
+      2026-01-05 is a Monday. What is `out[5]`?
+      ```python
+      s = sales['date']           # 2026-01-05 (a Monday), 2026-01-06, …
+      out = s.dt.day_name()
+      ```
+    setup:
+      inputs:
+        s: {rows: 10}
+    index: [5]
+    answer: Saturday
+    explain: "Row 5 is 2026-01-10, five days after Monday the 5th, so it's `'Saturday'` (`day_of_week` 5)."
+  - type: code
+    prompt: "Which line adds a `weekday` column such as `'Monday'` to `df`?"
+    choices:
+      - "`df['weekday'] = df['date'].day_name()`"
+      - "`df['weekday'] = df['date'].dt.day_name()`"
+      - "`df['weekday'] = df['date'].dt.day_name`"
+      - "`df['weekday'] = df['date'].dt.day_of_week()`"
+    answer: 1
+    explain: "A Series of datetimes needs the `.dt` accessor, and `day_name` is a method, so it needs `()`. `day_of_week` is a property (and gives numbers, not names)."
+cards:
+  - front: "Group sales by weekday **in calendar order** — how?"
+    back: |
+      Group by the number (`day_of_week`, 0 = Monday) instead of the name; the name sorts alphabetically.
+    backCode: |
+      df.groupby(df['date'].dt.day_of_week)['units'].sum()
+      # 0: 5, 1: 10, 2: 5, 3: 7, 4: 4, 5: 1, 6: 6   (all 10 days)
+  - front: "Short weekday names like `'Mon'` — two ways?"
+    back: |
+      Slice the full name with `.str[:3]`, or format the date directly with `strftime('%a')`.
+    backCode: |
+      s.dt.day_name().str[:3]   # Mon, Tue, Wed, …
+      s.dt.strftime('%a')       # Mon, Tue, Wed, …
+  - front: "Predict the output"
+    frontCode: |
+      s = pd.to_datetime(pd.Series(['2026-01-05', None]))
+      s.dt.day_name().tolist()
+    back: |
+      `['Monday', nan]` — a missing date (`NaT`) gives a missing name, not an error.

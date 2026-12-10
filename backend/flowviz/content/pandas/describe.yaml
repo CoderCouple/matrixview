@@ -1,0 +1,148 @@
+op: describe
+summary: Builds a summary table — count, mean, std, min, 25%, 50%, 75%, max — with one column per numeric column of the input.
+intuition: |
+  `df.describe()` is the first thing to run on new data. It turns a table **sideways**: each numeric
+  column of the input becomes a **column** of the result, and the eight statistics become the **rows**
+  (the index is `count, mean, std, min, 25%, 50%, 75%, max`).
+
+  Text columns are skipped by default — on the `scores` table, `name` (a `str` column in pandas 3)
+  vanishes and only `math`, `physics`, `chem` are summarised. Every statistic ignores `NaN`, so `count`
+  is the number of **non-missing** values, which is how `describe` also shows where data is missing.
+
+  The result is an ordinary `DataFrame` of `float64`, so you can pick a number out of it:
+  `df.describe().loc['mean', 'math']`.
+formula: |
+  For each numeric column $x$ with $n$ non-missing values $x_1 \dots x_n$:
+  $$\text{mean} = \frac{1}{n}\sum_i x_i \qquad \text{std} = \sqrt{\frac{1}{n-1}\sum_i (x_i - \bar{x})^2}$$
+  and the $p$-quantile of the sorted values $x_{(0)} \le \dots \le x_{(n-1)}$ is read at position
+  $k = p\,(n-1)$, interpolating linearly between neighbours: $x_{(\lfloor k \rfloor)} + (k - \lfloor k \rfloor)\,(x_{(\lceil k \rceil)} - x_{(\lfloor k \rfloor)})$.
+shape_rule: |
+  `[rows, cols]` → `[8, number of numeric columns]`. The number of input **rows doesn't matter**: 1 student
+  or 5, `scores` always gives `[8, 3]` (the `name` column is dropped).
+
+  Asking for other percentiles changes the row count: `describe(percentiles=[.1, .9])` has 7 rows,
+  `count, mean, std, min, 10%, 90%, max`.
+worked: |
+  `scores` with 4 rows — math is `90, 72, 85, 64`:
+
+  - **count** = 4, **mean** = $(90 + 72 + 85 + 64) / 4 = 77.75$
+  - **std** = $\sqrt{\big((12.25)^2 + (5.75)^2 + (7.25)^2 + (13.75)^2\big) / 3} \approx 11.899$ — divided by $n - 1 = 3$
+  - sorted: `64, 72, 85, 90`; **25%** sits at position $0.25 \times 3 = 0.75$: $64 + 0.75 \times (72 - 64) = 70.0$
+  - **50%** at position 1.5: $(72 + 85) / 2 = 78.5$; **75%** at 2.25: $85 + 0.25 \times 5 = 86.25$
+  - **min** = 64, **max** = 90
+
+  Physics and chem get their own columns the same way → an `[8, 3]` table.
+pitfalls:
+  - "`std` is the **sample** standard deviation (divides by $n - 1$): `11.899` for math, while `np.std` (divides by $n$) gives `10.305`. With a single row it is `NaN`."
+  - "Text columns silently disappear. `describe(include='all')` adds `unique`, `top`, `freq` rows (and fills the numeric cells of those rows with `NaN`); `describe(include='str')` summarises only the text."
+  - "`count` counts **non-missing** values only — it differs between columns exactly when they have different numbers of `NaN`. It is not `len(df)`."
+  - "Quartiles are **interpolated** (`70.0` from values 64 and 72), so they need not be values that occur in the data."
+  - "The result is statistics × columns. To get one row per column (easier to sort or read on a wide table), use `df.describe().T`."
+  - "A Series of strings gives a different summary — `count, unique, top, freq` — with `object` dtype, not floats."
+related: [mean, median, count, agg, nunique, value_counts, dtypes, transpose]
+example:
+  note: "Four students' scores → an 8 × 3 summary; the text column `name` is left out."
+  inputs:
+    df: {rows: 4}
+presets:
+  - label: All 5 students
+    note: "More rows, same [8, 3] shape — only the numbers change (count becomes 5)."
+    inputs:
+      df: {rows: 5}
+  - label: Two students
+    note: "With 2 values the median equals the mean, and the quartiles sit a quarter of the way between them."
+    inputs:
+      df: {rows: 2}
+  - label: One student
+    note: "count = 1: every statistic is that single score, except std, which is NaN (n − 1 = 0)."
+    inputs:
+      df: {rows: 1}
+challenges:
+  - prompt: "Produce the summary whose `count` row is **2** for every subject (and whose median equals its mean)."
+    hint: "Summarise only the first two students."
+    goal:
+      shape: [8, 3]
+      values: [2.0, 2.0, 2.0, 81.0, 75.0, 77.5, 12.727922061357855, 9.899494936611665, 3.5355339059327378, 72.0, 68.0, 75.0, 76.5, 71.5, 76.25, 81.0, 75.0, 77.5, 85.5, 78.5, 78.75, 90.0, 82.0, 80.0]
+    solution:
+      inputs:
+        df: {rows: 2}
+  - prompt: "Summarise the **whole** 5-student table. Before running it, predict the shape: **(8, 3)**."
+    hint: "describe's shape depends on the numeric columns, not on the rows."
+    goal: {shape: [8, 3]}
+    solution:
+      inputs:
+        df: {rows: 5}
+quiz:
+  - type: mcq
+    prompt: "`scores` has columns `name` (text), `math`, `physics`, `chem`. Which columns appear in `scores.describe()`?"
+    choices:
+      - "`name`, `math`, `physics`, `chem`"
+      - "`math`, `physics`, `chem`"
+      - "`count`, `mean`, `std`, `min`, `25%`, `50%`, `75%`, `max`"
+      - "Only `math` — the first numeric column"
+    answer: 1
+    explain: "By default only numeric columns are described, and they stay **columns**; the statistic names (`count` … `max`) are the **index**. `name` reappears only with `include='all'`."
+  - type: mcq
+    prompt: "`s = scores['math'].head(4)` is `90, 72, 85, 64`. Which is true?"
+    choices:
+      - "`s.describe()['std']` equals `np.std(s)`"
+      - "`s.describe()['std']` is larger than `np.std(s)`"
+      - "`s.describe()['25%']` must be one of the four scores"
+      - "`s.describe()['count']` counts `NaN`s too"
+    answer: 1
+    explain: "pandas divides by $n-1$ (sample std, `11.899`), NumPy by $n$ (`10.305`). The 25% quartile is interpolated (`70.0`), and `count` skips missing values."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = scores.head(1)   # one student: name, math, physics, chem
+      out = df.describe()
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 1}
+    answer: [8, 3]
+    explain: "Always 8 statistics × the 3 numeric columns — even for one row (its `std` row is `NaN`)."
+  - type: value
+    prompt: |
+      What is `out.loc['25%', 'math']` (= `out.iloc[4, 0]`)?
+      ```python
+      # math: 90, 72, 85, 64
+      out = scores.head(4).describe()
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+    index: [4, 0]
+    answer: 70.0
+    explain: "Sorted: `64, 72, 85, 90`. The 25% point is at position $0.25 \\times (4 - 1) = 0.75$, three quarters of the way from 64 to 72: $64 + 0.75 \\times 8 = 70.0$."
+  - type: code
+    prompt: "You want the **average math score** as a plain number, using `describe`. Which line?"
+    choices:
+      - "`scores.describe()['mean']['math']`"
+      - "`scores.describe().loc['mean', 'math']`"
+      - "`scores.describe().loc['math', 'mean']`"
+      - "`scores.describe().mean`"
+    answer: 1
+    explain: "Rows are statistics, columns are the input columns, so it's `.loc['mean', 'math']` (77.75 for 4 students). `['mean']` looks for a **column** called `mean` → `KeyError`; `.mean` is the DataFrame method, not a value."
+cards:
+  - front: "describe vs agg: when would you reach for `agg` instead?"
+    back: |
+      When you want **your own** list of statistics (or different ones per column). `describe` is a fixed
+      8-row summary; `agg` returns just the rows you ask for.
+    backCode: |
+      scores.agg(['mean', 'std'], numeric_only=True)   # shape (2, 3)
+      scores.describe()                                # shape (8, 3)
+  - front: "Predict the index of the result."
+    frontCode: |
+      scores.describe(percentiles=[.1, .9]).index.tolist()
+    back: |
+      Your list **replaces** the default 25% / 50% / 75% — in pandas 3 the median is not added for you,
+      so ask for `.5` explicitly if you want it:
+    backCode: |
+      ['count', 'mean', 'std', 'min', '10%', '90%', 'max']
+  - front: "What does `describe` give for a text column, such as `scores['name']`?"
+    back: |
+      A different summary — `count`, `unique`, `top` (most common value), `freq` (how often it appears) —
+      as an `object` Series: `4, 4, 'Ana', 1` for the first 4 names (all distinct, so `top` is just the first).

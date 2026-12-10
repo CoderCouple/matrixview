@@ -1,0 +1,150 @@
+op: replace
+summary: Swaps every cell that **exactly equals** a given value (or one of a list) for a new value, anywhere in the table, keeping the shape.
+intuition: |
+  `df.replace(to_replace, value)` scans **every cell of every column** and swaps whole-cell matches.
+  `df.replace('Paris', 'Rome')` turns each `Paris` into `Rome`; cells that don't match are copied unchanged, so
+  the output always has the same `[rows, cols]` as the input.
+
+  The two arguments come in a few forms:
+
+  - one value → one value: `replace('Paris', 'Rome')`
+  - a list → one value: `replace(['tea', 'coffee'], 'drink')` — every listed value becomes `drink`
+  - a list → a list of the same length: `replace([2.5, 6.0], [3.0, 5.5])` — pairwise, 2.5→3.0 and 6.0→5.5
+  - a dict: `replace({'Paris': 'Rome'})`, or per column `replace({'city': {'Paris': 'Rome'}})`
+
+  Matching is by **whole cell value**, not substring: `replace('Par', 'X')` changes nothing. For text inside
+  a string use `df['city'].str.replace('Par', 'X')` (or `regex=True`).
+formula: |
+  $$\text{out}[r, c] = \begin{cases} \text{value} & \text{if } \text{df}[r, c] \in \text{to\_replace} \\ \text{df}[r, c] & \text{otherwise} \end{cases}$$
+  With two lists, the $k$-th item of `to_replace` maps to the $k$-th item of `value`.
+shape_rule: |
+  Shape is unchanged: `[rows, cols]` → `[rows, cols]`. Only cell values (and sometimes a column's dtype) change —
+  e.g. replacing an `int64` value with `np.nan` turns that column into `float64`.
+worked: |
+  The first 4 sales rows, `df.replace('Paris', 'Rome')`:
+
+  | | date | city | product | units | price |
+  |---|---|---|---|---|---|
+  | 0 | 2026-01-05 | Paris → **Rome** | tea | 3 | 2.5 |
+  | 1 | 2026-01-06 | Tokyo | coffee | 5 | 4.0 |
+  | 2 | 2026-01-07 | Paris → **Rome** | coffee | 2 | 4.0 |
+  | 3 | 2026-01-08 | Lima | tea | 7 | 2.5 |
+
+  The shape stays `[4, 5]`. With `replace([2.5, 6.0], [3.0, 5.5])` only the `price` column changes:
+  `[2.5, 4.0, 4.0, 2.5]` → `[3.0, 4.0, 4.0, 3.0]`. With `replace(2.5, np.nan)` those two cells become NaN instead.
+pitfalls:
+  - "Whole-cell match only: `df.replace('Par', 'X')` leaves `Paris` alone. Use `df['city'].str.replace('Par', 'X')` (gives `Xis`) or `regex=True`."
+  - "It searches **every** column: `df.replace(2, 99)` also hits the `units` value 2 and would hit 2 in any other numeric column. Scope it with a nested dict: `df.replace({'units': {2: 99}})`."
+  - "Copy-on-write: `df['city'].replace('Paris', 'Rome', inplace=True)` changes **nothing** in pandas 3 and emits a `ChainedAssignmentError` warning. Write `df['city'] = df['city'].replace('Paris', 'Rome')`."
+  - "Two lists must be the same length: `replace([2.5, 6.0], [3.0])` raises `ValueError: Replacement lists must match in length`."
+  - "Types must match: the string `'3'` does not match the integer `3` in `units`. (`2` and `2.0` do match, because they compare equal.)"
+  - "Replacing an int with `np.nan` upcasts the column: `units` becomes `float64` (`[nan, 5.0, 2.0, 7.0]`)."
+related: [map, fillna, where, mask, astype, isin]
+example:
+  note: Every 'Paris' cell becomes 'Rome'; nothing else changes and the shape stays [4, 5].
+  inputs:
+    df: {rows: 4}
+  params: {args: "'Paris', 'Rome'"}
+presets:
+  - label: Many values → one
+    note: Both tea and coffee become 'drink' — a list on the left, one value on the right.
+    inputs:
+      df: {rows: 4}
+    params: {args: "['tea', 'coffee'], 'drink'"}
+  - label: Pairwise lists
+    note: "2.5 → 3.0 and 6.0 → 5.5, matched by position; only the price column has these values."
+    inputs:
+      df: {rows: 6}
+    params: {args: "[2.5, 6.0], [3.0, 5.5]"}
+  - label: Mark a sentinel as missing
+    note: Every 2.5 becomes NaN — a common way to turn placeholder values into real missing data.
+    inputs:
+      df: {rows: 4}
+    params: {args: "2.5, np.nan"}
+challenges:
+  - prompt: "Rename Paris to Rome across the **whole** 10-row sales table (shape `[10, 5]`)."
+    hint: "Use the largest table and the single-value form."
+    goal: {shape: [10, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {args: "'Paris', 'Rome'"}
+  - prompt: "Mark every 2.5 price as missing in the first 3 rows (shape `[3, 5]`)."
+    hint: "Replace with `np.nan`."
+    goal: {shape: [3, 5]}
+    solution:
+      inputs:
+        df: {rows: 3}
+      params: {args: "2.5, np.nan"}
+quiz:
+  - type: mcq
+    prompt: "`df['city']` is `['Paris', 'Tokyo', 'Paris', 'Lima']`. What is `df.replace('Par', 'X')['city']`?"
+    choices:
+      - "`['Xis', 'Tokyo', 'Xis', 'Lima']`"
+      - "`['Paris', 'Tokyo', 'Paris', 'Lima']` — unchanged"
+      - "`['X', 'Tokyo', 'X', 'Lima']`"
+      - "It raises a `KeyError`"
+    answer: 1
+    explain: "`DataFrame.replace` matches **whole cell values**. No cell equals `'Par'`, so nothing changes. Substring replacement is `df['city'].str.replace('Par', 'X')` → `Xis`."
+  - type: mcq
+    prompt: "In pandas 3, what does `df['city'].replace('Paris', 'Rome', inplace=True)` do to `df`?"
+    choices:
+      - "Changes Paris to Rome in `df`"
+      - "Nothing — it works on a temporary copy (copy-on-write) and warns with `ChainedAssignmentError`"
+      - "Raises a `TypeError`"
+      - "Replaces Paris in every column of `df`"
+    answer: 1
+    explain: "`df['city']` behaves as a copy under copy-on-write, so the in-place change never reaches `df`. Assign it back: `df['city'] = df['city'].replace('Paris', 'Rome')`, or call `df.replace({'city': {'Paris': 'Rome'}}, inplace=True)` on `df` itself."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(3)          # columns: date, city, product, units, price
+      out = df.replace(['tea', 'coffee'], 'drink')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 3}
+      params: {args: "['tea', 'coffee'], 'drink'"}
+    answer: [3, 5]
+    explain: "`replace` swaps values cell by cell; rows and columns never change, so it stays `[3, 5]`."
+  - type: value
+    prompt: |
+      What is `out.loc[5, 'price']`?
+      ```python
+      # price column of the first 6 rows: [2.5, 4.0, 4.0, 2.5, 2.5, 6.0]
+      out = df.replace([2.5, 6.0], [3.0, 5.5])
+      ```
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {args: "[2.5, 6.0], [3.0, 5.5]"}
+    index: [5, 4]
+    answer: 5.5
+    explain: "The lists pair up by position: 2.5 → 3.0 and 6.0 → 5.5. Row 5's price is 6.0, so it becomes 5.5."
+  - type: code
+    prompt: "You want to change `units` 2 → 99 **only in the `units` column**, leaving every other column alone. Which line?"
+    choices:
+      - "`df.replace(2, 99)`"
+      - "`df.replace({'units': {2: 99}})`"
+      - "`df.replace('2', 99)`"
+      - "`df.replace([2], [99, 98])`"
+    answer: 1
+    explain: "A nested dict `{column: {old: new}}` scopes the replacement to one column. `df.replace(2, 99)` searches every column, `'2'` is a string and never equals the integer 2, and two lists of different lengths raise a `ValueError`."
+cards:
+  - front: "Predict: how does `replace` with a dict handle a swap, `df.replace({'Paris': 'Lima', 'Lima': 'Paris'})`, on `['Paris', 'Tokyo', 'Paris', 'Lima']`?"
+    back: |
+      `['Lima', 'Tokyo', 'Lima', 'Paris']` — every cell is looked up once in the original, so a swap works without a temporary value.
+  - front: "`replace` vs `map` with the dict `{'Paris': 'Rome'}` on `city`?"
+    back: |
+      `replace` leaves unmatched values alone; `map` turns every value **not in the dict** into NaN.
+    frontCode: |
+      df['city'].replace({'Paris': 'Rome'})
+      df['city'].map({'Paris': 'Rome'})
+    backCode: |
+      ['Rome', 'Tokyo', 'Rome', 'Lima']
+      ['Rome', nan, 'Rome', nan]
+  - front: "What does `inplace=True` return in pandas 3 — `None` like pandas 2?"
+    back: |
+      No: in pandas 3 `df.replace(..., inplace=True)` returns `df` itself (the same object), after modifying it. Writing `df = df.replace(...)` without `inplace` is still the clearer idiom.

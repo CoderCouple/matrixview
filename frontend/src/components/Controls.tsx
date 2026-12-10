@@ -144,7 +144,13 @@ export function applySetup(op: OpSpec, setup: Setup): { inputs: Record<string, I
         a.name,
         {
           ...base,
-          ...(o.shape ? { shape: o.shape.join(", ") } : o.values !== undefined ? { shape: nestedShape(o.values).join(", ") } : {}),
+          ...(o.shape
+            ? { shape: o.shape.join(", ") }
+            : o.rows !== undefined // pandas: a sample table with this many rows
+              ? { shape: [o.rows, ...a.shape.slice(1)].join(", ") }
+              : o.values !== undefined
+                ? { shape: nestedShape(o.values).join(", ") }
+                : {}),
           ...(o.init ? { init: o.init } : {}),
           ...(o.dtype ? { dtype: o.dtype } : {}),
           ...(o.low !== undefined ? { low: o.low } : {}),

@@ -1,0 +1,157 @@
+op: reset_index
+summary: Moves index labels back into an ordinary **column** (or throws them away with `drop=True`) — the inverse of `set_index`.
+intuition: |
+  The index is the row "address" column printed in bold on the left. `reset_index` takes it and turns it back
+  into a normal data column at the **front** of the table. Here the people table is indexed by two levels,
+  `(city, name)`:
+
+  - `reset_index(level='name')` moves just the `name` level out → a `name` column appears first, and `city`
+    stays behind as the index.
+  - `reset_index()` with no level moves **all** levels out and numbers the rows `0, 1, 2 …`.
+  - `drop=True` removes the level instead of keeping it as a column — handy after filtering or sorting, when
+    the old labels are just leftover row numbers with gaps.
+
+  The most common use: after `groupby(...).sum()` the group keys sit in the index;
+  `.reset_index()` turns them back into a column so the result is a flat table again.
+formula: |
+  For `level=L`, `drop=False`:
+  $$\text{out} = [\,L\text{ labels}\ \|\ \text{df columns}\,],\qquad \text{out.index} = \text{df.index without } L$$
+  Every data cell is copied unchanged; with `drop=True` the $L$ column is left out.
+shape_rule: |
+  Rows never change. Columns grow by one per level moved (`drop=False`) or stay the same (`drop=True`):
+  the `(4, 2)` people table indexed by `(city, name)` → `(4, 3)` with `level='name'`, `(4, 2)` with `drop=True`.
+  With no `level`, both levels move: `(4, 2)` → `(4, 4)`.
+worked: |
+  The first 4 people, indexed by `(city, name)`, with columns `id, age`:
+
+  | (city, name) | id | age |
+  |---|---|---|
+  | Paris, Ana | 1 | 34 |
+  | Tokyo, Ben | 2 | 28 |
+  | Paris, Chen | 3 | 45 |
+  | Lima, Dev | 4 | 23 |
+
+  `df.reset_index(level='name')` → columns **`name, id, age`**, index **`city`** = `[Paris, Tokyo, Paris, Lima]`,
+  shape `(4, 3)`. The new column goes first, so `out.iloc[2, 2]` is Chen's age, **45**.
+
+  `df.reset_index(level='city', drop=True)` → columns `id, age`, index `name` = `[Ana, Ben, Chen, Dev]` — the city
+  information is gone for good.
+pitfalls:
+  - "`reset_index()` without `drop=True` keeps the old index as a column. After `df[df.units > 2]` that means an unwanted `index` column of `[0, 1, 3, 4]` — use `reset_index(drop=True)` to just renumber."
+  - "It returns a **new** frame: `df.reset_index()` alone does nothing to `df`. `inplace=True` returns None (and is deprecated in pandas 3.1) — reassign instead: `df = df.reset_index()`."
+  - "`ValueError: cannot insert city, already exists` — a Series named like an index level (`df.groupby('city')['city'].count()`) can't be reset; use `.reset_index(name='n')` to give the values another name."
+  - "Index alignment: arithmetic matches **labels**, not positions. A filtered Series with labels `[0, 1, 3, 4]` plus one labelled `[0, 1, 2]` gives NaN where labels don't meet. `reset_index(drop=True)` first if you mean position-by-position."
+  - "Resetting twice adds `index`, then `level_0`; a third time raises `ValueError: cannot insert level_0, already exists`."
+related: [set_index, groupby_agg, sort_values, swaplevel, unstack]
+example:
+  note: The name level moves out of the (city, name) index into a new first column; city stays as the index.
+  inputs:
+    df: {rows: 4}
+  params: {level: name, drop: false}
+presets:
+  - label: Move city out
+    note: "level='city' → a city column first; name stays as the index."
+    inputs:
+      df: {rows: 4}
+    params: {level: city, drop: false}
+  - label: Drop the name level
+    note: "drop=True → names are discarded; still (4, 2), indexed by city."
+    inputs:
+      df: {rows: 4}
+    params: {level: name, drop: true}
+  - label: All six people
+    note: "(6, 2) → (6, 3): one extra column, same number of rows."
+    inputs:
+      df: {rows: 6}
+    params: {level: name, drop: false}
+challenges:
+  - prompt: "Keep only `id` and `age` as columns and index the 4 people by **name** alone."
+    hint: "Which level has to go — and should it become a column?"
+    goal: {shape: [4, 2], values: [1, 34, 2, 28, 3, 45, 4, 23]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {level: city, drop: true}
+  - prompt: "Turn the city level into a column for all **6** people — shape `(6, 3)`."
+    hint: "Six rows; move city out and keep it."
+    goal: {shape: [6, 3]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {level: city, drop: false}
+quiz:
+  - type: mcq
+    prompt: "`totals = df.groupby('city')['units'].sum()` is a Series indexed by city. What does `totals.reset_index()` return?"
+    choices:
+      - "The same Series with labels 0, 1, 2"
+      - "A DataFrame with columns `city` and `units`"
+      - "A DataFrame with only a `units` column"
+      - "`None`"
+    answer: 1
+    explain: "Resetting a Series without `drop` gives a DataFrame: the index becomes a `city` column and the values a `units` column. With `drop=True` you'd get a Series again."
+  - type: mcq
+    prompt: "After `f = df[df.units > 2]` the labels are `[0, 1, 3, 4]`. Which call gives labels `[0, 1, 2, 3]` with **no** extra column?"
+    choices:
+      - "`f.reset_index()`"
+      - "`f.reset_index(drop=True)`"
+      - "`f.set_index('units')`"
+      - "`f.reset_index(inplace=True)`"
+    answer: 1
+    explain: "`drop=True` throws the old labels away. Plain `reset_index()` adds an `index` column; `inplace=True` returns None."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = people.head(6).set_index(['city', 'name'])   # (6, 2): id, age
+      out = df.reset_index(level='name')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {level: name, drop: false}
+    answer: [6, 3]
+    explain: "Same 6 rows; the `name` level becomes one extra column: `(6, 3)`."
+  - type: value
+    prompt: |
+      What is `out.iloc[3, 2]`?
+      ```python
+      # index (city, name): (Paris, Ana) (Tokyo, Ben) (Paris, Chen) (Lima, Dev)
+      # id: 1, 2, 3, 4    age: 34, 28, 45, 23
+      out = df.reset_index(level='city')
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {level: city, drop: false}
+    index: [3, 2]
+    answer: 23
+    explain: "The new `city` column is inserted first, so the columns are `city, id, age`; position 2 is `age`, and row 3 is Dev, aged 23."
+  - type: code
+    prompt: "`n = df.groupby('city')['city'].count()` — which line turns it into a two-column table without an error?"
+    choices:
+      - "`n.reset_index()`"
+      - "`n.reset_index(name='n')`"
+      - "`n.reset_index(drop=True)`"
+      - "`n.to_frame().reset_index()`"
+    answer: 1
+    explain: "The Series is named `city`, like the index, so `reset_index()` (and `to_frame().reset_index()`) raise `cannot insert city, already exists`. `name='n'` renames the values column; `drop=True` loses the cities."
+cards:
+  - front: "`set_index` and `reset_index` — how do they relate?"
+    back: |
+      They are inverses: `set_index` moves columns **into** the index, `reset_index` moves them **back out**
+      (to the front of the columns).
+    backCode: |
+      df.set_index(['city', 'name']).reset_index()
+      # columns: city, name, id, age  — same as df, but city and name now come first
+  - front: "Predict the result: `people.reset_index().reset_index().reset_index()`"
+    back: |
+      The first call adds an `index` column, the second a `level_0` column, the third fails:
+      `ValueError: cannot insert level_0, already exists`. Use `drop=True` when you only want to renumber.
+  - front: "Why does adding these two Series give NaN?"
+    frontCode: |
+      f = sales[sales.units > 2]['units']        # labels 0, 1, 3, 4
+      f + pd.Series([1, 2, 3])                   # labels 0, 1, 2
+    back: |
+      pandas aligns on **labels**: only 0 and 1 meet; labels 2, 3, 4 get NaN → `[4.0, 7.0, nan, nan, nan]`.
+      `f.reset_index(drop=True)` first to add position by position.

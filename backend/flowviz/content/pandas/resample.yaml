@@ -1,0 +1,158 @@
+op: resample
+summary: Groups a date-indexed table into fixed time buckets (every 2 days, every 3 days, each calendar week) and aggregates each bucket to one row.
+intuition: |
+  `resample` is **`groupby` for time**. Instead of grouping by the values of a column, it cuts the
+  `DatetimeIndex` into equal-length buckets — `'2D'` = every two days, `'W'` = each calendar week — and
+  every row falls into the bucket that contains its date. Then an aggregation (`mean`, `sum`, `max`, `min`)
+  squashes each bucket into **one row**, labelled by the bucket's date.
+
+  It is a **downsampling** step: 10 daily temperatures with `'2D'` become 5 two-day averages. The number
+  of rows out depends on how many buckets the date range touches, not on a formula over the row count —
+  and calendar rules such as `'W'` (weeks ending on **Sunday**) can give a lopsided first bucket.
+
+  `df.resample('2D')` alone is a lazy *Resampler*, like a `GroupBy` object; nothing is computed until
+  you call `.mean()`, `.sum()` or `.agg(how)`.
+formula: |
+  $$\text{out}[b] = \text{how}\big(\{\, \text{temp}[d] : d \in \text{bucket } b \,\}\big)$$
+  For a fixed rule like `'2D'`, bucket $b$ covers days $[\,t_0 + 2b,\ t_0 + 2b + 2)$ — left edge included,
+  right edge excluded — and is labelled by its left edge. For `'W'` (= `'W-SUN'`) each bucket is the week
+  $(\text{Sun}_{k-1},\ \text{Sun}_k]$, labelled by that closing Sunday.
+shape_rule: |
+  `[rows, cols]` → `[number of buckets, cols]`. Columns are kept; the index becomes one date per bucket.
+
+  For the `temps` table (one row per day from 2026-03-01): $\lceil \text{rows} / 2 \rceil$ buckets for `'2D'`,
+  $\lceil \text{rows} / 3 \rceil$ for `'3D'` — 10 days → `[5, 1]` and `[4, 1]`. For `'W'` count the calendar
+  weeks touched: 2026-03-01 is a Sunday, so 7 days → `[2, 1]` and 10 days → `[3, 1]`.
+worked: |
+  `temps` with 10 rows: `12.0, 14.5, 13.0, 17.5, 16.0, 19.0, 18.5, 21.0, 20.0, 22.5` (03-01 … 03-10).
+
+  `resample('2D').mean()` pairs the days up:
+
+  - **03-01** = $(12.0 + 14.5) / 2 = 13.25$
+  - **03-03** = $(13.0 + 17.5) / 2 = 15.25$
+  - then `17.5`, `19.75`, `21.25` → shape `[5, 1]`
+
+  `resample('3D').sum()` → `39.5, 52.5, 59.5, 22.5`: the last bucket (03-10 … 03-12) holds only one day.
+
+  `resample('W').sum()` → `12.0, 119.5, 42.5` labelled **03-01, 03-08, 03-15**: Sunday 03-01 closes the
+  first week on its own, Mon 03-02 … Sun 03-08 is the second, and 03-09, 03-10 start a week labelled by
+  the coming Sunday — a date that isn't even in the data.
+pitfalls:
+  - "`resample` needs a `DatetimeIndex` (or a `TimedeltaIndex`/`PeriodIndex`): on a plain `RangeIndex` it raises `TypeError`. Use `df.set_index('date')` first, or `df.resample('W', on='date')`."
+  - "`'W'` means weeks **ending on Sunday**, labelled by that Sunday. Starting on a Sunday gives a one-day first bucket, and the last label can be a future date. Use `'W-MON'` etc. to pick the anchor day."
+  - "In pandas 3 the old month/quarter/year aliases are gone: `resample('M')` raises `ValueError` — write `'ME'` (month end) or `'MS'` (month start), `'QE'`, `'YE'`."
+  - "Empty buckets are **not** skipped: a day with no rows gives `NaN` for `mean`/`max`, but **0** for `sum` — which can look like real data. Use `.sum(min_count=1)` to get `NaN` instead."
+  - "`df.resample('2D')` alone returns a `Resampler`, not a table — you must call an aggregation (`.mean()`, `.agg('sum')`)."
+  - "`resample` is not `rolling`: it returns **one row per bucket**. A moving average that keeps every day is `rolling_mean`."
+related: [groupby_agg, rolling_mean, mean, sum, set_index, diff, expanding_sum]
+example:
+  note: Ten daily temperatures, averaged in two-day buckets → 5 rows.
+  inputs:
+    df: {rows: 10}
+  params: {rule: 2D, how: mean}
+presets:
+  - label: Weekly totals
+    note: "'W' buckets end on Sunday: 03-01 is a Sunday, so the first week holds a single day."
+    inputs:
+      df: {rows: 10}
+    params: {rule: W, how: sum}
+  - label: Three-day highs
+    note: "The hottest day in each 3-day block; the last block has only 03-10 in it."
+    inputs:
+      df: {rows: 10}
+    params: {rule: 3D, how: max}
+  - label: One week, two-day lows
+    note: "7 days in 2-day buckets → 4 rows; the last bucket holds one day."
+    inputs:
+      df: {rows: 7}
+    params: {rule: 2D, how: min}
+challenges:
+  - prompt: "Turn all 10 days into **weekly totals** — 3 rows: `12.0, 119.5, 42.5`."
+    hint: "Calendar weeks, added up."
+    goal: {shape: [3, 1], values: [12.0, 119.5, 42.5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {rule: W, how: sum}
+  - prompt: "Using only the first **6** days, get the hottest temperature of each half: values `14.5, 19.0`."
+    hint: "6 days split into 2 buckets of 3 days; keep the largest value."
+    goal: {shape: [2, 1], values: [14.5, 19.0]}
+    solution:
+      inputs:
+        df: {rows: 6}
+      params: {rule: 3D, how: max}
+quiz:
+  - type: mcq
+    prompt: "`df` has a default `RangeIndex` and a `date` column. What does `df.resample('W').sum()` do?"
+    choices:
+      - "Groups by week using the `date` column automatically"
+      - "Raises `TypeError`: resample needs a `DatetimeIndex`"
+      - "Groups every 7 rows together"
+      - "Returns the table unchanged"
+    answer: 1
+    explain: "resample works on the **index**. On a `RangeIndex` pandas raises `TypeError: Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex`. Use `df.set_index('date').resample('W')` or `df.resample('W', on='date')`."
+  - type: mcq
+    prompt: "Daily data has no rows for 03-03 and 03-04. What does `resample('D').sum()` put on those days?"
+    choices:
+      - "Nothing — empty days are dropped"
+      - "`NaN`"
+      - "`0.0`"
+      - "The previous day's value"
+    answer: 2
+    explain: "Every bucket in the range gets a row. The sum of nothing is `0.0` (while `mean` would give `NaN`). Pass `min_count=1` to get `NaN` for empty buckets."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = temps.head(7)        # 2026-03-01 (a Sunday) … 2026-03-07, 1 column
+      out = df.resample('W').agg('sum')
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 7}
+      params: {rule: W, how: sum}
+    answer: [2, 1]
+    explain: "Weeks end on Sunday: Sunday 03-01 is a week by itself, and 03-02 … 03-07 fall in the week ending Sunday 03-08 → 2 buckets, 1 column."
+  - type: value
+    prompt: |
+      What is `out.iloc[1, 0]`?
+      ```python
+      # temp: 12.0, 14.5, 13.0, 17.5, 16.0, 19.0, 18.5, 21.0, 20.0, 22.5
+      out = temps.resample('3D').agg('mean')
+      ```
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {rule: 3D, how: mean}
+    index: [1, 0]
+    answer: 17.5
+    explain: "Bucket 1 is 03-04 … 03-06: $(17.5 + 16.0 + 19.0) / 3 = 52.5 / 3 = 17.5$."
+  - type: code
+    prompt: "`temps` is indexed by day. Which line gives the **average temperature per calendar month**, in pandas 3?"
+    choices:
+      - "`temps.resample('M').mean()`"
+      - "`temps.resample('ME').mean()`"
+      - "`temps.rolling('30D').mean()`"
+      - "`temps.groupby('month').mean()`"
+    answer: 1
+    explain: "pandas 3 removed the `'M'` alias — it raises `ValueError` and asks for `'ME'` (month end). `rolling` keeps every row instead of one per month, and there is no `month` column to group by."
+cards:
+  - front: "Same buckets, different spelling: what is `resample('2D')` equivalent to?"
+    frontCode: |
+      temps.resample('2D').mean()
+    back: |
+      A `groupby` on a time `Grouper` — the results are identical (`.equals(...)` is `True`).
+      `pd.Grouper` is handy when you also group by another column.
+    backCode: |
+      temps.groupby(pd.Grouper(freq='2D')).mean()
+      df.groupby(['city', pd.Grouper(key='date', freq='W')])['units'].sum()
+  - front: "resample vs rolling: 10 daily rows, window/bucket of 2 days. How many rows does each return?"
+    back: |
+      `resample('2D').mean()` → **5** rows (one per non-overlapping bucket).
+      `rolling(2).mean()` → **10** rows (a sliding window ending at every day; the first is `NaN`).
+  - front: "Why is the weekly average for 03-08 *not* the mean of 7 values when you start from `temps.head(7)`?"
+    back: |
+      Because the week ending Sunday 03-08 only contains the 6 days present (03-02 … 03-07):
+      `resample('W').mean()` gives `12.0` for 03-01 and `16.42` for 03-08. Buckets average **the rows
+      that exist**, not a full calendar week.

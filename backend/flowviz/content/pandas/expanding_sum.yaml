@@ -1,0 +1,139 @@
+op: expanding_sum
+summary: An expanding window starts at the first row and grows by one row each step; summing it gives a running total (as float64).
+intuition: |
+  `rolling(3)` slides a window of fixed size down the table. `expanding()` is a window whose **start is pinned
+  to the first row**: at row $r$ it covers rows $0 \dots r$. Summing that window gives a running total, like
+  `cumsum`, except `expanding` can apply **any** aggregate (`mean`, `max`, `std`…) to the growing window.
+
+  `min_periods` is how many **non-missing** values the window needs before it gives a number. Until then the
+  output is `NaN`. Nothing is dropped: the output keeps every row and the same index (here the `day` dates).
+formula: |
+  $$\text{out}[r] = \begin{cases} \sum_{k=0}^{r} x[k] & \text{if at least } \texttt{min\_periods} \text{ of } x[0..r] \text{ are not NaN} \\ \text{NaN} & \text{otherwise} \end{cases}$$
+shape_rule: |
+  Same as the input: `(n, cols)` → `(n, cols)`, same index and columns. Rows before `min_periods` is reached are
+  `NaN`, not removed. Every output column is `float64`.
+worked: |
+  First 4 days of `temps`, `temp = [12.0, 14.5, 13.0, 17.5]`:
+
+  - out[0] = $12.0$
+  - out[1] = $12.0 + 14.5 = 26.5$
+  - out[2] = $26.5 + 13.0 = 39.5$
+  - out[3] = $39.5 + 17.5 = 57.0$
+
+  With `min_periods=3` the first two rows become `NaN`: `[NaN, NaN, 39.5, 57.0]`. Over all 10 days the
+  total ends at $174.0$.
+pitfalls:
+  - "`NaN` handling differs from `cumsum`: `[3, 5, NaN, 7]` gives `expanding().sum()` = `[3, 8, 8, 15]` (the window still has 2 values) but `cumsum()` = `[3, 8, NaN, 15]`."
+  - "`min_periods` counts **non-NaN** values, not rows: `[3, 5, NaN, 7]` with `min_periods=3` gives `[NaN, NaN, NaN, 15]`, because row 2 has only two real values."
+  - "The output is always `float64`, even for integers: `pd.Series([3, 5, 2]).expanding().sum()` is float, while `cumsum()` stays `int64`."
+  - "On a table with text or date columns, `expanding().sum()` raises `DataError: Cannot aggregate non-numeric type`. Select the numeric columns first, e.g. `df[['units', 'price']]`."
+  - "The window follows the **current row order**, not the date index. Sort first (`sort_index()`) if rows may be out of order."
+  - "If `min_periods` is larger than the data, every value is `NaN`; there's no error."
+related: [cumsum, rolling_mean, cummax, sum, diff]
+example:
+  note: Running total of 7 days of temperatures — 12.0, 26.5, 39.5, … ending at 110.5.
+  inputs:
+    df: {rows: 7}
+  params: {min_periods: 1}
+presets:
+  - label: Need 3 values first
+    note: With min_periods=3 the first two days are NaN; the third day is 39.5.
+    inputs:
+      df: {rows: 7}
+    params: {min_periods: 3}
+  - label: All 10 days
+    note: The total grows to 174.0 — the same as df['temp'].sum().
+    inputs:
+      df: {rows: 10}
+    params: {min_periods: 1}
+  - label: A short window
+    note: 4 days and min_periods=2 — only the first row is NaN.
+    inputs:
+      df: {rows: 4}
+    params: {min_periods: 2}
+challenges:
+  - prompt: "Produce the running total of the **first 4 days**, with no `NaN`: 12.0, 26.5, 39.5, 57.0."
+    hint: "Let the very first row count on its own."
+    goal: {shape: [4, 1], values: [12.0, 26.5, 39.5, 57.0]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {min_periods: 1}
+  - prompt: "Get a running total over **all 10 days**, ending at 174.0."
+    hint: "Use every row of the dataset."
+    goal: {shape: [10, 1], values: [12.0, 26.5, 39.5, 57.0, 73.0, 92.0, 110.5, 131.5, 151.5, 174.0]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {min_periods: 1}
+quiz:
+  - type: mcq
+    prompt: "`s = pd.Series([3.0, 5.0, np.nan, 7.0])`. What is `s.expanding().sum()`?"
+    choices:
+      - "`[3, 8, NaN, 15]`"
+      - "`[3, 8, 8, 15]`"
+      - "`[3, 8, NaN, NaN]`"
+      - "`[NaN, 8, 8, 15]`"
+    answer: 1
+    explain: "The window at row 2 holds `3, 5, NaN`; the `NaN` is skipped and 2 values meet `min_periods=1`, so it gives 8. `[3, 8, NaN, 15]` is what `cumsum()` returns."
+  - type: mcq
+    prompt: "How does `df.expanding().sum()` differ from `df.rolling(3).sum()`?"
+    choices:
+      - "`expanding` drops the first rows; `rolling` keeps them"
+      - "`expanding` always starts at row 0 and grows; `rolling(3)` always covers the last 3 rows"
+      - "They are identical for `min_periods=1`"
+      - "`expanding` sums across columns"
+    answer: 1
+    explain: "An expanding window's start is fixed at the first row, so it keeps growing; a rolling window has a fixed size and slides. Neither drops rows, they just put `NaN` where the window is too small."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df   # 10 days of temps, one column 'temp'
+      out = df.expanding(min_periods=3).sum()
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 10}
+      params: {min_periods: 3}
+    answer: [10, 1]
+    explain: "Expanding keeps every row; the first two are `NaN`, not removed. Shape stays `(10, 1)`."
+  - type: value
+    prompt: |
+      What is `out.iloc[6, 0]`?
+      ```python
+      df['temp']   # [12.0, 14.5, 13.0, 17.5, 16.0, 19.0, 18.5]
+      out = df.expanding(min_periods=2).sum()
+      ```
+    setup:
+      inputs:
+        df: {rows: 7}
+      params: {min_periods: 2}
+    index: [6, 0]
+    answer: 110.5
+    explain: "Row 6 sums all 7 days: $12 + 14.5 + 13 + 17.5 + 16 + 19 + 18.5 = 110.5$. `min_periods` only affects row 0."
+  - type: code
+    prompt: "`sales` has columns `date, city, product, units, price`. Which line gives running totals of units and price?"
+    choices:
+      - "`sales.expanding().sum()`"
+      - "`sales[['units', 'price']].expanding().sum()`"
+      - "`sales.expanding(['units', 'price']).sum()`"
+      - "`sales.sum().expanding()`"
+    answer: 1
+    explain: "`expanding` can't sum the date and text columns and raises `DataError`, so select the numeric ones first. The first argument of `expanding` is `min_periods`, and `sales.sum()` has already collapsed the rows."
+cards:
+  - front: "`expanding().sum()` is a `rolling` window in disguise. Which one?"
+    back: |
+      A rolling window as long as the data that may start small: `rolling(len(df), min_periods=1)` gives the same `[12.0, 26.5, 39.5, 57.0]`.
+  - front: "Running **mean** and running **max** of `[12.0, 14.5, 13.0, 17.5]`?"
+    back: |
+      Swap the aggregate on the same window; this is what `expanding` adds over `cumsum`.
+    frontCode: |
+      t.expanding().mean()   # 12.0, 13.25, 13.17, 14.25
+      t.expanding().max()    # 12.0, 14.5, 14.5, 17.5
+  - front: "How do you restart the expanding total for every city?"
+    back: |
+      Group first. The result has a (city, row) MultiIndex, with a separate running total per city.
+    frontCode: |
+      sales.groupby('city')['units'].expanding().sum()

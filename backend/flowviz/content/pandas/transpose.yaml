@@ -1,0 +1,153 @@
+op: transpose
+summary: "`df.T` swaps rows and columns: the row labels become the column labels and the column labels become the row index."
+intuition: |
+  Flip the table over its diagonal. The scores table has one **row per student** and one **column per subject**;
+  `df.T` has one row per subject and one column per student. Cell `(Chen, math) = 85` moves to `(math, Chen)`.
+
+  The labels travel with the values: the old index (`Ana`, `Ben`, …) becomes the new columns, and the old column
+  names (`math`, `physics`, `chem`) become the new index. Even the index **name** moves — `name` ends up as
+  `df.T.columns.name`.
+
+  `df.T` is a shortcut for `df.transpose()`. It is handy for showing a wide table vertically, or for turning
+  "per column" operations into "per row" ones.
+formula: |
+  $$\text{out}[c, r] = \text{df}[r, c]$$
+  so `df.T.loc['math', 'Chen'] == df.loc['Chen', 'math']`.
+shape_rule: |
+  `[rows, cols]` → `[cols, rows]`. The 4-student scores table `[4, 3]` becomes `[3, 4]`; with 2 students `[2, 3]` → `[3, 2]`.
+worked: |
+  The scores table indexed by `name` (4 students):
+
+  | name | math | physics | chem |
+  |---|---|---|---|
+  | Ana | 90 | 82 | 75 |
+  | Ben | 72 | 68 | 80 |
+  | Chen | 85 | 91 | 88 |
+  | Dev | 64 | 70 | 59 |
+
+  `df.T`:
+
+  | | Ana | Ben | Chen | Dev |
+  |---|---|---|---|---|
+  | math | 90 | 72 | 85 | 64 |
+  | physics | 82 | 68 | 91 | 70 |
+  | chem | 75 | 80 | 88 | 59 |
+
+  Row 1 of the output is the old `physics` column: `[82, 68, 91, 70]`. Every column stays `int64`, because all
+  input columns were `int64`.
+pitfalls:
+  - "A column must hold **one dtype**. Transposing mixed columns (text + numbers) makes every new column `object` — e.g. with `name` as a column instead of the index, `df.T` has `object` columns holding `'Ana'` next to `90`."
+  - "Transposing back does **not** restore the dtypes: `df.T.T` keeps the `object` columns. Call `.infer_objects()` to get `str` / `int64` back."
+  - "Mixing `int64` and `float64` columns upcasts the whole transposed table to `float64`."
+  - "Set the label column as the index **before** transposing (`df.set_index('name').T`); otherwise the new column labels are just `0, 1, 2, …`."
+  - "`Series.T` is the same Series — a Series has one axis. Use `s.to_frame().T` to get a 1-row DataFrame."
+  - "Under copy-on-write, editing `df.T` never changes `df`; transpose to work, then transpose back and assign."
+related: [melt, stack, unstack, set_index, pivot]
+example:
+  note: Flip the 4 × 3 scores table into 3 × 4 — subjects become rows, students become columns.
+  inputs:
+    df: {rows: 4}
+  params: {}
+presets:
+  - label: Two students
+    note: "[2, 3] → [3, 2]: one column for Ana, one for Ben."
+    inputs:
+      df: {rows: 2}
+    params: {}
+  - label: All five students
+    note: "[5, 3] → [3, 5]: a wide report with a column per student."
+    inputs:
+      df: {rows: 5}
+    params: {}
+  - label: One student
+    note: "A single row becomes a single column: Ana's three scores stacked vertically."
+    inputs:
+      df: {rows: 1}
+    params: {}
+challenges:
+  - prompt: "Produce a **3 × 5** table: one row per subject, one column per student."
+    hint: "The output's column count is the input's row count."
+    goal: {shape: [3, 5]}
+    solution:
+      inputs:
+        df: {rows: 5}
+      params: {}
+  - prompt: "Produce exactly this table: `[[90, 72], [82, 68], [75, 80]]`."
+    hint: "Those are Ana's and Ben's scores, one subject per row."
+    goal: {shape: [3, 2], values: [90, 72, 82, 68, 75, 80]}
+    solution:
+      inputs:
+        df: {rows: 2}
+      params: {}
+quiz:
+  - type: mcq
+    prompt: "After `t = df.T` on the scores table indexed by `name`, which expression equals `df.loc['Chen', 'math']`?"
+    choices:
+      - "`t.loc['Chen', 'math']`"
+      - "`t.loc['math', 'Chen']`"
+      - "`t.iloc[2, 0]`"
+      - "`t['math']['Chen']`"
+    answer: 1
+    explain: "Transposing swaps the roles of the labels: the old column `math` is now a row label and the old row `Chen` is now a column label. `t.loc['Chen', 'math']` and `t['math']` raise `KeyError` because the labels have swapped sides (`t['Chen']['math']` would work)."
+  - type: mcq
+    prompt: "`raw` has a text column `name` and three `int64` columns. What are the dtypes of `raw.T.T`?"
+    choices:
+      - "`str, int64, int64, int64` — the same as `raw`"
+      - "All `object`"
+      - "All `int64`"
+      - "All `str`"
+    answer: 1
+    explain: "`raw.T` has to put `'Ana'` and `90` in one column, so every column becomes `object`. Transposing back keeps `object`; use `.infer_objects()` to recover `str` and `int64`."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = scores.head(2).set_index('name')   # 2 students × 3 subjects
+      out = df.T
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 2}
+      params: {}
+    answer: [3, 2]
+    explain: "`[rows, cols]` → `[cols, rows]`: `[2, 3]` becomes `[3, 2]`."
+  - type: value
+    prompt: |
+      What is `out.iloc[1, 2]`?
+      ```python
+      #       math  physics  chem
+      # Ana     90       82    75
+      # Ben     72       68    80
+      # Chen    85       91    88
+      # Dev     64       70    59
+      out = df.T
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {}
+    index: [1, 2]
+    answer: 91
+    explain: "`out.iloc[1, 2]` = `df.iloc[2, 1]`: row 1 of the output is `physics`, column 2 is `Chen` → 91."
+  - type: code
+    prompt: "`raw` has columns `name, math, physics, chem`. You want a table with one column per student, named after the student. Which line?"
+    choices:
+      - "`raw.T`"
+      - "`raw.set_index('name').T`"
+      - "`raw.T.set_index('name')`"
+      - "`raw.transpose(axis=1)`"
+    answer: 1
+    explain: "Making `name` the index first means it becomes the column labels after transposing, and the remaining columns stay `int64`. `raw.T` gives columns `0, 1, 2, 3` with `object` dtype; `transpose` takes no `axis`."
+cards:
+  - front: "`df.T.mean()` vs `df.mean(axis='columns')` on the scores table — same result?"
+    back: |
+      Yes: both give each **student's** average (Ana 82.33, Ben 73.33, Chen 88.0, Dev 64.33). Using `axis` avoids building a transposed copy.
+  - front: "`df.T` vs `df.melt()` — when do you want which?"
+    back: |
+      `T` keeps the table wide and just swaps the axes (`[4, 3]` → `[3, 4]`). `melt` makes it **long** — one row per cell (`[12, …]`), which is what `groupby` and plotting libraries usually want.
+  - front: "Predict: the scores table with `math` cast to `float64`, then transposed. What are the column dtypes?"
+    back: |
+      All `float64` — each new column mixes a math value (float) with physics and chem (int), so the common type is float.
+    frontCode: |
+      df.astype({'math': 'float64'}).T.dtypes

@@ -1,0 +1,142 @@
+op: astype
+summary: Converts a column to another dtype (number, text or category) and returns a new DataFrame; the shape and the other columns are unchanged.
+intuition: |
+  Every pandas column has **one dtype** for all its cells. `df.astype({'units': 'float64'})` rewrites just that
+  column in the new type: `3` → `3.0`. Passing a dict changes only the named columns; passing a single dtype
+  (`df.astype('str')`) would convert **every** column.
+
+  The conversion follows the target type's rules: `int64` **truncates toward zero** (`2.5` → `2`, `-2.5` → `-2`),
+  `str` turns numbers into text (`3` → `'3'`) — in pandas 3 that is the new `str` dtype, and missing values stay
+  missing — and `category` stores each distinct value once plus a small integer code per row.
+
+  `astype` never modifies `df`: it returns a converted copy, so you must assign it back.
+formula: |
+  $$\text{out}[r, c] = \begin{cases} \text{dtype}(\text{df}[r, c]) & c = \text{column} \\ \text{df}[r, c] & \text{otherwise} \end{cases}$$
+  For `int64` from floats: $\text{out} = \operatorname{trunc}(x)$, e.g. $\operatorname{trunc}(2.5) = 2$.
+shape_rule: |
+  Shape is unchanged: a `[rows, cols]` DataFrame stays `[rows, cols]` — the sales table `[6, 5]` → `[6, 5]`.
+  Only the dtype of the converted column changes (see `df.dtypes`).
+worked: |
+  The first 4 sales rows (`units` is `int64`, `price` is `float64`):
+
+  | | date | city | product | units | price |
+  |---|---|---|---|---|---|
+  | 0 | 2026-01-05 | Paris | tea | 3 | 2.5 |
+  | 1 | 2026-01-06 | Tokyo | coffee | 5 | 4.0 |
+  | 2 | 2026-01-07 | Paris | coffee | 2 | 4.0 |
+  | 3 | 2026-01-08 | Lima | tea | 7 | 2.5 |
+
+  - `df.astype({'price': 'int64'})` → price becomes `2, 4, 4, 2` — **2.5 is truncated to 2**, not rounded.
+  - `df.astype({'units': 'float64'})` → units `3.0, 5.0, 2.0, 7.0`.
+  - `df.astype({'units': 'str'})` → units `'3', '5', '2', '7'` with dtype `str`; now `u + u` gives `'33'`, not 6.
+  - `df.astype({'price': 'category'})` → categories `[2.5, 4.0, 6.0]` (all 6 rows), codes `0, 1, 1, 0, 0, 2`.
+pitfalls:
+  - "`astype` returns a **new** DataFrame and has no `inplace=` argument. `df.astype({'units': 'float64'})` on its own line does nothing to `df` — write `df = df.astype(...)` or `df['units'] = df['units'].astype('float64')`."
+  - "`astype('int64')` **truncates** (`2.5` → `2`, `-2.5` → `-2`). To round first use `.round().astype('int64')` — and note `round` goes half-to-even, so 2.5 → 2 there too."
+  - "A NaN can't go into `int64`: `IntCastingNaNError: Cannot convert non-finite values (NA or inf) to integer`. Use the nullable `'Int64'` (capital I), which holds `<NA>`, or `fillna` first."
+  - "Text that isn't a clean integer fails: `pd.Series(['3.5']).astype('int64')` raises `ValueError: invalid literal for int()`. Use `pd.to_numeric(s, errors='coerce')` to turn bad values into NaN."
+  - "Numbers converted to `str` sort and compare as **text**: `'10' < '9'`, so `max()` of `['10', '9']` is `'9'`."
+  - "The dict keys must be existing columns — a typo raises `KeyError: ... 'nope' not found in columns`."
+  - "`astype(bool)` on text is True for every non-empty string, so `'False'` becomes `True`."
+related: [round, map, replace, fillna, dtypes]
+example:
+  note: Turn the integer units column into floats — 3 becomes 3.0; nothing else changes.
+  inputs:
+    df: {rows: 4}
+  params: {column: units, dtype: float64}
+presets:
+  - label: Price to int64 (truncates)
+    note: "2.5 → 2, 4.0 → 4, 6.0 → 6 — decimals are chopped off, not rounded."
+    inputs:
+      df: {rows: 6}
+    params: {column: price, dtype: int64}
+  - label: Units to text
+    note: "3 → '3'. The column becomes the pandas 3 'str' dtype; '+' now concatenates."
+    inputs:
+      df: {rows: 4}
+    params: {column: units, dtype: str}
+  - label: Price as category
+    note: "Six prices, three distinct values: stored once each with a code per row."
+    inputs:
+      df: {rows: 6}
+    params: {column: price, dtype: category}
+challenges:
+  - prompt: "Make every price a whole number for all **10** sales rows (the table keeps its shape)."
+    hint: "Pick the price column and an integer dtype; set the row count to the maximum."
+    goal: {shape: [10, 5]}
+    solution:
+      inputs:
+        df: {rows: 10}
+      params: {column: price, dtype: int64}
+quiz:
+  - type: mcq
+    prompt: "`df['price']` is `[2.5, 4.0, 6.0]`. What is `df['price'].astype('int64').tolist()`?"
+    choices:
+      - "`[3, 4, 6]`"
+      - "`[2, 4, 6]`"
+      - "`[2.5, 4.0, 6.0]`"
+      - "It raises `ValueError` because 2.5 isn't whole"
+    answer: 1
+    explain: "Casting float to int64 truncates toward zero, so 2.5 → 2. It doesn't round and it doesn't complain about lost decimals."
+  - type: mcq
+    prompt: "In pandas 3, `s = pd.Series([1.0, np.nan])`. What happens with `s.astype('str')`?"
+    choices:
+      - "`['1.0', 'nan']` — NaN becomes the text 'nan'"
+      - "`['1.0', NaN]` with dtype `str` — the missing value stays missing"
+      - "It raises `IntCastingNaNError`"
+      - "`['1', '']`"
+    answer: 1
+    explain: "pandas 3's `str` dtype keeps missing values as NaN (`isna()` is True), unlike older pandas which produced the string 'nan'. `IntCastingNaNError` is what `astype('int64')` raises."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      df = sales.head(6)          # date, city, product, units, price
+      out = df.astype(dict(price='category'))
+      ```
+      Answer as a comma-separated shape, e.g. `2, 3`.
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {column: price, dtype: category}
+    answer: [6, 5]
+    explain: "`astype` only changes the dtype of a column; rows and columns stay the same, so `[6, 5]`."
+  - type: value
+    prompt: |
+      What is `out.iloc[0, 4]` (the first price)?
+      ```python
+      #    date        city   product units price
+      # 0  2026-01-05  Paris  tea         3   2.5
+      # ...
+      out = df.astype(dict(price='int64'))
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {column: price, dtype: int64}
+    index: [0, 4]
+    answer: 2
+    explain: "2.5 is truncated to 2 when cast to `int64`."
+  - type: code
+    prompt: "`df['units']` holds floats with one NaN. You want whole numbers and keep the missing value. Which line works?"
+    choices:
+      - "`df['units'] = df['units'].astype('int64')`"
+      - "`df['units'].astype('Int64', inplace=True)`"
+      - "`df['units'] = df['units'].astype('Int64')`"
+      - "`df.astype({'units': 'Int64'})`"
+    answer: 2
+    explain: "The nullable `'Int64'` dtype can hold `<NA>`, and assigning back stores the result. `'int64'` raises `IntCastingNaNError`, `astype` has no `inplace` argument (TypeError), and the last line computes a new frame then throws it away."
+cards:
+  - front: "Why convert a repeated text column like `city` to `category`?"
+    back: |
+      Each distinct value is stored once plus a small integer code per row. On the 6-row sales table `city` drops from 323 to 167 bytes (`memory_usage(deep=True)`), and the saving grows with row count. Arithmetic like `sum` is not allowed on categories, though.
+  - front: "`astype('int64')` vs `pd.to_numeric` on text — which should you use for messy input?"
+    back: |
+      `pd.to_numeric(..., errors='coerce')` turns bad values into NaN; `astype` raises on the first one.
+    frontCode: |
+      pd.to_numeric(pd.Series(['3', 'x']), errors='coerce')
+    backCode: |
+      [3.0, nan]
+  - front: "Predict the result: `pd.Series(['False', '']).astype(bool)`"
+    back: |
+      `[True, False]` — any non-empty string is truthy, so the text 'False' becomes `True`. Compare with the string, e.g. `s == 'True'`, instead.

@@ -4320,6 +4320,13 @@ a.track:not(.on):hover {
   border: 1.5px solid var(--grid-edge);
 }
 
+/* pandas: a small DataFrame/Series drawn as a table inside its memory block */
+.mem-table {
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 11px;
+}
+
 .mem-cell {
   font-family: var(--mono);
   font-size: 10.5px;

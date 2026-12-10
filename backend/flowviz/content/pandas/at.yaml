@@ -1,0 +1,150 @@
+op: at
+summary: Reads (or sets) **exactly one cell** by row label and column label — `df.at['Chen', 'age']` — returning a plain scalar.
+intuition: |
+  `.at` is `.loc` stripped down to a single cell. You give it one **row label** and one **column label**
+  and it hands back the value: no slices, no lists, no Series — just a number or a string.
+
+  Here the `people` table is indexed by `name`, so the row labels are `Ana`, `Ben`, `Chen`, `Dev`.
+  `df.at['Chen', 'age']` → `45`. Because it only ever handles one cell, it skips the work `.loc`
+  does to figure out what kind of selection you meant, so it's a bit faster inside loops.
+
+  Its positional twin is `.iat`: `df.iat[2, 2]` is the same cell by row 2, column 2.
+formula: |
+  $$\text{out} = \text{df}[\,r,\ c\,] \quad r \in \text{df.index},\ c \in \text{df.columns}$$
+  Labels, not positions — `df.at[2, 'age']` looks for a row **labelled** 2.
+shape_rule: |
+  Always a scalar: shape `()`, whatever the size of the table. (`.loc` with a list or slice would return a Series or DataFrame instead.)
+worked: |
+  `people` indexed by `name`:
+
+  | name | id | city | age |
+  |---|---|---|---|
+  | Ana | 1 | Paris | 34 |
+  | Ben | 2 | Tokyo | 28 |
+  | **Chen** | 3 | Paris | **45** |
+  | Dev | 4 | Lima | 23 |
+
+  - `df.at['Chen', 'age']` → `45` (a NumPy `int64`)
+  - `df.at['Chen', 'city']` → `'Paris'` (a Python `str`)
+  - `df.iat[2, 2]` → `45` — same cell by position
+pitfalls:
+  - "`.at` takes labels only. With a `name` index, `df.at[2, 'age']` raises `KeyError: 2` — use `df.iat[2, 2]` for positions."
+  - "No slices or lists: `df.at['Chen', ['age', 'id']]` and `df.at['Ben':'Dev', 'age']` raise `InvalidIndexError`. Use `.loc` for more than one cell."
+  - "Setting a value of the wrong type no longer upcasts silently: `df.at['Chen', 'age'] = 45.5` on an `int64` column raises `TypeError: Invalid value '45.5' for dtype 'int64'` in pandas 3."
+  - "Under copy-on-write, `df['age']['Chen'] = 46` never changes `df` (pandas warns `ChainedAssignmentError`). Write `df.at['Chen', 'age'] = 46`."
+  - "Setting a label that doesn't exist (`df.at['Zed', 'age'] = 50`) still adds a row but is deprecated — use `.loc` to enlarge a frame."
+  - "If the row label is duplicated, `.at` returns a Series instead of a scalar — make labels unique (or check `df.index.is_unique`)."
+related: [loc, iloc, set_index, filter_rows, query]
+example:
+  note: One row label, one column label, one value — Chen's age is 45.
+  inputs:
+    df: {rows: 4}
+  params: {row: Chen, column: age}
+presets:
+  - label: A text cell
+    note: "df.at['Ana', 'city'] → 'Paris': .at returns whatever type the column holds."
+    inputs:
+      df: {rows: 4}
+    params: {row: Ana, column: city}
+  - label: Dev's id
+    note: "df.at['Dev', 'id'] → 4."
+    inputs:
+      df: {rows: 4}
+    params: {row: Dev, column: id}
+  - label: Bigger table, same cell
+    note: "With 6 people the answer for Ben's age is still 28 — the table size doesn't matter."
+    inputs:
+      df: {rows: 6}
+    params: {row: Ben, column: age}
+challenges:
+  - prompt: "Read **Dev's age** — the value **23**."
+    hint: "Row label first, then column label."
+    goal: {shape: [], values: [23]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {row: Dev, column: age}
+  - prompt: "Read Ben's **id** — the value **2**."
+    hint: "The id column, not the age."
+    goal: {shape: [], values: [2]}
+    solution:
+      inputs:
+        df: {rows: 4}
+      params: {row: Ben, column: id}
+quiz:
+  - type: mcq
+    prompt: "`df` is indexed by `name` (`Ana, Ben, Chen, Dev`). What does `df.at[2, 'age']` do?"
+    choices:
+      - "Returns Chen's age, 45"
+      - "Returns Ben's age, 28"
+      - "Raises `KeyError: 2`"
+      - "Returns the whole age column"
+    answer: 2
+    explain: "`.at` looks up **labels**; there is no row labelled 2. For position 2 use `df.iat[2, 2]`."
+  - type: mcq
+    prompt: "What does `df.at['Chen', ['age', 'id']]` give?"
+    choices:
+      - "A Series with Chen's age and id"
+      - "A list `[45, 3]`"
+      - "`InvalidIndexError` — `.at` takes exactly one row and one column label"
+      - "Chen's age only"
+    answer: 2
+    explain: "`.at` is for single cells only. Use `df.loc['Chen', ['age', 'id']]` for several."
+  - type: shape
+    prompt: |
+      What is the shape of the result?
+      ```python
+      people = ...           # 6 rows, indexed by name
+      out = people.at['Ben', 'age']
+      ```
+      Answer as a comma-separated shape (leave it empty for a scalar).
+    setup:
+      inputs:
+        df: {rows: 6}
+      params: {row: Ben, column: age}
+    answer: []
+    explain: "`.at` always returns one scalar — shape `()` — no matter how big the table is."
+  - type: value
+    prompt: |
+      What is `df.at['Chen', 'id']`?
+      ```python
+      # name  id  city   age
+      # Ana    1  Paris   34
+      # Ben    2  Tokyo   28
+      # Chen   3  Paris   45
+      # Dev    4  Lima    23
+      ```
+    setup:
+      inputs:
+        df: {rows: 4}
+      params: {row: Chen, column: id}
+    index: []
+    answer: 3
+    explain: "Row `Chen`, column `id` → 3."
+  - type: code
+    prompt: "Which line actually changes Chen's age to 46 in pandas 3?"
+    choices:
+      - "`df['age']['Chen'] = 46`"
+      - "`df.at['Chen', 'age'] = 46`"
+      - "`df.loc['Chen']['age'] = 46`"
+      - "`df.at['Chen', 'age'] == 46`"
+    answer: 1
+    explain: "Chained indexing (`df['age']['Chen']`, `df.loc['Chen']['age']`) sets a value on a temporary copy under copy-on-write; `df` is unchanged. A single `.at[row, col]` writes into `df` itself."
+cards:
+  - front: "`.at`, `.iat`, `.loc`, `.iloc` — which take labels, which take positions, which return only one cell?"
+    back: |
+      | | labels | positions |
+      |---|---|---|
+      | one cell | `.at` | `.iat` |
+      | anything | `.loc` | `.iloc` |
+  - front: "Predict the result."
+    frontCode: |
+      df = people.set_index('name')   # age is int64
+      df.at['Chen', 'age'] = 45.5
+    back: |
+      `TypeError: Invalid value '45.5' for dtype 'int64'`. pandas 3 refuses to silently upcast on assignment — convert first with `df['age'] = df['age'].astype(float)`.
+  - front: "Why would `df.at['a', 'v']` return a Series instead of a scalar?"
+    frontCode: |
+      df = pd.DataFrame({'v': [1, 2]}, index=['a', 'a'])
+    back: |
+      The label `'a'` appears twice, so there isn't one cell to return — you get both values. `.at` assumes unique labels.
