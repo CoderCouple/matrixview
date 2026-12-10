@@ -265,11 +265,11 @@ export const api = {
     request<{ key: string; video_id: string; publish_at: string }>(`/api/admin/reels/${backend}/${op}/upload`, { method: "POST" }),
   backends: () => request<BackendInfo[]>("/api/backends"),
   ops: (backend: string) => request<OpSpec[]>(`/api/backends/${backend}/ops`),
-  /** Ops with a rendered video, from the manifest videos/render.py writes next to the mp4s. */
+  /** Ops with a Short (vertical voiced reel), from the feed index reels.py writes. */
   videos: (backend: string) =>
-    fetch(`/videos/${backend}/index.json`)
+    fetch("/reels/index.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))))
-      .then((m: { videos: string[] }) => m.videos),
+      .then((m: { reels: { backend: string; op: string }[] }) => m.reels.filter((r) => r.backend === backend).map((r) => r.op)),
   execute: (backend: string, code: string) =>
     request<ExecResult>("/api/execute", {
       method: "POST",

@@ -6,7 +6,6 @@ import "katex/dist/katex.min.css";
 import type { Challenge, Lesson, OpSpec, Preset, Question, Setup } from "../api";
 import type { RunResult } from "../tensor";
 import { parseShape } from "./Controls";
-import { useReels } from "./Reels";
 import { SetupShape } from "./ShapeDiagram";
 
 export function Md({ children }: { children: string }) {
@@ -130,50 +129,27 @@ export function WatchView({
 }: {
   backend: string;
   op: string;
-  withVideo: string[]; // ops that have a rendered video
+  withVideo: string[]; // ops that have a Short
   onTab: (tab: Tab) => void;
   onSelect: (op: string) => void;
 }) {
-  // The vertical voiced Short (the same reel as on YouTube) is the Watch video; ops without one fall
-  // back to the landscape explainer.
-  const reels = useReels();
-  const hasShort = !!reels?.some((r) => r.backend === backend && r.op === op);
+  // The Watch video is the op's Short: the vertical voiced reel, the same one as on YouTube.
   const short = `/reels/${backend}/${op}.mp4`;
-  const src = `/videos/${backend}/${op}.mp4`;
   // Track which src failed, so switching ops never inherits another op's "missing" state.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const missing = failedSrc === src || !withVideo.includes(op);
-  if (reels === null) return <div className="watch" />;  // wait for the reel list, so the player doesn't flicker
-  if (hasShort && failedSrc !== short)
-    return (
-      <div className="watch watch-short">
-        <video
-          key={short}
-          className="video video-short"
-          src={short}
-          poster={short.replace(/\.mp4$/, ".jpg")}
-          controls
-          playsInline
-          preload="metadata"
-          onError={() => setFailedSrc(short)}
-        />
-        <p className="muted watch-note">
-          The 60-second Short for <code>{op}</code>, with sound. Switch to Animate to explore any step yourself.
-        </p>
-      </div>
-    );
+  const missing = failedSrc === short || !withVideo.includes(op);
   return (
-    <div className="watch">
+    <div className="watch watch-short">
       {missing ? (
         <div className="video-missing">
           <div className="video-missing-icon">🎬</div>
           <p>
-            The video for <code>{op}</code> hasn't been rendered yet.
+            The Short for <code>{op}</code> hasn't been made yet.
           </p>
           <button onClick={() => onTab("animate")}>Open the interactive animation instead</button>
           {withVideo.length > 0 && (
             <div className="video-list">
-              <span className="muted">Videos available for:</span>
+              <span className="muted">Shorts available for:</span>
               {withVideo.map((o) => (
                 <button key={o} className="pill pill-btn" onClick={() => onSelect(o)}>
                   {o}
@@ -184,18 +160,18 @@ export function WatchView({
         </div>
       ) : (
         <video
-          key={src}
-          className="video"
-          src={src}
-          poster={src.replace(/\.mp4$/, ".jpg")}
+          key={short}
+          className="video video-short"
+          src={short}
+          poster={short.replace(/\.mp4$/, ".jpg")}
           controls
           playsInline
           preload="metadata"
-          onError={() => setFailedSrc(src)}
+          onError={() => setFailedSrc(short)}
         />
       )}
       <p className="muted watch-note">
-        Same grids, colours and steps as the Animate tab — pause it and switch to Animate to explore any step yourself.
+        The 60-second Short, with sound. Switch to Animate to explore any step yourself.
       </p>
     </div>
   );

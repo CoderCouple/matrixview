@@ -1,5 +1,9 @@
 """Render a 3Blue1Brown-style explainer video for an op with Manim.
 
+MatrixView publishes Shorts only (vertical voiced reels, videos/reels.py): the scenes here are what the
+reels play, but the landscape videos this file can write are not used anywhere; don't render them for
+the site.
+
     uv run --group video python videos/render.py matmul
     uv run --group video python videos/render.py --all-pilot [--quality low|high]
     uv run --group video python videos/render.py --backend numpy sum multiply swapaxes
