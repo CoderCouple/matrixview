@@ -1,0 +1,9 @@
+# `railway up` from backend/ does not apply the repo-root .gitignore: send only what the Dockerfile uses
+# (it copies flowviz/), never secrets, media or local environments.
+.env
+.env.*
+.venv/
+videos/
+tests/
+.pytest_cache/
+**/__pycache__/
