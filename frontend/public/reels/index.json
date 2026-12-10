@@ -114,6 +114,27 @@
     },
     {
       "backend": "numpy",
+      "op": "diag",
+      "duration": 66.1,
+      "title": "np.diag",
+      "caption": "What is the shape of np.diag([1, 2, 3])?"
+    },
+    {
+      "backend": "numpy",
+      "op": "diff",
+      "duration": 69.6,
+      "title": "np.diff",
+      "caption": "What is np.diff(np.array([3, 7, 4]))?"
+    },
+    {
+      "backend": "numpy",
+      "op": "divide",
+      "duration": 69.23,
+      "title": "np.divide",
+      "caption": "x is (3, 4), y is (3, 1). What shape is np.divide(x, y)?"
+    },
+    {
+      "backend": "numpy",
       "op": "dot",
       "duration": 68.87,
       "title": "np.dot",
@@ -128,10 +149,101 @@
     },
     {
       "backend": "numpy",
+      "op": "exp",
+      "duration": 65.87,
+      "title": "np.exp",
+      "caption": "What is np.exp(-1)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "expand_dims",
+      "duration": 71.43,
+      "title": "np.expand_dims",
+      "caption": "x has shape (4,). What is np.expand_dims(x, 1).shape?"
+    },
+    {
+      "backend": "numpy",
+      "op": "extract",
+      "duration": 68.17,
+      "title": "np.extract",
+      "caption": "x is (2, 3) and cond has 3 Trues. What shape is np.extract(cond, x)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "eye",
+      "duration": 65.6,
+      "title": "np.eye",
+      "caption": "What is the shape of np.eye(3, 1)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "flip",
+      "duration": 69.27,
+      "title": "np.flip",
+      "caption": "If x = np.arange(12).reshape(3, 4), what is np.flip(x, axis=1)[0]?"
+    },
+    {
+      "backend": "numpy",
+      "op": "floor",
+      "duration": 67.2,
+      "title": "np.floor",
+      "caption": "What is np.floor(-2.7)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "full",
+      "duration": 57.83,
+      "title": "np.full",
+      "caption": "What is the dtype of np.full((2, 2), 7)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "full_like",
+      "duration": 70.7,
+      "title": "np.full_like",
+      "caption": "x = np.arange(3) (int64). What is np.full_like(x, 2.7)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "greater",
+      "duration": 70.27,
+      "title": "np.greater",
+      "caption": "x = np.arange(12).reshape(3, 4). What is np.sum(x > 5)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "hstack",
+      "duration": 70.37,
+      "title": "np.hstack",
+      "caption": "a and b are both (3,). What is np.hstack([a, b]).shape?"
+    },
+    {
+      "backend": "numpy",
+      "op": "inner",
+      "duration": 70.3,
+      "title": "np.inner",
+      "caption": "a is (2, 3), b is (4, 3). What shape is np.inner(a, b)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "inv",
+      "duration": 70.83,
+      "title": "np.linalg.inv",
+      "caption": "What is np.linalg.inv([[4, 7], [2, 6]])[0, 1]?"
+    },
+    {
+      "backend": "numpy",
       "op": "linspace",
       "duration": 63.53,
       "title": "np.linspace",
       "caption": "What does np.linspace(0, 1, 5) return?"
+    },
+    {
+      "backend": "numpy",
+      "op": "log",
+      "duration": 69.03,
+      "title": "np.log",
+      "caption": "What does np.log(np.array([0., -1.])) return?"
     },
     {
       "backend": "numpy",
@@ -142,10 +254,129 @@
     },
     {
       "backend": "numpy",
+      "op": "max",
+      "duration": 69.27,
+      "title": "np.max",
+      "caption": "What shape is np.max(x, axis=1) for a (2, 4) x?"
+    },
+    {
+      "backend": "numpy",
+      "op": "maximum",
+      "duration": 72.9,
+      "title": "np.maximum",
+      "caption": "x has shape (3, 4). Which call returns shape (3, 4)?"
+    },
+    {
+      "backend": "numpy",
       "op": "mean",
       "duration": 69.63,
       "title": "np.mean",
       "caption": "x is (2, 3). Shape of np.mean(x, axis=1)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "median",
+      "duration": 69.33,
+      "title": "np.median",
+      "caption": "What is np.median([1, 2, 3, 4])?"
+    },
+    {
+      "backend": "numpy",
+      "op": "meshgrid",
+      "duration": 71.53,
+      "title": "np.meshgrid",
+      "caption": "len(x) is 4, len(y) is 3. What is np.meshgrid(x, y)[0].shape?"
+    },
+    {
+      "backend": "numpy",
+      "op": "min",
+      "duration": 73.7,
+      "title": "np.min",
+      "caption": "x has shape (3, 4). What is np.min(x).shape?"
+    },
+    {
+      "backend": "numpy",
+      "op": "minimum",
+      "duration": 69.57,
+      "title": "np.minimum",
+      "caption": "x is (3, 4). What is np.minimum(x, 0).shape?"
+    },
+    {
+      "backend": "numpy",
+      "op": "mod",
+      "duration": 72.2,
+      "title": "np.mod",
+      "caption": "What is np.mod(-7, 3)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "multiply",
+      "duration": 72.07,
+      "title": "np.multiply",
+      "caption": "x is (2, 3), y is (3, 2). What does x * y do?"
+    },
+    {
+      "backend": "numpy",
+      "op": "nonzero",
+      "duration": 67.33,
+      "title": "np.nonzero",
+      "caption": "What is np.nonzero(x) for x = [[0, 3, 0], [5, 0, 7]]?"
+    },
+    {
+      "backend": "numpy",
+      "op": "norm",
+      "duration": 71.6,
+      "title": "np.linalg.norm",
+      "caption": "x is (2, 4). What shape is np.linalg.norm(x, axis=1)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "ones",
+      "duration": 65.27,
+      "title": "np.ones",
+      "caption": "What does print(np.ones(3)) show?"
+    },
+    {
+      "backend": "numpy",
+      "op": "ones_like",
+      "duration": 68.4,
+      "title": "np.ones_like",
+      "caption": "x = np.arange(4) (int64). What does print(np.ones_like(x)) show?"
+    },
+    {
+      "backend": "numpy",
+      "op": "outer",
+      "duration": 73.9,
+      "title": "np.outer",
+      "caption": "a.shape == (3,), b.shape == (4,). What is np.outer(a, b).shape?"
+    },
+    {
+      "backend": "numpy",
+      "op": "pad",
+      "duration": 65.67,
+      "title": "np.pad",
+      "caption": "imgs is (8, 28, 28). What shape is np.pad(imgs, 2)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "power",
+      "duration": 71.53,
+      "title": "np.power",
+      "caption": "What does -2 ** 2 give?"
+    },
+    {
+      "backend": "numpy",
+      "op": "prod",
+      "duration": 72.53,
+      "title": "np.prod",
+      "caption": "x is (2, 4). What shape is np.prod(x, axis=1)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "ravel",
+      "duration": 70.37,
+      "title": "np.ravel",
+      "caption": "x has shape (2, 3, 2). What is np.ravel(x).shape?"
     },
     {
       "backend": "numpy",
@@ -163,10 +394,66 @@
     },
     {
       "backend": "numpy",
+      "op": "roll",
+      "duration": 64.1,
+      "title": "np.roll",
+      "caption": "What is np.roll(np.array([1, 2, 3, 4]), 1)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "round",
+      "duration": 67.33,
+      "title": "np.round",
+      "caption": "What is np.round(np.array([0.5, 1.5, 2.5]))?"
+    },
+    {
+      "backend": "numpy",
+      "op": "searchsorted",
+      "duration": 72.5,
+      "title": "np.searchsorted",
+      "caption": "a = [1, 3, 5, 7]. What is np.searchsorted(a, 8)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "sign",
+      "duration": 67.57,
+      "title": "np.sign",
+      "caption": "What is np.sign(np.array([-2.5, 0., np.nan]))?"
+    },
+    {
+      "backend": "numpy",
+      "op": "sin",
+      "duration": 65.4,
+      "title": "np.sin",
+      "caption": "What does np.sin(90) return?"
+    },
+    {
+      "backend": "numpy",
       "op": "sort",
       "duration": 68.07,
       "title": "np.sort",
       "caption": "What is np.sort(x)[1] for x = [[4, 1, 3], [2, 8, 5]]?"
+    },
+    {
+      "backend": "numpy",
+      "op": "split",
+      "duration": 72.0,
+      "title": "np.split",
+      "caption": "x is (4, 4). What is np.split(x, 2, axis=1)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "sqrt",
+      "duration": 69.83,
+      "title": "np.sqrt",
+      "caption": "What does np.sqrt(np.array([-4.])) return?"
+    },
+    {
+      "backend": "numpy",
+      "op": "square",
+      "duration": 70.7,
+      "title": "np.square",
+      "caption": "What is np.square(np.array([-3, 3]))?"
     },
     {
       "backend": "numpy",
@@ -184,10 +471,66 @@
     },
     {
       "backend": "numpy",
+      "op": "std",
+      "duration": 74.47,
+      "title": "np.std",
+      "caption": "Row 1 is row 0 times 2. Its np.std is\u2026"
+    },
+    {
+      "backend": "numpy",
+      "op": "subtract",
+      "duration": 73.4,
+      "title": "np.subtract",
+      "caption": "x is (3, 4). What does x - x.mean(axis=1) do?"
+    },
+    {
+      "backend": "numpy",
       "op": "sum",
       "duration": 71.93,
       "title": "np.sum",
       "caption": "x = np.arange(6.).reshape(2, 3). What is np.sum(x, axis=1)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "swapaxes",
+      "duration": 70.73,
+      "title": "np.swapaxes",
+      "caption": "What shape does np.swapaxes(x, 0, 1) give for a (3, 4) x?"
+    },
+    {
+      "backend": "numpy",
+      "op": "take",
+      "duration": 73.2,
+      "title": "np.take",
+      "caption": "x is (3, 4). Shape of np.take(x, [2, 0], axis=0)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "take_along_axis",
+      "duration": 69.13,
+      "title": "np.take_along_axis",
+      "caption": "x is (4, 10), idx is (4, 3). What shape is np.take_along_axis(x, idx, axis=1)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "tensordot",
+      "duration": 69.0,
+      "title": "np.tensordot",
+      "caption": "Which axes makes np.tensordot(a, b, axes=?) equal a @ b?"
+    },
+    {
+      "backend": "numpy",
+      "op": "tile",
+      "duration": 73.6,
+      "title": "np.tile",
+      "caption": "What is np.tile([1, 2], 2)?"
+    },
+    {
+      "backend": "numpy",
+      "op": "trace",
+      "duration": 62.7,
+      "title": "np.trace",
+      "caption": "What is the shape of np.trace(x) for a (3, 3) array?"
     },
     {
       "backend": "numpy",
@@ -198,6 +541,20 @@
     },
     {
       "backend": "numpy",
+      "op": "tril",
+      "duration": 68.3,
+      "title": "np.tril",
+      "caption": "x is (4, 4). How many cells does np.tril(x, k=-1) keep?"
+    },
+    {
+      "backend": "numpy",
+      "op": "triu",
+      "duration": 68.37,
+      "title": "np.triu",
+      "caption": "What is the shape of np.triu(np.arange(4.))?"
+    },
+    {
+      "backend": "numpy",
       "op": "unique",
       "duration": 72.27,
       "title": "np.unique",
@@ -205,10 +562,38 @@
     },
     {
       "backend": "numpy",
+      "op": "var",
+      "duration": 75.7,
+      "title": "np.var",
+      "caption": "Row 1 is row 0 times 2. Its np.var is\u2026"
+    },
+    {
+      "backend": "numpy",
+      "op": "vstack",
+      "duration": 67.77,
+      "title": "np.vstack",
+      "caption": "Shape of np.vstack([a, b]) for two length-3 vectors?"
+    },
+    {
+      "backend": "numpy",
       "op": "where",
       "duration": 73.57,
       "title": "np.where",
       "caption": "c = [True, False]. What is np.where(c, [1, 2], [8, 9])?"
+    },
+    {
+      "backend": "numpy",
+      "op": "zeros",
+      "duration": 71.77,
+      "title": "np.zeros",
+      "caption": "What dtype does np.zeros((2, 3)) give?"
+    },
+    {
+      "backend": "numpy",
+      "op": "zeros_like",
+      "duration": 70.07,
+      "title": "np.zeros_like",
+      "caption": "x = np.arange(6) (int64). What is the dtype of np.zeros_like(x)?"
     },
     {
       "backend": "pandas",
@@ -912,10 +1297,94 @@
     },
     {
       "backend": "torch",
+      "op": "expand",
+      "duration": 64.27,
+      "title": "torch.expand",
+      "caption": "Which call fails?"
+    },
+    {
+      "backend": "torch",
+      "op": "eye",
+      "duration": 68.47,
+      "title": "torch.eye",
+      "caption": "How many ones does torch.eye(4) contain?"
+    },
+    {
+      "backend": "torch",
+      "op": "flatten",
+      "duration": 71.1,
+      "title": "torch.flatten",
+      "caption": "x is (32, 3, 8, 8). What is torch.flatten(x).shape?"
+    },
+    {
+      "backend": "torch",
+      "op": "flip",
+      "duration": 65.6,
+      "title": "torch.flip",
+      "caption": "What does torch.flip(x, dims=[0, 1]) give for a matrix?"
+    },
+    {
+      "backend": "torch",
+      "op": "full",
+      "duration": 64.63,
+      "title": "torch.full",
+      "caption": "What is the dtype of torch.full((2, 2), 7)?"
+    },
+    {
+      "backend": "torch",
       "op": "gather",
       "duration": 68.93,
       "title": "torch.gather",
       "caption": "x is (4, 10), index is (4, 3). What shape is torch.gather(x, 1, index)?"
+    },
+    {
+      "backend": "torch",
+      "op": "gt",
+      "duration": 68.67,
+      "title": "torch.gt",
+      "caption": "What is torch.tensor([3.]) > 3?"
+    },
+    {
+      "backend": "torch",
+      "op": "index_select",
+      "duration": 69.37,
+      "title": "torch.index_select",
+      "caption": "x is (10, 6), idx = [4, 4, 1]. Shape of torch.index_select(x, 0, idx)?"
+    },
+    {
+      "backend": "torch",
+      "op": "layer_norm",
+      "duration": 69.37,
+      "title": "torch.layer_norm",
+      "caption": "Rows [1, 2, 3, 4] and [2, 4, 6, 8] go through layer norm. Then\u2026"
+    },
+    {
+      "backend": "torch",
+      "op": "linear",
+      "duration": 64.93,
+      "title": "torch.linear",
+      "caption": "nn.Linear(3, 4) stores a weight of which shape?"
+    },
+    {
+      "backend": "torch",
+      "op": "linspace",
+      "duration": 72.73,
+      "title": "torch.linspace",
+      "caption": "What is the gap between points in torch.linspace(0, 1, 5)?"
+    },
+    {
+      "backend": "torch",
+      "op": "log",
+      "duration": 69.07,
+      "title": "torch.log",
+      "caption": "For which inputs is torch.log(x) negative?"
+    },
+    {
+      "backend": "torch",
+      "op": "masked_fill",
+      "duration": 68.8,
+      "title": "torch.masked_fill",
+      "caption": "Where mask is True, what does masked_fill do?"
     },
     {
       "backend": "torch",
@@ -933,10 +1402,66 @@
     },
     {
       "backend": "torch",
+      "op": "max_pool2d",
+      "duration": 70.53,
+      "title": "torch.max_pool2d",
+      "caption": "x is (1, 1, 4, 4). What shape is F.max_pool2d(x, 2, 2)?"
+    },
+    {
+      "backend": "torch",
       "op": "mean",
       "duration": 65.63,
       "title": "torch.mean",
       "caption": "What is x.mean(dim=1) for x = [[1, 2, 6], [3, 5, 7]]?"
+    },
+    {
+      "backend": "torch",
+      "op": "mul",
+      "duration": 70.4,
+      "title": "torch.mul",
+      "caption": "What shape does (3, 1) * (1, 4) give?"
+    },
+    {
+      "backend": "torch",
+      "op": "narrow",
+      "duration": 74.83,
+      "title": "torch.narrow",
+      "caption": "Which slice is the same as torch.narrow(x, 1, 2, 3)?"
+    },
+    {
+      "backend": "torch",
+      "op": "norm",
+      "duration": 68.43,
+      "title": "torch.norm",
+      "caption": "x is (2, 3). What shape is torch.linalg.vector_norm(x, dim=1)?"
+    },
+    {
+      "backend": "torch",
+      "op": "ones",
+      "duration": 67.0,
+      "title": "torch.ones",
+      "caption": "What does torch.ones(2, 3) + 7 contain?"
+    },
+    {
+      "backend": "torch",
+      "op": "ones_like",
+      "duration": 63.8,
+      "title": "torch.ones_like",
+      "caption": "x = torch.arange(4) (int64). What does torch.ones_like(x) print?"
+    },
+    {
+      "backend": "torch",
+      "op": "outer",
+      "duration": 74.2,
+      "title": "torch.outer",
+      "caption": "a.shape == (3,), b.shape == (4,). What is torch.outer(a, b).shape?"
+    },
+    {
+      "backend": "torch",
+      "op": "pad",
+      "duration": 66.47,
+      "title": "torch.pad",
+      "caption": "x is (1, 4, 4). What does F.pad(x, (1, 2, 0, 0)) pad?"
     },
     {
       "backend": "torch",
@@ -947,10 +1472,31 @@
     },
     {
       "backend": "torch",
+      "op": "pow",
+      "duration": 72.03,
+      "title": "torch.pow",
+      "caption": "What is torch.tensor([-4.]) ** 0.5?"
+    },
+    {
+      "backend": "torch",
+      "op": "prod",
+      "duration": 74.83,
+      "title": "torch.prod",
+      "caption": "x is (2, 3). What shape is torch.prod(x, dim=1)?"
+    },
+    {
+      "backend": "torch",
       "op": "relu",
       "duration": 70.33,
       "title": "torch.relu",
       "caption": "What does F.relu do to a value of -0.5?"
+    },
+    {
+      "backend": "torch",
+      "op": "repeat",
+      "duration": 70.07,
+      "title": "torch.repeat",
+      "caption": "What is x.repeat(2) for x = torch.tensor([1, 2])?"
     },
     {
       "backend": "torch",
@@ -961,10 +1507,38 @@
     },
     {
       "backend": "torch",
+      "op": "roll",
+      "duration": 69.03,
+      "title": "torch.roll",
+      "caption": "What is torch.roll(torch.tensor([1, 2, 3, 4]), -1)?"
+    },
+    {
+      "backend": "torch",
+      "op": "sigmoid",
+      "duration": 74.37,
+      "title": "torch.sigmoid",
+      "caption": "torch.sigmoid on a row of 4 logits. Do the outputs sum to 1?"
+    },
+    {
+      "backend": "torch",
       "op": "softmax",
       "duration": 75.13,
       "title": "torch.softmax",
       "caption": "What shape is F.softmax(torch.zeros(3, 5), dim=0)?"
+    },
+    {
+      "backend": "torch",
+      "op": "sort",
+      "duration": 78.8,
+      "title": "torch.sort",
+      "caption": "With t = [3., 7., 2., 5.] what is torch.sort(t).indices[0]?"
+    },
+    {
+      "backend": "torch",
+      "op": "sqrt",
+      "duration": 67.83,
+      "title": "torch.sqrt",
+      "caption": "What is torch.sqrt(torch.tensor([-9.]))?"
     },
     {
       "backend": "torch",
@@ -982,10 +1556,38 @@
     },
     {
       "backend": "torch",
+      "op": "std",
+      "duration": 69.33,
+      "title": "torch.std",
+      "caption": "By default, torch.std divides the squared distances by\u2026"
+    },
+    {
+      "backend": "torch",
+      "op": "sub",
+      "duration": 69.4,
+      "title": "torch.sub",
+      "caption": "x is (5, 3). Which y subtracts one value per column?"
+    },
+    {
+      "backend": "torch",
       "op": "sum",
       "duration": 87.13,
       "title": "torch.sum",
       "caption": "x is (2, 3). What shape is x.sum(dim=1)?"
+    },
+    {
+      "backend": "torch",
+      "op": "tanh",
+      "duration": 70.47,
+      "title": "torch.tanh",
+      "caption": "torch.tanh(x) squashes values into which range?"
+    },
+    {
+      "backend": "torch",
+      "op": "topk",
+      "duration": 69.53,
+      "title": "torch.topk",
+      "caption": "x is (2, 4). What does torch.topk(x, 2, dim=1) return?"
     },
     {
       "backend": "torch",
@@ -996,10 +1598,45 @@
     },
     {
       "backend": "torch",
+      "op": "tril",
+      "duration": 69.9,
+      "title": "torch.tril",
+      "caption": "What happens to the main diagonal in torch.tril(x, diagonal=-1)?"
+    },
+    {
+      "backend": "torch",
+      "op": "triu",
+      "duration": 70.4,
+      "title": "torch.triu",
+      "caption": "How many cells does torch.triu(x, diagonal=1) keep for a (4, 4) x?"
+    },
+    {
+      "backend": "torch",
       "op": "unsqueeze",
       "duration": 70.43,
       "title": "torch.unsqueeze",
       "caption": "v has shape (5,). Which line gives shape (5, 1)?"
+    },
+    {
+      "backend": "torch",
+      "op": "where",
+      "duration": 70.9,
+      "title": "torch.where",
+      "caption": "When c is False, where does a cell of torch.where(c, a, b) come from?"
+    },
+    {
+      "backend": "torch",
+      "op": "zeros",
+      "duration": 69.93,
+      "title": "torch.zeros",
+      "caption": "What is the dtype of torch.zeros(2, 3)?"
+    },
+    {
+      "backend": "torch",
+      "op": "zeros_like",
+      "duration": 70.7,
+      "title": "torch.zeros_like",
+      "caption": "x = torch.arange(6) (int64). What is the dtype of torch.zeros_like(x)?"
     }
   ]
 }
