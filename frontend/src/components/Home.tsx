@@ -44,7 +44,7 @@ export function Home({
   const videos = videoOps?.length ?? 0;
   const start = ops.find((o) => o.name === "matmul") ?? ops[0];
   const lib = TRACK_LABEL[track];
-  const NOUN: Record<Track, string> = { pytorch: "tensor operation", numpy: "array operation", pandas: "table operation" };
+  const NOUN: Record<Track, string> = { pytorch: "tensor operation", numpy: "array operation", pandas: "table operation", matplotlib: "plotting call" };
 
   return (
     <div className="home">

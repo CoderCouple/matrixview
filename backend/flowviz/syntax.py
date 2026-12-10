@@ -265,9 +265,53 @@ def make_table_example(backend: Backend, spec: OpSpec, title: str, note: str, se
     }
 
 
+def make_figure_example(backend: Backend, spec: OpSpec, title: str, note: str, setup: dict) -> dict | None:
+    """matplotlib: the inputs as NumPy arrays, the drawing code, and the figure it makes (SVG + what it drew)."""
+    inputs, params = setup.get("inputs", {}), setup.get("params", {})
+    try:
+        run = backend.run(spec.name, inputs, params, 0)
+    except (OpError, TypeError, ValueError):
+        return None
+    lines = []
+    for arg, t in zip(spec.inputs, run["tensors"]):
+        arr = np.array(t["data"], dtype=t["dtype"]).reshape(t["shape"])
+        req = inputs.get(arg.name, {})
+        explicit = req.get("values") is not None or req.get("init", arg.init) not in ("arange", "ones", "zeros")
+        lines.append(input_code(_NumpyNames(backend), arg.name, arr, req.get("init", arg.init), explicit))
+    lines.append(run["code"])
+    fig = run["tensors"][-1]["figure"]
+    kinds: dict[str, int] = {}
+    for m in fig["marks"]:
+        kinds[m["kind"]] = kinds.get(m["kind"], 0) + 1
+    words = {"bar": ("bar", "bars"), "point": ("point", "points"), "vertex": ("line vertex", "line vertices"),
+             "cell": ("image cell", "image cells")}
+    drawn = ", ".join(f"{n} {words.get(k, (k, k + 's'))[n != 1]}" for k, n in kinds.items())
+    axes = len(fig["axes"])
+    summary = f"{drawn} on {axes} axes · figure {fig['pixels'][0]}×{fig['pixels'][1]} px"
+    header = backend.code_header(spec, "")
+    return {
+        "title": title,
+        "note": note,
+        "code": "\n".join(header + [""] + lines),
+        "output": summary,
+        "figure": fig["svg"],
+        "setup": {"inputs": inputs, "params": params},
+        "shapes": {"in": [list(t["shape"]) for t in run["tensors"][:-1]], "out": [[len(fig["marks"])]]},
+    }
+
+
+class _NumpyNames:
+    """input_code() spells arrays with the backend's prefix; matplotlib examples build their data with NumPy."""
+
+    def __init__(self, backend: Backend):
+        self.code_prefix, self.array_ctor, self.default_float = "np", "array", backend.default_float
+
+
 def make_example(backend: Backend, spec: OpSpec, title: str, note: str, setup: dict) -> dict | None:
     if backend.name == "pandas":
         return make_table_example(backend, spec, title, note, setup)
+    if backend.name == "mpl":
+        return make_figure_example(backend, spec, title, note, setup)
     inputs, params = setup.get("inputs", {}), setup.get("params", {})
     try:
         arrays = [make_input(arg, inputs.get(arg.name, {}), i) for i, arg in enumerate(spec.inputs)]
@@ -323,6 +367,16 @@ def examples(backend: Backend, spec: OpSpec, lesson: Any | None) -> list[dict]:
 def syntax(backend: Backend, spec: OpSpec, lesson: Any | None) -> dict:
     fn, qualname = backend.api_ref(spec.name)
     info = parse_docstring(fn, qualname) if fn is not None else {"signatures": [], "summary": "", "params": []}
+    if backend.name == "mpl" and fn is not None:  # matplotlib docstrings open with examples, not signatures
+        import inspect
+
+        try:
+            sig = inspect.signature(fn)
+            params = [p for name, p in sig.parameters.items() if name != "self"]
+            owner = "ax" if ".axes.Axes." in qualname else "plt"
+            info["signatures"] = [f"{owner}.{qualname.rsplit('.', 1)[-1]}{sig.replace(parameters=params)}"]
+        except (TypeError, ValueError):
+            pass
     return {
         **info,
         "qualname": qualname,

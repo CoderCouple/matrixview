@@ -140,3 +140,15 @@ Every op page gets 5 tabs: **Learn · Animate · Watch · Play · Quiz**.
 - Videos: 3Blue1Brown style (done 2026-12-07): LaTeX (Computer Modern), bracketed matrices, per-tensor colours,
   morphing equations (sym → numbers flying from entries → partials → value → into out), op-specific moves
   for matmul/add/sum/reshape/conv2d; `flowviz/exprtex.py` builds the TeX. TODO: tiled layout for rank ≥ 3.
+
+## Matplotlib track (agreed 2026-12-10)
+Data → **marks** instead of data → data: "which data cell became this mark, and where did it land?"
+- Backend `mpl`: OO API (no pyplot state). Output kind `figure` = matplotlib's own SVG + a mark list
+  (bar / point / vertex / image cell / tick, data and pixel coords, SVG gid) + the Figure → Axes → Axis →
+  Artist tree with figsize × dpi = pixels. Edges `[o0, markIndex, i0, flat]`, traced by nudging input cells
+  and comparing artist data (no redraw). Inputs: small arrays + the pandas sample tables.
+- ~60 ops: basic plots, distributions, grids/images, figure & layout, axes setup, text/annotation,
+  colour, pandas `df.plot`. Shape diagram: data shape → mark count, axes grid, figsize → pixels.
+- Waves (deploy after each): (1) engine + figure view + Animate/Syntax for all ops — pilot plot,
+  scatter, bar, hist, subplots, imshow first and review; (2) lessons/quizzes/cards; (3) playground with
+  the figure after every statement; (4) Manim videos + voiced reels, scheduled after pandas (~2 Jun 2027).

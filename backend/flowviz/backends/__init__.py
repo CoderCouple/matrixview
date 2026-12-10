@@ -9,6 +9,7 @@ from ..core import Backend
 
 @cache
 def get_backends() -> dict[str, Backend]:
+    from .mpl_backend import MplBackend
     from .numpy_backend import NumpyBackend
     from .pandas_backend import PandasBackend
     from .torch_backend import TorchBackend
@@ -20,4 +21,5 @@ def get_backends() -> dict[str, Backend]:
         if op.twin in torch_ops:
             torch_ops[op.twin].twin = op.name
     backends.append(PandasBackend())
+    backends.append(MplBackend())
     return {b.name: b for b in backends}

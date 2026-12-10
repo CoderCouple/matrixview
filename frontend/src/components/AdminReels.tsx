@@ -6,7 +6,7 @@ import { api, type AdminReel } from "../api";
  * voice, finished, YouTube slot — with an Upload button that schedules a finished reel into its slot.
  */
 
-const TRACK_NAME: Record<string, string> = { torch: "PyTorch", numpy: "NumPy", pandas: "pandas" };
+const TRACK_NAME: Record<string, string> = { torch: "PyTorch", numpy: "NumPy", pandas: "pandas", mpl: "Matplotlib" };
 type Filter = "all" | "complete" | "ready" | "uploaded" | "missing" | "voiced" | "novoice";
 
 const fmtSlot = (iso: string | null) =>

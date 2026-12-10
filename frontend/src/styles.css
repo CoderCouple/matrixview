@@ -6262,3 +6262,87 @@ button.top-link.on {
   font-size: 12px;
   color: var(--text-2);
 }
+
+/* ==========================================================================
+   matplotlib figures (FigureView): matplotlib's SVG + a hit shape per mark
+   ========================================================================== */
+.tensor-figure .tensor-body {
+  padding: 6px;
+}
+
+.figure-wrap {
+  position: relative;
+  width: 560px;
+  max-width: 100%;
+  background: #ffffff; /* matplotlib draws on white; keep it white in dark mode too */
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.figure-svg,
+.figure-svg svg,
+.figure-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fig-mark {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2.5;
+  cursor: pointer;
+}
+
+.fig-mark:hover {
+  stroke: #94a3b8;
+}
+
+.fig-mark.mark-focus {
+  fill: rgba(245, 158, 11, 0.18);
+  stroke: #f59e0b;
+  stroke-width: 3;
+}
+
+.fig-mark.mark-source,
+.fig-mark.mark-term {
+  fill: rgba(80, 70, 229, 0.15);
+  stroke: #5046e5;
+}
+
+.tensor.tracing .fig-mark:not(.mark-focus):not(.mark-source):not(.mark-term) {
+  fill: rgba(255, 255, 255, 0.45);
+}
+
+.fig-grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: fig-grow 0.35s ease-out;
+}
+
+@keyframes fig-grow {
+  from {
+    transform: scale(1, 0.05);
+    opacity: 0.3;
+  }
+}
+
+.figure-shape {
+  color: var(--text-2);
+}
+
+/* matplotlib calls are two lines (fig, ax = plt.subplots() then the call): keep the line breaks */
+.math-card .code {
+  white-space: pre-wrap;
+}
+
+/* figure marks share the .cell class (so hover/trace find them) but not the tensor-cell looks:
+   a scale() on an SVG shape grows it from the figure's corner, and dimming hides the plot */
+.cell.fig-mark,
+.cell.fig-mark.mark-focus,
+.cell.fig-mark.mark-term {
+  transform: none;
+  box-shadow: none;
+  opacity: 1;
+}

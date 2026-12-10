@@ -490,7 +490,7 @@ export default function App() {
           <ReviewView backend={backend} ops={ops} label={TRACK_LABEL[route.track]} onOpenOp={(n) => goOp(n, "cards")} />
         )}
         {route.kind === "playground" && !hasPlayground(route.track) && (
-          <p className="muted review-empty">The pandas code playground is coming soon.</p>
+          <p className="muted review-empty">The {TRACK_LABEL[route.track]} code playground is coming soon.</p>
         )}
         {route.kind === "playground" && backend && hasPlayground(route.track) && <PlaygroundView backend={backend} ops={ops} onOpenOp={goOp} />}
         {route.kind === "op" && op && (

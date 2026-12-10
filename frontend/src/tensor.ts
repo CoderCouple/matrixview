@@ -3,7 +3,7 @@
 // addressed, formatted and coloured the same way.
 
 export type DtypeKind = "float" | "int" | "uint" | "bool" | "mixed";
-export type TensorKind = "scalar" | "vector" | "matrix" | "tensor" | "table" | "series";
+export type TensorKind = "scalar" | "vector" | "matrix" | "tensor" | "table" | "series" | "figure";
 export type Special = "nan" | "inf" | "-inf" | "missing";
 
 export interface TensorData {
@@ -23,6 +23,37 @@ export interface TensorData {
   // pandas tables / series only:
   columns?: { name: string; dtype: string }[];
   index?: { name: string | null; labels: (string | number | boolean)[]; default: boolean };
+  // matplotlib figures only: the output's elements are its marks (data[i] = mark i's main value)
+  figure?: FigureData;
+}
+
+/** A box in the figure's SVG (points, y down): a rect, or a centre and radius. */
+export type MarkBox = { x: number; y: number; w: number; h: number } | { cx: number; cy: number; r: number };
+
+export interface FigureMark {
+  kind: "bar" | "point" | "vertex" | "cell";
+  ax: number;
+  group: number; // the artist it belongs to (one line, one bar container, ...)
+  value: number;
+  box: MarkBox;
+  color: string;
+  x?: number;
+  y?: number;
+  row?: number;
+  col?: number;
+}
+
+export interface FigureData {
+  svg: string; // matplotlib's own drawing
+  frame: string; // the same figure with the data marks hidden (axes, ticks, labels)
+  width: number; // points
+  height: number;
+  figsize: [number, number]; // inches
+  dpi: number;
+  pixels: [number, number];
+  grid: [number, number]; // rows × cols of axes
+  axes: { grid: [number, number]; box: { x: number; y: number; w: number; h: number }; title: string; xlabel: string; ylabel: string }[];
+  marks: FigureMark[];
 }
 
 /** [outId, outFlat, inId, inFlat]: output element reads input element. */
@@ -68,6 +99,13 @@ export function flatOf(t: TensorData, coords: number[]): number {
 }
 
 export function label(t: TensorData, flat: number): string {
+  if (t.figure) {  // a figure's elements are its marks: "bar 2", "vertex 5", "cell (1, 3)"
+    const m = t.figure.marks[flat];
+    if (!m) return `mark ${flat}`;
+    if (m.kind === "cell") return `cell (${m.row}, ${m.col})`;
+    const n = t.figure.marks.slice(0, flat).filter((o) => o.kind === m.kind && o.group === m.group).length;
+    return `${m.kind} ${n}`;
+  }
   if (t.index && t.columns) {
     const ncol = t.kind === "series" ? 1 : t.columns.length;
     const row = t.index.labels[Math.floor(flat / ncol)];

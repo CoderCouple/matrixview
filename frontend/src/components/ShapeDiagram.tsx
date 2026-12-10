@@ -35,7 +35,14 @@ interface Layout {
 const DIM_L = 22; // room on the left for the rows dimension line
 const DIM_B = 20; // room below for the cols dimension line
 
+const FIG_W = 180; // a matplotlib figure is drawn as a to-scale sketch this wide
+const FIG_L = 62; // room on its left for the "420 px" height label
+
 function layoutOf(t: TensorData, budget: number): Layout {
+  if (t.figure) {  // a figure: a box at the figure's aspect ratio (FigureGlyph draws it)
+    const h = Math.round((FIG_W * t.figure.height) / t.figure.width);
+    return { t, rank: 2, sheets: 1, depth: 0, rows: 1, cols: 1, cs: h, d: 0, w: FIG_L + FIG_W, h: h + DIM_B };
+  }
   const shape = t.shape;
   const rank = shape.length;
   const cols = rank >= 1 ? shape[rank - 1] : 1;
@@ -250,7 +257,18 @@ export function ShapeDiagram({
               </text>
             </g>
           ))}
-        {!mystery && outPos.map(({ l, x, y }) => (
+        {!mystery && outPos.map(({ l, x, y }) => l.t.figure ? (
+          <FigureGlyph
+            key={l.t.id}
+            l={l}
+            x={x}
+            y={y}
+            fill={(flat) => {
+              const s = src.get(`${l.t.id}:${flat}`);
+              return s ? colorOfId(s) : OUT;
+            }}
+          />
+        ) : (
           <Tensor
             key={l.t.id}
             l={l}
@@ -288,7 +306,7 @@ export function ShapeDiagram({
         {outputs.map((t, i) => (
           <span key={t.id}>
             {i > 0 && <span className="muted"> , </span>}
-            <b style={{ color: OUT }}>{t.name}</b> {mystery ? <span className="sd-dims">(?)</span> : dims(t.shape)}
+            <b style={{ color: OUT }}>{t.name}</b> {mystery ? <span className="sd-dims">(?)</span> : t.figure ? <span className="sd-dims">{markSummary(t)}</span> : dims(t.shape)}
           </span>
         ))}
         {inputs.length > 1 && <span className="muted sd-legend"> · output cells are coloured by the input they come from</span>}
@@ -431,6 +449,59 @@ function Tensor({
       <text x={fx + W / 2} y={fy + H + DIM_B + 36} textAnchor="middle" className="sd-size">
         {t.columns ? <title>{t.columns.map((c) => `${c.name} (${c.dtype})`).join("\n")}</title> : null}
         {t.columns ? columnList(t) : `${n} value${n === 1 ? "" : "s"}`}
+      </text>
+    </g>
+  );
+}
+
+/** "5 bars", "24 vertices": what a figure drew, by kind. */
+function markSummary(t: TensorData): string {
+  const counts = new Map<string, number>();
+  t.figure!.marks.forEach((m) => counts.set(m.kind, (counts.get(m.kind) ?? 0) + 1));
+  const word: Record<string, [string, string]> = { bar: ["bar", "bars"], point: ["point", "points"], vertex: ["vertex", "vertices"], cell: ["cell", "cells"] };
+  return [...counts].map(([k, n]) => `${n} ${(word[k] ?? [k, `${k}s`])[n === 1 ? 0 : 1]}`).join(", ");
+}
+
+/**
+ * A matplotlib figure in the shape diagram: a to-scale sketch of the figure with its axes boxes and
+ * every mark, each coloured by the input it comes from; the size in pixels on its edges (width below,
+ * height on the left), then what was drawn and how: "5 bars" · "1 × 1 axes · 5 × 3.4 in at 100 dpi".
+ */
+function FigureGlyph({ l, x, y, fill }: { l: Layout; x: number; y: number; fill: (flat: number) => string }) {
+  const fig = l.t.figure!;
+  const fx = x + FIG_L;
+  const W = FIG_W;
+  const H = l.cs;
+  const k = W / fig.width; // figure points -> diagram units
+  const [rows, cols] = fig.grid;
+  return (
+    <g>
+      <text x={fx + W / 2} y={y - 6} textAnchor="middle" className="sd-name">
+        {l.t.name}
+      </text>
+      <rect x={fx} y={y} width={W} height={H} rx={3} fill="var(--surface)" stroke="var(--text)" strokeWidth={1.2} />
+      {fig.axes.map((a, i) => (
+        <rect key={i} x={fx + a.box.x * k} y={y + a.box.y * k} width={a.box.w * k} height={a.box.h * k}
+              fill="none" stroke="var(--text-2)" strokeWidth={0.8} />
+      ))}
+      {fig.marks.map((m, f) => {
+        const b = m.box;
+        const c = `color-mix(in oklab, ${fill(f)} 70%, var(--surface))`;
+        return "w" in b ? (
+          <rect key={f} x={fx + b.x * k} y={y + b.y * k} width={Math.max(b.w * k, 1)} height={Math.max(b.h * k, 1)}
+                fill={c} stroke="var(--text)" strokeWidth={0.4} />
+        ) : (
+          <circle key={f} cx={fx + b.cx * k} cy={y + b.cy * k} r={Math.max(1.6, Math.min(3.5, b.r * k))} fill={c} stroke="var(--text)" strokeWidth={0.4} />
+        );
+      })}
+      <DimLine x1={fx} y1={y + H + 10} x2={fx + W} y2={y + H + 10} label={`${fig.pixels[0]} px`} color={axisColor(1)} side="below" />
+      <DimLine x1={fx - 10} y1={y} x2={fx - 10} y2={y + H} label={`${fig.pixels[1]} px`} color={axisColor(0)} side="left" />
+      <text x={fx + W / 2} y={y + H + DIM_B + 20} textAnchor="middle" className="sd-shape">
+        {markSummary(l.t)}
+      </text>
+      <text x={fx + W / 2} y={y + H + DIM_B + 36} textAnchor="middle" className="sd-size">
+        <title>figsize × dpi = pixels</title>
+        {rows} × {cols} axes · {fig.figsize[0]} × {fig.figsize[1]} in at {fig.dpi} dpi
       </text>
     </g>
   );

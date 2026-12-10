@@ -13,11 +13,11 @@ import { useEffect, useState } from "react";
 import type { OpSpec } from "./api";
 import type { Tab } from "./components/Lesson";
 
-export type Track = "pytorch" | "numpy" | "pandas";
-export const TRACKS: Track[] = ["pytorch", "numpy", "pandas"];
+export type Track = "pytorch" | "numpy" | "pandas" | "matplotlib";
+export const TRACKS: Track[] = ["pytorch", "numpy", "pandas", "matplotlib"];
 /** URL track -> backend name the API uses. */
-export const TRACK_BACKEND: Record<Track, string> = { pytorch: "torch", numpy: "numpy", pandas: "pandas" };
-export const TRACK_LABEL: Record<Track, string> = { pytorch: "PyTorch", numpy: "NumPy", pandas: "pandas" };
+export const TRACK_BACKEND: Record<Track, string> = { pytorch: "torch", numpy: "numpy", pandas: "pandas", matplotlib: "mpl" };
+export const TRACK_LABEL: Record<Track, string> = { pytorch: "PyTorch", numpy: "NumPy", pandas: "pandas", matplotlib: "Matplotlib" };
 
 export type Route = { track: Track } & (
   | { kind: "home" }
@@ -36,7 +36,7 @@ export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").r
 
 export function parseRoute(path = location.pathname, search = location.search): Route {
   const parts = path.split("/").filter(Boolean);
-  const track: Track = parts[0] === "numpy" || parts[0] === "pandas" ? parts[0] : "pytorch";
+  const track: Track = parts[0] === "numpy" || parts[0] === "pandas" || parts[0] === "matplotlib" ? parts[0] : "pytorch";
   if (parts[0] === "privacy") return { track, kind: "privacy" };
   if (parts[0] === "terms") return { track, kind: "terms" };
   // the admin page exists only in `npm run dev` (uploads need this machine's YouTube sign-in)
@@ -52,8 +52,8 @@ export function parseRoute(path = location.pathname, search = location.search): 
   return { track, kind: "home" };
 }
 
-/** Tracks whose code runs in the playground (all of them since pandas wave 3). */
-export const hasPlayground = (track: Track = currentTrack()) => TRACKS.includes(track);
+/** Tracks whose code runs in the playground (matplotlib joins in its wave 3). */
+export const hasPlayground = (track: Track = currentTrack()) => track !== "matplotlib";
 
 /** The track of the page being shown (for links built outside the router). */
 export const currentTrack = (): Track => parseRoute().track;
