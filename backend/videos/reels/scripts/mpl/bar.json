@@ -1,0 +1,80 @@
+{
+  "op": "bar",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: five numbers, one call to ax dot bar. How many rectangles does matplotlib draw?",
+      "caption": "Watch to find out",
+      "question": "`ax.bar(range(5), [3, 7, 2, 5, 4])` draws how many rectangles?",
+      "choices": [
+        "`1`",
+        "`5`",
+        "`7`",
+        "`21`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot bar, with x positions zero to four and heights three, seven, two, five, four.",
+      "caption": "`ax.bar(range(len(height)), height, width=0.8)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one mark. Three becomes a bar three units tall at x equals zero. Seven, the tallest, sets the top of the y axis. Then the rest grow in, each point eight wide and centred on its x.",
+      "caption": "One value, one bar"
+    },
+    {
+      "id": "shape",
+      "text": "A length five array in, five bars out, on one axes. The figure's size never depends on the data: five by three point four inches at a hundred dpi is five hundred by three hundred forty pixels.",
+      "caption": "(5,) → 5 bars"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Ax dot bar needs both arguments, positions first, then heights. Pass only the heights and you get a type error.",
+      "caption": "x first, then height",
+      "code": [
+        {
+          "code": "ax.bar([3, 7, 2])",
+          "note": "TypeError: height missing",
+          "ok": false
+        },
+        {
+          "code": "ax.bar(range(3), [3, 7, 2])",
+          "note": "x positions, then heights",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: five. One rectangle per value.",
+      "caption": "Answer: B",
+      "why": "one bar per value"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib ax.bar in 60 seconds: one value, one bar #Shorts",
+      "How many bars does ax.bar draw? matplotlib visualized #Shorts",
+      "Why ax.bar([3, 7, 2]) raises TypeError #Shorts"
+    ],
+    "summary": "How matplotlib's ax.bar works: every value in height becomes one rectangle, centred on its x position and width data units wide (0.8 by default), measured up from 0. Five values give five bars. ax.bar needs both arguments: x positions first, then heights.",
+    "tags": [
+      "matplotlib bar chart",
+      "ax.bar",
+      "bar chart python",
+      "matplotlib",
+      "data visualization",
+      "plt.subplots",
+      "python plotting"
+    ]
+  },
+  "verify": "assert len(marks) == 5 and {m['kind'] for m in marks} == {'bar'}  # hook: 5 rectangles\nassert [m['value'] for m in marks] == [3, 7, 2, 5, 4]\nassert fig_json['pixels'] == [500, 340]\nimport matplotlib.pyplot as plt\nf, ax = plt.subplots()\ntry:\n    ax.bar([3, 7, 2])\n    raise AssertionError('expected TypeError')\nexcept TypeError:\n    pass\nplt.close(f)"
+}

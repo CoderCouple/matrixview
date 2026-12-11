@@ -1,0 +1,80 @@
+{
+  "op": "imshow",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a three by four array goes into imshow. Which value is drawn in the top left corner?",
+      "caption": "Watch to find out",
+      "question": "`Z = np.arange(12).reshape(3, 4)`, `ax.imshow(Z)`. Which value sits in the top-left cell?",
+      "choices": [
+        "`Z[0, 0]`",
+        "`Z[2, 0]`",
+        "`Z[0, 3]`",
+        "`Z[2, 3]`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot imshow, with a three by four array and the viridis colour map.",
+      "caption": "`ax.imshow(Z, cmap='viridis')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one coloured cell. Z zero zero goes in the top left, because imshow puts row zero on top, like a matrix. Small values are dark purple, large ones bright yellow, and the rest fill in row by row.",
+      "caption": "One value, one cell"
+    },
+    {
+      "id": "shape",
+      "text": "A three by four array becomes three rows by four columns of cells: twelve values, twelve cells. Rows go down, columns go across.",
+      "caption": "(3, 4) → 12 cells"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Plot functions put y equals zero at the bottom, but imshow puts row zero at the top. Pass origin equals lower to flip it.",
+      "caption": "Row 0 is on top",
+      "code": [
+        {
+          "code": "ax.imshow(Z)",
+          "note": "row 0 at the top",
+          "ok": null
+        },
+        {
+          "code": "ax.imshow(Z, origin='lower')",
+          "note": "row 0 at the bottom",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: Z zero zero. Row zero is drawn at the top.",
+      "caption": "Answer: A",
+      "why": "row 0 is on top"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib imshow in 60 seconds: one value, one cell #Shorts",
+      "Where does Z[0, 0] go in imshow? matplotlib visualized #Shorts",
+      "imshow origin='lower' explained #Shorts"
+    ],
+    "summary": "How matplotlib's ax.imshow works: a 2-D array becomes a grid of coloured cells, one per value, with row 0 at the top like a matrix. The colour map turns small values dark and large values bright. Pass origin='lower' to put row 0 at the bottom.",
+    "tags": [
+      "matplotlib imshow",
+      "ax.imshow",
+      "heatmap python",
+      "colormap",
+      "viridis",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 12 and {m['kind'] for m in marks} == {'cell'}\ntop_left = min(marks, key=lambda m: (round(m['box']['y'], 3), m['box']['x']))\nassert top_left['value'] == Z[0, 0]  # hook: row 0 on top\nbottom_left = max(marks, key=lambda m: (round(m['box']['y'], 3), -m['box']['x']))\nassert bottom_left['value'] == Z[2, 0]"
+}

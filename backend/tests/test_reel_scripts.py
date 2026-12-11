@@ -22,6 +22,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "videos" / "reels" / "scripts"
 ORDER = ["hook", "call", "demo", "shape", "gotcha", "reveal", "outro"]
 ALL = sorted(SCRIPTS.glob("*/*.json"))
 PANDAS = sorted(SCRIPTS.glob("pandas/*.json"))
+MPL = sorted(SCRIPTS.glob("mpl/*.json"))
 
 
 def _id(p: Path) -> str:
@@ -46,7 +47,7 @@ def test_structure(path: Path):
     assert f"answer is {letter}" in segs["reveal"]["text"]
 
 
-@pytest.mark.parametrize("path", PANDAS, ids=_id)
+@pytest.mark.parametrize("path", PANDAS + MPL, ids=_id)
 def test_pandas_limits(path: Path):
     """What fits a 60-second phone reel: ~2.6 spoken words/s, gotcha code lines that stay legible."""
     script = json.loads(path.read_text())
@@ -79,3 +80,27 @@ def test_pandas_facts(path: Path):
     ns = {"pd": pd, "np": np, "re": re, "kw": kw, "out": outputs[0][1],
           **{arg.name: f.copy() for arg, f in zip(spec.inputs, frames)}}
     exec(compile(script["verify"], f"{op}.verify", "exec"), ns)  # noqa: S102 — our own checked-in scripts
+
+
+@pytest.mark.parametrize("path", MPL, ids=_id)
+def test_mpl_facts(path: Path):
+    """matplotlib scripts: `verify` runs with the lesson example's inputs (as arrays), its params (kw), the
+    drawn figure (fig) and its JSON (fig_json, marks) — the marks are what the Short animates."""
+    import matplotlib.pyplot as plt
+
+    script = json.loads(path.read_text())
+    assert script.get("verify"), "matplotlib scripts need a verify snippet"
+    op = script["op"]
+    backend = get_backends()["mpl"]
+    ex = load_lessons("mpl")[op].example
+    result = backend.run(op, ex.inputs, ex.params)
+    fig_json = next(t for t in result["tensors"] if t["role"] == "output")["figure"]
+    arrays = {t["name"]: np.array(t["data"]).reshape(t["shape"]) for t in result["tensors"]
+              if t["role"] == "input" and t["kind"] not in ("table", "series")}
+    fig = backend.build_figure(op, ex.inputs, ex.params)
+    ns = {"np": np, "re": re, "plt": plt, "fig": fig, "fig_json": fig_json, "marks": fig_json["marks"],
+          "kw": ex.params, **arrays}
+    try:
+        exec(compile(script["verify"], f"{op}.verify", "exec"), ns)  # noqa: S102 — our own checked-in scripts
+    finally:
+        plt.close("all")

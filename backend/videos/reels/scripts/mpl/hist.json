@@ -1,0 +1,75 @@
+{
+  "op": "hist",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ten values from one to nine, counted into four bins. How tall is the tallest bar?",
+      "caption": "Watch to find out",
+      "question": "`x = [1, 2, 2, 3, 3, 3, 4, 4, 5, 9]`, `ax.hist(x, bins=4)`. How tall is the tallest bar?",
+      "choices": [
+        "`3`",
+        "`4`",
+        "`5`",
+        "`10`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot hist, with ten values and bins equals four.",
+      "caption": "`ax.hist(x, bins=4)`"
+    },
+    {
+      "id": "demo",
+      "text": "Four bins split the range one to nine into equal widths of two. One, two and two land in the first bin: three. Three, three, three, four, four land in the second: five. Five alone, then nine alone, because the last bin includes its right edge.",
+      "caption": "Each bar counts a bin"
+    },
+    {
+      "id": "shape",
+      "text": "Ten values go in, but four bars come out: one per bin, not one per value. The bar heights always add back up to ten.",
+      "caption": "(10,) → 4 bars"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Bins are half open, so a value on an edge goes to the right. Only the last bin keeps its right edge, which is why nine is counted.",
+      "caption": "Edges go to the right",
+      "code": [
+        {
+          "code": "np.histogram([3], bins=[1, 3, 5])",
+          "note": "3 lands in [3, 5)",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: five. The second bin holds three, three, three, four and four.",
+      "caption": "Answer: C",
+      "why": "5 values fall in [3, 5)"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib ax.hist in 60 seconds: values become bins #Shorts",
+      "How tall is the tallest bar? matplotlib histogram visualized #Shorts",
+      "Histogram bin edges: which bin does 3 go to? #Shorts"
+    ],
+    "summary": "How matplotlib's ax.hist works: the data's range is split into equal bins and each bar counts the values in its bin, so ten values with bins=4 give four bars whose heights add up to ten. Bins are half open: a value on an edge goes to the right-hand bin, and only the last bin includes its right edge.",
+    "tags": [
+      "matplotlib histogram",
+      "ax.hist",
+      "histogram python",
+      "bins",
+      "np.histogram",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 4  # 4 bars\nassert [m['value'] for m in marks] == [3, 5, 1, 1] and max(m['value'] for m in marks) == 5  # hook\nassert sum(m['value'] for m in marks) == 10\ncounts, edges = np.histogram(x, bins=4)\nassert list(edges) == [1, 3, 5, 7, 9]\nassert list(np.histogram([3], bins=[1, 3, 5])[0]) == [0, 1]  # edge goes right\nassert list(np.histogram([9], bins=[1, 5, 9])[0]) == [0, 1]  # last bin is closed"
+}

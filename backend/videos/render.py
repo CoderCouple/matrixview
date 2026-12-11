@@ -101,6 +101,7 @@ from flowviz.backends import get_backends  # noqa: E402
 from flowviz.exprtex import element_tex, num_tex, symbol, tokens  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from mpl_scenes import MplScenes  # noqa: E402
 from pandas_scenes import PandasScenes  # noqa: E402
 
 PILOT = ["matmul", "add", "sum", "reshape", "conv2d"]
@@ -217,7 +218,7 @@ def rule_parts(op: str, result: dict, lib: str = "torch", kw: dict | None = None
     """The op's rule as colourable MathTex parts: (tex, tensor name or None).
 
     `op` is the scene archetype; for NumPy, `kw` holds the call's own arguments (axis, ddof, ...)."""
-    if lib == "pandas":  # tables: the explanation's plain-text rule (op names like sum would match torch's rules)
+    if lib in ("pandas", "mpl"):  # tables / figures: the explanation's plain-text rule (op names like sum would match torch's rules)
         return []
     ins = {t["name"]: t for t in result["tensors"] if t["role"] == "input"}
     out = r"\mathrm{out}"
@@ -739,7 +740,7 @@ class TensorMatrix(VGroup):
 # ---- the scene ---------------------------------------------------------------------------
 
 
-class OpVideo(PandasScenes, Scene):
+class OpVideo(MplScenes, PandasScenes, Scene):
     def __init__(self, op: str, result: dict, note: str, summary: str, lib: str = "torch", kw: dict | None = None, **kwargs):
         super().__init__(**kwargs)
         self.lib = lib
@@ -1039,7 +1040,7 @@ class OpVideo(PandasScenes, Scene):
 
     def setup_fn(self):
         """The op's function graph spec (elementwise functions), or None."""
-        if self.lib == "pandas":
+        if self.lib in ("pandas", "mpl"):
             self.fn = None
             return
         self.fn = function_spec(self.op, self.params(), self.lib)
@@ -1055,7 +1056,9 @@ class OpVideo(PandasScenes, Scene):
 
     def body(self):
         """The op's animation (everything between intro and outro)."""
-        if self.lib == "pandas":
+        if self.lib == "mpl":
+            self.body_mpl()
+        elif self.lib == "pandas":
             self.body_pandas()
         elif self.fn is not None:
             self.body_function()

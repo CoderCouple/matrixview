@@ -482,6 +482,17 @@ class MplBackend(Backend):
             "explain": self._explain_marks(spec, arrays, marks, edges),
         }
 
+    def build_figure(self, op_name: str, inputs: dict, params: dict, seed: int = 0):
+        """The op's figure, drawn exactly as run() draws it but not rendered (the Shorts re-render it)."""
+        from ..tables import TableArg
+
+        spec = self.ops[op_name]
+        arrays = [arg.frame(inputs.get(arg.name, {})) if isinstance(arg, TableArg) else make_input(arg, inputs.get(arg.name, {}), seed + i)
+                  for i, arg in enumerate(spec.inputs)]
+        kwargs = {p.name: p.coerce(params.get(p.name, p.default)) for p in spec.params}
+        self.seed(seed)
+        return self._build(spec, arrays, kwargs)
+
     def _trace(self, spec: MplOp, arrays, kwargs, seed, marks: list[Mark]) -> list[list]:
         """Nudge each input cell; a mark depends on it if its data changes (or the marks change count)."""
         base = [m.sig for m in marks]
