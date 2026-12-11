@@ -888,8 +888,11 @@ class ReelVideo(VoiceoverScene, R.OpVideo):
         b, name, card = self.hook_card
         small = brand(44 * U, 0.22 * U).move_to([0, BRAND_Y, 0])
         code = self.result["code"]
-        if self.lib == "mpl":  # matplotlib code starts with fig, ax = plt.subplots(): show just the drawing call
-            code = code.strip().splitlines()[-1]
+        if self.lib == "mpl":  # matplotlib code is several lines (fig, ax = plt.subplots() first): show the
+            # script's call caption, the one drawing call the Short is about
+            call_seg = next(x for x in self.script["segments"] if x["id"] == "call")
+            code = call_seg["caption"].strip().strip("`") if call_seg["caption"].strip().startswith("`") \
+                else code.strip().splitlines()[-1]
         call = Tex(r"\texttt{" + R.tex_escape(code) + "}", font_size=68 * U)
         if call.width > TEXT_W:
             call.scale_to_fit_width(TEXT_W)

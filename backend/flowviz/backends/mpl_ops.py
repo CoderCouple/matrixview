@@ -362,6 +362,7 @@ def alpha(fig, x, y, alpha=0.3):
 
 def style(fig, y, style="ggplot"):
     import matplotlib
+    import matplotlib.style  # not loaded by `import matplotlib` alone (pyplot loads it)
 
     with matplotlib.style.context(style):
         fig.set_facecolor(matplotlib.rcParams["figure.facecolor"])

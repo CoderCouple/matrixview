@@ -84,7 +84,7 @@ def test_pandas_facts(path: Path):
 
 @pytest.mark.parametrize("path", MPL, ids=_id)
 def test_mpl_facts(path: Path):
-    """matplotlib scripts: `verify` runs with the lesson example's inputs (as arrays), its params (kw), the
+    """matplotlib scripts: `verify` runs with the lesson example's inputs (arrays, or DataFrames for df.plot), its params (kw), the
     drawn figure (fig) and its JSON (fig_json, marks) — the marks are what the Short animates."""
     import matplotlib.pyplot as plt
 
@@ -95,8 +95,12 @@ def test_mpl_facts(path: Path):
     ex = load_lessons("mpl")[op].example
     result = backend.run(op, ex.inputs, ex.params)
     fig_json = next(t for t in result["tensors"] if t["role"] == "output")["figure"]
+    from flowviz.tables import TableArg
+
     arrays = {t["name"]: np.array(t["data"]).reshape(t["shape"]) for t in result["tensors"]
               if t["role"] == "input" and t["kind"] not in ("table", "series")}
+    arrays.update({arg.name: arg.frame(ex.inputs.get(arg.name, {})) for arg in backend.ops[op].inputs
+                   if isinstance(arg, TableArg)})  # df.plot ops: their DataFrame
     fig = backend.build_figure(op, ex.inputs, ex.params)
     ns = {"np": np, "re": re, "plt": plt, "fig": fig, "fig_json": fig_json, "marks": fig_json["marks"],
           "kw": ex.params, **arrays}

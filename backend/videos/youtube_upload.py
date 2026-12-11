@@ -36,6 +36,11 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+# launchd starts the daily job with a bare PATH (/usr/bin:/bin:...): add Homebrew's, where ffprobe lives
+for _bin in ("/opt/homebrew/bin", "/usr/local/bin"):
+    if _bin not in os.environ.get("PATH", "").split(os.pathsep):
+        os.environ["PATH"] = os.environ.get("PATH", "") + os.pathsep + _bin
+
 HERE = Path(__file__).resolve().parent
 YT_DIR = HERE / "reels" / "youtube"
 LEDGER = YT_DIR / "schedule.json"
