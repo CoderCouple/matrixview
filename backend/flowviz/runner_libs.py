@@ -949,4 +949,166 @@ class PandasLib:
         return result, op_call
 
 
-LIBS = {"torch": TorchLib(), "numpy": NumpyLib(), "pandas": PandasLib()}
+# ---- matplotlib ------------------------------------------------------------------------------------
+
+# Surfaces that read or write files, change global state, load fonts/styles, or open windows/backends.
+MPL_DENY = {
+    "savefig", "imsave", "imread", "print_figure", "print_png", "print_svg", "print_pdf", "print_jpg",
+    "canvas", "use", "switch_backend", "get_backend", "new_figure_manager", "rcParams", "rcParamsDefault",
+    "rcParamsOrig", "rc", "rc_file", "rc_file_defaults", "rcdefaults", "rc_context", "rc_params",
+    "rc_params_from_file", "style", "font_manager", "ft2font", "get_cachedir", "get_configdir",
+    "get_data_path", "matplotlib_fname", "interactive", "ion", "ioff", "isinteractive", "pause", "ginput",
+    "waitforbuttonpress", "connect", "disconnect", "mpl_connect", "mpl_disconnect", "animation", "widgets",
+    "backends", "backend_bases", "testing", "cbook", "texmanager", "dviread", "set_loglevel",
+    "install_repl_displayhook", "uninstall_repl_displayhook", "draw_if_interactive", "register", "unregister",
+    "colormaps", "sankey", "xkcd", "manager", "get_window_title", "figimage", "image",
+}
+# The runner refuses set_* in general (torch.set_default_dtype & co); matplotlib's own setters are fine.
+MPL_SETTERS = {
+    "set_title", "set_xlabel", "set_ylabel", "set_xlim", "set_ylim", "set_xscale", "set_yscale",
+    "set_xticks", "set_yticks", "set_xticklabels", "set_yticklabels", "set_aspect", "set_facecolor",
+    "set_size_inches", "set_figwidth", "set_figheight", "set_dpi", "set_color", "set_linewidth", "set_alpha",
+    "set_label", "set_visible", "set_data", "set_xdata", "set_ydata", "set_height", "set_width", "set_x",
+    "set_y", "set_cmap", "set_clim", "set_norm", "set_array", "set_offsets", "set_sizes", "set_text",
+    "set_position", "set_fontsize", "set_zorder", "set_linestyle", "set_marker", "set_markersize",
+    "set_edgecolor", "set_axis_off", "set_axis_on", "set_frame_on", "set_box_aspect", "set_xmargin",
+    "set_ymargin", "set_ticks", "set_ticklabels", "set_rotation", "set_ha", "set_va", "set_prop_cycle",
+    "set_xbound", "set_ybound", "set_axisbelow", "set_anchor", "set_hatch", "set_fill", "set_bounds",
+}
+MAX_FIGURES = 4
+MAX_FIGURE_MARKS = 2000
+MAX_FIGURE_PIXELS = 3000
+
+
+class MplLib(NumpyLib):
+    """matplotlib on top of NumPy arrays: after every step the open pyplot figures are rendered (when they
+    changed) with their marks, so the playground shows the figure line by line."""
+
+    name = "mpl"
+    importable = {"matplotlib", "matplotlib.pyplot", "numpy", "math"}
+    allow_attrs = MPL_SETTERS
+
+    def __init__(self) -> None:
+        self._rendered: dict[int, int] = {}  # figure number -> step it was last rendered at
+
+    def deny_attr(self, attr: str) -> bool:
+        return attr in MPL_DENY
+
+    def modules(self) -> dict[str, Any]:
+        import matplotlib
+        import matplotlib.pyplot as plt
+
+        return {"matplotlib": matplotlib, "matplotlib.pyplot": plt, "numpy": np, "math": math}
+
+    def setup_child(self) -> None:
+        os.environ["MPLBACKEND"] = "Agg"
+        import matplotlib
+
+        matplotlib.use("Agg")  # never a window
+        import matplotlib.pyplot as plt
+
+        from .backends.mpl_backend import render_figure
+
+        # Warm up while files can still be read: fonts, the font cache, the SVG and text machinery.
+        fig, ax = plt.subplots()
+        ax.plot([0, 1], [0, 1], marker="o")
+        ax.bar([0], [1])
+        ax.set_title("warm-up")
+        render_figure(fig, frame=False)
+        plt.close("all")
+        np.random.seed(0)
+        _install_audit_hook()
+
+    def is_module_base(self, base) -> bool:
+        return base is np
+
+    # -- figures, step by step ------------------------------------------------------------------
+
+    def figures(self) -> list[dict]:
+        """Every open pyplot figure: rendered (svg, marks, size) when new or changed since its last render,
+        else {"num", "same": True} so the page keeps showing the previous drawing."""
+        from matplotlib._pylab_helpers import Gcf
+
+        from .backends.mpl_backend import extract_marks, render_figure
+
+        managers = sorted(Gcf.get_all_fig_managers(), key=lambda m: m.num)
+        if len(managers) > MAX_FIGURES:
+            raise RuntimeError(f"The playground shows at most {MAX_FIGURES} figures; close some with plt.close().")
+        out = []
+        for m in managers:
+            fig = m.canvas.figure
+            w, h = fig.get_size_inches() * fig.dpi
+            if max(w, h) > MAX_FIGURE_PIXELS:
+                raise RuntimeError(f"Figure {m.num} is {w:.0f} × {h:.0f} px; keep figsize × dpi under {MAX_FIGURE_PIXELS} px a side.")
+            if m.num in self._rendered and not fig.stale:
+                out.append({"num": m.num, "same": True})
+                continue
+            marks = extract_marks(fig)
+            if len(marks) > MAX_FIGURE_MARKS:
+                raise RuntimeError(f"Figure {m.num} has {len(marks):,} marks; the playground's limit is {MAX_FIGURE_MARKS:,}.")
+            out.append({"num": m.num, "same": False, "figure": render_figure(fig, marks, frame=False)})
+            # savefig leaves the figure flagged stale; clear it so only the user's next change re-renders it
+            fig.stale = False
+            self._rendered[m.num] = 1
+        return out
+
+    # -- "Animate this": ax.<op>(arrays...) onto the catalog op ------------------------------------
+
+    # ax method -> catalog op whose inputs are the call's positional arrays, in order
+    AX_OPS = {
+        "hist": "hist", "imshow": "imshow", "pcolormesh": "pcolormesh", "matshow": "matshow", "contour": "contour",
+        "contourf": "contourf", "scatter": "scatter", "plot": "plot", "step": "step", "stem": "stem",
+        "ecdf": "ecdf", "boxplot": "boxplot", "violinplot": "violinplot", "hist2d": "hist2d", "hexbin": "hexbin",
+        "pie": "pie", "bar": "bar",
+    }
+
+    def plan_value(self, value: ast.AST, lookup, backend) -> dict | None:
+        from matplotlib.axes import Axes
+
+        if not (isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute) and isinstance(value.func.value, ast.Name)):
+            return None
+        op = self.AX_OPS.get(value.func.attr)
+        if op is None or op not in backend.ops or not isinstance(lookup(value.func.value.id), Axes):
+            return None
+        spec = backend.ops[op]
+        arrays: list[tuple[str, np.ndarray]] = []
+        for arg in value.args:
+            if not isinstance(arg, ast.Name):
+                return None
+            v = lookup(arg.id)
+            if not isinstance(v, np.ndarray) or v.dtype.kind not in "biuf":
+                return None
+            arrays.append((arg.id, v))
+        if op == "bar":  # ax.bar(x, height): the catalog's bar stands bar i at x = i
+            if len(arrays) != 2 or not np.array_equal(arrays[0][1], np.arange(len(arrays[1][1]))):
+                return None
+            arrays = arrays[1:]
+        if len(arrays) != len(spec.inputs):
+            return None
+        names = {p.name for p in spec.params}
+        params = {}
+        for kw in value.keywords:
+            if kw.arg not in names:
+                return None
+            try:
+                params[kw.arg] = ast.literal_eval(kw.value)
+            except ValueError:
+                return None
+        return {"op": op, "inputs": [(arg.name, src, a.copy()) for arg, (src, a) in zip(spec.inputs, arrays)], "params": params}
+
+    def run_plan(self, plan: dict, actual: Any, backend) -> tuple[dict | None, dict | None]:
+        """The catalog op draws the same call on a fresh figure (the same matplotlib function), so its
+        traced figure stands in for the line; the user's own figure is never touched."""
+        rng = self.rng_state()
+        try:
+            inputs = {name: {"values": a.tolist(), "shape": list(a.shape), "dtype": str(a.dtype)} for name, _, a in plan["inputs"]}
+            result = backend.run(plan["op"], inputs, plan["params"], 0)
+        except Exception:
+            return None, None
+        finally:
+            self.set_rng_state(rng)
+        op_call = {"op": plan["op"], "inputs": {name: src for name, src, _ in plan["inputs"]}, "params": plan["params"]}
+        return result, op_call
+
+
+LIBS = {"torch": TorchLib(), "numpy": NumpyLib(), "pandas": PandasLib(), "mpl": MplLib()}

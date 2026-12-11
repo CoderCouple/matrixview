@@ -18,6 +18,7 @@ import ast
 import io
 import math
 import multiprocessing as mp
+import os
 import sys
 import time
 from functools import cache
@@ -483,6 +484,12 @@ def _trace_run(code: str, stdout: io.StringIO, emit) -> None:
             animation, op_call = _run_plan(p["plan"], _line_result(stmt, f, frame_ns), backend)
             state["anim_time"] += time.perf_counter() - t0
         end = (stmt.end_lineno or line) if isinstance(stmt, SIMPLE_STMTS) and stmt.lineno == line else line
+        figures = None
+        if hasattr(LIB, "figures"):  # matplotlib: the open figures after this step
+            try:
+                figures = LIB.figures()
+            except RuntimeError as e:
+                raise _StepError(line, str(e)) from None
         emit({
             "index": state["steps"],
             "line": line,
@@ -496,6 +503,7 @@ def _trace_run(code: str, stdout: io.StringIO, emit) -> None:
             "memory": memory.step(mem_frames, p["reads"]),
             "animation": animation,
             "opCall": op_call,
+            **({"figures": figures} if figures is not None else {}),
         })
         state["steps"] += 1
 
@@ -1242,13 +1250,14 @@ def _context():
     methods = mp.get_all_start_methods()
     if "forkserver" in methods:
         ctx = mp.get_context("forkserver")
-        ctx.set_forkserver_preload(["torch", "flowviz.runner", "flowviz.backends"])
+        os.environ.setdefault("MPLBACKEND", "Agg")  # matplotlib (preloaded below) must never open a window
+        ctx.set_forkserver_preload(["torch", "matplotlib.pyplot", "flowviz.runner", "flowviz.backends"])
         return ctx
     return mp.get_context("spawn")
 
 
 def execute(code: str, timeout: float = TIMEOUT_S, lib: str = "torch") -> dict:
-    """Validate and run `code` with `lib` ("torch" | "numpy" | "pandas"); raises Rejected for unsafe code."""
+    """Validate and run `code` with `lib` ("torch" | "numpy" | "pandas" | "mpl"); raises Rejected for unsafe code."""
     if lib not in LIBS:
         raise Rejected(f"unknown library '{lib}'")
     try:

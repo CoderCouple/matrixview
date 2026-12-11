@@ -452,25 +452,7 @@ class MplBackend(Backend):
         if len(marks) > MAX_ELEMENTS:
             raise OpError(f"The figure has {len(marks)} marks; limit is {MAX_ELEMENTS}")
 
-        with matplotlib.rc_context(RC):
-            svg = _svg(fig)  # draws: layout and transforms are final from here on
-            fig_h = fig.bbox.height
-            k = 72 / fig.dpi
-            mark_json = []
-            for n, m in enumerate(marks):
-                mark_json.append({"kind": m.kind, "ax": m.ax, "group": m.group, "value": _sig6(m.value),
-                                  "box": _num(_box(m, fig_h, k)), "color": _color(m), **_num(m.data)})
-            axes = _axes_info(fig)
-            for mj in mark_json:  # outside its axes (set_xlim cut it off): matplotlib clips it, so it isn't drawn
-                b, ab = mj["box"], axes[mj["ax"]]["box"] if mj["ax"] < len(axes) else None
-                if ab and "cx" in b and not (ab["x"] - 1 <= b["cx"] <= ab["x"] + ab["w"] + 1 and ab["y"] - 1 <= b["cy"] <= ab["y"] + ab["h"] + 1):
-                    mj["clipped"] = True
-            for ax in fig.axes:  # the empty frame (axes, ticks, labels, no data) for the build-up animation
-                ax.set_xlim(ax.get_xlim())
-                ax.set_ylim(ax.get_ylim())
-                for art in [*ax.images, *ax.patches, *ax.collections, *ax.lines, *ax.texts]:
-                    art.set_visible(False)
-            frame = _svg(fig)
+        figure = render_figure(fig, marks)
 
         edges, note = [], None
         n_cells = sum(len(_cell_values(a)) for a in arrays)
@@ -486,17 +468,7 @@ class MplBackend(Backend):
 
         values = np.array([_sig6(m.value) for m in marks], dtype=np.float64)
         out = TensorData.build("o0", "output", "fig", values, "float64")
-        w, h = (round(float(v), 2) for v in fig.get_size_inches())  # ops may resize (the figsize op)
-        dpi = float(fig.dpi)
-        out.update({
-            "kind": "figure",
-            "figure": {
-                "svg": svg, "frame": frame,
-                "width": w * 72, "height": h * 72,
-                "figsize": [w, h], "dpi": round(dpi), "pixels": [round(w * dpi), round(h * dpi)],
-                "grid": _grid(fig), "axes": axes, "marks": mark_json,
-            },
-        })
+        out.update({"kind": "figure", "figure": figure})
         tensors = [table_data(f"i{k}", "input", arg.name, a) if _is_table(a) else TensorData.build(f"i{k}", "input", arg.name, a, str(a.dtype))
                    for k, (arg, a) in enumerate(zip(spec.inputs, arrays))] + [out]
         return {
@@ -553,6 +525,44 @@ def _num(d: dict) -> dict:
     """Plain JSON numbers (numpy floats don't serialize), rounded to 0.01 pt."""
     return {k: (round(float(v), 2) if isinstance(v, (float, np.floating)) else int(v) if isinstance(v, np.integer) else v)
             for k, v in d.items()}
+
+
+def render_figure(fig, marks: list[Mark] | None = None, frame: bool = True) -> dict:
+    """A figure as the wire format's `figure`: matplotlib's SVG, its marks with their boxes, the axes,
+    the size (figsize × dpi = pixels) and, with frame=True, the axes-only SVG for the build-up animation
+    (which hides the figure's artists: only for figures nobody draws on afterwards)."""
+    import matplotlib
+
+    marks = extract_marks(fig) if marks is None else marks
+    with matplotlib.rc_context(RC):
+        svg = _svg(fig)  # draws: layout and transforms are final from here on
+        fig_h = fig.bbox.height
+        k = 72 / fig.dpi
+        mark_json = []
+        for m in marks:
+            mark_json.append({"kind": m.kind, "ax": m.ax, "group": m.group, "value": _sig6(m.value),
+                              "box": _num(_box(m, fig_h, k)), "color": _color(m), **_num(m.data)})
+        axes = _axes_info(fig)
+        for mj in mark_json:  # outside its axes (set_xlim cut it off): matplotlib clips it, so it isn't drawn
+            b, ab = mj["box"], axes[mj["ax"]]["box"] if mj["ax"] < len(axes) else None
+            if ab and "cx" in b and not (ab["x"] - 1 <= b["cx"] <= ab["x"] + ab["w"] + 1 and ab["y"] - 1 <= b["cy"] <= ab["y"] + ab["h"] + 1):
+                mj["clipped"] = True
+        frame_svg = None
+        if frame:
+            for ax in fig.axes:  # the empty frame (axes, ticks, labels, no data)
+                ax.set_xlim(ax.get_xlim())
+                ax.set_ylim(ax.get_ylim())
+                for art in [*ax.images, *ax.patches, *ax.collections, *ax.lines, *ax.texts]:
+                    art.set_visible(False)
+            frame_svg = _svg(fig)
+    w, h = (round(float(v), 2) for v in fig.get_size_inches())
+    dpi = float(fig.dpi)
+    return {
+        "svg": svg, "frame": frame_svg or svg,
+        "width": w * 72, "height": h * 72,
+        "figsize": [w, h], "dpi": round(dpi), "pixels": [round(w * dpi), round(h * dpi)],
+        "grid": _grid(fig), "axes": axes, "marks": mark_json,
+    }
 
 
 def _grid(fig) -> list[int]:

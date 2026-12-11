@@ -52,8 +52,8 @@ export function parseRoute(path = location.pathname, search = location.search): 
   return { track, kind: "home" };
 }
 
-/** Tracks whose code runs in the playground (matplotlib joins in its wave 3). */
-export const hasPlayground = (track: Track = currentTrack()) => track !== "matplotlib";
+/** Tracks whose code runs in the playground (all four since matplotlib wave 3). */
+export const hasPlayground = (track: Track = currentTrack()) => TRACKS.includes(track);
 
 /** The track of the page being shown (for links built outside the router). */
 export const currentTrack = (): Track => parseRoute().track;

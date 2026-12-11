@@ -6378,3 +6378,23 @@ button.top-link.on {
   height: min(78vh, 760px);
   max-width: 100%;
 }
+
+/* matplotlib playground: the figure after each line */
+.pg-figures {
+  margin: 10px 0 14px;
+}
+
+.pg-figure-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.pg-figure {
+  border-radius: 10px;
+  transition: box-shadow 0.3s;
+}
+
+.pg-figure.changed {
+  box-shadow: 0 0 0 2px var(--accent);
+}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type ExecResult, type ExecStep, type ExecVar, type OpSpec } from "../api";
-import type { RunResult, TensorData } from "../tensor";
+import type { FigureData, RunResult, TensorData } from "../tensor";
 import { AnimateView } from "./AnimateView";
 import { MemoryMeter, MemoryView } from "./MemoryView";
 import { ShapeDiagram } from "./ShapeDiagram";
@@ -217,6 +217,59 @@ renamed.loc[0, "B"] = -1.0        # only renamed changes; df stays the same`,
   },
 ];
 
+const MPL_EXAMPLES: { label: string; code: string }[] = [
+  {
+    label: "Bar chart, line by line",
+    code: `import matplotlib.pyplot as plt
+import numpy as np
+
+days = np.arange(5)
+units = np.array([3, 7, 2, 5, 4])
+
+fig, ax = plt.subplots()          # an empty figure with one axes
+ax.bar(days, units)               # one bar per value
+ax.set_title("Units sold")
+ax.set_xlabel("day")
+ax.axhline(units.mean(), color="C3", linestyle="--")`,
+  },
+  {
+    label: "Histogram",
+    code: `import matplotlib.pyplot as plt
+import numpy as np
+
+rng = np.random.default_rng(0)
+x = rng.normal(size=40)
+
+fig, ax = plt.subplots()
+ax.hist(x, bins=6)                # 6 bars: how many values fall in each bin
+ax.set_xlabel("value")
+ax.set_ylabel("count")`,
+  },
+  {
+    label: "Subplots grid",
+    code: `import matplotlib.pyplot as plt
+import numpy as np
+
+Y = np.arange(12).reshape(4, 3) ** 1.5
+
+fig, axes = plt.subplots(2, 2, sharey=True)   # a 2 x 2 grid of axes
+for ax, row in zip(axes.flat, Y):
+    ax.plot(row, marker="o")
+axes[0, 0].set_title("row 0")`,
+  },
+  {
+    label: "Image + colorbar",
+    code: `import matplotlib.pyplot as plt
+import numpy as np
+
+Z = np.arange(20).reshape(4, 5)
+
+fig, ax = plt.subplots()
+im = ax.imshow(Z, cmap="viridis") # one coloured cell per value, row 0 on top
+fig.colorbar(im, ax=ax)`,
+  },
+];
+
 function codeFromUrl(): string | null {
   return new URLSearchParams(location.search).get("code");
 }
@@ -252,9 +305,9 @@ export function PlaygroundView(props: PlaygroundProps) {
 }
 
 function Playground({ backend, ops, onOpenOp, docked = false }: PlaygroundProps) {
-  const examples = backend === "numpy" ? NP_EXAMPLES : backend === "pandas" ? PD_EXAMPLES : EXAMPLES;
-  const lib = backend === "numpy" ? "NumPy" : backend === "pandas" ? "pandas" : "PyTorch";
-  const noun = backend === "numpy" ? "array" : backend === "pandas" ? "DataFrame and Series" : "tensor";
+  const examples = backend === "numpy" ? NP_EXAMPLES : backend === "pandas" ? PD_EXAMPLES : backend === "mpl" ? MPL_EXAMPLES : EXAMPLES;
+  const lib = backend === "numpy" ? "NumPy" : backend === "pandas" ? "pandas" : backend === "mpl" ? "Matplotlib" : "PyTorch";
+  const noun = backend === "numpy" ? "array" : backend === "pandas" ? "DataFrame and Series" : backend === "mpl" ? "figure and array" : "tensor";
   const [code, setCode] = useState(() => (docked ? null : codeFromUrl()) ?? loadDraft(backend) ?? examples[0].code);
   useEffect(() => saveDraft(backend, code), [backend, code]);
   const [result, setResult] = useState<ExecResult | null>(null);
@@ -484,6 +537,8 @@ function Playground({ backend, ops, onOpenOp, docked = false }: PlaygroundProps)
             <p className="pg-explain">{cur.explanation}</p>
             {cur.output && <pre className="output-block pg-out">{cur.output}</pre>}
 
+            <FiguresAt steps={steps} step={step} />
+
             <MemoryMeter steps={steps} step={step} />
 
             <div className="pg-split">
@@ -580,4 +635,44 @@ function VarCard({ v }: { v: ExecVar }) {
       )}
     </article>
   );
+}
+
+/** matplotlib: every open figure as it is after the current step (unchanged ones reuse their last drawing). */
+function FiguresAt({ steps, step }: { steps: ExecStep[]; step: number }) {
+  const figs = steps[step]?.figures;
+  if (!figs || figs.length === 0) return null;
+  const drawn = figs.map((f) => {
+    if (!f.same && f.figure) return { num: f.num, figure: f.figure, changed: true };
+    for (let k = step - 1; k >= 0; k--) {
+      const prev = steps[k].figures?.find((p) => p.num === f.num && !p.same && p.figure);
+      if (prev?.figure) return { num: f.num, figure: prev.figure, changed: false };
+    }
+    return null;
+  });
+  return (
+    <div className="pg-figures">
+      <div className="pg-col-title">Figure{figs.length > 1 ? "s" : ""} after this line</div>
+      <div className="pg-figure-row">
+        {drawn.map((d) =>
+          d ? (
+            <div key={d.num} className={`pg-figure${d.changed ? " changed" : ""}`}>
+              <TensorView
+                tensor={figureTensor(d.num, d.figure)}
+                highlight={{ active: false, marks: new Map() }}
+              />
+            </div>
+          ) : null,
+        )}
+      </div>
+    </div>
+  );
+}
+
+function figureTensor(num: number, figure: FigureData): TensorData {
+  const values = figure.marks.map((m) => m.value);
+  return {
+    id: `fig${num}`, role: "output", name: `Figure ${num}`, shape: [values.length], rank: 1, kind: "figure",
+    dtype: "float64", dtypeKind: "float", size: values.length, strides: [1], data: values, special: {},
+    stats: { min: null, max: null, hasNegative: false, nonFinite: 0 }, figure,
+  };
 }

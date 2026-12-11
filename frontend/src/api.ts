@@ -111,6 +111,8 @@ export interface ExecStep {
   op: string | null; // catalog op this statement uses, if any
   vars: ExecVar[];
   output: string;
+  /** matplotlib: the open figures after this line ("same": unchanged since its last drawing). */
+  figures?: { num: number; same: boolean; figure?: import("./tensor").FigureData }[];
 }
 
 export interface ExecResult {
