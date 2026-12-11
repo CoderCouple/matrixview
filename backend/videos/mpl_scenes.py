@@ -71,6 +71,8 @@ def _png_file(fig, hide_data: bool, dpi: int = 300) -> str:
             ax.set_ylim(ax.get_ylim())
             for art in [*ax.images, *ax.patches, *ax.collections, *ax.lines, *ax.texts]:
                 art.set_visible(False)
+            if ax.get_legend() is not None:  # a legend describes the lines: it arrives with them
+                ax.get_legend().set_visible(False)
     fd, path = tempfile.mkstemp(suffix=".png", prefix="mv-fig-")
     os.close(fd)
     fig.savefig(path, format="png", dpi=dpi, facecolor=FIG_BG)  # no bbox_inches: pixels map 1:1 onto the marks' boxes
@@ -85,6 +87,34 @@ def _polys(d: str) -> list[np.ndarray]:
         if len(nums) >= 4:
             out.append(np.array(nums).reshape(-1, 2))
     return out
+
+
+def _clip(poly: np.ndarray, x0: float, y0: float, x1: float, y1: float) -> np.ndarray:
+    """Sutherland–Hodgman: the part of polygon `poly` inside the box [x0, x1] × [y0, y1] (matplotlib clips
+    every mark to its axes; the Short's drawn copies must match)."""
+    def side(pts, inside, cut):
+        out = []
+        for i in range(len(pts)):
+            a, b = pts[i - 1], pts[i]
+            if inside(b):
+                if not inside(a):
+                    out.append(cut(a, b))
+                out.append(b)
+            elif inside(a):
+                out.append(cut(a, b))
+        return out
+
+    def at_x(x):
+        return lambda a, b: np.array([x, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])])
+
+    def at_y(y):
+        return lambda a, b: np.array([a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]), y])
+
+    pts = list(poly)
+    for inside, cut in ((lambda p: p[0] >= x0, at_x(x0)), (lambda p: p[0] <= x1, at_x(x1)),
+                        (lambda p: p[1] >= y0, at_y(y0)), (lambda p: p[1] <= y1, at_y(y1))):
+        pts = side(pts, inside, cut) if pts else pts
+    return np.array(pts)
 
 
 class FigureMob(Group):
@@ -109,10 +139,18 @@ class FigureMob(Group):
         b, color = m["box"], m["color"]
         if m["kind"] == "text" or m.get("clipped"):
             return None
+        axes = self.json["axes"]
+        ab = axes[m["ax"]]["box"] if isinstance(m.get("ax"), int) and m["ax"] < len(axes) else None
+        lim = (ab["x"], ab["y"], ab["x"] + ab["w"], ab["y"] + ab["h"]) if ab else None
         if "w" in b:
-            r = Rectangle(width=max(b["w"] * self.k, 0.02), height=max(b["h"] * self.k, 0.02))
+            x0, y0, x1, y1 = b["x"], b["y"], b["x"] + b["w"], b["y"] + b["h"]
+            if lim:
+                x0, y0, x1, y1 = max(x0, lim[0]), max(y0, lim[1]), min(x1, lim[2]), min(y1, lim[3])
+                if x1 <= x0 or y1 <= y0:
+                    return None
+            r = Rectangle(width=max((x1 - x0) * self.k, 0.02), height=max((y1 - y0) * self.k, 0.02))
             r.set_fill(color, 1).set_stroke(width=0)
-            return r.move_to(self.at(b["x"] + b["w"] / 2, b["y"] + b["h"] / 2))
+            return r.move_to(self.at((x0 + x1) / 2, (y0 + y1) / 2))
         if "cx" in b:
             c = Circle(radius=max(b["r"] * self.k, 0.035)).set_fill(color, 1).set_stroke(width=0)
             return c.move_to(self.at(b["cx"], b["cy"]))
@@ -120,6 +158,10 @@ class FigureMob(Group):
         if not polys:
             return None
         fill = m["kind"] in ("area", "shape") and (m.get("name") != "segment")
+        if fill and lim:
+            polys = [c for c in (_clip(p, *lim) for p in polys) if len(c) >= 3]
+            if not polys:
+                return None
         group = VGroup()
         for poly in polys:
             v = VMobject().set_points_as_corners([self.at(x, y) for x, y in poly] + ([self.at(*poly[0])] if fill else []))
@@ -176,6 +218,10 @@ class MplScenes:
         ins = self.mpl_inputs()
         frame = FigureMob(fig, self.mpl_frame_png, width=min(w, 9.0))
         row = VGroup(*ins).arrange(RIGHT, buff=0.7) if ins else VGroup()
+        if ins and row.width > w:  # several inputs: shrink their row, not the figure
+            row.scale_to_fit_width(w)
+        if ins and row.height > 0.42 * h:  # tall tables / matrices: keep most of the band for the figure
+            row.scale_to_fit_height(0.42 * h)
         stack = Group(*([row] if ins else []), frame).arrange(DOWN, buff=0.7)
         stack.scale(min(1.6, w / stack.width, h / stack.height)).move_to([0, cy, 0])
         # re-anchor the frame's point mapping after scaling

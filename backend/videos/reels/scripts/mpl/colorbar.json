@@ -1,0 +1,80 @@
+{
+  "op": "colorbar",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: imshow a two by three array, then fig dot colorbar. How many axes does the figure have?",
+      "caption": "Watch to find out",
+      "question": "`im = ax.imshow(Z)`, then `fig.colorbar(im, ax=ax)`. How many axes are in the figure?",
+      "choices": [
+        "`1`",
+        "`2`",
+        "`3`",
+        "`6`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: fig dot colorbar, with the image im as the mappable, and ax as the axes to take room from.",
+      "caption": "`fig.colorbar(im, ax=ax)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one coloured cell. Three goes top left, then eight, then one. Zero is darkest purple, nine brightest yellow, and the rest fill in. The colorbar on the right runs from zero to nine.",
+      "caption": "One value, one cell"
+    },
+    {
+      "id": "shape",
+      "text": "A two by three array becomes six cells. The colorbar, a strip about eleven pixels wide, steals its room from the image's axes. Six marks, two axes, five hundred by three hundred forty pixels.",
+      "caption": "(2, 3) → 6 cells + a colorbar"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The colorbar needs a mappable. Call plt dot colorbar with nothing colour mapped and you get a runtime error. Keep the image and pass it.",
+      "caption": "Keep the mappable",
+      "code": [
+        {
+          "code": "plt.colorbar()",
+          "note": "RuntimeError: no mappable",
+          "ok": false
+        },
+        {
+          "code": "fig.colorbar(im, ax=ax)",
+          "note": "im = ax.imshow(Z)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two. The image's axes plus the colorbar's own axes.",
+      "caption": "Answer: B",
+      "why": "the colorbar is an axes"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib colorbar in 60 seconds: the key is an axes #Shorts",
+      "How many axes after fig.colorbar? matplotlib visualized #Shorts",
+      "Why plt.colorbar() says no mappable was found #Shorts"
+    ],
+    "summary": "How matplotlib's fig.colorbar works: it adds a second, narrow axes beside the plot that shows the colormap from min to max of the data, taking its room from the axes you pass. It needs a mappable such as the image returned by imshow. With nothing colour-mapped, plt.colorbar() raises a RuntimeError.",
+    "tags": [
+      "matplotlib colorbar",
+      "fig.colorbar",
+      "imshow",
+      "colormap",
+      "viridis",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 6 and [m['value'] for m in marks] == [3, 8, 1, 5, 0, 9]\nassert len(fig.axes) == 2  # hook: image axes + colorbar axes\nassert tuple(fig.axes[1].get_ylim()) == (0, 9)  # colorbar 0 … 9\nassert 10 <= fig_json['axes'][1]['box']['w'] <= 12  # ~11 px strip\nassert fig_json['pixels'] == [500, 340]\nf, ax = plt.subplots()\nax.plot([1, 2])\ntry:\n    plt.colorbar()\n    raise AssertionError('expected RuntimeError')\nexcept RuntimeError:\n    pass\nplt.close(f)"
+}

@@ -1,0 +1,80 @@
+{
+  "op": "axhline",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: eight points and ax dot A X H line at four. How many points sit above the line?",
+      "caption": "Watch to find out",
+      "question": "`y = [2, 5, 3, 6, 4, 7, 3, 5]`, `ax.axhline(4)`. How many points are above the line?",
+      "choices": [
+        "`3`",
+        "`5`",
+        "`8`",
+        "`4`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot A X H line at four, red and dashed, on top of eight plotted values.",
+      "caption": "`ax.axhline(4.0, color='C3', linestyle='--')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one point. Two at x equals zero, five at one, three at two. Then the rest drop in. Last, the dashed red line runs edge to edge at y equals four.",
+      "caption": "One line across, at y = 4"
+    },
+    {
+      "id": "shape",
+      "text": "A length eight array in: eight points plus two line ends, ten marks, on one axes, five hundred by three hundred forty pixels.",
+      "caption": "(8,) → 8 points + 1 line"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. X min and x max are fractions of the axes width, not data. Point two five to point seven five is the middle half. For data x values, use ax dot H lines.",
+      "caption": "xmin, xmax are axes fractions",
+      "code": [
+        {
+          "code": "ax.axhline(4, 0.25, 0.75)",
+          "note": "middle half of the width",
+          "ok": null
+        },
+        {
+          "code": "ax.hlines(4, 2, 5)",
+          "note": "x = 2 to 5, in data",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: four. Five, six, seven and five; the four sits on it.",
+      "caption": "Answer: D",
+      "why": "4 points above y = 4"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib axhline in 60 seconds: a line across at one y #Shorts",
+      "axhline vs hlines: fractions or data? matplotlib visualized #Shorts",
+      "How many points are above the line? matplotlib axhline #Shorts"
+    ],
+    "summary": "How matplotlib's ax.axhline works: it draws a horizontal line at one y value from the left edge of the axes to the right, whatever the x range. Its xmin and xmax are fractions of the axes width, not data values. For a line between two data x values, use ax.hlines(y, xmin, xmax).",
+    "tags": [
+      "matplotlib axhline",
+      "ax.axhline",
+      "horizontal line python",
+      "hlines",
+      "matplotlib",
+      "threshold line",
+      "data visualization"
+    ]
+  },
+  "verify": "ax = fig.axes[0]\nassert len(marks) == 10 and sum(m['group'] == 1 for m in marks) == 8\nends = [m for m in marks if m['group'] == 2]\nassert [m['value'] for m in ends] == [4, 4]\nassert int((y > kw['level']).sum()) == 4 and int((y == kw['level']).sum()) == 1  # hook: D\nassert fig_json['pixels'] == [500, 340]\nf, a = plt.subplots()\na.plot(y)\nl = a.axhline(4, 0.25, 0.75)\nassert list(l.get_xdata()) == [0.25, 0.75] and l.get_transform() == a.get_yaxis_transform()\nseg = a.hlines(4, 2, 5).get_segments()[0]\nassert seg[:, 0].tolist() == [2, 5]  # data x\nplt.close(f)"
+}

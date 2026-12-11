@@ -1,0 +1,79 @@
+{
+  "op": "step",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ax dot step with where equals pre. How high is the line between x equals zero and one?",
+      "caption": "Watch to find out",
+      "question": "`ax.step([0, 1, 2, 3, 4], [1, 3, 2, 4, 2], where='pre')`. The line's height between `x = 0` and `x = 1`?",
+      "choices": [
+        "`1`",
+        "`3`",
+        "`2`",
+        "`4`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot step, with x from zero to four, y equal to one, three, two, four, two, and where equals pre.",
+      "caption": "`ax.step(x, y, where='pre')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every pair becomes one vertex, joined by flat steps, not slopes. One sits alone at x equals zero. With pre, the line jumps to three right there and holds it until x equals one. Two, four and two follow.",
+      "caption": "Jump first, then hold"
+    },
+    {
+      "id": "shape",
+      "text": "Two length five arrays in, five vertices out, with four flat and jump pieces between them, at five hundred by three hundred forty pixels.",
+      "caption": "(5,) + (5,) → 5 vertices"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Pre is the default: each value holds before its point. For a value that holds until the next update, pass where equals post.",
+      "caption": "The default is pre, not post",
+      "code": [
+        {
+          "code": "ax.step(x, y)",
+          "note": "pre: y[i] held before x[i]",
+          "ok": null
+        },
+        {
+          "code": "ax.step(x, y, where='post')",
+          "note": "post: y[i] held after x[i]",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: three. With pre, y one is held on the stretch leading up to x equals one.",
+      "caption": "Answer: B",
+      "why": "pre holds y[i] before x[i]"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib ax.step in 60 seconds: flat steps, then jumps #Shorts",
+      "where='pre' vs 'post' in matplotlib step #Shorts",
+      "How high is the step? matplotlib ax.step visualized #Shorts"
+    ],
+    "summary": "How matplotlib's ax.step works: like plot, every (x[i], y[i]) pair is a vertex, but neighbours are joined by flat steps. The default where='pre' holds y[i] on the stretch before x[i]; pass where='post' to hold each value until the next point.",
+    "tags": [
+      "matplotlib step plot",
+      "ax.step",
+      "step function python",
+      "drawstyle",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "from matplotlib.cbook import pts_to_prestep, pts_to_poststep\nassert len(marks) == 5 and [m['value'] for m in marks] == [1, 3, 2, 4, 2]\nassert fig.axes[0].lines[0].get_drawstyle() == 'steps-pre'\ndef height_between(xs, ys, a, b):\n    for k in range(len(xs) - 1):\n        if xs[k] == a and xs[k + 1] == b and ys[k] == ys[k + 1]:\n            return ys[k]\nxs, ys = pts_to_prestep(x, y)\nassert height_between(xs, ys, 0, 1) == 3  # hook\nxs, ys = pts_to_poststep(x, y)\nassert height_between(xs, ys, 0, 1) == 1  # post holds y[0] after x[0]\nf, ax = plt.subplots()\nassert ax.step(x, y)[0].get_drawstyle() == 'steps-pre'  # pre is the default\nplt.close(f)"
+}

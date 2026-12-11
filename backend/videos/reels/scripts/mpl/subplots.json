@@ -1,0 +1,79 @@
+{
+  "op": "subplots",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four rows of Y go into a two by two grid of subplots, one row each. Which axes plots Y two?",
+      "caption": "Watch to find out",
+      "question": "`fig, axes = plt.subplots(2, 2)`, then `for ax, row in zip(axes.flat, Y)`. Which axes plots `Y[2]`?",
+      "choices": [
+        "`axes[0, 2]`",
+        "`axes[0, 1]`",
+        "`axes[1, 0]`",
+        "`axes[1, 1]`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: plt dot subplots, two by two, with shared y. Then each axes plots one row of Y.",
+      "caption": "`fig, axes = plt.subplots(2, 2, sharey=True)`"
+    },
+    {
+      "id": "demo",
+      "text": "Axes dot flat walks the grid row by row. Y zero becomes five vertices in the top left panel, and Y one goes top right. Then Y two starts the second row, bottom left, and Y three finishes bottom right.",
+      "caption": "Row by row: one row of Y each"
+    },
+    {
+      "id": "shape",
+      "text": "A four by five array in, a two by two axes grid out, with twenty vertices. All four panels share one figure: six hundred by four hundred twenty pixels.",
+      "caption": "(4, 5) → 2 × 2 axes, 20 vertices"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A single row of panels is squeezed to one dimension. Subplots one, three gives axes of shape three, so axes zero, two raises an index error.",
+      "caption": "One row → 1-D axes",
+      "code": [
+        {
+          "code": "fig, axes = plt.subplots(1, 3)",
+          "note": "axes.shape is (3,)",
+          "ok": null
+        },
+        {
+          "code": "axes[0, 2]",
+          "note": "IndexError: use axes[2]",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: axes one zero, the second row, first column.",
+      "caption": "Answer: C",
+      "why": "row-major: Y[2] → axes[1, 0]"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib plt.subplots in 60 seconds: a grid of axes #Shorts",
+      "Which subplot gets Y[2]? plt.subplots visualized #Shorts",
+      "Why axes[0, 2] raises IndexError with plt.subplots(1, 3) #Shorts"
+    ],
+    "summary": "How matplotlib's plt.subplots works: one call makes an nrows by ncols grid of axes, and axes.flat walks it row by row, so in a 2 by 2 grid the third panel is axes[1, 0]. A single row or column is squeezed to a 1-D array: plt.subplots(1, 3) gives shape (3,), so index it with axes[2].",
+    "tags": [
+      "matplotlib subplots",
+      "plt.subplots",
+      "subplot grid",
+      "multiple plots python",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert fig_json['grid'] == [2, 2] and len(fig.axes) == 4\nassert len(marks) == 20 and {m['kind'] for m in marks} == {'vertex'}\nassert fig_json['pixels'] == [600, 420]\nax2 = fig.axes[2]\nassert fig_json['axes'][2]['grid'] == [1, 0]  # hook: third panel is row 1, column 0\nassert list(ax2.lines[0].get_ydata()) == list(Y[2])\nassert [m['value'] for m in marks if m['ax'] == 2] == list(Y[2])\nf, axes = plt.subplots(1, 3)\nassert axes.shape == (3,)\ntry:\n    axes[0, 2]\n    raise AssertionError('expected IndexError')\nexcept IndexError:\n    pass\nplt.close(f)"
+}

@@ -1,0 +1,80 @@
+{
+  "op": "boxplot",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a six by two array goes into ax dot boxplot. How many boxes come out?",
+      "caption": "Watch to find out",
+      "question": "`X.shape == (6, 2)`, `ax.boxplot(X)`. How many boxes?",
+      "choices": [
+        "`1`",
+        "`6`",
+        "`2`",
+        "`12`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot boxplot, with a six by two array, X.",
+      "caption": "`ax.boxplot(X)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each column becomes one box. Column zero holds one to five, plus twenty. Its box runs from two point two five to four point seven five, with the median at three point five and whiskers out to one and five. Twenty lies beyond, a flier. Column one does the same at x equals two.",
+      "caption": "One column, one box"
+    },
+    {
+      "id": "shape",
+      "text": "A six by two array in, two boxes out, at x equals one and two. Fifteen vertices per box plus two fliers makes thirty two marks.",
+      "caption": "(6, 2) → 2 boxes, 32 marks"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. In matplotlib three point eleven the labels argument is gone, and it raises a type error. Use tick labels instead.",
+      "caption": "labels= is now tick_labels=",
+      "code": [
+        {
+          "code": "ax.boxplot(X, labels=names)",
+          "note": "TypeError in 3.11",
+          "ok": false
+        },
+        {
+          "code": "ax.boxplot(X, tick_labels=names)",
+          "note": "a name under each box",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: two. One box per column, not per row.",
+      "caption": "Answer: C",
+      "why": "one box per column"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib boxplot in 60 seconds: one box per column #Shorts",
+      "How many boxes does ax.boxplot draw? matplotlib quiz #Shorts",
+      "matplotlib 3.11: boxplot labels= is now tick_labels= #Shorts"
+    ],
+    "summary": "How matplotlib's ax.boxplot works: every column of X becomes one box from Q1 to Q3 with a median line, whiskers to the furthest points within 1.5 IQR, and outliers as fliers. A 6 by 2 array gives two boxes at x = 1 and 2. In matplotlib 3.11 the labels argument is gone: use tick_labels.",
+    "tags": [
+      "matplotlib boxplot",
+      "ax.boxplot",
+      "box plot python",
+      "outliers",
+      "tick_labels",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "from matplotlib import cbook\nassert X.shape == (6, 2)\nassert len(marks) == 32  # 15 per box + 2 fliers\nstats = cbook.boxplot_stats(X)\nassert len(stats) == 2  # hook: one box per column\ns0 = stats[0]\nassert (s0['q1'], s0['med'], s0['q3'], s0['whislo'], s0['whishi']) == (2.25, 3.5, 4.75, 1, 5)\nassert list(s0['fliers']) == [20] and list(stats[1]['fliers']) == [40]\nassert list(fig.axes[0].get_xticks()) == [1, 2]\nnames = ['a', 'b']\nf, ax = plt.subplots()\ntry:\n    ax.boxplot(X, labels=names)\n    raise AssertionError('expected TypeError')\nexcept TypeError:\n    pass\nax.boxplot(X, tick_labels=names)\nplt.close(f)"
+}

@@ -1,0 +1,80 @@
+{
+  "op": "axvspan",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ax dot A X V span shades x from two to four. How many of the eight points sit inside the band?",
+      "caption": "Watch to find out",
+      "question": "`y = [2, 5, 3, 6, 4, 7, 3, 5]`, `ax.axvspan(2, 4)`. How many points sit inside the band?",
+      "choices": [
+        "`2`",
+        "`8`",
+        "`3`",
+        "`4`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot A X V span, from two to four, light green, over eight plotted values.",
+      "caption": "`ax.axvspan(2.0, 4.0, color='C2', alpha=0.2)`"
+    },
+    {
+      "id": "demo",
+      "text": "First the band: a light green stripe from x equals two to four, top to bottom. Then every value becomes one point: two at x equals zero, five at one. Then the rest drop in. Three, six and four land inside the band.",
+      "caption": "One band, then the points"
+    },
+    {
+      "id": "shape",
+      "text": "A length eight array in: one band plus eight points, nine marks, on one axes, five hundred by three hundred forty pixels.",
+      "caption": "(8,) → 1 band + 8 points"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The third argument is not alpha. It's y min, a fraction of the height, so point two starts the band twenty percent up.",
+      "caption": "3rd argument is ymin, not alpha",
+      "code": [
+        {
+          "code": "ax.axvspan(2, 4, 0.2)",
+          "note": "band starts 20% up",
+          "ok": false
+        },
+        {
+          "code": "ax.axvspan(2, 4, alpha=0.2)",
+          "note": "light, full height",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: three. Points two, three and four sit inside, edges included.",
+      "caption": "Answer: C",
+      "why": "x = 2, 3, 4 are in [2, 4]"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib axvspan in 60 seconds: shade a range of x #Shorts",
+      "How many points fall inside axvspan(2, 4)? #Shorts",
+      "axvspan(2, 4, 0.2) is not alpha: the matplotlib trap #Shorts"
+    ],
+    "summary": "How matplotlib's ax.axvspan works: it shades a vertical band from xmin to xmax across the full height of the axes, to highlight a range of x. With axvspan(2, 4) the points at x = 2, 3 and 4 sit inside. The third positional argument is ymin as a fraction of the axes height, not alpha, so write alpha=0.2.",
+    "tags": [
+      "matplotlib axvspan",
+      "ax.axvspan",
+      "shade region python",
+      "axhspan",
+      "matplotlib",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "assert len(marks) == 9 and marks[0]['kind'] == 'bar'\npts = [m for m in marks if m['kind'] == 'vertex']\ninside = [m['value'] for m in pts if kw['xmin'] <= m['x'] <= kw['xmax']]\nassert inside == [3, 6, 4]  # hook: C\nf, a = plt.subplots()\na.plot(y)\np = a.axvspan(2, 4, 0.2)\nassert p.get_y() == 0.2 and p.get_alpha() is None  # starts 20% up, not transparent\nq = a.axvspan(2, 4, alpha=0.2)\nassert q.get_y() == 0 and q.get_height() == 1 and q.get_alpha() == 0.2\nplt.close(f)"
+}

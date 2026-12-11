@@ -1,0 +1,79 @@
+{
+  "op": "fill_between",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ax dot fill between, with just x and y. Where does the shading stop at the bottom?",
+      "caption": "Watch to find out",
+      "question": "`ax.fill_between(x, y)` with `y = [1, 3, 2, 4, 3, 2]`. The shading goes down to…",
+      "choices": [
+        "the axes' bottom edge",
+        "`y = 1`, the smallest y",
+        "`y = 0`",
+        "the mean of `y`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot fill between, x from zero to five, y equal to one, three, two, four, three, two, and alpha point four, with ax dot plot on top.",
+      "caption": "`ax.fill_between(x, y, alpha=0.4)`"
+    },
+    {
+      "id": "demo",
+      "text": "The y values shape one filled area. One at x equals zero, three at x equals one, two at x equals two set its top edge. Then four, three and two finish it, and plot drops a vertex on every point.",
+      "caption": "Every point shapes the area"
+    },
+    {
+      "id": "shape",
+      "text": "Two length six arrays in, seven marks out: one filled area plus six vertices, on one axes at five hundred by three hundred forty pixels.",
+      "caption": "(6,) + (6,) → 1 area + 6 vertices"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. X comes first. Pass only y and you get a type error, because y one is missing.",
+      "caption": "x first, then y",
+      "code": [
+        {
+          "code": "ax.fill_between(y)",
+          "note": "TypeError: y1 missing",
+          "ok": false
+        },
+        {
+          "code": "ax.fill_between(x, y)",
+          "note": "x, then y",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: y equals zero. With one curve, the fill always reaches down to zero.",
+      "caption": "Answer: C",
+      "why": "y2 defaults to 0"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib fill_between in 60 seconds: shade under a curve #Shorts",
+      "Where does fill_between stop? matplotlib visualized #Shorts",
+      "Why ax.fill_between(y) raises TypeError #Shorts"
+    ],
+    "summary": "How matplotlib's ax.fill_between works: it shades one filled area between the curve y and a second level, which defaults to 0. Six points give one area plus six vertices from the plot on top. x comes first: ax.fill_between(y) alone raises a TypeError.",
+    "tags": [
+      "matplotlib fill_between",
+      "ax.fill_between",
+      "area chart python",
+      "shading",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 7 and marks[0]['name'] == 'area'\nassert [m['value'] for m in marks[1:]] == [1, 3, 2, 4, 3, 2]\nax0 = fig.axes[0]\nv = ax0.collections[0].get_paths()[0].vertices\nassert v[:, 1].min() == 0 and v[:, 1].max() == 4  # hook: fill reaches y = 0\nassert ax0.get_ylim()[0] < 0 and min(y) == 1  # not the axes' edge, not min(y)\nf, ax = plt.subplots()\ntry:\n    ax.fill_between(y)\n    raise AssertionError('expected TypeError')\nexcept TypeError:\n    pass\nplt.close(f)"
+}

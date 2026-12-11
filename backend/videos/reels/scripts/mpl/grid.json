@@ -1,0 +1,80 @@
+{
+  "op": "grid",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ax dot grid with axis equals y. Which gridlines does matplotlib draw?",
+      "caption": "Watch to find out",
+      "question": "`ax.grid(True, axis='y')` draws which gridlines?",
+      "choices": [
+        "Horizontal lines",
+        "Vertical lines",
+        "Both directions",
+        "None at all"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot grid, true, with axis equals both, after plotting eight values.",
+      "caption": "`ax.grid(True, axis='both')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one point. Point four at x equals zero, minus one point two at one, point nine at two. Then the rest drop in. A gridline runs from every tick, both ways, so point three reads just above one point five.",
+      "caption": "A line at every tick"
+    },
+    {
+      "id": "shape",
+      "text": "A length eight array in, eight points out, on one axes, five hundred by three hundred forty pixels. Gridlines are decoration, not marks, so the count stays eight.",
+      "caption": "(8,) → 8 points"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Ax dot grid with no arguments is a toggle. Call it twice and the grid is off again. Pass true to be explicit.",
+      "caption": "grid() toggles",
+      "code": [
+        {
+          "code": "ax.grid(); ax.grid()",
+          "note": "toggled back off",
+          "ok": false
+        },
+        {
+          "code": "ax.grid(True)",
+          "note": "always on",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: horizontal lines. Axis equals y draws a line at each y tick, and those run across the plot.",
+      "caption": "Answer: A",
+      "why": "y ticks give horizontal lines"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib ax.grid in 60 seconds: a line at every tick #Shorts",
+      "ax.grid(axis='y'): horizontal or vertical lines? #Shorts",
+      "Why calling ax.grid() twice turns the grid off #Shorts"
+    ],
+    "summary": "How matplotlib's ax.grid works: it draws a gridline at every major tick, so values can be read off the plot. axis='y' gives horizontal lines at the y ticks, axis='x' vertical ones, axis='both' draws both. Called with no arguments, ax.grid() toggles, so pass True to be explicit.",
+    "tags": [
+      "matplotlib grid",
+      "ax.grid",
+      "gridlines python",
+      "matplotlib",
+      "data visualization",
+      "python plotting",
+      "plt.subplots"
+    ]
+  },
+  "verify": "ax = fig.axes[0]\nassert len(marks) == 8 and [m['value'] for m in marks] == list(y)\nassert ax.xaxis.get_gridlines()[0].get_visible() and ax.yaxis.get_gridlines()[0].get_visible()\nyt = [t for t in ax.get_yticks() if ax.get_ylim()[0] <= t <= ax.get_ylim()[1]]\nassert 1.5 in yt and 1.5 < y[3] < 1.75\nf, a = plt.subplots()\na.plot(y)\na.grid(True, axis='y')\nassert a.yaxis.get_gridlines()[0].get_visible() and not a.xaxis.get_gridlines()[0].get_visible()  # hook: A\nplt.close(f)\nf, a = plt.subplots()\na.grid(); a.grid()\nassert not a.xaxis.get_gridlines()[0].get_visible()  # toggled off\na.grid(True)\nassert a.xaxis.get_gridlines()[0].get_visible()\nplt.close(f)"
+}

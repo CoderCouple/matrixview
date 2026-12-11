@@ -1,0 +1,80 @@
+{
+  "op": "legend",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: three rows of four values, each row plotted as a labelled line. How many entries does the legend get?",
+      "caption": "Watch to find out",
+      "question": "`Y` has shape `(3, 4)`; each row is plotted with `label=`. How many legend entries?",
+      "choices": [
+        "`1`",
+        "`4`",
+        "`3`",
+        "`12`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot legend, location best, after each row of Y is plotted as a line labelled series k.",
+      "caption": "`ax.legend(loc='best')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one point. Row zero goes first: one, two, three, four, in blue. Then row one, two up to five, in orange, and row two, five down to one, in green. Last, the legend names series zero, one and two.",
+      "caption": "One labelled line, one entry"
+    },
+    {
+      "id": "shape",
+      "text": "A three by four array in: three lines of four points, twelve points, on one axes, five hundred by three hundred forty pixels. The legend has one entry per labelled line.",
+      "caption": "(3, 4) → 12 points, 3 entries"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. No labels, no legend. Plot without label equals, and ax dot legend warns that no labelled artists were found.",
+      "caption": "No label=, no entry",
+      "code": [
+        {
+          "code": "ax.plot(y); ax.legend()",
+          "note": "warns: no labels found",
+          "ok": false
+        },
+        {
+          "code": "ax.plot(y, label='y')",
+          "note": "one entry",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: three. One entry per labelled line, not one per point.",
+      "caption": "Answer: C",
+      "why": "one entry per labelled line"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib ax.legend in 60 seconds: one entry per label #Shorts",
+      "How many legend entries for a (3, 4) array? matplotlib visualized #Shorts",
+      "No artists with labels found: why your legend is empty #Shorts"
+    ],
+    "summary": "How matplotlib's ax.legend works: it adds one entry for every artist that was given a label. Three rows plotted as three labelled lines give three entries, even though there are twelve points. Plot without label= and ax.legend() warns that no artists with labels were found and draws an empty key.",
+    "tags": [
+      "matplotlib legend",
+      "ax.legend",
+      "legend python",
+      "label",
+      "matplotlib",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "import warnings\nax = fig.axes[0]\nassert Y.shape == (3, 4) and len(marks) == 12\ntexts = [t.get_text() for t in ax.get_legend().get_texts()]\nassert texts == ['series 0', 'series 1', 'series 2']  # hook: 3 entries\nf, a = plt.subplots()\na.plot(Y[0])\nwith warnings.catch_warnings(record=True) as w:\n    warnings.simplefilter('always')\n    lg = a.legend()\nassert any('No artists with labels' in str(x.message) for x in w)\nassert len(lg.get_texts()) == 0\nplt.close(f)\nf, a = plt.subplots()\na.plot(Y[0], label='y')\nassert [t.get_text() for t in a.legend().get_texts()] == ['y']\nplt.close(f)"
+}

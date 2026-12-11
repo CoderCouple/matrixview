@@ -1,0 +1,80 @@
+{
+  "op": "annotate",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ax dot annotate points an arrow at the biggest of five values. Where is the tip?",
+      "caption": "Watch to find out",
+      "question": "`y = [1, 4, 2, 6, 3]`, `k = y.argmax()`, `ax.annotate('max', xy=(k, y[k]), …)`. Where is the arrow tip?",
+      "choices": [
+        "`(3, 6)`",
+        "`(4, 6)`",
+        "`(6, 3)`",
+        "`(3, 4)`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot annotate, with the text max, the point x y, a text position below it, and arrow props.",
+      "caption": "`ax.annotate('max', xy=(k, y[k]), xytext=(k, y[k] - (y.max() - y.min()) / 2), ha='center', arrowprops=dict(arrowstyle='->'))`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one vertex: one, four, two, then six, the peak, then three. Arg max finds index three, so the tip lands on three comma six, and the word max sits two and a half units below.",
+      "caption": "Five vertices, one arrow"
+    },
+    {
+      "id": "shape",
+      "text": "A length five array in, six marks out: five vertices plus one annotation, arrow included. One axes, five hundred by three hundred forty pixels.",
+      "caption": "(5,) → 6 marks"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The arrow only appears when you pass arrow props. Leave it out and annotate just writes text, exactly like ax dot text.",
+      "caption": "No arrowprops, no arrow",
+      "code": [
+        {
+          "code": "ax.annotate('max', (3, 6), (3, 4))",
+          "note": "text only, no arrow",
+          "ok": false
+        },
+        {
+          "code": "arrowprops=dict(arrowstyle='->')",
+          "note": "draws the arrow",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: three comma six. The tip sits on the peak: index three, value six.",
+      "caption": "Answer: A",
+      "why": "xy = (argmax, max)"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib ax.annotate in 60 seconds: text plus an arrow #Shorts",
+      "Where does the annotate arrow point? matplotlib visualized #Shorts",
+      "Why ax.annotate draws no arrow #Shorts"
+    ],
+    "summary": "How matplotlib's ax.annotate works: xy is the point being labelled, xytext is where the text sits, and arrowprops draws an arrow between them. Pointing at y.argmax() puts the tip on the peak, at (3, 6) for y = [1, 4, 2, 6, 3]. Without arrowprops there is no arrow, just text.",
+    "tags": [
+      "matplotlib annotate",
+      "ax.annotate",
+      "arrowprops",
+      "matplotlib arrow",
+      "matplotlib",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "assert len(marks) == 6 and [m['value'] for m in marks[:5]] == [1, 4, 2, 6, 3]\nassert marks[5]['kind'] == 'text'  # 5 vertices + 1 annotation\nassert fig_json['pixels'] == [500, 340]\nk = int(y.argmax())\nassert (k, float(y[k])) == (3, 6.0)  # hook: tip at (3, 6)\nann = fig.axes[0].texts[0]\nassert tuple(float(v) for v in ann.xy) == (3.0, 6.0) and float(ann.xyann[1]) == 3.5  # text 2.5 below\nassert ann.arrow_patch is not None\nf, ax = plt.subplots()\nassert ax.annotate('max', (3, 6), (3, 4)).arrow_patch is None  # gotcha: no arrowprops, no arrow\nassert ax.annotate('max', (3, 6), (3, 4), arrowprops=dict(arrowstyle='->')).arrow_patch is not None\nplt.close(f)"
+}

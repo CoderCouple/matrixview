@@ -1,0 +1,80 @@
+{
+  "op": "scatter_c",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: five points, coloured by c from ten to fifty through viridis. Which point turns yellow?",
+      "caption": "Watch to find out",
+      "question": "`ax.scatter(x, y, c=[10, 20, 30, 40, 50], cmap='viridis')`. Which point is yellow?",
+      "choices": [
+        "`c=10`",
+        "`c=30`",
+        "`c=40`",
+        "`c=50`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot scatter with x, y and c equals c through viridis, then fig dot colorbar adds the key.",
+      "caption": "`fig.colorbar(sc, ax=ax)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every row becomes one point, and c becomes its colour. Matplotlib squeezes c into zero to one: ten is zero, dark purple, at one comma two. Twenty is a quarter, blue. Thirty is half, teal, then green, and fifty becomes one: yellow.",
+      "caption": "c picks each point's colour"
+    },
+    {
+      "id": "shape",
+      "text": "Three length five arrays in, five points out. The colorbar is a second axes beside the plot, labelled ten to fifty, and it adds no marks. Still five hundred by three hundred forty pixels.",
+      "caption": "3 × (5,) → 5 points"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Numbers to colour map go in c, not color. Pass numbers as color and matplotlib raises a value error.",
+      "caption": "c= for numbers, color= for colours",
+      "code": [
+        {
+          "code": "ax.scatter(x, y, color=c)",
+          "note": "ValueError",
+          "ok": false
+        },
+        {
+          "code": "ax.scatter(x, y, c=c)",
+          "note": "values through the colormap",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: c equals fifty. The largest c maps to the top of viridis.",
+      "caption": "Answer: D",
+      "why": "max(c) → viridis(1)"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib scatter c= in 60 seconds: a third value as colour #Shorts",
+      "Which point turns yellow? matplotlib colormap visualized #Shorts",
+      "scatter c= vs color=: why color=[10, 20] fails #Shorts"
+    ],
+    "summary": "How matplotlib colours scatter points by a third value: c is normalised from min to max and looked up in the colormap, so with viridis the smallest c is dark purple and the largest yellow. fig.colorbar adds the key as a second axes. Numbers go in c=, not color=, which raises a ValueError.",
+    "tags": [
+      "matplotlib scatter",
+      "scatter colormap",
+      "ax.scatter c",
+      "viridis",
+      "colorbar",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 5 and [m['value'] for m in marks] == [2, 5, 3, 6, 4]\nassert list(c) == [10, 20, 30, 40, 50]\nassert marks[0]['color'] == '#440154' and marks[4]['color'] == '#fde725'  # hook: c=50 is yellow\nassert len(fig.axes) == 2 and tuple(fig.axes[1].get_ylim()) == (10, 50)  # colorbar 10 … 50\nf, ax = plt.subplots()\ntry:\n    ax.scatter(x, y, color=c)\n    raise AssertionError('expected ValueError')\nexcept ValueError:\n    pass\nplt.close(f)"
+}

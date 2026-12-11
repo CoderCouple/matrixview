@@ -1,0 +1,80 @@
+{
+  "op": "df_plot_box",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a scores table with four columns, name, math, physics and chem. How many boxes does df dot plot dot box draw?",
+      "caption": "Watch to find out",
+      "question": "`df` has columns `name, math, physics, chem`. How many boxes does `df.plot.box()` draw?",
+      "choices": [
+        "`3`",
+        "`4`",
+        "`5`",
+        "`1`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot plot dot box, with no arguments at all.",
+      "caption": "`ax = df.plot.box()`"
+    },
+    {
+      "id": "demo",
+      "text": "Each numeric column becomes one box. Math sorted is sixty four to ninety: the box runs from seventy two to eighty five, with the median at seventy eight. Physics and chem follow, and Dev's fifty nine in chem falls outside the whiskers: an outlier.",
+      "caption": "One column, one box"
+    },
+    {
+      "id": "shape",
+      "text": "A five by four table in, three boxes out. Fifteen vertices per box, plus the outlier: forty six marks, five hundred by three hundred forty pixels.",
+      "caption": "[5, 4] → 3 boxes, 46 marks"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Whiskers don't reach the min and max; they stop within one and a half box heights, so chem's fifty nine is drawn alone. Pass whis to reach the extremes.",
+      "caption": "Whiskers aren't min and max",
+      "code": [
+        {
+          "code": "df.plot.box()",
+          "note": "59 drawn as an outlier",
+          "ok": null
+        },
+        {
+          "code": "df.plot.box(whis=(0, 100))",
+          "note": "whiskers to min and max",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: three. The name column is text, so it's skipped without a warning.",
+      "caption": "Answer: A",
+      "why": "text columns are skipped"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas df.plot.box in 60 seconds: one column, one box #Shorts",
+      "How many boxes does df.plot.box draw? pandas visualized #Shorts",
+      "Box plot whiskers are not min and max #Shorts"
+    ],
+    "summary": "How pandas DataFrame.plot.box works: every numeric column becomes one box from the first to the third quartile, with the median inside, and text columns are skipped. The scores table has four columns but draws three boxes. Whiskers stop within 1.5 times the IQR, so values beyond are outliers; whis=(0, 100) reaches the min and max.",
+    "tags": [
+      "pandas box plot",
+      "df.plot.box",
+      "boxplot python",
+      "outliers",
+      "quartiles",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "from matplotlib.cbook import boxplot_stats\nassert len(marks) == 46 and marks[-1]['value'] == 59\nassert [t.get_text() for t in fig.axes[0].get_xticklabels()] == ['math', 'physics', 'chem']  # hook: 3 boxes\nm = boxplot_stats(df['math'])[0]\nassert (m['q1'], m['med'], m['q3']) == (72, 78, 85) and (m['whislo'], m['whishi']) == (64, 90)\nch = boxplot_stats(df['chem'])[0]\nassert list(ch['fliers']) == [59] and ch['whislo'] == 75  # gotcha: 59 is an outlier\nassert boxplot_stats(df['chem'], whis=(0, 100))[0]['whislo'] == 59"
+}

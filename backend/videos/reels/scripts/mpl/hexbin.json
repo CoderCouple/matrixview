@@ -1,0 +1,80 @@
+{
+  "op": "hexbin",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: eight points, ax dot hexbin, grid size two. How many hexagons does matplotlib draw?",
+      "caption": "Watch to find out",
+      "question": "`x` and `y` hold 8 points. `ax.hexbin(x, y, gridsize=2)` draws how many hexagons?",
+      "choices": [
+        "`2`",
+        "`4`",
+        "`6`",
+        "`8`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot hexbin, with eight x values, eight y values, and grid size equals two.",
+      "caption": "`ax.hexbin(x, y, gridsize=2)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each point goes to the hexagon whose centre is nearest. The bottom left hexagon, centred on zero, zero, catches one point. The top left catches none. Then the rest fill in, and the two middle hexagons are the busiest, with two points each.",
+      "caption": "Each hexagon counts its points"
+    },
+    {
+      "id": "shape",
+      "text": "Two length eight arrays in, eight hexagons out: a three by two lattice of six, plus two in the gaps. The counts add back up to eight. One axes, five hundred by three hundred forty pixels.",
+      "caption": "(8,) + (8,) → 8 hexagons"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Leave out grid size and matplotlib uses a hundred: eleven thousand five hundred fifty eight hexagons, for just eight points. Start small.",
+      "caption": "Default gridsize is 100",
+      "code": [
+        {
+          "code": "ax.hexbin(x, y)",
+          "note": "gridsize=100: 11,558 hexagons",
+          "ok": false
+        },
+        {
+          "code": "ax.hexbin(x, y, gridsize=2)",
+          "note": "8 hexagons",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: eight. Grid size sets the hexagons, not the number of points.",
+      "caption": "Answer: D",
+      "why": "gridsize 2 → 6 + 2 hexagons"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib hexbin in 60 seconds: points become hexagon counts #Shorts",
+      "How many hexagons does hexbin draw? matplotlib visualized #Shorts",
+      "Why ax.hexbin draws 11,558 hexagons by default #Shorts"
+    ],
+    "summary": "How matplotlib's ax.hexbin works: the plane is tiled with hexagons and each one is coloured by how many points are nearest its centre. The number of hexagons comes from gridsize, not from the data: gridsize=2 gives 8 hexagons. The default gridsize of 100 draws 11,558 hexagons, so start small.",
+    "tags": [
+      "matplotlib hexbin",
+      "ax.hexbin",
+      "2d histogram python",
+      "gridsize",
+      "density plot",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 8 and {m['name'] for m in marks} == {'hexagon'}  # hook: 8 hexagons\nassert sum(m['value'] for m in marks) == len(x) == 8  # counts add up to 8\nassert [m['value'] for m in marks][:2] == [1, 0]  # bottom-left 1, top-left 0\nassert sorted(m['value'] for m in marks)[-2:] == [2, 2] and [m['value'] for m in marks][6:] == [2, 2]  # middle two\nassert fig_json['pixels'] == [500, 340] and fig_json['grid'] == [1, 1]\nf, ax = plt.subplots()\nassert len(ax.hexbin(x, y).get_array()) == 11558  # default gridsize=100\nplt.close(f)"
+}

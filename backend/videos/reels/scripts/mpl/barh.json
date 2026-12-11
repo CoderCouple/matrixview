@@ -1,0 +1,79 @@
+{
+  "op": "barh",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: five values go into ax dot barh. Which value's bar ends up on top?",
+      "caption": "Watch to find out",
+      "question": "`ax.barh(range(5), [3, 7, 2, 5, 4])`. Which value's bar is drawn on top?",
+      "choices": [
+        "`3`, the first",
+        "`7`, the largest",
+        "`4`, the last",
+        "`2`, the smallest"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot barh, with y positions zero to four, widths three, seven, two, five, four, and height point eight.",
+      "caption": "`ax.barh(range(len(width)), width, height=0.8)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one horizontal bar, measured from zero along x. Three sits at the bottom, at y equals zero. Seven, the longest, sets the end of the x axis. Then two, five and four stack upwards, each point eight thick.",
+      "caption": "One value, one bar"
+    },
+    {
+      "id": "shape",
+      "text": "A length five array in, five bars out, on one axes. The figure stays five hundred by three hundred forty pixels, whatever the data.",
+      "caption": "(5,) → 5 bars"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. In barh the names flip: width is each bar's length, and height is its thickness. The opposite of ax dot bar.",
+      "caption": "width = length, height = thickness",
+      "code": [
+        {
+          "code": "ax.barh(y, width)",
+          "note": "width: bar length",
+          "ok": null
+        },
+        {
+          "code": "ax.barh(y, w, height=0.8)",
+          "note": "height: bar thickness",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: four, the last value. Bar zero sits at the bottom, so the list reads upside down.",
+      "caption": "Answer: C",
+      "why": "bar 0 is at the bottom"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib ax.barh in 60 seconds: horizontal bars #Shorts",
+      "Which bar is on top in ax.barh? matplotlib visualized #Shorts",
+      "barh width vs height: matplotlib's swapped names #Shorts"
+    ],
+    "summary": "How matplotlib's ax.barh works: every value becomes one horizontal bar, measured from 0 along x, with bar 0 at the bottom. So the last value ends up on top; call ax.invert_yaxis() to flip it. In barh, width is the bar's length and height is its thickness, the opposite of ax.bar.",
+    "tags": [
+      "matplotlib barh",
+      "ax.barh",
+      "horizontal bar chart python",
+      "matplotlib",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "assert len(marks) == 5 and {m['kind'] for m in marks} == {'bar'}\nassert [m['value'] for m in marks] == [3, 7, 2, 5, 4]\ntop = min(marks, key=lambda m: m['box']['y'])\nassert top['value'] == 4 == width[-1]  # hook: last value on top\nassert max(marks, key=lambda m: m['box']['y'])['value'] == 3\nrects = fig.axes[0].patches\nassert [r.get_width() for r in rects] == [3, 7, 2, 5, 4]  # width = length\nassert all(abs(r.get_height() - 0.8) < 1e-9 for r in rects)  # height = thickness\nassert fig_json['pixels'] == [500, 340]"
+}

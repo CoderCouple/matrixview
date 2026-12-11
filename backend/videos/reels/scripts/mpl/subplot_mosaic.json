@@ -1,0 +1,79 @@
+{
+  "op": "subplot_mosaic",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: plt dot subplot mosaic, with the string A B semicolon A C. How many axes do you get?",
+      "caption": "Watch to find out",
+      "question": "`fig, axd = plt.subplot_mosaic('AB;AC')` creates how many axes?",
+      "choices": [
+        "`2`",
+        "`3`",
+        "`4`",
+        "`6`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: subplot mosaic draws the layout as text. Then each panel plots one row of Y.",
+      "caption": "`fig, axd = plt.subplot_mosaic('AB;AC')`"
+    },
+    {
+      "id": "demo",
+      "text": "Each letter is a panel, and each semicolon starts a new row. A appears in both rows on the left, so it spans the full height. Y zero draws there first, then Y one in B, top right, and Y two in C, bottom right.",
+      "caption": "One letter, one panel"
+    },
+    {
+      "id": "shape",
+      "text": "A three by five array in, three axes on a two by two grid, fifteen vertices. In the six hundred by four hundred pixel figure, A is over twice as tall as B or C.",
+      "caption": "(3, 5) → 3 axes, 15 vertices"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The result is a dictionary, not an array. Index it by letter, not by position.",
+      "caption": "axd is a dict",
+      "code": [
+        {
+          "code": "axd[0, 1]",
+          "note": "KeyError: it's a dict",
+          "ok": false
+        },
+        {
+          "code": "axd['B']",
+          "note": "panel B",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: three. One axes per distinct letter.",
+      "caption": "Answer: B",
+      "why": "A, B, C → 3 axes"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib subplot_mosaic in 60 seconds: layouts from text #Shorts",
+      "How many axes does subplot_mosaic('AB;AC') make? #Shorts",
+      "subplot_mosaic returns a dict, not an array #Shorts"
+    ],
+    "summary": "How matplotlib's plt.subplot_mosaic works: a little text picture sets the layout, one panel per distinct letter and one row per semicolon. 'AB;AC' makes three axes on a 2 by 2 grid, with A spanning the left column. The result is a dict keyed by letter, so write axd['B'], not axd[0, 1].",
+    "tags": [
+      "matplotlib subplot_mosaic",
+      "plt.subplot_mosaic",
+      "subplot layout",
+      "multiple plots python",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(fig.axes) == 3  # hook: 3 axes\nassert fig_json['grid'] == [2, 2] and fig_json['pixels'] == [600, 400]\nassert len(marks) == 15\nboxes = {a['title']: a['box'] for a in fig_json['axes']}\nassert boxes['A']['h'] > 2 * boxes['B']['h'] and abs(boxes['B']['h'] - boxes['C']['h']) < 0.01\nf, axd = plt.subplot_mosaic('AB;AC')\nassert isinstance(axd, dict) and sorted(axd) == ['A', 'B', 'C']\ntry:\n    axd[0, 1]\n    raise AssertionError('expected KeyError')\nexcept KeyError:\n    pass\nplt.close(f)"
+}

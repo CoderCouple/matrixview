@@ -189,7 +189,8 @@ def tex_escape(text: str) -> str:
 UNICODE_MATH = {"Σ": r"$\Sigma$", "Π": r"$\Pi$", "·": r"$\cdot$", "≤": r"$\le$", "≥": r"$\ge$", "√": r"$\surd$",
                 "ε": r"$\varepsilon$", "×": r"$\times$", "−": "-", "…": r"\dots{}", "→": r"$\to$", "²": r"$^2$",
                 "—": "---", "–": "--", "ₖ": r"$_k$", "ⱼ": r"$_j$", "ᵢ": r"$_i$", "ₙ": r"$_n$", "ₒ": r"$_o$",
-                "σ": r"$\sigma$", "↔": r"$\leftrightarrow$", "⌊": r"$\lfloor$", "⌋": r"$\rfloor$", "∞": r"$\infty$", "ᵀ": r"$^{\mathsf T}$"}
+                "σ": r"$\sigma$", "↔": r"$\leftrightarrow$", "⌊": r"$\lfloor$", "⌋": r"$\rfloor$", "∞": r"$\infty$", "ᵀ": r"$^{\mathsf T}$",
+                "∝": r"$\propto$", "°": r"$^\circ$", "±": r"$\pm$"}
 
 
 CODE_ASCII = str.maketrans({"−": "-", "…": "...", "×": "x", "→": "->", "—": "--", "–": "-", "’": "'"})  # `code` is typewriter, not math

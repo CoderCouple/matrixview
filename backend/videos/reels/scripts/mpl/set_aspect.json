@@ -1,0 +1,80 @@
+{
+  "op": "set_aspect",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: twelve points on a circle, then ax dot set aspect equal. What does matplotlib actually change?",
+      "caption": "Watch to find out",
+      "question": "Twelve points on a circle, then `ax.set_aspect('equal')`. What does matplotlib change?",
+      "choices": [
+        "The data values",
+        "The axes box size",
+        "The figure size",
+        "The x limits"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot set aspect, equal, after ax dot scatter draws twelve points on the unit circle.",
+      "caption": "`ax.set_aspect('equal')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every x, y pair becomes one point. One, zero comes first. Then point eight six six, point five, then point five, point eight six six. Then the rest go around. One unit is as long on x as on y, so the circle is round.",
+      "caption": "One unit = one unit"
+    },
+    {
+      "id": "shape",
+      "text": "Two length twelve arrays in, twelve points out, on one axes. The figure stays five hundred by three hundred forty pixels; the axes box shrinks to a square.",
+      "caption": "(12,), (12,) → 12 points"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Set aspect only takes equal, auto, or a positive number. Set aspect square raises a value error.",
+      "caption": "'equal', 'auto' or a number",
+      "code": [
+        {
+          "code": "ax.set_aspect('square')",
+          "note": "ValueError",
+          "ok": false
+        },
+        {
+          "code": "ax.set_aspect('equal')",
+          "note": "1 x unit = 1 y unit",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: the axes box. It shrinks; the data and the limits stay put.",
+      "caption": "Answer: B",
+      "why": "adjustable='box' shrinks the box"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib set_aspect('equal') in 60 seconds #Shorts",
+      "Why your circle looks like an ellipse in matplotlib #Shorts",
+      "set_aspect('equal'): what actually changes? #Shorts"
+    ],
+    "summary": "How matplotlib's ax.set_aspect works: 'equal' makes one data unit as long on x as on y, so a circle looks round instead of squashed. By default it keeps the limits and shrinks the axes box; the figure size doesn't change. Only 'equal', 'auto' or a positive number are accepted.",
+    "tags": [
+      "matplotlib set_aspect",
+      "ax.set_aspect",
+      "equal aspect ratio",
+      "matplotlib",
+      "scatter plot",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "ax = fig.axes[0]\nassert len(marks) == 12 and ax.get_aspect() == 1.0 and ax.get_adjustable() == 'box'\nxl = ax.get_xlim()\nfig.canvas.draw()\npos, orig = ax.get_position(), ax.get_position(original=True)\nW, H = fig.get_size_inches()\nassert pos.width < orig.width and abs(pos.width * W - pos.height * H) < 0.01  # hook: B, box shrinks to a square\nassert ax.get_xlim() == xl and fig_json['pixels'] == [500, 340]\nx_unit = marks[0]['box']['cx'] - marks[6]['box']['cx']\ny_unit = marks[9]['box']['cy'] - marks[3]['box']['cy']\nassert abs(x_unit - y_unit) < 0.5  # round circle\nf, a = plt.subplots()\ntry:\n    a.set_aspect('square')\n    raise AssertionError('expected ValueError')\nexcept ValueError:\n    pass\nplt.close(f)"
+}

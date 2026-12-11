@@ -1,0 +1,80 @@
+{
+  "op": "df_plot_hist",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ten rows of units, plotted as a histogram with bins equals four. How many bars come out?",
+      "caption": "Watch to find out",
+      "question": "`df['units'].plot.hist(bins=4)` on 10 rows. How many bars?",
+      "choices": [
+        "`10`",
+        "`7`",
+        "`5`",
+        "`4`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: the units column, dot plot dot hist, with bins equals four.",
+      "caption": "`ax = df['units'].plot.hist(bins=4)`"
+    },
+    {
+      "id": "demo",
+      "text": "The units run from one to seven, so four bins are one and a half wide. Two, one and two land in the first bin: three. Three and three in the second: two. Then five, four, five make three, and seven and six make two.",
+      "caption": "Each bar counts rows"
+    },
+    {
+      "id": "shape",
+      "text": "A ten by five table in, but only the units column counts, and four bars come out: one per bin, not per row. The heights add back up to ten. Five hundred by three hundred forty pixels.",
+      "caption": "[10, 5] → 4 bars"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Call plot dot hist on the whole table and pandas overlays a histogram for every numeric column. Select the column first.",
+      "caption": "Select the column first",
+      "code": [
+        {
+          "code": "df.plot.hist(bins=4)",
+          "note": "units AND price overlaid",
+          "ok": false
+        },
+        {
+          "code": "df['units'].plot.hist(bins=4)",
+          "note": "one column, 4 bars",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: four. Bins decide how many bars, rows decide how tall.",
+      "caption": "Answer: D",
+      "why": "bins=4 → 4 bars"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas plot.hist in 60 seconds: rows become counts #Shorts",
+      "10 rows, bins=4: how many bars? pandas histogram visualized #Shorts",
+      "Why df.plot.hist() overlays every column #Shorts"
+    ],
+    "summary": "How pandas Series.plot.hist works: the column's range is cut into equal bins and each bar counts the rows in its bin, so ten rows with bins=4 give four bars whose heights add up to ten. Calling plot.hist on the whole DataFrame overlays one histogram per numeric column, so select the column first.",
+    "tags": [
+      "pandas histogram",
+      "plot.hist",
+      "histogram python",
+      "bins",
+      "matplotlib",
+      "pandas",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 4  # hook: 4 bars\nassert [m['value'] for m in marks] == [3, 2, 3, 2] and sum(m['value'] for m in marks) == len(df) == 10\ncounts, edges = np.histogram(df['units'], bins=4)\nassert list(edges) == [1, 2.5, 4, 5.5, 7]\nf, ax = plt.subplots()\ndf.plot.hist(bins=4, ax=ax)  # gotcha: whole table\nassert len(ax.patches) == 8 and [t.get_text() for t in ax.get_legend().get_texts()] == ['units', 'price']\nplt.close(f)"
+}

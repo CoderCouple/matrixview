@@ -1,0 +1,80 @@
+{
+  "op": "bar_label",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: five bars, then one call to ax dot bar label. How many marks does the figure hold?",
+      "caption": "Watch to find out",
+      "question": "`bars = ax.bar(range(5), [3, 7, 2, 5, 4])`, then `ax.bar_label(bars)`. How many marks in total?",
+      "choices": [
+        "`5`",
+        "`6`",
+        "`10`",
+        "`15`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot bar label, with the bars container that ax dot bar returned, and format percent d.",
+      "caption": "`ax.bar_label(bars, fmt='%d')`"
+    },
+    {
+      "id": "demo",
+      "text": "First the five bars: three, seven, two, five, four. Then each bar gets a label, read from its own height. Three is written just above the first bar, seven above the tallest, and the rest follow, so a label can never disagree with its bar.",
+      "caption": "Each bar labels itself"
+    },
+    {
+      "id": "shape",
+      "text": "A length five array in, ten marks out: five bars plus five labels, in the same order. One axes, five by three point four inches, so five hundred by three hundred forty pixels.",
+      "caption": "(5,) → 5 bars + 5 labels"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Bar label wants the container that ax dot bar returns, not the heights. Pass a plain list and you get an attribute error.",
+      "caption": "Pass the bars, not the heights",
+      "code": [
+        {
+          "code": "ax.bar_label([3, 7, 2])",
+          "note": "AttributeError",
+          "ok": false
+        },
+        {
+          "code": "ax.bar_label(bars, fmt='%d')",
+          "note": "bars = ax.bar(...)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: ten. Five bars plus five labels.",
+      "caption": "Answer: C",
+      "why": "5 bars + 5 labels"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib bar_label in 60 seconds: every bar labels itself #Shorts",
+      "How many marks does bar_label add? matplotlib visualized #Shorts",
+      "Why ax.bar_label([3, 7, 2]) raises AttributeError #Shorts"
+    ],
+    "summary": "How matplotlib's ax.bar_label works: it takes the container returned by ax.bar and writes each bar's own height at its end, formatted with fmt. Five bars get five labels, so the figure holds ten marks. Pass the bars container, not a list of heights.",
+    "tags": [
+      "matplotlib bar_label",
+      "ax.bar_label",
+      "bar chart labels",
+      "matplotlib bar chart",
+      "matplotlib",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "assert len(marks) == 10  # hook: 5 bars + 5 labels\nassert [m['kind'] for m in marks] == ['bar'] * 5 + ['text'] * 5\nassert [m['value'] for m in marks[:5]] == [m['value'] for m in marks[5:]] == [3, 7, 2, 5, 4]\nassert [t.get_text() for t in fig.axes[0].texts] == ['3', '7', '2', '5', '4']\nassert fig_json['pixels'] == [500, 340]\nf, ax = plt.subplots()\ntry:\n    ax.bar_label([3, 7, 2])\n    raise AssertionError('expected AttributeError')\nexcept AttributeError:\n    pass\nplt.close(f)"
+}

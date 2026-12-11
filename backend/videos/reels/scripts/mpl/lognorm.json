@@ -1,0 +1,80 @@
+{
+  "op": "lognorm",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: values from one to a thousand, coloured with Log Norm. Where does ten land?",
+      "caption": "Watch to find out",
+      "question": "`Z` spans 1 … 1000, `ax.imshow(Z, norm=LogNorm())`. Where does 10 sit on the colormap?",
+      "choices": [
+        "`about 1%`",
+        "`10%`",
+        "`a third`",
+        "`halfway`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot imshow with norm equals Log Norm, then fig dot colorbar shows the log scale.",
+      "caption": "`fig.colorbar(im, ax=ax)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one coloured cell. One is dark purple. Ten is one power of ten up: a third of the way. A hundred is two thirds, green, a thousand yellow. Then the second row fills in.",
+      "caption": "Each power of ten, one step"
+    },
+    {
+      "id": "shape",
+      "text": "A two by four array becomes eight cells. The norm changes only the colours: same cells, same values, five hundred by three hundred forty pixels.",
+      "caption": "(2, 4) → 8 cells"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A log scale needs positive values. Log Norm with v min equals zero raises a value error.",
+      "caption": "Log scale: positive values only",
+      "code": [
+        {
+          "code": "LogNorm(vmin=0, vmax=1000)",
+          "note": "ValueError",
+          "ok": false
+        },
+        {
+          "code": "LogNorm(vmin=1, vmax=1000)",
+          "note": "starts at 1",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: a third. One to a thousand is three powers of ten, and ten is the first.",
+      "caption": "Answer: C",
+      "why": "log 10 / log 1000 = 1/3"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib LogNorm in 60 seconds: colours on a log scale #Shorts",
+      "Where does 10 land on a log colormap? matplotlib visualized #Shorts",
+      "Why LogNorm(vmin=0) raises ValueError #Shorts"
+    ],
+    "summary": "How matplotlib's LogNorm colours an image: each power of ten gets an equal share of the colormap, so for values from 1 to 1000, ten sits a third of the way up and a hundred two thirds. A linear scale would put ten at about 1 percent. Log scales need positive values: LogNorm(vmin=0) raises a ValueError.",
+    "tags": [
+      "matplotlib LogNorm",
+      "log color scale",
+      "imshow",
+      "colorbar",
+      "colormap",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "from matplotlib.colors import LogNorm, Normalize\nassert len(marks) == 8 and [m['value'] for m in marks] == [1, 10, 100, 1000, 2, 20, 200, 500]\nassert abs(float(LogNorm(1, 1000)(10)) - 1 / 3) < 1e-9  # hook: a third\nassert abs(float(LogNorm(1, 1000)(100)) - 2 / 3) < 1e-9\nassert abs(float(Normalize(1, 1000)(10)) - 0.009) < 0.001  # linear: about 1%\nassert len(fig.axes) == 2 and fig.axes[1].get_yscale() == 'log'\ntry:\n    LogNorm(vmin=0, vmax=1000)(5)\n    raise AssertionError('expected ValueError')\nexcept ValueError:\n    pass"
+}

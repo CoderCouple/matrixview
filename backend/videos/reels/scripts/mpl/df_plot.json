@@ -1,0 +1,80 @@
+{
+  "op": "df_plot",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a week of temperatures in a DataFrame, then df dot plot. What goes on the x axis?",
+      "caption": "Watch to find out",
+      "question": "`df` has a `day` index and one column, `temp`. `df.plot()` puts what on the x-axis?",
+      "choices": [
+        "`the temp column`",
+        "`nothing, y only`",
+        "`the column names`",
+        "`the day index`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: df dot plot, with marker equals o, so every vertex gets a dot.",
+      "caption": "`ax = df.plot(marker='o')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every row becomes one vertex. March first, twelve. March second, fourteen point five. March third, thirteen. Then the rest join the line, up to eighteen point five on March seventh. The index name, day, labels the x axis, and the legend says temp.",
+      "caption": "One row, one vertex"
+    },
+    {
+      "id": "shape",
+      "text": "A seven by one table in, one line of seven vertices out. Rows become points, numeric columns become lines. One axes, five hundred by three hundred forty pixels.",
+      "caption": "[7, 1] → 1 line, 7 vertices"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The x axis is always the index, never the first column. If your x values sit in a column, name it with x equals.",
+      "caption": "x is the index, not column 0",
+      "code": [
+        {
+          "code": "df.plot()",
+          "note": "x = the index",
+          "ok": null
+        },
+        {
+          "code": "df.plot(x='day', y='temp')",
+          "note": "x from a column",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: the day index. Each row's index becomes its x.",
+      "caption": "Answer: D",
+      "why": "x = df.index"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas df.plot in 60 seconds: rows become vertices #Shorts",
+      "What goes on the x-axis in df.plot()? pandas plotting visualized #Shorts",
+      "df.plot uses the index for x, not the first column #Shorts"
+    ],
+    "summary": "How pandas DataFrame.plot works: with no arguments it draws a matplotlib line per numeric column against the index, one vertex per row, and labels the x-axis with the index name. Seven rows of temperatures become one line of seven vertices. The x-axis is the index, not the first column: use x= to plot a column instead.",
+    "tags": [
+      "pandas plot",
+      "df.plot",
+      "pandas line plot",
+      "matplotlib",
+      "pandas",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "assert len(marks) == 7 and [m['value'] for m in marks] == list(df['temp'])\nassert df.shape == (7, 1) and df.index.name == 'day'\nax = fig.axes[0]\nassert ax.get_xlabel() == 'day'  # hook: x is the day index\nline = ax.get_lines()[0]\nassert len(line.get_xdata()) == 7 and list(line.get_ydata()) == list(df['temp'])\nassert [t.get_text() for t in ax.get_legend().get_texts()] == ['temp']\nf, ax2 = plt.subplots()\ndf.reset_index().plot(x='day', y='temp', ax=ax2)  # gotcha: x from a column\nassert len(ax2.get_lines()) == 1 and ax2.get_xlabel() == 'day'\nplt.close(f)"
+}

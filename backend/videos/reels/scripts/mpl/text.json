@@ -1,0 +1,80 @@
+{
+  "op": "text",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: five values, and ax dot text writes peak at the highest one. Where exactly is the text anchored?",
+      "caption": "Watch to find out",
+      "question": "`y = [1, 4, 2, 6, 3]`, `k = y.argmax()`, `ax.text(k, y[k], 'peak')`. Where is the text anchored?",
+      "choices": [
+        "`(0, 1)`",
+        "`(6, 3)`",
+        "`(4, 3)`",
+        "`(3, 6)`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot text at k, y of k, writing peak, centred, with its bottom on the point.",
+      "caption": "`ax.text(k, y[k], 'peak', ha='center', va='bottom')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one point. One at x equals zero, four at one, two at two. Then six and three drop in. Six is the largest, so k is three, and the word peak lands centred just above the point at three, six.",
+      "caption": "Text sits at a data point"
+    },
+    {
+      "id": "shape",
+      "text": "A length five array in: five points plus one text, six marks, on one axes, five hundred by three hundred forty pixels. The text is a mark too, but it never widens the limits.",
+      "caption": "(5,) → 5 points + 1 text"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Position comes first, then the string. Leave out y, and ax dot text raises a type error.",
+      "caption": "x, y, then the string",
+      "code": [
+        {
+          "code": "ax.text(3, 'peak')",
+          "note": "TypeError: s missing",
+          "ok": false
+        },
+        {
+          "code": "ax.text(3, 6, 'peak')",
+          "note": "x, y, then text",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: three, six. X is the index k, and y is the value six.",
+      "caption": "Answer: D",
+      "why": "anchored at (k, y[k])"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib ax.text in 60 seconds: label a data point #Shorts",
+      "Where does ax.text anchor its label? matplotlib visualized #Shorts",
+      "ax.text(x, y, s): why the order matters #Shorts"
+    ],
+    "summary": "How matplotlib's ax.text works: it writes a string at a data position (x, y), and ha and va choose which point of the text box sits there. With k = y.argmax(), the label lands on the highest point, (3, 6). Text doesn't widen the axis limits, and the order is position first, then the string.",
+    "tags": [
+      "matplotlib text",
+      "ax.text",
+      "annotate plot python",
+      "label data point",
+      "matplotlib",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "ax = fig.axes[0]\nassert len(marks) == 6 and marks[5]['kind'] == 'text' and marks[5]['text'] == 'peak'\nt = ax.texts[0]\nassert t.get_position() == (3, 6) and int(np.argmax(y)) == 3  # hook: D\nassert t.get_ha() == 'center' and t.get_va() == 'bottom'\nf, a = plt.subplots()\na.plot(y, marker='o')\nassert a.get_ylim() == ax.get_ylim()  # text doesn't widen the limits\ntry:\n    a.text(3, 'peak')\n    raise AssertionError('expected TypeError')\nexcept TypeError:\n    pass\nplt.close(f)"
+}

@@ -77,6 +77,10 @@ PANDAS_FIRST = [
     "value_counts", "apply", "concat_rows", "melt", "rolling_mean", "drop_duplicates", "isna", "query", "describe",
     "astype", "map", "join", "set_index", "reset_index", "agg", "cumsum", "shift", "get_dummies", "crosstab",
 ]
+MPL_FIRST = [  # Matplotlib follows pandas: the everyday plots first, then layout, axes setup, text and colour
+    "bar", "plot", "scatter", "hist", "subplots", "imshow", "barh", "pie", "boxplot", "fill_between",
+    "legend", "set_labels", "twinx", "df_plot", "df_plot_bar", "colorbar", "errorbar", "set_xlim",
+]
 
 
 def local_zone() -> ZoneInfo:
@@ -108,7 +112,7 @@ def all_ops() -> set[str]:
     from flowviz.backends import get_backends
 
     b = get_backends()
-    return {f"{n}/{o}" for n in ("torch", "numpy", "pandas") for o in b[n].ops}
+    return {f"{n}/{o}" for n in ("torch", "numpy", "pandas", "mpl") for o in b[n].ops}
 
 
 def ready_reels(everything: bool = False) -> list[str]:
@@ -126,6 +130,9 @@ def ready_reels(everything: bool = False) -> list[str]:
     pandas = sorted(k for k in rest if k.startswith("pandas/"))
     ordered += [f"pandas/{op}" for op in PANDAS_FIRST if f"pandas/{op}" in pandas]
     ordered += [k for k in pandas if k.split("/")[1] not in PANDAS_FIRST]
+    mpl = sorted(k for k in rest if k.startswith("mpl/"))
+    ordered += [f"mpl/{op}" for op in MPL_FIRST if f"mpl/{op}" in mpl]
+    ordered += [k for k in mpl if k.split("/")[1] not in MPL_FIRST]
     return ordered
 
 

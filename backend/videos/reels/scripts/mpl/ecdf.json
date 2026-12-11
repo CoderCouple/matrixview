@@ -1,0 +1,80 @@
+{
+  "op": "ecdf",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: four values go into ax dot E C D F. How high is the staircase at x equals two?",
+      "caption": "Watch to find out",
+      "question": "`ax.ecdf([3, 1, 4, 2])`. How high is the staircase at x = 2?",
+      "choices": [
+        "`2`",
+        "`0.25`",
+        "`0.5`",
+        "`0.75`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot E C D F, with just the four values. Nothing else.",
+      "caption": "`ax.ecdf(x)`"
+    },
+    {
+      "id": "demo",
+      "text": "It sorts the values first: one, two, three, four. The staircase starts at zero, then climbs a quarter at each value. At one it reaches a quarter, at two a half, then three quarters, and at four it tops out at one.",
+      "caption": "Each value is one step up"
+    },
+    {
+      "id": "shape",
+      "text": "A length four array in, five vertices out: a start at height zero, plus one per value. Every step is one over n, so the heights run from zero to one. One axes, five hundred by three hundred forty pixels.",
+      "caption": "(4,) → 5 vertices"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A single NaN makes it raise a value error. Drop the NaNs first with a mask.",
+      "caption": "No NaNs allowed",
+      "code": [
+        {
+          "code": "ax.ecdf([1, np.nan, 3])",
+          "note": "ValueError: no NaNs",
+          "ok": false
+        },
+        {
+          "code": "ax.ecdf(x[~np.isnan(x)])",
+          "note": "drop NaNs first",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: point five. Two of the four values are at most two.",
+      "caption": "Answer: C",
+      "why": "2 of 4 values ≤ 2"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib ecdf in 60 seconds: one step per value #Shorts",
+      "How high is the ECDF at x = 2? matplotlib visualized #Shorts",
+      "Why ax.ecdf raises ValueError on NaN #Shorts"
+    ],
+    "summary": "How matplotlib's ax.ecdf works: it sorts the values and draws a staircase that climbs 1/n at each one, so its height at t is the fraction of values at most t. Four values give steps of a quarter, from 0 to 1. ax.ecdf raises a ValueError on NaN, so drop them first.",
+    "tags": [
+      "matplotlib ecdf",
+      "ax.ecdf",
+      "empirical cdf",
+      "cumulative distribution",
+      "matplotlib",
+      "data visualization",
+      "statistics python"
+    ]
+  },
+  "verify": "assert len(marks) == 5 and {m['kind'] for m in marks} == {'vertex'}  # 5 vertices\nassert [m['value'] for m in marks] == [0, 0.25, 0.5, 0.75, 1.0]\nassert max(m['y'] for m in marks if m['x'] <= 2) == 0.5  # hook: height 0.5 at x = 2\nassert np.mean(x <= 2) == 0.5\nassert fig_json['pixels'] == [500, 340]\nf, ax = plt.subplots()\ntry:\n    ax.ecdf([1, np.nan, 3])\n    raise AssertionError('expected ValueError')\nexcept ValueError as e:\n    assert 'NaN' in str(e)\nxn = np.array([1, np.nan, 3])\nax.ecdf(xn[~np.isnan(xn)])\nplt.close(f)"
+}

@@ -1,0 +1,80 @@
+{
+  "op": "errorbar",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a point at five with y err equals one. How long is its error bar?",
+      "caption": "Watch to find out",
+      "question": "`ax.errorbar(range(4), [3, 5, 4, 6], yerr=[0.5, 1, 0.3, 0.8])`. How long is the bar at `y = 5`?",
+      "choices": [
+        "`0.5`",
+        "`1`",
+        "`5`",
+        "`2`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot errorbar, with y equal to three, five, four, six, y err of point five, one, point three, point eight, and cap size four.",
+      "caption": "`ax.errorbar(range(len(y)), y, yerr=yerr, fmt='o', capsize=4.0)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every measurement gets a vertical bar from y minus y err to y plus y err. Three gets a bar from two point five to three point five. Five reaches from four to six. Then the markers drop on, and caps close both ends.",
+      "caption": "One value, one error bar"
+    },
+    {
+      "id": "shape",
+      "text": "Two length four arrays in, sixteen marks out: four bars, four markers and eight caps, on one axes at five hundred by three hundred forty pixels.",
+      "caption": "(4,) + (4,) → 16 marks"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Matplotlib's default cap size is zero, so there are no caps until you set one.",
+      "caption": "No caps by default",
+      "code": [
+        {
+          "code": "ax.errorbar(x, y, yerr=e)",
+          "note": "capsize 0: no caps",
+          "ok": null
+        },
+        {
+          "code": "ax.errorbar(x, y, e, capsize=4)",
+          "note": "caps at both ends",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: two. Y err is a half length, so the bar spans four to six.",
+      "caption": "Answer: D",
+      "why": "spans y ± yerr"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib ax.errorbar in 60 seconds: yerr visualized #Shorts",
+      "How long is an error bar? matplotlib errorbar quiz #Shorts",
+      "Why your matplotlib error bars have no caps #Shorts"
+    ],
+    "summary": "How matplotlib's ax.errorbar works: every value gets a marker and a vertical bar from y - yerr to y + yerr, so yerr is a half length and the bar is twice as long. Four values with capsize=4 give sixteen marks. The default capsize is 0, so there are no caps unless you set one.",
+    "tags": [
+      "matplotlib errorbar",
+      "ax.errorbar",
+      "error bars python",
+      "yerr",
+      "capsize",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "import matplotlib\nassert len(marks) == 16\nassert [m['value'] for m in marks[:4]] == [0.5, 1, 0.3, 0.8]\nsegs = fig.axes[0].containers[0].lines[2][0].get_segments()\nassert np.allclose(segs[1], [[1, 4], [1, 6]])  # hook: bar from 4 to 6\nassert segs[1][1][1] - segs[1][0][1] == 2\nassert matplotlib.rcParamsDefault['errorbar.capsize'] == 0\nf, ax = plt.subplots()\nxs = range(4)\nassert len(ax.errorbar(xs, y, yerr=yerr).lines[1]) == 0  # no caps by default\nassert len(ax.errorbar(xs, y, yerr, capsize=4).lines[1]) == 2  # lower and upper caps\nplt.close(f)"
+}

@@ -1,0 +1,80 @@
+{
+  "op": "set_yscale",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: values from one to three thousand on a log y axis. Which step climbs as high as one to ten?",
+      "caption": "Watch to find out",
+      "question": "`y = [1, 3, 10, 30, 100, 300, 1000, 3000]`, `ax.set_yscale('log')`. Which step is as tall as 1 → 10?",
+      "choices": [
+        "`1` → `3`",
+        "`10` → `50`",
+        "`100` → `300`",
+        "`100` → `1000`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot set y scale, log, after plotting eight values, each about three times the one before.",
+      "caption": "`ax.set_yscale('log')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one point. One near the bottom, three a step higher, ten another step up. Then the rest climb in. Each times three step climbs the same height, so the eight points form a straight line.",
+      "caption": "Equal ratios, equal steps"
+    },
+    {
+      "id": "shape",
+      "text": "A length eight array in, eight points out, on one axes, five hundred by three hundred forty pixels. The scale moves where points are drawn, never how many.",
+      "caption": "(8,) → 8 points"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. A log axis can't show zero or negative values, and matplotlib doesn't raise an error. Those points silently vanish.",
+      "caption": "Zero vanishes on a log axis",
+      "code": [
+        {
+          "code": "ax.plot([0, 1, 10])",
+          "note": "includes a zero",
+          "ok": null
+        },
+        {
+          "code": "ax.set_yscale('log')",
+          "note": "no error, the 0 just disappears",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: one hundred to one thousand. Both are times ten, so both climb the same height.",
+      "caption": "Answer: D",
+      "why": "equal ratios get equal heights"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib set_yscale('log') in 60 seconds #Shorts",
+      "Why a log axis turns x3 steps into a straight line #Shorts",
+      "Log scale with zero values: where did my point go? #Shorts"
+    ],
+    "summary": "How matplotlib's ax.set_yscale('log') works: equal ratios get equal heights, so 1 to 10 climbs as far as 100 to 1000, and values growing by x3 each step form a straight line. The scale changes where points are drawn, not how many. A log axis can't show zero or negative values, and matplotlib doesn't raise: those points silently disappear.",
+    "tags": [
+      "matplotlib log scale",
+      "ax.set_yscale",
+      "log axis python",
+      "semilogy",
+      "matplotlib",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "ax = fig.axes[0]\nassert ax.get_yscale() == 'log' and len(marks) == 8\ncy = {m['value']: m['box']['cy'] for m in marks}\nstep = cy[1.0] - cy[10.0]\nassert abs((cy[100.0] - cy[1000.0]) - step) < 0.1  # hook: D\nassert abs((cy[1.0] - cy[3.0]) - step) > 5 and abs((cy[100.0] - cy[300.0]) - step) > 5\nsteps = [marks[i]['box']['cy'] - marks[i + 1]['box']['cy'] for i in range(7)]\nassert max(steps) - min(steps) < 3  # nearly a straight line\nf, a = plt.subplots()\na.plot([0, 1, 10])\na.set_yscale('log')  # gotcha: no error\nf.canvas.draw()\nassert a.transData.transform([[0, 0]])[0, 1] < a.bbox.y0  # 0 falls off the bottom\nplt.close(f)"
+}

@@ -1,0 +1,79 @@
+{
+  "op": "twinx",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: bars on ax, then a line on ax dot twin x. How many axes does the figure hold?",
+      "caption": "Watch to find out",
+      "question": "`ax.bar(...)`, `ax2 = ax.twinx()`, `ax2.plot(...)`. What is `len(fig.axes)`?",
+      "choices": [
+        "`1`",
+        "`2`",
+        "`3`",
+        "`4`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot twin x adds a second y axis on the right. Then ax two dot plot draws temperature on it.",
+      "caption": "`ax2 = ax.twinx()`"
+    },
+    {
+      "id": "demo",
+      "text": "First, units become six blue bars on the left scale: three up to seven. Then temperature, eighteen to twenty six, becomes six orange vertices on the right scale. Both use the same x positions.",
+      "caption": "Two y scales, one x"
+    },
+    {
+      "id": "shape",
+      "text": "Two length six arrays in, twelve marks out: six bars and six vertices. A one by one grid, but two axes stacked in the same box, five hundred by three hundred forty pixels.",
+      "caption": "(6,) + (6,) → 12 marks, 2 axes"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The twin starts its own colour cycle, so its first line is blue too. Pass a colour to tell them apart.",
+      "caption": "The twin restarts the colours",
+      "code": [
+        {
+          "code": "ax2.plot(temp)",
+          "note": "blue again (C0)",
+          "ok": false
+        },
+        {
+          "code": "ax2.plot(temp, color='C1')",
+          "note": "orange: easy to tell apart",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: two. The twin is a whole new axes that shares x.",
+      "caption": "Answer: B",
+      "why": "twinx adds a second Axes"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib twinx in 60 seconds: two y axes, one x #Shorts",
+      "How many axes after ax.twinx()? matplotlib visualized #Shorts",
+      "Why your twinx line is blue too #Shorts"
+    ],
+    "summary": "How matplotlib's ax.twinx works: it adds a second Axes in the same box, sharing x, with its own y axis on the right, so bars and a line in different units fit on one chart. The figure then holds two axes. The twin starts its own colour cycle, so pass a colour to tell the series apart.",
+    "tags": [
+      "matplotlib twinx",
+      "ax.twinx",
+      "secondary y axis",
+      "dual axis chart",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "import matplotlib.colors as mcolors\nassert len(fig.axes) == 2  # hook\nassert fig_json['grid'] == [1, 1] and fig_json['pixels'] == [500, 340]\nassert len(marks) == 12 and sum(m['kind'] == 'bar' for m in marks) == 6 and sum(m['kind'] == 'vertex' for m in marks) == 6\nassert [m['value'] for m in marks if m['kind'] == 'bar'] == list(units)\nassert [m['value'] for m in marks if m['kind'] == 'vertex'] == list(temp)\nassert fig.axes[0].get_shared_x_axes().joined(fig.axes[0], fig.axes[1])\nf, ax = plt.subplots()\nl1, = ax.plot([1, 2])\nax2 = ax.twinx()\nl2, = ax2.plot([1, 2])\nassert mcolors.same_color(l1.get_color(), 'C0') and mcolors.same_color(l2.get_color(), 'C0')  # twin restarts at C0\nl3, = ax2.plot([1, 2], color='C1')\nassert mcolors.same_color(l3.get_color(), '#ff7f0e')\nplt.close(f)"
+}

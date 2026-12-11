@@ -1,0 +1,79 @@
+{
+  "op": "figsize",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: plt dot subplots with fig size five by three and dpi one hundred. How big is the image in pixels?",
+      "caption": "Watch to find out",
+      "question": "`plt.subplots(figsize=(5, 3), dpi=100)`. How many pixels is the figure?",
+      "choices": [
+        "`500 × 300`",
+        "`5 × 3`",
+        "`300 × 500`",
+        "`640 × 480`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call sets the size first: fig size five by three inches, at a hundred dots per inch. Then ax dot plot draws the eight values.",
+      "caption": "`fig, ax = plt.subplots(figsize=(5.0, 3.0), dpi=100)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one vertex. Two at x zero, four at x one, one at x two. Then the rest join the line, up to six, the highest. The figure size changes none of them.",
+      "caption": "Size changes pixels, not marks"
+    },
+    {
+      "id": "shape",
+      "text": "A length eight array in, eight vertices out, on one axes. Pixels are inches times dpi: five times a hundred by three times a hundred, five hundred by three hundred.",
+      "caption": "(8,) → 8 vertices, 500 × 300 px"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Fig size is in inches, not pixels. Ask for five hundred by three hundred, and you get a figure five hundred inches wide.",
+      "caption": "figsize is in inches",
+      "code": [
+        {
+          "code": "figsize=(500, 300)",
+          "note": "500 inches wide!",
+          "ok": false
+        },
+        {
+          "code": "figsize=(5, 3), dpi=100",
+          "note": "500 × 300 pixels",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: five hundred by three hundred pixels.",
+      "caption": "Answer: A",
+      "why": "pixels = inches × dpi"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib figsize in 60 seconds: inches times dpi #Shorts",
+      "How many pixels is figsize=(5, 3)? matplotlib visualized #Shorts",
+      "figsize is in inches, not pixels #Shorts"
+    ],
+    "summary": "How matplotlib's figsize works: the figure's size is given in inches, and its size in pixels is inches times dpi, so figsize=(5, 3) at dpi=100 is 500 by 300 pixels. The data decides the marks, the size only decides the pixels. Without figsize the default is 6.4 by 4.8 inches.",
+    "tags": [
+      "matplotlib figsize",
+      "figure size",
+      "dpi",
+      "plt.subplots",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert fig_json['pixels'] == [500, 300]  # hook\nassert list(fig.get_size_inches()) == [5, 3] and fig.dpi == 100\nassert list(fig.get_size_inches() * fig.dpi) == [500, 300]\nassert len(marks) == 8 and [m['value'] for m in marks] == list(y)\nassert max(y) == 6 and list(y[:3]) == [2, 4, 1]\nassert plt.rcParamsDefault['figure.figsize'] == [6.4, 4.8]\nf = plt.figure(figsize=(500, 300))\nassert f.get_size_inches()[0] == 500  # 500 inches wide\nplt.close(f)"
+}

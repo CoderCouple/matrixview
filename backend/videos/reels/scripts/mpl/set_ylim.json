@@ -1,0 +1,80 @@
+{
+  "op": "set_ylim",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ax dot set y lim, minus one to one. What happens to the point at one point eight?",
+      "caption": "Watch to find out",
+      "question": "`y = [0.5, -0.3, 1.8, …]`, `ax.set_ylim(-1, 1)`. What happens to the 1.8?",
+      "choices": [
+        "It's moved down to 1",
+        "It's clipped off the top",
+        "It's deleted from the line",
+        "The top limit grows to 1.8"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot set y lim, minus one to one, after ax dot plot draws eight values.",
+      "caption": "`ax.set_ylim(-1.0, 1.0)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one point. Point five at x equals zero, minus point three at one, and one point eight lands above the top edge. Then the rest drop in. Minus one point four falls below the bottom, so the line runs off twice.",
+      "caption": "Outside the window: clipped"
+    },
+    {
+      "id": "shape",
+      "text": "A length eight array in, eight points out, on one axes, five hundred by three hundred forty pixels. Six are visible, two are clipped.",
+      "caption": "(8,) → 8 points, 2 clipped"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Setting limits turns autoscaling off. Plot a five afterwards and the window won't grow: it stays hidden above the top.",
+      "caption": "Fixed limits stay fixed",
+      "code": [
+        {
+          "code": "ax.set_ylim(-1, 1)",
+          "note": "autoscale is now off",
+          "ok": null
+        },
+        {
+          "code": "ax.plot([5, 5])",
+          "note": "hidden: y still tops out at 1",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: it's clipped off the top. Its value is still one point eight.",
+      "caption": "Answer: B",
+      "why": "limits clip, they don't change values"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib set_ylim in 60 seconds: values outside are clipped #Shorts",
+      "What happens to a point above ax.set_ylim? matplotlib visualized #Shorts",
+      "Why plotting after set_ylim doesn't widen the axis #Shorts"
+    ],
+    "summary": "How matplotlib's ax.set_ylim works: it replaces autoscaling with a fixed y window, and points outside it are clipped, not moved. Eight values with set_ylim(-1, 1) still give eight points; the 1.8 and the -1.4 run off the edges. Once limits are set, autoscaling is off, so data plotted later won't widen the range.",
+    "tags": [
+      "matplotlib set_ylim",
+      "ax.set_ylim",
+      "axis limits python",
+      "matplotlib",
+      "autoscale",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "ax = fig.axes[0]\nassert ax.get_ylim() == (-1.0, 1.0)\nassert len(marks) == 8 and [m['value'] for m in marks] == list(y)\nclipped = [m['value'] for m in marks if m.get('clipped')]\nassert clipped == [1.8, -1.4]  # hook: 1.8 clipped, value unchanged\nassert fig_json['pixels'] == [500, 340]\nf, a = plt.subplots()\na.plot(y)\na.set_ylim(-1, 1)\na.plot([5, 5])\nassert a.get_ylim() == (-1.0, 1.0)  # gotcha: autoscale off\nplt.close(f)"
+}

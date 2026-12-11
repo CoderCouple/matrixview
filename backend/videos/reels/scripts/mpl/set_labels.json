@@ -1,0 +1,80 @@
+{
+  "op": "set_labels",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: you have an axes called ax. Which line gives its x axis a label?",
+      "caption": "Watch to find out",
+      "question": "Which line labels the x-axis of an Axes `ax`?",
+      "choices": [
+        "`ax.xlabel('day')`",
+        "`ax.set_xlabel('day')`",
+        "`ax.label = 'day'`",
+        "`ax.x_label('day')`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot set, with title Temperature, x label day, and y label degrees C.",
+      "caption": "`ax.set(title='Temperature', xlabel='day', ylabel='°C')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one point. Twelve degrees on day zero, fourteen on day one, fifteen on day two. Then the rest drop in, up to nineteen on day five. Then the words arrive: Temperature on top, day under the x axis, degrees C up the side.",
+      "caption": "Title on top, labels beside"
+    },
+    {
+      "id": "shape",
+      "text": "A length seven array in, seven points out, on one axes, five hundred by three hundred forty pixels. Three strings in, three labels out. Labels never move a point.",
+      "caption": "(7,) → 7 points + 3 labels"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Ax dot x label raises an attribute error. That spelling only exists in pyplot, as plt dot x label.",
+      "caption": "Axes methods start with set_",
+      "code": [
+        {
+          "code": "ax.xlabel('day')",
+          "note": "AttributeError",
+          "ok": false
+        },
+        {
+          "code": "ax.set_xlabel('day')",
+          "note": "the Axes method",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: ax dot set x label. On an axes, the label methods start with set.",
+      "caption": "Answer: B",
+      "why": "Axes setters start with set_"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib axis labels and title in 60 seconds #Shorts",
+      "ax.xlabel vs ax.set_xlabel: which one works? #Shorts",
+      "Why ax.xlabel raises AttributeError in matplotlib #Shorts"
+    ],
+    "summary": "How matplotlib's ax.set(title=..., xlabel=..., ylabel=...) works: it puts a title above the axes and a label beside each axis, without moving a single point. On an Axes the methods are set_title, set_xlabel and set_ylabel. ax.xlabel raises AttributeError; plt.xlabel is the pyplot spelling.",
+    "tags": [
+      "matplotlib xlabel",
+      "ax.set_xlabel",
+      "axis labels python",
+      "set_title",
+      "matplotlib",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "ax = fig.axes[0]\nassert (ax.get_title(), ax.get_xlabel(), ax.get_ylabel()) == ('Temperature', 'day', '°C')\nassert len(marks) == 7 and [m['value'] for m in marks] == list(y)\nassert int(np.argmax(y)) == 5 and y.max() == 19\nassert not hasattr(ax, 'xlabel') and not hasattr(ax, 'x_label')  # A and D raise AttributeError\nf, a = plt.subplots()\na.set_xlabel('day')\nassert a.get_xlabel() == 'day'  # hook: B\nplt.close(f)"
+}

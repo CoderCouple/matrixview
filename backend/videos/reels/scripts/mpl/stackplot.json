@@ -1,0 +1,79 @@
+{
+  "op": "stackplot",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: three rows stacked by stackplot. At x equals two, how high is the top band's upper edge?",
+      "caption": "Watch to find out",
+      "question": "`Y[:, 2]` is `[3, 1, 2]`. In `ax.stackplot(range(6), Y)`, how high is the top edge at `x = 2`?",
+      "choices": [
+        "`2`",
+        "`3`",
+        "`4`",
+        "`6`"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot stackplot, with x positions zero to five and a three by six array, Y.",
+      "caption": "`ax.stackplot(range(Y.shape[1]), Y)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every row becomes one filled band. Row zero lies on the floor, its top edge running one, two, three, two, one, two. Row one sits on top of it, and row two on top of both. Each band's thickness is its own value.",
+      "caption": "One row, one band"
+    },
+    {
+      "id": "shape",
+      "text": "A three by six array in, three bands out, one per row, each across six x positions, on one axes at five hundred by three hundred forty pixels.",
+      "caption": "(3, 6) → 3 bands"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Each row is a series. Pass the transpose, six by three, and the sizes no longer match: value error.",
+      "caption": "Rows are the series",
+      "code": [
+        {
+          "code": "ax.stackplot(range(6), Y)",
+          "note": "3 bands, one per row",
+          "ok": true
+        },
+        {
+          "code": "ax.stackplot(range(6), Y.T)",
+          "note": "ValueError: sizes differ",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is D: six. Three plus one plus two: the top edge is the running total.",
+      "caption": "Answer: D",
+      "why": "top edge = 3 + 1 + 2"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib stackplot in 60 seconds: rows become bands #Shorts",
+      "How high is the top band? matplotlib stackplot visualized #Shorts",
+      "Why stackplot(x, Y.T) raises ValueError #Shorts"
+    ],
+    "summary": "How matplotlib's ax.stackplot works: every row of Y becomes one filled band stacked on the rows before it, so a band's thickness is its value and its top edge is the running total. A 3 by 6 array gives three bands. Rows are the series: passing the transpose raises a ValueError.",
+    "tags": [
+      "matplotlib stackplot",
+      "ax.stackplot",
+      "stacked area chart python",
+      "matplotlib",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "assert Y.shape == (3, 6) and list(Y[:, 2]) == [3, 1, 2]\nassert len(marks) == 3 and {m['name'] for m in marks} == {'area'}\ntop = fig.axes[0].collections[2].get_paths()[0].vertices\nassert max(vy for vx, vy in top if vx == 2) == 6  # hook: 3 + 1 + 2\nassert np.cumsum(Y, axis=0)[-1, 2] == 6\nf, ax = plt.subplots()\ntry:\n    ax.stackplot(range(6), Y.T)\n    raise AssertionError('expected ValueError')\nexcept ValueError:\n    pass\nplt.close(f)"
+}

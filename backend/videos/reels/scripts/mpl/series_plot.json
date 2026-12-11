@@ -1,0 +1,80 @@
+{
+  "op": "series_plot",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: the same week of temperatures, drawn as a line and as bars. Whose y axis starts at zero?",
+      "caption": "Watch to find out",
+      "question": "`s.plot(kind='line')` vs `s.plot(kind='bar')`, temps 12 to 19. Whose y-axis starts at 0?",
+      "choices": [
+        "`line only`",
+        "`bar only`",
+        "`both`",
+        "`neither`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: s dot plot, with kind equals line.",
+      "caption": "`ax = s.plot(kind='line')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every row becomes one vertex at its date. March first, twelve. March second, fourteen point five. March third, thirteen. Then the rest, up to nineteen and eighteen point five. The y axis hugs the data, from about eleven point seven to nineteen point three.",
+      "caption": "One row, one vertex"
+    },
+    {
+      "id": "shape",
+      "text": "A length seven Series in, seven vertices out. Kind equals bar would give seven bars instead, rising from zero. One axes, five hundred by three hundred forty pixels.",
+      "caption": "(7,) → 7 vertices"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Scatter needs two columns, so it only works on a DataFrame. On a Series, kind equals scatter raises a value error.",
+      "caption": "No scatter for a Series",
+      "code": [
+        {
+          "code": "s.plot(kind='scatter')",
+          "note": "ValueError: DataFrames only",
+          "ok": false
+        },
+        {
+          "code": "s.plot(kind='bar')",
+          "note": "bars from 0",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: bar only. Bars start at zero, the line fits the data.",
+      "caption": "Answer: B",
+      "why": "bars start at 0"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "pandas Series.plot in 60 seconds: kind picks the chart #Shorts",
+      "Line or bar: whose y-axis starts at 0? pandas visualized #Shorts",
+      "Why s.plot(kind='scatter') raises ValueError #Shorts"
+    ],
+    "summary": "How pandas Series.plot works: the index goes on x and the values on y, one vertex per row for kind='line' and one bar per row for kind='bar'. A line plot fits its y-axis to the data, while bars start at 0, so the same series can look dramatic or flat. kind='scatter' only works on a DataFrame.",
+    "tags": [
+      "pandas Series plot",
+      "s.plot",
+      "pandas line plot",
+      "pandas bar plot",
+      "matplotlib",
+      "pandas",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 7 and [m['value'] for m in marks] == list(s) and len(s) == 7\nlo, hi = fig.axes[0].get_ylim()\nassert abs(lo - 11.65) < 0.01 and abs(hi - 19.35) < 0.01  # line: no zero, about 11.7 … 19.3\nf, ax = plt.subplots()\ns.plot(kind='bar', ax=ax)\nassert ax.get_ylim()[0] == 0 and len(ax.patches) == 7  # hook: bars start at 0\ntry:\n    s.plot(kind='scatter')\n    raise AssertionError('expected ValueError')\nexcept ValueError:\n    pass\nplt.close('all')"
+}

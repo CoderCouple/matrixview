@@ -1,0 +1,80 @@
+{
+  "op": "hist2d",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: eight points into hist two d with bins equals two. How many land in the top right cell?",
+      "caption": "Watch to find out",
+      "question": "`ax.hist2d([0, 1, 1, 2, 3, 3, 3, 4], [0, 0, 1, 2, 2, 3, 4, 4], bins=2)`. Count in the top-right cell?",
+      "choices": [
+        "`5`",
+        "`3`",
+        "`4`",
+        "`8`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot hist two d, with eight x values, eight y values, and bins equals two.",
+      "caption": "`ax.hist2d(x, y, bins=2)`"
+    },
+    {
+      "id": "demo",
+      "text": "Bins equals two cuts x from zero to four, and y from zero to four, in half. The first three points have x and y below two, so the bottom left cell counts three. The other five all land top right. The two remaining cells stay empty.",
+      "caption": "Each cell counts its points"
+    },
+    {
+      "id": "shape",
+      "text": "Two length eight arrays in, but four cells out: a two by two grid, whatever the number of points. The counts add back up to eight.",
+      "caption": "(8,) + (8,) → 4 cells"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Empty cells aren't blank: they get the lowest colour, dark purple. Pass c min equals one to hide them.",
+      "caption": "Empty cells still get a colour",
+      "code": [
+        {
+          "code": "ax.hist2d(x, y, bins=2)",
+          "note": "empty cells: darkest colour",
+          "ok": null
+        },
+        {
+          "code": "ax.hist2d(x, y, 2, cmin=1)",
+          "note": "empty cells hidden",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: five. The last five points all sit in the top right cell.",
+      "caption": "Answer: A",
+      "why": "5 points have x ≥ 2 and y ≥ 2"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib hist2d in 60 seconds: a 2-D histogram #Shorts",
+      "How many points per cell? matplotlib hist2d quiz #Shorts",
+      "matplotlib hist2d: hide empty cells with cmin=1 #Shorts"
+    ],
+    "summary": "How matplotlib's ax.hist2d works: the x range and the y range are each cut into bins, and every cell of the grid is coloured by how many points fall in it. Eight points with bins=2 give a 2 by 2 grid whose counts add up to eight. Empty cells get the lowest colour; pass cmin=1 to hide them.",
+    "tags": [
+      "matplotlib hist2d",
+      "ax.hist2d",
+      "2d histogram python",
+      "heatmap",
+      "cmin",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 4 and {m['kind'] for m in marks} == {'cell'}\ncell = {(m['row'], m['col']): m['value'] for m in marks}\nassert cell[(1, 1)] == 5 and cell[(0, 0)] == 3  # hook: top-right holds 5 (row 1 = upper y-bin)\nassert cell[(0, 1)] == 0 and cell[(1, 0)] == 0\nassert sum(cell.values()) == 8\nf, ax = plt.subplots()\nh = ax.hist2d(x, y, bins=2)[0]\nassert (h == 0).sum() == 2 and h[1, 1] == 5 and h[0, 0] == 3\nassert ax.collections[0].get_array().min() == 0  # empty cells drawn at the lowest colour\nh = ax.hist2d(x, y, 2, cmin=1)[0]\nassert np.isnan(h).sum() == 2  # cmin=1 hides them\nplt.close(f)"
+}

@@ -1,0 +1,79 @@
+{
+  "op": "scatter",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: five dots from ax dot scatter. Which one sits highest?",
+      "caption": "Watch to find out",
+      "question": "`ax.scatter([1, 2, 3, 4, 5], [2, 5, 1, 4, 3])`. Which dot is highest?",
+      "choices": [
+        "the dot at `x = 1`",
+        "the dot at `x = 2`",
+        "the dot at `x = 4`",
+        "the dot at `x = 5`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot scatter, with x from one to five, y equal to two, five, one, four, three, and s equals forty.",
+      "caption": "`ax.scatter(x, y, s=40.0)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every pair becomes one dot, and nothing joins them. Two lands at x equals one. Five lands at x equals two, the highest. One lands at x equals three, the lowest. Then four and three drop in, every dot the same size.",
+      "caption": "One pair, one dot"
+    },
+    {
+      "id": "shape",
+      "text": "Two length five arrays in, five points out, on one axes, at five hundred by three hundred forty pixels. Marker sizes are in points, so they don't grow with the axes.",
+      "caption": "(5,) + (5,) → 5 points"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. S is an area, not a radius. Four times the s makes a dot only twice as wide.",
+      "caption": "s is an area, not a radius",
+      "code": [
+        {
+          "code": "ax.scatter(x, y, s=40)",
+          "note": "40 points squared",
+          "ok": null
+        },
+        {
+          "code": "ax.scatter(x, y, s=160)",
+          "note": "4× the area, 2× as wide",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: the dot at x equals two, where y is five.",
+      "caption": "Answer: B",
+      "why": "y = 5 at x = 2"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib ax.scatter in 60 seconds: one pair, one dot #Shorts",
+      "Which dot is highest? matplotlib scatter visualized #Shorts",
+      "matplotlib scatter s is an area, not a radius #Shorts"
+    ],
+    "summary": "How matplotlib's ax.scatter works: every (x[i], y[i]) pair becomes one marker, with no lines between them. Five pairs give five dots. The s argument is the marker's area in points squared, so s=160 is only twice as wide as s=40.",
+    "tags": [
+      "matplotlib scatter plot",
+      "ax.scatter",
+      "scatter plot python",
+      "marker size",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 5 and {m['kind'] for m in marks} == {'point'}\nassert [m['value'] for m in marks] == [2, 5, 1, 4, 3]\ntop = min(marks, key=lambda m: m['box']['cy'])\nassert top['x'] == 2 and top['value'] == 5  # hook: highest dot at x = 2\nassert fig_json['pixels'] == [500, 340]\nf, ax = plt.subplots()\nsmall = ax.scatter([0], [0], s=40)\nbig = ax.scatter([1], [1], s=160)\nf.canvas.draw()\nratio = big.get_transforms()[0][0, 0] / small.get_transforms()[0][0, 0]\nassert abs(ratio - 2) < 1e-9  # 4x area -> 2x as wide\nplt.close(f)"
+}

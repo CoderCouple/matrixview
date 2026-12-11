@@ -1,0 +1,79 @@
+{
+  "op": "contour",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a hill of heights from one to nine, and ax dot contour with levels equals four. How many contour lines appear?",
+      "caption": "Watch to find out",
+      "question": "`Z` is a hill from 1 to 9. `ax.contour(Z, levels=4)` draws how many contour lines?",
+      "choices": [
+        "`3`",
+        "`4`",
+        "`5`",
+        "`6`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot contour, with a five by five grid Z and levels equals four.",
+      "caption": "`ax.contour(Z, levels=4)`"
+    },
+    {
+      "id": "demo",
+      "text": "Levels equals four is only a hint. Matplotlib picks round numbers, zero to ten in steps of two. Zero and ten miss the data. Two and four cut off the corners, six rings the middle, and eight is a small diamond around the peak.",
+      "caption": "One line per level crossed"
+    },
+    {
+      "id": "shape",
+      "text": "A five by five grid in, four lines out: one mark per level the surface crosses, not one per value. A bigger grid only makes each line smoother. One axes, five hundred by three hundred forty pixels.",
+      "caption": "(5, 5) → 4 levels"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. For exact levels, pass a list, and keep it increasing. Six, then three, raises a value error.",
+      "caption": "Level lists must increase",
+      "code": [
+        {
+          "code": "ax.contour(Z, levels=[6, 3])",
+          "note": "ValueError: not increasing",
+          "ok": false
+        },
+        {
+          "code": "ax.contour(Z, levels=[3, 6])",
+          "note": "exactly two lines",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: four, at two, four, six and eight.",
+      "caption": "Answer: B",
+      "why": "levels 2, 4, 6, 8 cross the hill"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib contour in 60 seconds: lines of equal height #Shorts",
+      "How many lines does contour(Z, levels=4) draw? #Shorts",
+      "Why contour levels=4 is only a hint #Shorts"
+    ],
+    "summary": "How matplotlib's ax.contour works: it draws lines of equal height through a 2-D grid, one per level the surface crosses. levels=4 is only a hint: matplotlib picks round levels 0, 2, 4, 6, 8, 10, and on a hill from 1 to 9 only four of them draw a line. Pass an increasing list for exact levels.",
+    "tags": [
+      "matplotlib contour",
+      "ax.contour",
+      "contour plot python",
+      "levels",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 4 and [m['value'] for m in marks] == [2, 4, 6, 8]  # hook: 4 lines\ncs = fig.axes[0].collections[0]\nassert list(cs.levels) == [0, 2, 4, 6, 8, 10]  # round levels; 0 and 10 miss the data\nassert Z.min() == 1 and Z.max() == 9\nassert fig_json['pixels'] == [500, 340]\nf, ax = plt.subplots()\ntry:\n    ax.contour(Z, levels=[6, 3])\n    raise AssertionError('expected ValueError')\nexcept ValueError as e:\n    assert 'increasing' in str(e)\nassert list(ax.contour(Z, levels=[3, 6]).levels) == [3, 6]\nplt.close(f)"
+}

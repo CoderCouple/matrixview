@@ -1,0 +1,80 @@
+{
+  "op": "style",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: the same two lines, drawn in matplotlib's default style and then in ggplot. What changes?",
+      "caption": "Watch to find out",
+      "question": "`with plt.style.context('ggplot'):` the same two lines as before. What changes?",
+      "choices": [
+        "`colours, background, grid`",
+        "`the data values`",
+        "`the number of marks`",
+        "`the figure size`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: inside plt dot style dot context ggplot, ax dot plot draws y, then y reversed.",
+      "caption": "`ax.plot(y[::-1], marker='s')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one vertex. Line one is y: one, four, two, and on up to seven, in ggplot's red. Line two is y reversed: seven back down to one, in blue. Behind them, ggplot paints a grey background with a white grid.",
+      "caption": "Same data, new look"
+    },
+    {
+      "id": "shape",
+      "text": "A length eight array in, two lines of eight vertices out: sixteen marks. The style changes none of that, not even the size: five hundred by three hundred forty pixels.",
+      "caption": "(8,) → 16 vertices"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. The old seaborn style names are gone. Plt dot style dot use seaborn raises an OS error; use seaborn v zero eight instead.",
+      "caption": "'seaborn' is now 'seaborn-v0_8'",
+      "code": [
+        {
+          "code": "plt.style.use('seaborn')",
+          "note": "OSError",
+          "ok": false
+        },
+        {
+          "code": "plt.style.use('seaborn-v0_8')",
+          "note": "the renamed style",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: colours, background and grid. The sixteen marks stay exactly the same.",
+      "caption": "Answer: A",
+      "why": "look changes, data doesn't"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib style sheets in 60 seconds: same data, new look #Shorts",
+      "What does plt.style.context change? matplotlib visualized #Shorts",
+      "Why plt.style.use('seaborn') raises OSError #Shorts"
+    ],
+    "summary": "How matplotlib style sheets work: a style is a named bundle of rcParams defaults, so plt.style.context('ggplot') swaps the background, grid and colour cycle while the data and the marks stay the same. Two lines of eight values are 16 vertices in every style. The old 'seaborn' names are gone; use 'seaborn-v0_8'.",
+    "tags": [
+      "matplotlib style",
+      "plt.style.context",
+      "ggplot style",
+      "rcParams",
+      "seaborn-v0_8",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 16  # 2 lines x 8 vertices\nassert [m['value'] for m in marks[:8]] == list(y) and [m['value'] for m in marks[8:]] == list(y[::-1])\nassert marks[0]['color'] == '#e24a33' and marks[8]['color'] == '#348abd'  # ggplot red, then blue\nassert fig_json['pixels'] == [500, 340]  # the style doesn't change the size\nimport matplotlib.colors as mcolors\nassert mcolors.to_hex(fig.axes[0].get_facecolor()) == '#e5e5e5'  # grey background\ntry:\n    plt.style.use('seaborn')\n    raise AssertionError('expected OSError')\nexcept OSError:\n    pass\nassert 'seaborn-v0_8' in plt.style.available"
+}

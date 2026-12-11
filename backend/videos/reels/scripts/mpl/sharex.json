@@ -1,0 +1,74 @@
+{
+  "op": "sharex",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: the top panel plots x zero to five, the bottom zero to ten, with share x equals true. What x range does the top panel show?",
+      "caption": "Watch to find out",
+      "question": "Top: x = 0 … 5. Bottom: x = 0 … 10. With `sharex=True`, what x range does the top panel show?",
+      "choices": [
+        "0 … 5, its own",
+        "5 … 10",
+        "0 … 10, the bottom's",
+        "0 … 15"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: plt dot subplots, two rows, one column, share x equals true. Then each panel plots six values.",
+      "caption": "`fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)`"
+    },
+    {
+      "id": "demo",
+      "text": "Y one draws six vertices on top, at x zero to five. Y two draws six on the bottom, at x zero, two, four, up to ten. The shared axis stretches to fit both, so the top line only fills the left half.",
+      "caption": "One x range for both panels"
+    },
+    {
+      "id": "shape",
+      "text": "Two length six arrays in, twelve vertices out, on a two by one grid. Five hundred by four hundred pixels, split into two equal panels.",
+      "caption": "(6,) + (6,) → 2 × 1 axes, 12 vertices"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Set x lim on either panel moves both, because they share one range.",
+      "caption": "Limits move together",
+      "code": [
+        {
+          "code": "ax1.set_xlim(0, 4)",
+          "note": "ax2 shows 0 … 4 too",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: zero to ten, the bottom panel's range, plus small margins.",
+      "caption": "Answer: C",
+      "why": "shared x fits both lines"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib sharex in 60 seconds: one x range for every panel #Shorts",
+      "What x range does a sharex panel show? matplotlib visualized #Shorts",
+      "sharex=True: set_xlim moves every panel #Shorts"
+    ],
+    "summary": "How sharex=True works in matplotlib's plt.subplots: the stacked axes use one common x range, big enough for every panel's data, so the same x lines up vertically. Sharing changes the ranges, never the marks. set_xlim on one shared axes changes all of them.",
+    "tags": [
+      "matplotlib sharex",
+      "plt.subplots sharex",
+      "shared axis",
+      "subplots python",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "ax1, ax2 = fig.axes\nassert fig_json['grid'] == [2, 1] and fig_json['pixels'] == [500, 400]\nassert len(marks) == 12\nassert max(ax1.lines[0].get_xdata()) == 5 and max(ax2.lines[0].get_xdata()) == 10\nassert ax1.get_xlim() == ax2.get_xlim()  # hook: one shared range\nlo, hi = ax1.get_xlim()\nassert np.isclose(lo, -0.5) and np.isclose(hi, 10.5)  # 0 … 10 plus margins\nassert abs(fig_json['axes'][0]['box']['h'] - fig_json['axes'][1]['box']['h']) < 0.01\nf, (a1, a2) = plt.subplots(2, 1, sharex=True)\na1.plot([0, 5]); a2.plot([0, 10], [1, 2])\na1.set_xlim(0, 4)\nassert a2.get_xlim() == (0, 4)  # gotcha: both move\nplt.close(f)"
+}

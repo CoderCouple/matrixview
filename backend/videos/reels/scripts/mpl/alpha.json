@@ -1,0 +1,80 @@
+{
+  "op": "alpha",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: two markers at alpha point three land on the same spot. How opaque is the overlap?",
+      "caption": "Watch to find out",
+      "question": "`ax.scatter(x, y, alpha=0.3)`: two markers overlap. What is the opacity where they stack?",
+      "choices": [
+        "`0.3`",
+        "`0.51`",
+        "`0.6`",
+        "`0.09`"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot scatter, with thirty random points, size three hundred, and alpha equals point three.",
+      "caption": "`ax.scatter(x, y, s=300, alpha=0.3)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every x y pair becomes one big marker. Alpha point three paints thirty percent of the blue and lets seventy percent of the background through. As the rest land, each layer darkens the spot a little more, so the crowded middle looks darkest.",
+      "caption": "Darker means denser"
+    },
+    {
+      "id": "shape",
+      "text": "Two length thirty arrays in, thirty markers out. Alpha never adds or removes a mark; it's one number shared by all of them. One axes, five hundred by three hundred forty pixels.",
+      "caption": "2 × (30,) → 30 points"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Alpha is a fraction from zero to one, not a percentage. Alpha equals thirty raises a value error.",
+      "caption": "A fraction, not a percent",
+      "code": [
+        {
+          "code": "ax.scatter(x, y, alpha=30)",
+          "note": "ValueError: outside 0-1",
+          "ok": false
+        },
+        {
+          "code": "ax.scatter(x, y, alpha=0.3)",
+          "note": "30% opaque",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: point five one. One minus point seven squared.",
+      "caption": "Answer: B",
+      "why": "1 − 0.7² = 0.51"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib alpha in 60 seconds: transparency shows density #Shorts",
+      "Two markers at alpha 0.3 overlap: how opaque? matplotlib visualized #Shorts",
+      "Why alpha=30 raises ValueError in matplotlib #Shorts"
+    ],
+    "summary": "How matplotlib's alpha works: it is the opacity of every marker, from 0 (invisible) to 1 (solid), so overlapping translucent markers look darker where points pile up. Two layers at alpha 0.3 reach 1 minus 0.7 squared, which is 0.51. Alpha is a fraction: alpha=30 raises a ValueError.",
+    "tags": [
+      "matplotlib alpha",
+      "transparency",
+      "ax.scatter",
+      "scatter plot density",
+      "matplotlib",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "assert len(marks) == 30 and {m['kind'] for m in marks} == {'point'}\nassert x.shape == y.shape == (30,)\nassert fig.axes[0].collections[0].get_alpha() == 0.3 == kw['alpha']\nassert round(1 - (1 - 0.3) ** 2, 2) == 0.51  # hook: two layers\nassert fig_json['pixels'] == [500, 340]\nf, ax = plt.subplots()\ntry:\n    ax.scatter(x, y, alpha=30)\n    raise AssertionError('expected ValueError')\nexcept ValueError:\n    pass\nplt.close(f)"
+}

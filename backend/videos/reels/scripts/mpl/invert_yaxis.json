@@ -1,0 +1,80 @@
+{
+  "op": "invert_yaxis",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ax dot bar h draws five bars, nine first, then ax dot invert y axis. Which bar ends up on top?",
+      "caption": "Watch to find out",
+      "question": "`ax.barh(range(5), [9, 7, 6, 4, 2])`, then `ax.invert_yaxis()`. Which bar is on top?",
+      "choices": [
+        "`9`",
+        "`2`",
+        "`6`",
+        "`7`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot invert y axis, after ax dot bar h draws five ranked widths, largest first.",
+      "caption": "`ax.invert_yaxis()`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one bar. Nine, bar zero, sits at the top. Seven goes under it, then six. Then four and two grow in below. The y limits are flipped: four point six at the bottom.",
+      "caption": "Bar 0 moves to the top"
+    },
+    {
+      "id": "shape",
+      "text": "A length five array in, five bars out, on one axes, five hundred by three hundred forty pixels. Same range, reversed direction.",
+      "caption": "(5,) → 5 bars"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Setting limits afterwards in increasing order undoes the flip. Write them largest first, five then minus one, to keep it.",
+      "caption": "Increasing limits undo the flip",
+      "code": [
+        {
+          "code": "ax.set_ylim(-1, 5)",
+          "note": "flip undone",
+          "ok": false
+        },
+        {
+          "code": "ax.set_ylim(5, -1)",
+          "note": "stays inverted",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: nine. Bar zero moves to the top, like a ranked list.",
+      "caption": "Answer: A",
+      "why": "bar 0 is drawn on top"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib invert_yaxis in 60 seconds: rank bars top down #Shorts",
+      "Which bar ends up on top after invert_yaxis? #Shorts",
+      "Why set_ylim undoes invert_yaxis in matplotlib #Shorts"
+    ],
+    "summary": "How matplotlib's ax.invert_yaxis works: it flips the y-axis so values grow downward, which puts barh's first bar at the top like a ranked list. The limits keep their range but swap order. Setting limits afterwards in increasing order undoes the flip; pass them largest first to keep it.",
+    "tags": [
+      "matplotlib invert_yaxis",
+      "ax.invert_yaxis",
+      "barh",
+      "horizontal bar chart",
+      "matplotlib",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "ax = fig.axes[0]\nassert ax.yaxis_inverted() and len(marks) == 5\nlo, hi = ax.get_ylim()\nassert round(lo, 2) == 4.64 and round(hi, 2) == -0.64\ntop = min(marks, key=lambda m: m['box']['y'])\nassert top['value'] == width[0] == 9  # hook: A\nf, a = plt.subplots()\na.barh(range(5), width)\na.invert_yaxis()\na.set_ylim(-1, 5)\nassert not a.yaxis_inverted()  # flip undone\na.set_ylim(5, -1)\nassert a.yaxis_inverted()\nplt.close(f)"
+}

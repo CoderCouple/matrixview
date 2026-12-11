@@ -1,0 +1,79 @@
+{
+  "op": "matshow",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: ax dot mat show draws a three by three matrix. Where do the column numbers go?",
+      "caption": "Watch to find out",
+      "question": "`ax.matshow(Z)` with a 3 × 3 matrix. Where are the column tick labels?",
+      "choices": [
+        "Along the top",
+        "Along the bottom",
+        "On the right",
+        "Nowhere"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot mat show, with a three by three matrix Z.",
+      "caption": "`ax.matshow(Z)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every entry becomes one square cell, laid out exactly as the matrix prints. Eight goes top left, in a bright colour. One and zero follow along row zero, dark. Then the rest fill in, row by row, down to nine, the brightest, in the bottom right.",
+      "caption": "Laid out as it prints"
+    },
+    {
+      "id": "shape",
+      "text": "A three by three matrix in, nine cells out, three rows by three columns. The cells are square, so the axes is a square inside the five hundred by three hundred forty pixel figure.",
+      "caption": "(3, 3) → 9 cells"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Plt dot mat show opens a brand new figure. Inside a figure you already made, call ax dot mat show.",
+      "caption": "plt.matshow makes a new figure",
+      "code": [
+        {
+          "code": "plt.matshow(Z)",
+          "note": "opens a new figure",
+          "ok": false
+        },
+        {
+          "code": "ax.matshow(Z)",
+          "note": "draws in your axes",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: along the top, like the column headers of a printed matrix.",
+      "caption": "Answer: A",
+      "why": "x ticks on top"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib matshow in 60 seconds: a matrix as it prints #Shorts",
+      "Where does matshow put the column numbers? #Shorts",
+      "plt.matshow vs ax.matshow: the extra figure trap #Shorts"
+    ],
+    "summary": "How matplotlib's ax.matshow works: a matrix becomes a grid of square coloured cells, laid out exactly as it prints, with row 0 on top and the column numbers along the top edge. A 3 by 3 matrix gives 9 cells. plt.matshow opens a new figure, so inside your own figure use ax.matshow.",
+    "tags": [
+      "matplotlib matshow",
+      "ax.matshow",
+      "matrix plot python",
+      "heatmap python",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 9 and {m['kind'] for m in marks} == {'cell'}  # 9 cells\nax0 = fig.axes[0]\ntick = ax0.xaxis.get_major_ticks()[0]\nassert tick.label2.get_visible() and not tick.label1.get_visible()  # hook: column labels on top\ntop_left = min(marks, key=lambda m: (round(m['box']['y'], 3), m['box']['x']))\nassert top_left['value'] == Z[0, 0] == 8\nbottom_right = max(marks, key=lambda m: (round(m['box']['y'], 3), m['box']['x']))\nassert bottom_right['value'] == Z[2, 2] == 9 == Z.max()\nassert all(abs(m['box']['w'] - m['box']['h']) < 0.01 for m in marks)  # square cells\nassert fig_json['pixels'] == [500, 340]\nf, ax = plt.subplots()\nn = len(plt.get_fignums())\nplt.matshow(Z)\nassert len(plt.get_fignums()) == n + 1  # plt.matshow opened a new figure\nax.matshow(Z)\nassert len(plt.get_fignums()) == n + 1\nplt.close('all')"
+}

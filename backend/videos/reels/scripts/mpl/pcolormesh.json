@@ -1,0 +1,80 @@
+{
+  "op": "pcolormesh",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a three by four array goes into p color mesh. Which value lands in the top left cell?",
+      "caption": "Watch to find out",
+      "question": "`Z = np.arange(12).reshape(3, 4)`, `ax.pcolormesh(Z)`. Which value sits in the top-left cell?",
+      "choices": [
+        "`Z[2, 0]`",
+        "`Z[0, 0]`",
+        "`Z[0, 3]`",
+        "`Z[2, 3]`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot p color mesh, with Z, zero to eleven in three rows, and viridis.",
+      "caption": "`ax.pcolormesh(Z, cmap='viridis')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one coloured cell. Zero goes in the bottom left, spanning x zero to one and y zero to one. One and two sit beside it. Row zero runs along the bottom, so the rest stack upward, and eleven ends up bright yellow in the top right.",
+      "caption": "One value, one cell"
+    },
+    {
+      "id": "shape",
+      "text": "A three by four array becomes three rows by four columns: twelve values, twelve cells. The axes run zero to four across and zero to three up.",
+      "caption": "(3, 4) → 12 cells"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. If you pass your own x and y edges, they need one more entry than the cells: five across, four up.",
+      "caption": "Edges: one more than cells",
+      "code": [
+        {
+          "code": "xe, ye = range(5), range(4)",
+          "note": "4 + 1 and 3 + 1 edges",
+          "ok": null
+        },
+        {
+          "code": "ax.pcolormesh(xe, ye, Z)",
+          "note": "12 cells",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: Z two zero, the eight. The last row is drawn on top.",
+      "caption": "Answer: A",
+      "why": "row 0 is at the bottom"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib pcolormesh in 60 seconds: one value, one cell #Shorts",
+      "Where does Z[0, 0] go in pcolormesh? matplotlib visualized #Shorts",
+      "pcolormesh vs imshow: why row 0 is at the bottom #Shorts"
+    ],
+    "summary": "How matplotlib's ax.pcolormesh works: a 2-D array becomes a mesh of coloured cells, one per value, and cell (r, c) spans x = c to c + 1 and y = r to r + 1, so row 0 is at the bottom, the opposite of imshow. Your own x and y edges need one more entry than there are cells.",
+    "tags": [
+      "matplotlib pcolormesh",
+      "ax.pcolormesh",
+      "heatmap python",
+      "colormap",
+      "viridis",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert len(marks) == 12 and {m['kind'] for m in marks} == {'cell'}  # 12 cells\ntop_left = min(marks, key=lambda m: (round(m['box']['y'], 3), m['box']['x']))\nassert top_left['value'] == Z[2, 0] == 8  # hook: last row on top\nbottom_left = max(marks, key=lambda m: (round(m['box']['y'], 3), -m['box']['x']))\nassert bottom_left['value'] == Z[0, 0] == 0\nax0 = fig.axes[0]\nassert tuple(ax0.get_xlim()) == (0, 4) and tuple(ax0.get_ylim()) == (0, 3)\nf, ax = plt.subplots()\nxe, ye = range(5), range(4)\nassert ax.pcolormesh(xe, ye, Z).get_array().size == 12\ntry:\n    ax.pcolormesh(range(4), range(3), Z, shading='flat')\n    raise AssertionError('expected TypeError')\nexcept TypeError:\n    pass\nplt.close(f)"
+}

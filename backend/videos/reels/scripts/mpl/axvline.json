@@ -1,0 +1,80 @@
+{
+  "op": "axvline",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: eight points and ax dot A X V line at three. Which value does the line pass through?",
+      "caption": "Watch to find out",
+      "question": "`y = [2, 5, 3, 6, 4, 7, 3, 5]`, `ax.axvline(3)`. Which point's value does the line pass through?",
+      "choices": [
+        "`6`",
+        "`3`",
+        "`4`",
+        "`7`"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot A X V line at three, red and dashed, on top of eight plotted values.",
+      "caption": "`ax.axvline(3.0, color='C3', linestyle='--')`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one point. Two at x equals zero, five at one, three at two. Then the rest drop in. Last, the dashed red line stands at x equals three, bottom to top, through the point at six.",
+      "caption": "One line up, at x = 3"
+    },
+    {
+      "id": "shape",
+      "text": "A length eight array in: eight points plus two line ends, ten marks, on one axes, five hundred by three hundred forty pixels.",
+      "caption": "(8,) → 8 points + 1 line"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Y min and y max are fractions of the axes height, not data. Y max equals point five stops halfway up. For data y values, use ax dot V lines.",
+      "caption": "ymin, ymax are axes fractions",
+      "code": [
+        {
+          "code": "ax.axvline(3, ymax=0.5)",
+          "note": "stops halfway up",
+          "ok": null
+        },
+        {
+          "code": "ax.vlines(3, 2, 5)",
+          "note": "y = 2 to 5, in data",
+          "ok": null
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is A: six. The line stands at x equals three, where the value is six.",
+      "caption": "Answer: A",
+      "why": "y[3] is 6"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib axvline in 60 seconds: a line up at one x #Shorts",
+      "axvline ymax: fraction or data? matplotlib visualized #Shorts",
+      "axvline vs vlines explained #Shorts"
+    ],
+    "summary": "How matplotlib's ax.axvline works: it draws a vertical line at one x value from the bottom edge of the axes to the top, whatever the y range. Its ymin and ymax are fractions of the axes height, so ymax=0.5 stops halfway up. For a line between two data y values, use ax.vlines(x, ymin, ymax).",
+    "tags": [
+      "matplotlib axvline",
+      "ax.axvline",
+      "vertical line python",
+      "vlines",
+      "matplotlib",
+      "data visualization",
+      "python plotting"
+    ]
+  },
+  "verify": "ax = fig.axes[0]\nassert len(marks) == 10\nends = [m for m in marks if m['group'] == 2]\nassert [(m['x'], m['y']) for m in ends] == [(3, 0), (3, 1)]  # axes fractions 0 and 1\nassert y[int(kw['at'])] == 6  # hook: A\nf, a = plt.subplots()\na.plot(y)\nl = a.axvline(3, ymax=0.5)\nassert list(l.get_ydata()) == [0, 0.5] and l.get_transform() == a.get_xaxis_transform()\nseg = a.vlines(3, 2, 5).get_segments()[0]\nassert seg[:, 1].tolist() == [2, 5]  # data y\nplt.close(f)"
+}

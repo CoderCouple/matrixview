@@ -1,0 +1,80 @@
+{
+  "op": "set_xticks",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: five bars, and set x ticks labels them Monday to Friday. Which label sits under the tallest bar?",
+      "caption": "Watch to find out",
+      "question": "`y = [4, 7, 3, 6, 5]`, `ax.set_xticks(range(5), labels=['Mon', … 'Fri'])`. Which label is under the tallest bar?",
+      "choices": [
+        "`Mon`",
+        "`Wed`",
+        "`Tue`",
+        "`Fri`"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot set x ticks, with positions zero to four, five weekday labels, and rotation zero.",
+      "caption": "`ax.set_xticks(range(len(y)), labels=days[:len(y)], rotation=0)`"
+    },
+    {
+      "id": "demo",
+      "text": "Every value becomes one bar. Four stands at x equals zero, and its tick reads Mon. Seven, the tallest, stands at one, reading Tue. Three is Wed. Then six and five grow in as Thu and Fri. Tick i sits at x equals i.",
+      "caption": "Tick i at x = i"
+    },
+    {
+      "id": "shape",
+      "text": "A length five array in, five bars and five ticks out, on one axes, five hundred by three hundred forty pixels. Positions and labels are two lists, matched one to one.",
+      "caption": "(5,) → 5 bars, 5 ticks"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Text options like rotation only work together with labels. Pass rotation without labels and you get a value error.",
+      "caption": "rotation needs labels",
+      "code": [
+        {
+          "code": "ax.set_xticks([0, 1], rotation=45)",
+          "note": "ValueError: no labels",
+          "ok": false
+        },
+        {
+          "code": "ax.set_xticks(x, L, rotation=45)",
+          "note": "labels given: slanted",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is C: Tue. The tallest bar, seven, sits at x equals one.",
+      "caption": "Answer: C",
+      "why": "tick 1 reads Tue"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib set_xticks in 60 seconds: positions and labels #Shorts",
+      "Which tick label goes under which bar? matplotlib visualized #Shorts",
+      "Why set_xticks(rotation=45) raises ValueError #Shorts"
+    ],
+    "summary": "How matplotlib's ax.set_xticks works: one list says where the ticks go, a second list says what they read, matched one to one. Five bars get five ticks, and tick i sits at x = i. Text options like rotation are only allowed together with labels; otherwise set_xticks raises ValueError.",
+    "tags": [
+      "matplotlib set_xticks",
+      "ax.set_xticks",
+      "tick labels python",
+      "rotate tick labels",
+      "matplotlib",
+      "bar chart",
+      "data visualization"
+    ]
+  },
+  "verify": "ax = fig.axes[0]\nassert len(marks) == 5 and [m['value'] for m in marks] == [4, 7, 3, 6, 5]\nassert list(ax.get_xticks()) == [0, 1, 2, 3, 4]\nlabels = [t.get_text() for t in ax.get_xticklabels()]\nassert labels == ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']\nassert labels[int(np.argmax(y))] == 'Tue'  # hook: C\nf, a = plt.subplots()\ntry:\n    a.set_xticks([0, 1], rotation=45)\n    raise AssertionError('expected ValueError')\nexcept ValueError:\n    pass\na.set_xticks([0, 1], ['a', 'b'], rotation=45)\nassert [t.get_rotation() for t in a.get_xticklabels()] == [45, 45]\nplt.close(f)"
+}

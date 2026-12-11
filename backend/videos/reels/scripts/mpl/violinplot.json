@@ -1,0 +1,79 @@
+{
+  "op": "violinplot",
+  "backend": "mpl",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Quick quiz: a violin for the column two, four, six, ten. Where does its body end?",
+      "caption": "Watch to find out",
+      "question": "`ax.violinplot(X)`, and column 0 is `[2, 4, 6, 10]`. Where does its body stop?",
+      "choices": [
+        "at 1.5 × IQR beyond the quartiles",
+        "at the min and max: 2 and 10",
+        "3 standard deviations out",
+        "never: the KDE tails fade out"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "call",
+      "text": "The call: ax dot violinplot, with a four by two array X, and show medians equals true.",
+      "caption": "`ax.violinplot(X, showmedians=True)`"
+    },
+    {
+      "id": "demo",
+      "text": "Each column becomes one violin, a mirrored, smoothed density. Column zero, two, four, six and ten, stretches from two up to ten, widest where the values crowd. Column one, from one to eleven, sits beside it. Then caps, a bar and a median line join each.",
+      "caption": "One column, one violin"
+    },
+    {
+      "id": "shape",
+      "text": "A four by two array in, two violins out, at x equals one and two. One body plus four lines each makes ten marks, at five hundred by three hundred forty pixels.",
+      "caption": "(4, 2) → 2 violins, 10 marks"
+    },
+    {
+      "id": "gotcha",
+      "text": "One trap. Medians are off by default in matplotlib. Pass show medians equals true to draw them.",
+      "caption": "Medians are off by default",
+      "code": [
+        {
+          "code": "ax.violinplot(X)",
+          "note": "no median line",
+          "ok": null
+        },
+        {
+          "code": "ax.violinplot(X, showmedians=True)",
+          "note": "median line drawn",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "The answer is B: at the min and max, two and ten. The density's tails are cut off there.",
+      "caption": "Answer: B",
+      "why": "bodies span min to max"
+    },
+    {
+      "id": "outro",
+      "text": "Explore it yourself on MatrixView.",
+      "caption": "Explore it yourself on MatrixView"
+    }
+  ],
+  "youtube": {
+    "titles": [
+      "matplotlib violinplot in 60 seconds: one violin per column #Shorts",
+      "Where does a violin end? matplotlib violinplot quiz #Shorts",
+      "matplotlib violinplot: medians are off by default #Shorts"
+    ],
+    "summary": "How matplotlib's ax.violinplot works: every column of X becomes a mirrored, smoothed density (a KDE) that runs from the column's minimum to its maximum, with the tails cut off. A 4 by 2 array gives two violins at x = 1 and 2. Medians are off by default: pass showmedians=True.",
+    "tags": [
+      "matplotlib violinplot",
+      "ax.violinplot",
+      "violin plot python",
+      "KDE",
+      "matplotlib",
+      "data visualization"
+    ]
+  },
+  "verify": "assert X.shape == (4, 2) and list(X[:, 0]) == [2, 4, 6, 10]\nassert len(marks) == 10\nassert [m['value'] for m in marks if m['name'] == 'area'] == [4, 5]\nf, ax = plt.subplots()\nparts = ax.violinplot(X, showmedians=True)\nv = parts['bodies'][0].get_paths()[0].vertices\nassert np.isclose(v[:, 1].min(), 2) and np.isclose(v[:, 1].max(), 10)  # hook: min to max\nv1 = parts['bodies'][1].get_paths()[0].vertices\nassert np.isclose(v1[:, 1].min(), 1) and np.isclose(v1[:, 1].max(), 11)\nassert [s[0][1] for s in parts['cmedians'].get_segments()] == [5, 4]\nassert 'cmedians' not in ax.violinplot(X)  # medians off by default\nplt.close(f)"
+}
