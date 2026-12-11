@@ -108,47 +108,47 @@ Channel: **ContextZeroAI** · started Thu 10 Dec 2026. Reels not yet uploaded ke
 | 89 | Thu 18 Feb, 09:00 | NumPy · `np.inv` | np.linalg.inv in 60 seconds: invert a 2x2 by hand #Shorts | [uploaded](https://youtu.be/vp09cbFjkyw) |
 | 90 | Thu 18 Feb, 18:00 | PyTorch · `torch.narrow` | torch.narrow in 60 seconds: length, not end index #Shorts | [uploaded](https://youtu.be/J56rQ0n5ygE) |
 | 91 | Fri 19 Feb, 09:00 | NumPy · `np.log` | np.log(0) doesn't crash: it's -inf! np.log in 60 seconds #Shorts | [uploaded](https://youtu.be/-TC6y7HgG6s) |
-| 92 | Fri 19 Feb, 18:00 | PyTorch · `torch.norm` | torch.linalg.vector_norm in 60 seconds: the length of every row #Shorts | — |
+| 92 | Fri 19 Feb, 18:00 | PyTorch · `torch.norm` | torch.linalg.vector_norm in 60 seconds: the length of every row #Shorts | [uploaded](https://youtu.be/xleTCAx38Zc) |
 | | **Week of 22 Feb 2027** | | | |
-| 93 | Mon 22 Feb, 09:00 | NumPy · `np.max` | np.max in 60 seconds: why (2, 4) with axis=1 gives (2,) #Shorts | — |
-| 94 | Mon 22 Feb, 18:00 | PyTorch · `torch.ones` | torch.ones in 60 seconds: the size IS the shape #Shorts | — |
-| 95 | Tue 23 Feb, 09:00 | NumPy · `np.maximum` | np.maximum in 60 seconds: ReLU in one call #Shorts | — |
-| 96 | Tue 23 Feb, 18:00 | PyTorch · `torch.ones_like` | torch.ones_like in 60 seconds: same shape, same dtype, all ones #Shorts | — |
-| 97 | Wed 24 Feb, 09:00 | NumPy · `np.median` | np.median in 60 seconds: sort, then take the middle #Shorts | — |
-| 98 | Wed 24 Feb, 18:00 | PyTorch · `torch.outer` | torch.outer in 60 seconds: (3,) and (4,) make (3, 4) #Shorts | — |
-| 99 | Thu 25 Feb, 09:00 | NumPy · `np.meshgrid` | np.meshgrid in 60 seconds: why the shape is (len(y), len(x)) #Shorts | — |
-| 100 | Thu 25 Feb, 18:00 | PyTorch · `torch.pad` | F.pad in 60 seconds: a ring of zeros, (1, 3, 3) to (1, 5, 5) #Shorts | — |
-| 101 | Fri 26 Feb, 09:00 | NumPy · `np.min` | np.min in 60 seconds: values only, and which axis disappears #Shorts | — |
-| 102 | Fri 26 Feb, 18:00 | PyTorch · `torch.pow` | torch.pow in 60 seconds: why (-4) ** 0.5 is nan #Shorts | — |
+| 93 | Mon 22 Feb, 09:00 | NumPy · `np.max` | np.max in 60 seconds: why (2, 4) with axis=1 gives (2,) #Shorts | [uploaded](https://youtu.be/Xq5rI0N958U) |
+| 94 | Mon 22 Feb, 18:00 | PyTorch · `torch.ones` | torch.ones in 60 seconds: the size IS the shape #Shorts | [uploaded](https://youtu.be/5SN8fp8AAts) |
+| 95 | Tue 23 Feb, 09:00 | NumPy · `np.maximum` | np.maximum in 60 seconds: ReLU in one call #Shorts | [uploaded](https://youtu.be/waRyJSAsSUU) |
+| 96 | Tue 23 Feb, 18:00 | PyTorch · `torch.ones_like` | torch.ones_like in 60 seconds: same shape, same dtype, all ones #Shorts | [uploaded](https://youtu.be/9EZcW3it-EY) |
+| 97 | Wed 24 Feb, 09:00 | NumPy · `np.median` | np.median in 60 seconds: sort, then take the middle #Shorts | [uploaded](https://youtu.be/T5vIaNJnVeE) |
+| 98 | Wed 24 Feb, 18:00 | PyTorch · `torch.outer` | torch.outer in 60 seconds: (3,) and (4,) make (3, 4) #Shorts | [uploaded](https://youtu.be/njgJ-UjY01A) |
+| 99 | Thu 25 Feb, 09:00 | NumPy · `np.meshgrid` | np.meshgrid in 60 seconds: why the shape is (len(y), len(x)) #Shorts | [uploaded](https://youtu.be/YLW0YE1ayT0) |
+| 100 | Thu 25 Feb, 18:00 | PyTorch · `torch.pad` | F.pad in 60 seconds: a ring of zeros, (1, 3, 3) to (1, 5, 5) #Shorts | [uploaded](https://youtu.be/AiunNJJvu4k) |
+| 101 | Fri 26 Feb, 09:00 | NumPy · `np.min` | np.min in 60 seconds: values only, and which axis disappears #Shorts | [uploaded](https://youtu.be/Gk7Ia9x6siY) |
+| 102 | Fri 26 Feb, 18:00 | PyTorch · `torch.pow` | torch.pow in 60 seconds: why (-4) ** 0.5 is nan #Shorts | [uploaded](https://youtu.be/CuogUujYDwE) |
 | | **Week of 01 Mar 2027** | | | |
-| 103 | Mon 01 Mar, 09:00 | NumPy · `np.minimum` | np.minimum in 60 seconds: a per-column ceiling #Shorts | — |
-| 104 | Mon 01 Mar, 18:00 | PyTorch · `torch.prod` | torch.prod in 60 seconds: multiply along a dimension #Shorts | — |
-| 105 | Tue 02 Mar, 09:00 | NumPy · `np.mod` | np.mod in 60 seconds: why -7 % 3 is 2 #Shorts | — |
-| 106 | Tue 02 Mar, 18:00 | PyTorch · `torch.repeat` | torch repeat in 60 seconds: (2, 2).repeat(2, 3) = (4, 6) #Shorts | — |
-| 107 | Wed 03 Mar, 09:00 | NumPy · `np.multiply` | np.multiply in 60 seconds: a times table from (3,1) * (1,4) #Shorts | — |
-| 108 | Wed 03 Mar, 18:00 | PyTorch · `torch.roll` | torch.roll in 60 seconds: a circular shift, visualized #Shorts | — |
-| 109 | Thu 04 Mar, 09:00 | NumPy · `np.nonzero` | np.nonzero in 60 seconds: where are the non-zero values? #Shorts | — |
-| 110 | Thu 04 Mar, 18:00 | PyTorch · `torch.sigmoid` | torch.sigmoid in 60 seconds: do the outputs sum to 1? #Shorts | — |
-| 111 | Fri 05 Mar, 09:00 | NumPy · `np.norm` | np.linalg.norm in 60 seconds: the length of every row #Shorts | — |
-| 112 | Fri 05 Mar, 18:00 | PyTorch · `torch.sort` | torch.sort in 60 seconds: sorted values AND where they came from #Shorts | — |
+| 103 | Mon 01 Mar, 09:00 | NumPy · `np.minimum` | np.minimum in 60 seconds: a per-column ceiling #Shorts | [uploaded](https://youtu.be/4XE16d5dzN0) |
+| 104 | Mon 01 Mar, 18:00 | PyTorch · `torch.prod` | torch.prod in 60 seconds: multiply along a dimension #Shorts | [uploaded](https://youtu.be/yMZqqkOBedE) |
+| 105 | Tue 02 Mar, 09:00 | NumPy · `np.mod` | np.mod in 60 seconds: why -7 % 3 is 2 #Shorts | [uploaded](https://youtu.be/iF312pe-BX0) |
+| 106 | Tue 02 Mar, 18:00 | PyTorch · `torch.repeat` | torch repeat in 60 seconds: (2, 2).repeat(2, 3) = (4, 6) #Shorts | [uploaded](https://youtu.be/K74MbOKasiM) |
+| 107 | Wed 03 Mar, 09:00 | NumPy · `np.multiply` | np.multiply in 60 seconds: a times table from (3,1) * (1,4) #Shorts | [uploaded](https://youtu.be/eihdfErCG7A) |
+| 108 | Wed 03 Mar, 18:00 | PyTorch · `torch.roll` | torch.roll in 60 seconds: a circular shift, visualized #Shorts | [uploaded](https://youtu.be/1A0wtC_F_E0) |
+| 109 | Thu 04 Mar, 09:00 | NumPy · `np.nonzero` | np.nonzero in 60 seconds: where are the non-zero values? #Shorts | [uploaded](https://youtu.be/eEaJTiyZ0_Y) |
+| 110 | Thu 04 Mar, 18:00 | PyTorch · `torch.sigmoid` | torch.sigmoid in 60 seconds: do the outputs sum to 1? #Shorts | [uploaded](https://youtu.be/LjfCaMvFB4c) |
+| 111 | Fri 05 Mar, 09:00 | NumPy · `np.norm` | np.linalg.norm in 60 seconds: the length of every row #Shorts | [uploaded](https://youtu.be/1bY_vZtFbUI) |
+| 112 | Fri 05 Mar, 18:00 | PyTorch · `torch.sort` | torch.sort in 60 seconds: sorted values AND where they came from #Shorts | [uploaded](https://youtu.be/s7zr_9G_1VY) |
 | | **Week of 08 Mar 2027** | | | |
-| 113 | Mon 08 Mar, 09:00 | NumPy · `np.ones` | np.ones in 60 seconds: shape in, ones out #Shorts | — |
-| 114 | Mon 08 Mar, 18:00 | PyTorch · `torch.sqrt` | torch.sqrt in 60 seconds: why sqrt(-9) is nan #Shorts | — |
-| 115 | Tue 09 Mar, 09:00 | NumPy · `np.ones_like` | np.ones_like in 60 seconds: same shape, same dtype #Shorts | — |
-| 116 | Tue 09 Mar, 18:00 | PyTorch · `torch.std` | torch.std in 60 seconds: why it divides by n - 1 #Shorts | — |
-| 117 | Wed 10 Mar, 09:00 | NumPy · `np.outer` | np.outer in 60 seconds: (3,) and (4,) make (3, 4) #Shorts | — |
-| 118 | Wed 10 Mar, 18:00 | PyTorch · `torch.sub` | torch.sub in 60 seconds: broadcasting (3,4) - (4,) #Shorts | — |
-| 119 | Thu 11 Mar, 09:00 | NumPy · `np.pad` | np.pad in 60 seconds: why (8, 28, 28) becomes (12, 32, 32) #Shorts | — |
-| 120 | Thu 11 Mar, 18:00 | PyTorch · `torch.tanh` | torch.tanh in 60 seconds: every value squashed into (−1, 1) #Shorts | — |
-| 121 | Fri 12 Mar, 09:00 | NumPy · `np.power` | np.power in 60 seconds: and why -2 ** 2 is -4 #Shorts | — |
-| 122 | Fri 12 Mar, 18:00 | PyTorch · `torch.topk` | torch.topk in 60 seconds: the k largest values and where they were #Shorts | — |
+| 113 | Mon 08 Mar, 09:00 | NumPy · `np.ones` | np.ones in 60 seconds: shape in, ones out #Shorts | [uploaded](https://youtu.be/0hvnCuUAWYE) |
+| 114 | Mon 08 Mar, 18:00 | PyTorch · `torch.sqrt` | torch.sqrt in 60 seconds: why sqrt(-9) is nan #Shorts | [uploaded](https://youtu.be/sItzrxMCfRw) |
+| 115 | Tue 09 Mar, 09:00 | NumPy · `np.ones_like` | np.ones_like in 60 seconds: same shape, same dtype #Shorts | [uploaded](https://youtu.be/1gVlSuJZSB8) |
+| 116 | Tue 09 Mar, 18:00 | PyTorch · `torch.std` | torch.std in 60 seconds: why it divides by n - 1 #Shorts | [uploaded](https://youtu.be/e-1bTDMY1P0) |
+| 117 | Wed 10 Mar, 09:00 | NumPy · `np.outer` | np.outer in 60 seconds: (3,) and (4,) make (3, 4) #Shorts | [uploaded](https://youtu.be/4wpVyhtA15U) |
+| 118 | Wed 10 Mar, 18:00 | PyTorch · `torch.sub` | torch.sub in 60 seconds: broadcasting (3,4) - (4,) #Shorts | [uploaded](https://youtu.be/xgmAFzgh7kc) |
+| 119 | Thu 11 Mar, 09:00 | NumPy · `np.pad` | np.pad in 60 seconds: why (8, 28, 28) becomes (12, 32, 32) #Shorts | [uploaded](https://youtu.be/q-qZzCgfavk) |
+| 120 | Thu 11 Mar, 18:00 | PyTorch · `torch.tanh` | torch.tanh in 60 seconds: every value squashed into (−1, 1) #Shorts | [uploaded](https://youtu.be/9zQPnjtpPrE) |
+| 121 | Fri 12 Mar, 09:00 | NumPy · `np.power` | np.power in 60 seconds: and why -2 ** 2 is -4 #Shorts | [uploaded](https://youtu.be/lJH9nP-WEfw) |
+| 122 | Fri 12 Mar, 18:00 | PyTorch · `torch.topk` | torch.topk in 60 seconds: the k largest values and where they were #Shorts | [uploaded](https://youtu.be/hwk1iczkpFM) |
 | | **Week of 15 Mar 2027** | | | |
-| 123 | Mon 15 Mar, 09:00 | NumPy · `np.prod` | np.prod in 60 seconds: multiply along an axis #Shorts | — |
-| 124 | Mon 15 Mar, 18:00 | PyTorch · `torch.tril` | torch.tril in 60 seconds: keep the lower triangle #Shorts | — |
-| 125 | Tue 16 Mar, 09:00 | NumPy · `np.ravel` | np.ravel in 60 seconds: any shape into one flat line #Shorts | — |
-| 126 | Tue 16 Mar, 18:00 | PyTorch · `torch.triu` | torch.triu in 60 seconds: keep the upper triangle #Shorts | — |
-| 127 | Wed 17 Mar, 09:00 | NumPy · `np.roll` | np.roll in 60 seconds: a circular shift, visualized #Shorts | — |
-| 128 | Wed 17 Mar, 18:00 | PyTorch · `torch.where` | torch.where in 60 seconds: an if/else for every element #Shorts | — |
+| 123 | Mon 15 Mar, 09:00 | NumPy · `np.prod` | np.prod in 60 seconds: multiply along an axis #Shorts | [uploaded](https://youtu.be/yay1i7ytN_s) |
+| 124 | Mon 15 Mar, 18:00 | PyTorch · `torch.tril` | torch.tril in 60 seconds: keep the lower triangle #Shorts | [uploaded](https://youtu.be/5gbL7-SEFhY) |
+| 125 | Tue 16 Mar, 09:00 | NumPy · `np.ravel` | np.ravel in 60 seconds: any shape into one flat line #Shorts | [uploaded](https://youtu.be/Tf7XT7NffGE) |
+| 126 | Tue 16 Mar, 18:00 | PyTorch · `torch.triu` | torch.triu in 60 seconds: keep the upper triangle #Shorts | [uploaded](https://youtu.be/69GLft1-hV0) |
+| 127 | Wed 17 Mar, 09:00 | NumPy · `np.roll` | np.roll in 60 seconds: a circular shift, visualized #Shorts | [uploaded](https://youtu.be/BbH5hRjI-4g) |
+| 128 | Wed 17 Mar, 18:00 | PyTorch · `torch.where` | torch.where in 60 seconds: an if/else for every element #Shorts | [uploaded](https://youtu.be/ZsrJPRQ7ENw) |
 | 129 | Thu 18 Mar, 09:00 | NumPy · `np.round` | np.round in 60 seconds: why 2.5 rounds to 2 #Shorts | — |
 | 130 | Thu 18 Mar, 18:00 | PyTorch · `torch.zeros` | torch.zeros in 60 seconds: the size decides everything #Shorts | — |
 | 131 | Fri 19 Mar, 09:00 | NumPy · `np.searchsorted` | np.searchsorted in 60 seconds: where would each value go? #Shorts | — |
