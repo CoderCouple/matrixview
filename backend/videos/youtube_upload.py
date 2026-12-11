@@ -340,7 +340,9 @@ def upload_one(key: str, at: datetime | None, channel: str) -> None:
     save_ledger(ledger)
     mark_uploaded_in_schedule(key, vid)
     if set(PLAYLIST_SCOPES) <= granted_scopes():
-        add_to_playlists(youtube_client(interactive=False, scopes=PLAYLIST_SCOPES), ledger)
+        pl = youtube_client(interactive=False, scopes=PLAYLIST_SCOPES)
+        add_to_playlists(pl, ledger)
+        sort_playlists(pl)
     print(json.dumps({"key": key, "video_id": vid, "publish_at": slot.isoformat()}))
 
 
@@ -557,7 +559,9 @@ def main() -> None:
         mark_uploaded_in_schedule(key, vid)
         print(f"  uploaded {key} → https://youtu.be/{vid}  (publishes {slot:%a %d %b %H:%M})")
     if set(PLAYLIST_SCOPES) <= granted_scopes():
-        add_to_playlists(youtube_client(interactive=False, scopes=PLAYLIST_SCOPES), ledger)
+        pl = youtube_client(interactive=False, scopes=PLAYLIST_SCOPES)
+        add_to_playlists(pl, ledger)
+        sort_playlists(pl)
     left = len(todo) - min(len(todo), args.max)
     if left:
         print(f"{left} more ready — run again tomorrow (API quota) to schedule them.")
