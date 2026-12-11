@@ -46,6 +46,15 @@ SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",  # to confirm which channel we signed in to
 ]
+# Managing playlists needs the broad youtube scope; uploads keep working with the narrow ones above.
+PLAYLIST_SCOPES = SCOPES + ["https://www.googleapis.com/auth/youtube"]
+PLAYLISTS = {  # one public playlist per track ("… in 60 sec", like the channel's others); videos join in publish order
+    "torch": ("PyTorch In 60 Sec", "Every PyTorch op, visualized in 60 seconds: shapes, values and the gotchas. From MatrixView — https://matrixview-puce.vercel.app/pytorch"),
+    "numpy": ("Numpy in 60 sec", "Every NumPy op, visualized in 60 seconds: shapes, axes and the gotchas. From MatrixView — https://matrixview-puce.vercel.app/numpy"),
+    "pandas": ("Pandas In 60 Sec", "pandas operations, visualized in 60 seconds: groupby, merge, pivot and more. From MatrixView — https://matrixview-puce.vercel.app/pandas"),
+    "mpl": ("Matplotlib In 60 Sec", "Matplotlib calls, visualized in 60 seconds: which data becomes which mark. From MatrixView — https://matrixview-puce.vercel.app/matplotlib"),
+}
+PLAYLIST_IDS = YT_DIR / "playlists.json"
 EDUCATION = "27"  # YouTube category id
 
 # Most-searched ops go out first; after these, the rest alternate PyTorch / NumPy in catalog order.
@@ -177,13 +186,22 @@ def plan(ledger: dict, start: date, times: list[time], tz: ZoneInfo, now: dateti
     return sorted(out, key=lambda kv: kv[1])
 
 
-def youtube_client(interactive: bool = True):
+def granted_scopes() -> set[str]:
+    """Scopes the saved sign-in actually holds (from the token file, not what we ask for)."""
+    try:
+        return set(json.loads(TOKEN.read_text()).get("scopes") or [])
+    except (OSError, json.JSONDecodeError):
+        return set()
+
+
+def youtube_client(interactive: bool = True, scopes: list[str] = SCOPES):
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from google_auth_oauthlib.flow import InstalledAppFlow
     from googleapiclient.discovery import build
 
-    creds = Credentials.from_authorized_user_file(str(TOKEN), SCOPES) if TOKEN.exists() else None
+    have = granted_scopes()
+    creds = Credentials.from_authorized_user_file(str(TOKEN), sorted(have)) if TOKEN.exists() and set(scopes) <= have else None
     if creds and creds.expired and creds.refresh_token:
         try:
             creds.refresh(Request())
@@ -191,11 +209,13 @@ def youtube_client(interactive: bool = True):
             creds = None
     if not creds or not creds.valid:
         if not interactive:
-            sys.exit("Sign-in expired or missing — run `uv run --group video python videos/youtube_upload.py --whoami` "
-                     "once to sign in again (unattended runs never open a browser).")
+            flag = "--playlists" if scopes is PLAYLIST_SCOPES else "--whoami"
+            sys.exit(f"Sign-in expired, missing or without the needed permission — run `uv run --group video python "
+                     f"videos/youtube_upload.py {flag}` once to sign in (unattended runs never open a browser).")
         if not CLIENT_SECRET.exists():
             sys.exit(f"Missing {CLIENT_SECRET} — see the setup steps at the top of this file.")
-        creds = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET), SCOPES).run_local_server(port=0)
+        wanted = sorted(set(scopes) | granted_scopes())  # never drop a permission an earlier sign-in gave
+        creds = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET), wanted).run_local_server(port=0)
         TOKEN.write_text(creds.to_json())
     return build("youtube", "v3", credentials=creds)
 
@@ -319,6 +339,8 @@ def upload_one(key: str, at: datetime | None, channel: str) -> None:
     ledger[key] = {"video_id": vid, "publish_at": slot.isoformat(), "uploaded_at": datetime.now(tz).isoformat()}
     save_ledger(ledger)
     mark_uploaded_in_schedule(key, vid)
+    if set(PLAYLIST_SCOPES) <= granted_scopes():
+        add_to_playlists(youtube_client(interactive=False, scopes=PLAYLIST_SCOPES), ledger)
     print(json.dumps({"key": key, "video_id": vid, "publish_at": slot.isoformat()}))
 
 
@@ -339,6 +361,63 @@ def append_track(backend: str) -> None:
         rows[key] = slot
     write_plan_md(SCHEDULE_MD, sorted(rows.items(), key=lambda kv: kv[1]), tz, ledger)
     print(f"Appended {len(new)} {backend} reels; last slot {max(rows.values()):%a %d %b %Y %H:%M}.")
+
+
+def playlist_id(yt, backend: str) -> str:
+    """The track's playlist: from playlists.json, else found on the channel by title, else created (public)."""
+    ids = json.loads(PLAYLIST_IDS.read_text()) if PLAYLIST_IDS.exists() else {}
+    if backend in ids:
+        return ids[backend]
+    title, description = PLAYLISTS[backend]
+    page = None
+    while True:
+        res = yt.playlists().list(part="snippet", mine=True, maxResults=50, pageToken=page).execute()
+        found = next((p["id"] for p in res.get("items", []) if p["snippet"]["title"] == title), None)
+        if found or not res.get("nextPageToken"):
+            break
+        page = res["nextPageToken"]
+    if not found:
+        found = yt.playlists().insert(part="snippet,status", body={
+            "snippet": {"title": title, "description": description, "defaultLanguage": "en"},
+            "status": {"privacyStatus": "public"},
+        }).execute()["id"]
+        print(f"  created playlist {title!r} → https://www.youtube.com/playlist?list={found}")
+    ids[backend] = found
+    PLAYLIST_IDS.write_text(json.dumps(ids, indent=2) + "\n")
+    return found
+
+
+def add_to_playlists(yt, ledger: dict, limit: int | None = None) -> int:
+    """Put every uploaded Short that isn't in its track's playlist yet into it, in publish order.
+    Stops at the first error (quota) and keeps what worked in the ledger."""
+    todo = sorted(((v["publish_at"], k) for k, v in ledger.items() if not v.get("playlist")))
+    added = 0
+    present: dict[str, set[str]] = {}  # playlist id → videos already in it (added by hand, say)
+    for _, key in todo[:limit]:
+        backend = key.split("/")[0]
+        pid = playlist_id(yt, backend)
+        if pid not in present:
+            present[pid], page = set(), None
+            while True:
+                res = yt.playlistItems().list(part="contentDetails", playlistId=pid, maxResults=50, pageToken=page).execute()
+                present[pid] |= {i["contentDetails"]["videoId"] for i in res.get("items", [])}
+                if not (page := res.get("nextPageToken")):
+                    break
+        if ledger[key]["video_id"] in present[pid]:
+            ledger[key]["playlist"] = pid
+            save_ledger(ledger)
+            continue
+        try:
+            yt.playlistItems().insert(part="snippet", body={
+                "snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": ledger[key]["video_id"]}},
+            }).execute()
+        except Exception as e:  # noqa: BLE001 — usually the daily quota
+            print(f"  stopped adding to playlists at {key}: {str(e)[:160]}")
+            break
+        ledger[key]["playlist"] = pid
+        save_ledger(ledger)
+        added += 1
+    return added
 
 
 def write_plan_md(path: Path, todo: list[tuple[str, datetime]], tz: ZoneInfo, ledger: dict | None = None) -> None:
@@ -382,6 +461,8 @@ def main() -> None:
     ap.add_argument("--min-ready", type=int, default=30,
                     help="don't start the schedule until this many voiced reels exist (first run only)")
     ap.add_argument("--only", help="upload just this reel (backend/op), e.g. numpy/matmul")
+    ap.add_argument("--playlists", action="store_true", help="put every uploaded Short into its track's playlist "
+                    "(creates the playlists; the first run asks you to sign in to grant playlist access)")
     ap.add_argument("--append-track", help="add this track's reels (e.g. pandas) to SCHEDULE.md after the last slot")
     ap.add_argument("--at", help="with --only: publish time, ISO 8601 with offset (default: next free slot)")
     ap.add_argument("--channel", default="ContextZeroAI",
@@ -390,6 +471,14 @@ def main() -> None:
 
     if args.whoami:
         print(f"Signed in to channel: {channel_title(youtube_client())!r}")
+        return
+    if args.playlists:
+        yt = youtube_client(interactive=not args.unattended, scopes=PLAYLIST_SCOPES)
+        signed_in = channel_title(yt)
+        if signed_in != args.channel:
+            sys.exit(f"Signed in to channel {signed_in!r}, not {args.channel!r}.")
+        n = add_to_playlists(yt, load_ledger())
+        print(f"Added {n} Shorts to their playlists.")
         return
     if args.append_track:
         append_track(args.append_track)
@@ -435,6 +524,8 @@ def main() -> None:
         save_ledger(ledger)
         mark_uploaded_in_schedule(key, vid)
         print(f"  uploaded {key} → https://youtu.be/{vid}  (publishes {slot:%a %d %b %H:%M})")
+    if set(PLAYLIST_SCOPES) <= granted_scopes():
+        add_to_playlists(youtube_client(interactive=False, scopes=PLAYLIST_SCOPES), ledger)
     left = len(todo) - min(len(todo), args.max)
     if left:
         print(f"{left} more ready — run again tomorrow (API quota) to schedule them.")
