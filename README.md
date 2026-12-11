@@ -16,7 +16,7 @@ lessons and quizzes.
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
 ![React 19 + TypeScript](https://img.shields.io/badge/React%2019-TypeScript-3178C6?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-2188%20passing-brightgreen)
+[![CI](https://github.com/CoderCouple/matrixview/actions/workflows/ci.yml/badge.svg)](https://github.com/CoderCouple/matrixview/actions/workflows/ci.yml)
 
 ![PyTorch](https://img.shields.io/badge/PyTorch-66%20ops-EE4C2C?logo=pytorch&logoColor=white)
 ![NumPy](https://img.shields.io/badge/NumPy-85%20ops-013243?logo=numpy&logoColor=white)
