@@ -1,43 +1,154 @@
-# MatrixView — tensor function visualizer
+<div align="center">
 
-See what PyTorch (and soon NumPy) functions do to vectors, matrices and tensors: values, shapes,
-and which input elements every output element reads.
+# MatrixView
 
-- Plan & milestones: [PLAN.md](PLAN.md)
-- Tensor representation contract: [docs/TENSOR_MODEL.md](docs/TENSOR_MODEL.md)
+**See what every PyTorch, NumPy, pandas and Matplotlib call actually does.**
 
-## Backend
+Interactive, step-by-step visualizations computed by the real libraries: shapes and sizes at a glance,
+values that move and morph, which input element every output element reads, voiced 60-second Shorts,
+lessons and quizzes.
+
+[![Live demo](https://img.shields.io/badge/live%20demo-matrixview--puce.vercel.app-5046e5?style=for-the-badge&logo=vercel&logoColor=white)](https://matrixview-puce.vercel.app)
+[![YouTube](https://img.shields.io/badge/YouTube-ContextZeroAI-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@contextzeroai)
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![React 19 + TypeScript](https://img.shields.io/badge/React%2019-TypeScript-3178C6?logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-2188%20passing-brightgreen)
+
+![PyTorch](https://img.shields.io/badge/PyTorch-66%20ops-EE4C2C?logo=pytorch&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-85%20ops-013243?logo=numpy&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-83%20ops-150458?logo=pandas&logoColor=white)
+![Matplotlib](https://img.shields.io/badge/Matplotlib-52%20ops-11557C)
+
+</div>
+
+<p align="center">
+  <img src="frontend/public/videos/torch/matmul.jpg" width="49%" alt="torch.matmul: each output entry is a row times a column">
+  <img src="frontend/public/videos/pandas/groupby_agg.jpg" width="49%" alt="pandas groupby: rows split into groups, each group summed">
+</p>
+
+## What it is
+
+Pick an operation — `torch.matmul`, `np.sum`, `df.groupby`, `ax.hist` — and MatrixView runs it with the real
+library on small inputs, then shows you:
+
+- **the shape story**: inputs → op → output as diagrams sized like the data, with every dimension labelled;
+- **where every value comes from**: hover any output cell (or bar, or point) and the input cells it read light up;
+- **the arithmetic**: the exact expression for that element, symbols → numbers → result;
+- **an animation** that builds the output one element at a time;
+- **a voiced 60-second Short**, a lesson, a 5-question quiz, challenges and flash cards.
+
+Nothing is hand-drawn or hard-coded: every visual, trace and quiz answer comes from actually calling the library,
+and the test suite re-checks the lesson content against it.
+
+| Track | Ops | Visual |
+|---|---|---|
+| **PyTorch** | 66 | tensors as grids and cubes, broadcasting, matmul and convolutions term by term |
+| **NumPy** | 85 | the same engine for arrays, plus NumPy-only ops (`unique`, `where`, `linalg`, …) |
+| **pandas** | 83 | tables with index labels and dtypes; groupby, merge and pivot traced by row and column labels |
+| **Matplotlib** | 52 | matplotlib's own figure, every bar, point, line vertex and image cell traced to its data |
+
+## Every op page
+
+| Tab | What you get |
+|---|---|
+| **Learn** | intuition, formula, shape rule, a worked example, pitfalls, presets and self-checking challenges |
+| **Syntax** | the real signature and docs, with runnable examples whose printed output is verified |
+| **Animate** | the output built step by step, with the shape diagram and the calculation for each element |
+| **Watch** | the op's voiced 60-second Short |
+| **Play** | edit inputs and parameters, hover to trace, pin, scrub the player |
+| **Quiz** | 2 concept questions, predict the shape, predict a value, spot the right code |
+| **Cards** | spaced-repetition flash cards (plus a cross-op Review page) |
+
+There's also a **code playground** per track that runs your code statement by statement and shows every
+variable's shape, values and memory sharing as it goes, and a **Reels** feed of all the Shorts.
+
+## How it works
+
+```
+frontend/  React + Vite + TypeScript          backend/  FastAPI + the real libraries
+  schema-driven op pages, diagrams,   ──/api──▶  run op → serialize → trace → explain
+  hover tracing, animation, quizzes             torch · numpy · pandas · matplotlib backends
+```
+
+- **One wire format** for every value — scalars, tensors, tables and figures share one addressing scheme
+  ([docs/TENSOR_MODEL.md](docs/TENSOR_MODEL.md)), so tracing, highlighting and animation work everywhere.
+- **Tracing by perturbation**: nudge each input element, re-run, record which outputs change. It needs no
+  autograd and catches matmul rows × columns, convolution windows, gather indices, groupby members and
+  the cells behind each bar of a plot.
+- **Explanations** are expression trees built from the real inputs; tests evaluate each one and compare it
+  with the library's own output.
+- **Verified content**: lesson YAML (`backend/flowviz/content/<track>/<op>.yaml`) is schema-checked, and
+  `tests/test_lessons.py` runs every example, preset, challenge solution and quiz answer against the library.
+- **Shorts** are rendered with [Manim](https://www.manim.community/) from the same run results and voiced
+  with ElevenLabs; reel scripts have their own fact tests (`tests/test_reel_scripts.py`).
+- **Sandboxed playground**: an AST allowlist, a separate process with CPU/memory/time limits, and no file,
+  network or subprocess access.
+
+## Run it locally
+
+Requirements: Python 3.11+ with [uv](https://docs.astral.sh/uv/), Node 20+.
+
 ```bash
+# backend — API on http://127.0.0.1:8000 (OpenAPI docs at /docs)
 cd backend
 uv sync
-uv run flowviz          # API on http://127.0.0.1:8000  (docs at /docs)
-uv run pytest           # tests
-```
+uv run flowviz
 
-## Frontend
-```bash
+# frontend — UI on http://localhost:5173 (proxies /api to :8000)
 cd frontend
 npm install
-npm run dev             # UI on http://localhost:5173 (proxies /api to :8000)
-npm run typecheck
+npm run dev
 ```
-Run the backend first; the UI talks to it through the Vite proxy.
 
-## Reels admin (local only)
+Checks:
+
 ```bash
-cd backend && FLOWVIZ_ADMIN=1 uv run flowviz    # admin API answers this machine only
-cd frontend && npm run dev                       # then open /admin/reels
+cd backend && uv run pytest          # backend: engines, tracing, explanations, lessons, syntax examples, reel scripts
+cd frontend && npm run typecheck     # frontend
 ```
-A table of every reel: script, video, voice, complete, YouTube slot. **Upload** schedules a finished reel
-(voiced, 1080×1920) into its planned slot via `videos/youtube_upload.py --only <backend/op>`.
-The page and API don't exist in production builds.
 
-## Lessons & videos
-- Lesson content lives in `backend/flowviz/content/torch/<op>.yaml` (schema: `backend/flowviz/lessons.py`).
-  `uv run pytest tests/test_lessons.py` checks every quiz answer and challenge against real PyTorch.
-- Render videos (needs Manim; cairo/pango/ffmpeg via Homebrew):
-  ```bash
-  cd backend
-  uv run --group video python videos/render.py matmul        # or --all-pilot
-  ```
-  Output goes to `frontend/public/videos/torch/<op>.mp4`.
+### Shorts (optional)
+
+Rendering needs Manim's system libraries (cairo, pango, ffmpeg, a LaTeX install) and the `video` dependency group:
+
+```bash
+cd backend
+uv run --group video python videos/reels.py --backend torch --ops matmul --silent   # a silent preview
+uv run --group video python videos/reels_batch.py --backend pandas                 # voiced, one at a time
+```
+
+Voiced renders need `ELEVENLABS_API_KEY` (environment or `backend/.env`). Narration is cached by text in
+`backend/videos/reels/voice_cache/`, so re-renders never pay twice — run voiced renders one at a time.
+
+## Project layout
+
+```
+backend/
+  flowviz/
+    core.py               op specs, the Backend interface, perturbation tracing
+    backends/             torch, numpy, pandas (+ pandas_ops/), matplotlib (mpl_backend, mpl_ops)
+    explain.py            per-element expression trees
+    lessons.py, content/  lesson schema and YAML content per track
+    syntax.py, flashcards.py, runner.py (playground sandbox), server.py
+  videos/                 Manim scenes (render.py, pandas_scenes.py), reels, YouTube scheduler
+  tests/
+frontend/
+  src/                    App, routes, tensor model, tracing, components (views, diagrams, tabs)
+  public/                 Shorts and their feed index
+docs/TENSOR_MODEL.md      the shared wire format
+PLAN.md                   design decisions and roadmap
+```
+
+## Contributing
+
+Issues and pull requests are welcome. Good first contributions: a missing op, a clearer lesson, a better
+pitfall or quiz question. New lesson content must pass `uv run pytest tests/test_lessons.py`, which checks
+it against the real library.
+
+## License
+
+[MIT](LICENSE) © 2026 Sunil Tiwari
