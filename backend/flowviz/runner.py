@@ -82,7 +82,7 @@ def _preview(td: Any) -> dict | None:
 
 TIMEOUT_S = 6.0
 CPU_LIMIT_S = 8
-MEMORY_LIMIT = 1_500_000_000  # Linux only
+MEMORY_LIMIT = 1_500_000_000  # Linux only: address space the child may add on top of what it already maps
 
 
 class Rejected(Exception):
@@ -237,7 +237,12 @@ def _limit_resources() -> None:
 
         resource.setrlimit(resource.RLIMIT_CPU, (CPU_LIMIT_S, CPU_LIMIT_S + 1))
         if sys.platform.startswith("linux"):
-            resource.setrlimit(resource.RLIMIT_AS, (MEMORY_LIMIT, MEMORY_LIMIT))
+            # Relative to what's already mapped (torch alone maps a lot): a fixed cap left children with no
+            # room to load a library (pandas, matplotlib) once the preloaded baseline grew.
+            with open("/proc/self/statm") as f:
+                mapped = int(f.read().split()[0]) * resource.getpagesize()
+            limit = mapped + MEMORY_LIMIT
+            resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
     except (ImportError, ValueError, OSError):
         pass
 
@@ -1250,8 +1255,8 @@ def _context():
     methods = mp.get_all_start_methods()
     if "forkserver" in methods:
         ctx = mp.get_context("forkserver")
-        os.environ.setdefault("MPLBACKEND", "Agg")  # matplotlib (preloaded below) must never open a window
-        ctx.set_forkserver_preload(["torch", "matplotlib.pyplot", "flowviz.runner", "flowviz.backends"])
+        os.environ.setdefault("MPLBACKEND", "Agg")  # matplotlib (imported by the mpl child) must never open a window
+        ctx.set_forkserver_preload(["torch", "flowviz.runner", "flowviz.backends"])
         return ctx
     return mp.get_context("spawn")
 
