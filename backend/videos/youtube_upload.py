@@ -420,6 +420,38 @@ def add_to_playlists(yt, ledger: dict, limit: int | None = None) -> int:
     return added
 
 
+def sort_playlists(yt) -> int:
+    """Put each track's playlist in publish order (oldest first), moving only items that are out of place."""
+    ids = json.loads(PLAYLIST_IDS.read_text()) if PLAYLIST_IDS.exists() else {}
+    scheduled = {v["video_id"]: v["publish_at"] for v in load_ledger().values()}  # scheduled Shorts have no publish date yet
+    moved = 0
+    for pid in ids.values():
+        items, page = [], None
+        while True:
+            res = yt.playlistItems().list(part="snippet,contentDetails", playlistId=pid, maxResults=50, pageToken=page).execute()
+            items += res.get("items", [])
+            if not (page := res.get("nextPageToken")):
+                break
+        when = lambda it: datetime.fromisoformat((scheduled.get(it["contentDetails"]["videoId"]) or it["contentDetails"].get("videoPublishedAt")
+                                                  or "9999-12-31T00:00:00+00:00").replace("Z", "+00:00"))
+        current = sorted(items, key=lambda it: it["snippet"]["position"])
+        for pos, it in enumerate(sorted(items, key=when)):
+            if current[pos]["id"] == it["id"]:
+                continue
+            try:
+                yt.playlistItems().update(part="snippet", body={"id": it["id"], "snippet": {
+                    "playlistId": pid, "resourceId": it["snippet"]["resourceId"], "position": pos}}).execute()
+            except Exception as e:  # noqa: BLE001 — a playlist sorted by YouTube (not "Manual") orders itself
+                if "manualSortRequired" not in str(e):
+                    raise
+                print(f"  playlist {pid} orders itself (its video ordering isn't Manual) — left as YouTube sorts it")
+                break
+            current.remove(it)
+            current.insert(pos, it)
+            moved += 1
+    return moved
+
+
 def write_plan_md(path: Path, todo: list[tuple[str, datetime]], tz: ZoneInfo, ledger: dict | None = None) -> None:
     ledger = ledger or {}
     rows, week = [], None
@@ -478,7 +510,7 @@ def main() -> None:
         if signed_in != args.channel:
             sys.exit(f"Signed in to channel {signed_in!r}, not {args.channel!r}.")
         n = add_to_playlists(yt, load_ledger())
-        print(f"Added {n} Shorts to their playlists.")
+        print(f"Added {n} Shorts to their playlists; moved {sort_playlists(yt)} into publish order.")
         return
     if args.append_track:
         append_track(args.append_track)
