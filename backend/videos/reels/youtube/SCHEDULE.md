@@ -41,73 +41,73 @@ Channel: **ContextZeroAI** · started Thu 10 Dec 2026. Reels not yet uploaded ke
 | 28 | Mon 04 Jan, 18:00 | PyTorch · `torch.relu` | ReLU in 60 seconds: what happens to negative numbers? #Shorts | [uploaded](https://youtu.be/0UFGT7_4EiE) |
 | 29 | Tue 05 Jan, 09:00 | NumPy · `np.clip` | np.clip in 60 seconds: a floor and a ceiling for every value #Shorts | [uploaded](https://youtu.be/3IgS5A66PRg) |
 | 30 | Tue 05 Jan, 18:00 | PyTorch · `torch.mean` | torch.mean in 60 seconds: what does dim=1 average? #Shorts | [uploaded](https://youtu.be/O4Ovd0aex_I) |
-| 31 | Wed 06 Jan, 09:00 | NumPy · `np.dot` | np.dot in 60 seconds: multiply pairwise, then add #Shorts | — |
-| 32 | Wed 06 Jan, 18:00 | PyTorch · `torch.squeeze` | torch.squeeze in 60 seconds: (1, 3) to (3,) #Shorts | — |
-| 33 | Thu 07 Jan, 09:00 | NumPy · `np.squeeze` | np.squeeze in 60 seconds: (1, 4) to (4,) #Shorts | — |
-| 34 | Thu 07 Jan, 18:00 | PyTorch · `torch.max` | torch.max with dim returns TWO tensors: values and indices #Shorts | — |
-| 35 | Fri 08 Jan, 09:00 | NumPy · `np.sort` | np.sort in 60 seconds: every row sorted on its own #Shorts | — |
-| 36 | Fri 08 Jan, 18:00 | PyTorch · `torch.abs` | torch.abs in 60 seconds: negatives flip, positives stay #Shorts | — |
+| 31 | Wed 06 Jan, 09:00 | NumPy · `np.dot` | np.dot in 60 seconds: multiply pairwise, then add #Shorts | [uploaded](https://youtu.be/ORFkmdgxeeE) |
+| 32 | Wed 06 Jan, 18:00 | PyTorch · `torch.squeeze` | torch.squeeze in 60 seconds: (1, 3) to (3,) #Shorts | [uploaded](https://youtu.be/b_nUhZaj_Cs) |
+| 33 | Thu 07 Jan, 09:00 | NumPy · `np.squeeze` | np.squeeze in 60 seconds: (1, 4) to (4,) #Shorts | [uploaded](https://youtu.be/W76mblQDotM) |
+| 34 | Thu 07 Jan, 18:00 | PyTorch · `torch.max` | torch.max with dim returns TWO tensors: values and indices #Shorts | [uploaded](https://youtu.be/lfP6ZBQGxas) |
+| 35 | Fri 08 Jan, 09:00 | NumPy · `np.sort` | np.sort in 60 seconds: every row sorted on its own #Shorts | [uploaded](https://youtu.be/ms9r4Bd2TIc) |
+| 36 | Fri 08 Jan, 18:00 | PyTorch · `torch.abs` | torch.abs in 60 seconds: negatives flip, positives stay #Shorts | [uploaded](https://youtu.be/Nh_iAqAh2lk) |
 | | **Week of 11 Jan 2027** | | | |
-| 37 | Mon 11 Jan, 09:00 | NumPy · `np.abs` | np.abs in 60 seconds: negatives flip, positives stay #Shorts | — |
+| 37 | Mon 11 Jan, 09:00 | NumPy · `np.abs` | np.abs in 60 seconds: negatives flip, positives stay #Shorts | [uploaded](https://youtu.be/QJZcIk3Vtw8) |
 | 38 | Mon 11 Jan, 18:00 | PyTorch · `torch.arange` | torch.arange in 60 seconds: why 10 is NOT included #Shorts | [uploaded](https://youtu.be/hW_Thx_7mcU) |
-| 39 | Tue 12 Jan, 09:00 | NumPy · `np.add` | np.add in 60 seconds: broadcasting (3,4) + (4,) #Shorts | — |
-| 40 | Tue 12 Jan, 18:00 | PyTorch · `torch.avg_pool2d` | avg_pool2d in 60 seconds: why 4x4 becomes 2x2 #Shorts | — |
-| 41 | Wed 13 Jan, 09:00 | NumPy · `np.all` | np.all in 60 seconds: one False makes the row False #Shorts | — |
-| 42 | Wed 13 Jan, 18:00 | PyTorch · `torch.bmm` | torch.bmm in 60 seconds: one matmul per batch #Shorts | — |
-| 43 | Thu 14 Jan, 09:00 | NumPy · `np.any` | np.any in 60 seconds: one True is enough #Shorts | — |
-| 44 | Thu 14 Jan, 18:00 | PyTorch · `torch.chunk` | torch.chunk in 60 seconds: why 5 into 2 gives sizes 3 and 2 #Shorts | — |
-| 45 | Fri 15 Jan, 09:00 | NumPy · `np.argmin` | np.argmin in 60 seconds: the position of the smallest value #Shorts | — |
-| 46 | Fri 15 Jan, 18:00 | PyTorch · `torch.clamp` | torch.clamp in 60 seconds: a floor and a ceiling for every value #Shorts | — |
+| 39 | Tue 12 Jan, 09:00 | NumPy · `np.add` | np.add in 60 seconds: broadcasting (3,4) + (4,) #Shorts | [uploaded](https://youtu.be/u10081HFXzg) |
+| 40 | Tue 12 Jan, 18:00 | PyTorch · `torch.avg_pool2d` | avg_pool2d in 60 seconds: why 4x4 becomes 2x2 #Shorts | [uploaded](https://youtu.be/-0_mm-CrM8c) |
+| 41 | Wed 13 Jan, 09:00 | NumPy · `np.all` | np.all in 60 seconds: one False makes the row False #Shorts | [uploaded](https://youtu.be/-IpqxW03SIc) |
+| 42 | Wed 13 Jan, 18:00 | PyTorch · `torch.bmm` | torch.bmm in 60 seconds: one matmul per batch #Shorts | [uploaded](https://youtu.be/I4bbUlLQBKc) |
+| 43 | Thu 14 Jan, 09:00 | NumPy · `np.any` | np.any in 60 seconds: one True is enough #Shorts | [uploaded](https://youtu.be/6dQ6acMXT-I) |
+| 44 | Thu 14 Jan, 18:00 | PyTorch · `torch.chunk` | torch.chunk in 60 seconds: why 5 into 2 gives sizes 3 and 2 #Shorts | [uploaded](https://youtu.be/Xc4ovnZHcrM) |
+| 45 | Fri 15 Jan, 09:00 | NumPy · `np.argmin` | np.argmin in 60 seconds: the position of the smallest value #Shorts | [uploaded](https://youtu.be/fOSkimG30G0) |
+| 46 | Fri 15 Jan, 18:00 | PyTorch · `torch.clamp` | torch.clamp in 60 seconds: a floor and a ceiling for every value #Shorts | [uploaded](https://youtu.be/Q4TlKkZKvYY) |
 | | **Week of 18 Jan 2027** | | | |
-| 47 | Tue 19 Jan, 09:00 | NumPy · `np.argsort` | np.argsort in 60 seconds: positions, not values #Shorts | — |
-| 48 | Tue 19 Jan, 18:00 | PyTorch · `torch.conv1d` | conv1d in 60 seconds: a sliding window, visualized #Shorts | — |
-| 49 | Wed 20 Jan, 09:00 | NumPy · `np.argwhere` | np.argwhere in 60 seconds: one row per non-zero #Shorts | — |
-| 50 | Wed 20 Jan, 18:00 | PyTorch · `torch.conv2d` | conv2d in 60 seconds: why 4×4 becomes 2×2 #Shorts | — |
-| 51 | Thu 21 Jan, 09:00 | NumPy · `np.broadcast_to` | np.broadcast_to in 60 seconds: (3, 1) to (3, 4) #Shorts | — |
-| 52 | Thu 21 Jan, 18:00 | PyTorch · `torch.cumsum` | torch.cumsum in 60 seconds: a running total, visualized #Shorts | — |
-| 53 | Fri 22 Jan, 09:00 | NumPy · `np.cos` | np.cos(180) is not -1? NumPy cosine in 60 seconds #Shorts | — |
-| 54 | Fri 22 Jan, 18:00 | PyTorch · `torch.div` | torch.div in 60 seconds: why 7 / 2 is 3.5, not 3 #Shorts | — |
+| 47 | Tue 19 Jan, 09:00 | NumPy · `np.argsort` | np.argsort in 60 seconds: positions, not values #Shorts | [uploaded](https://youtu.be/tYU3AWmYhl0) |
+| 48 | Tue 19 Jan, 18:00 | PyTorch · `torch.conv1d` | conv1d in 60 seconds: a sliding window, visualized #Shorts | [uploaded](https://youtu.be/cYam_pFKwhg) |
+| 49 | Wed 20 Jan, 09:00 | NumPy · `np.argwhere` | np.argwhere in 60 seconds: one row per non-zero #Shorts | [uploaded](https://youtu.be/kT21JG7cuuw) |
+| 50 | Wed 20 Jan, 18:00 | PyTorch · `torch.conv2d` | conv2d in 60 seconds: why 4×4 becomes 2×2 #Shorts | [uploaded](https://youtu.be/wRNrq8pGdLA) |
+| 51 | Thu 21 Jan, 09:00 | NumPy · `np.broadcast_to` | np.broadcast_to in 60 seconds: (3, 1) to (3, 4) #Shorts | [uploaded](https://youtu.be/BVKM5NO6TN0) |
+| 52 | Thu 21 Jan, 18:00 | PyTorch · `torch.cumsum` | torch.cumsum in 60 seconds: a running total, visualized #Shorts | [uploaded](https://youtu.be/AxpymoQcJcY) |
+| 53 | Fri 22 Jan, 09:00 | NumPy · `np.cos` | np.cos(180) is not -1? NumPy cosine in 60 seconds #Shorts | [uploaded](https://youtu.be/VJOFTSy9XwM) |
+| 54 | Fri 22 Jan, 18:00 | PyTorch · `torch.div` | torch.div in 60 seconds: why 7 / 2 is 3.5, not 3 #Shorts | [uploaded](https://youtu.be/_bm5zzi2n-Y) |
 | | **Week of 25 Jan 2027** | | | |
-| 55 | Mon 25 Jan, 09:00 | NumPy · `np.cumprod` | np.cumprod in 60 seconds: a running product, visualized #Shorts | — |
-| 56 | Mon 25 Jan, 18:00 | PyTorch · `torch.dot` | torch.dot in 60 seconds: multiply pairwise, then add #Shorts | — |
-| 57 | Tue 26 Jan, 09:00 | NumPy · `np.cumsum` | np.cumsum in 60 seconds: a running total, visualized #Shorts | — |
-| 58 | Tue 26 Jan, 18:00 | PyTorch · `torch.dropout` | Dropout in 60 seconds: why survivors get doubled #Shorts | — |
-| 59 | Wed 27 Jan, 09:00 | NumPy · `np.det` | np.linalg.det in 60 seconds: ad minus bc, visualized #Shorts | — |
-| 60 | Wed 27 Jan, 18:00 | PyTorch · `torch.exp` | torch.exp in 60 seconds: can e^x ever be negative? #Shorts | — |
-| 61 | Thu 28 Jan, 09:00 | NumPy · `np.diag` | np.diag in 60 seconds: build or read a diagonal #Shorts | — |
-| 62 | Thu 28 Jan, 18:00 | PyTorch · `torch.expand` | torch expand in 60 seconds: (3, 1) to (3, 4) with zero copies #Shorts | — |
-| 63 | Fri 29 Jan, 09:00 | NumPy · `np.diff` | np.diff in 60 seconds: values become steps, (2, 5) to (2, 4) #Shorts | — |
-| 64 | Fri 29 Jan, 18:00 | PyTorch · `torch.eye` | torch.eye in 60 seconds: the identity matrix, visualized #Shorts | — |
+| 55 | Mon 25 Jan, 09:00 | NumPy · `np.cumprod` | np.cumprod in 60 seconds: a running product, visualized #Shorts | [uploaded](https://youtu.be/9v3CIKxCo-k) |
+| 56 | Mon 25 Jan, 18:00 | PyTorch · `torch.dot` | torch.dot in 60 seconds: multiply pairwise, then add #Shorts | [uploaded](https://youtu.be/jxfZeJeytA4) |
+| 57 | Tue 26 Jan, 09:00 | NumPy · `np.cumsum` | np.cumsum in 60 seconds: a running total, visualized #Shorts | [uploaded](https://youtu.be/yNbA8361brU) |
+| 58 | Tue 26 Jan, 18:00 | PyTorch · `torch.dropout` | Dropout in 60 seconds: why survivors get doubled #Shorts | [uploaded](https://youtu.be/cAVdj5Zjg8c) |
+| 59 | Wed 27 Jan, 09:00 | NumPy · `np.det` | np.linalg.det in 60 seconds: ad minus bc, visualized #Shorts | [uploaded](https://youtu.be/WLEOHKR1j1c) |
+| 60 | Wed 27 Jan, 18:00 | PyTorch · `torch.exp` | torch.exp in 60 seconds: can e^x ever be negative? #Shorts | [uploaded](https://youtu.be/4siby3iHnko) |
+| 61 | Thu 28 Jan, 09:00 | NumPy · `np.diag` | np.diag in 60 seconds: build or read a diagonal #Shorts | [uploaded](https://youtu.be/Lbc3rthJN_k) |
+| 62 | Thu 28 Jan, 18:00 | PyTorch · `torch.expand` | torch expand in 60 seconds: (3, 1) to (3, 4) with zero copies #Shorts | [uploaded](https://youtu.be/yLPP3G_lxfE) |
+| 63 | Fri 29 Jan, 09:00 | NumPy · `np.diff` | np.diff in 60 seconds: values become steps, (2, 5) to (2, 4) #Shorts | [uploaded](https://youtu.be/NKfZIQ9fB4g) |
+| 64 | Fri 29 Jan, 18:00 | PyTorch · `torch.eye` | torch.eye in 60 seconds: the identity matrix, visualized #Shorts | [uploaded](https://youtu.be/zI2fDYYNT6c) |
 | | **Week of 01 Feb 2027** | | | |
-| 65 | Mon 01 Feb, 09:00 | NumPy · `np.divide` | np.divide in 60 seconds: broadcasting division, visualized #Shorts | — |
-| 66 | Mon 01 Feb, 18:00 | PyTorch · `torch.flatten` | torch.flatten in 60 seconds: any shape into one line #Shorts | — |
-| 67 | Tue 02 Feb, 09:00 | NumPy · `np.exp` | np.exp in 60 seconds: what is e to the minus one? #Shorts | — |
-| 68 | Tue 02 Feb, 18:00 | PyTorch · `torch.flip` | torch.flip in 60 seconds: mirror a tensor along any dim #Shorts | — |
-| 69 | Wed 03 Feb, 09:00 | NumPy · `np.expand_dims` | np.expand_dims in 60 seconds: (4,) to (1, 4) #Shorts | — |
-| 70 | Wed 03 Feb, 18:00 | PyTorch · `torch.full` | torch.full in 60 seconds: why full((2, 2), 7) is int64 #Shorts | — |
-| 71 | Thu 04 Feb, 09:00 | NumPy · `np.extract` | np.extract in 60 seconds: why a (2, 3) mask gives a 1-D array #Shorts | — |
-| 72 | Thu 04 Feb, 18:00 | PyTorch · `torch.gt` | torch.gt in 60 seconds: is 3 › 3 True or False? #Shorts | — |
-| 73 | Fri 05 Feb, 09:00 | NumPy · `np.eye` | np.eye in 60 seconds: the identity matrix, visualized #Shorts | — |
-| 74 | Fri 05 Feb, 18:00 | PyTorch · `torch.index_select` | torch.index_select in 60 seconds: pick whole rows by index #Shorts | — |
+| 65 | Mon 01 Feb, 09:00 | NumPy · `np.divide` | np.divide in 60 seconds: broadcasting division, visualized #Shorts | [uploaded](https://youtu.be/3sh2ca5znA0) |
+| 66 | Mon 01 Feb, 18:00 | PyTorch · `torch.flatten` | torch.flatten in 60 seconds: any shape into one line #Shorts | [uploaded](https://youtu.be/rD4Gy2fpOvs) |
+| 67 | Tue 02 Feb, 09:00 | NumPy · `np.exp` | np.exp in 60 seconds: what is e to the minus one? #Shorts | [uploaded](https://youtu.be/fS3mGkIBLhw) |
+| 68 | Tue 02 Feb, 18:00 | PyTorch · `torch.flip` | torch.flip in 60 seconds: mirror a tensor along any dim #Shorts | [uploaded](https://youtu.be/lhOYxmRjkSw) |
+| 69 | Wed 03 Feb, 09:00 | NumPy · `np.expand_dims` | np.expand_dims in 60 seconds: (4,) to (1, 4) #Shorts | [uploaded](https://youtu.be/FGs2rCSxGfI) |
+| 70 | Wed 03 Feb, 18:00 | PyTorch · `torch.full` | torch.full in 60 seconds: why full((2, 2), 7) is int64 #Shorts | [uploaded](https://youtu.be/HfQDpka0sdY) |
+| 71 | Thu 04 Feb, 09:00 | NumPy · `np.extract` | np.extract in 60 seconds: why a (2, 3) mask gives a 1-D array #Shorts | [uploaded](https://youtu.be/48XXNWi0Ymw) |
+| 72 | Thu 04 Feb, 18:00 | PyTorch · `torch.gt` | torch.gt in 60 seconds: is 3 › 3 True or False? #Shorts | [uploaded](https://youtu.be/ORg46GPoaFQ) |
+| 73 | Fri 05 Feb, 09:00 | NumPy · `np.eye` | np.eye in 60 seconds: the identity matrix, visualized #Shorts | [uploaded](https://youtu.be/NJlGGNKg2V8) |
+| 74 | Fri 05 Feb, 18:00 | PyTorch · `torch.index_select` | torch.index_select in 60 seconds: pick whole rows by index #Shorts | [uploaded](https://youtu.be/HbBdf-NjjA4) |
 | | **Week of 08 Feb 2027** | | | |
-| 75 | Mon 08 Feb, 09:00 | NumPy · `np.flip` | np.flip in 60 seconds: axis=1 mirrors every row #Shorts | — |
-| 76 | Mon 08 Feb, 18:00 | PyTorch · `torch.layer_norm` | Layer norm in 60 seconds: why [1,2,3,4] and [2,4,6,8] match #Shorts | — |
-| 77 | Tue 09 Feb, 09:00 | NumPy · `np.floor` | np.floor in 60 seconds: why floor(-2.7) is -3 #Shorts | — |
-| 78 | Tue 09 Feb, 18:00 | PyTorch · `torch.linear` | nn.Linear in 60 seconds: why the weight is (out, in) #Shorts | — |
-| 79 | Wed 10 Feb, 09:00 | NumPy · `np.full` | np.full in 60 seconds: fill any shape with one value #Shorts | — |
-| 80 | Wed 10 Feb, 18:00 | PyTorch · `torch.linspace` | torch.linspace in 60 seconds: steps counts points, not gaps #Shorts | — |
-| 81 | Thu 11 Feb, 09:00 | NumPy · `np.full_like` | np.full_like in 60 seconds: why 2.7 becomes 2 #Shorts | — |
-| 82 | Thu 11 Feb, 18:00 | PyTorch · `torch.log` | torch.log in 60 seconds: when is the log negative? #Shorts | — |
-| 83 | Fri 12 Feb, 09:00 | NumPy · `np.greater` | np.greater in 60 seconds: how many values are › 5? #Shorts | — |
-| 84 | Fri 12 Feb, 18:00 | PyTorch · `torch.masked_fill` | masked_fill in 60 seconds: overwrite where the mask is True #Shorts | — |
+| 75 | Mon 08 Feb, 09:00 | NumPy · `np.flip` | np.flip in 60 seconds: axis=1 mirrors every row #Shorts | [uploaded](https://youtu.be/P9E1DyBy7ZQ) |
+| 76 | Mon 08 Feb, 18:00 | PyTorch · `torch.layer_norm` | Layer norm in 60 seconds: why [1,2,3,4] and [2,4,6,8] match #Shorts | [uploaded](https://youtu.be/UcD_Tl0X_iY) |
+| 77 | Tue 09 Feb, 09:00 | NumPy · `np.floor` | np.floor in 60 seconds: why floor(-2.7) is -3 #Shorts | [uploaded](https://youtu.be/_BweYPaADwA) |
+| 78 | Tue 09 Feb, 18:00 | PyTorch · `torch.linear` | nn.Linear in 60 seconds: why the weight is (out, in) #Shorts | [uploaded](https://youtu.be/YB8S81P3qxY) |
+| 79 | Wed 10 Feb, 09:00 | NumPy · `np.full` | np.full in 60 seconds: fill any shape with one value #Shorts | [uploaded](https://youtu.be/wxnEeBcu8lg) |
+| 80 | Wed 10 Feb, 18:00 | PyTorch · `torch.linspace` | torch.linspace in 60 seconds: steps counts points, not gaps #Shorts | [uploaded](https://youtu.be/Of6A9quKoMI) |
+| 81 | Thu 11 Feb, 09:00 | NumPy · `np.full_like` | np.full_like in 60 seconds: why 2.7 becomes 2 #Shorts | [uploaded](https://youtu.be/Tk_Uu-s2O7Q) |
+| 82 | Thu 11 Feb, 18:00 | PyTorch · `torch.log` | torch.log in 60 seconds: when is the log negative? #Shorts | [uploaded](https://youtu.be/TFdhjoqWKDI) |
+| 83 | Fri 12 Feb, 09:00 | NumPy · `np.greater` | np.greater in 60 seconds: how many values are › 5? #Shorts | [uploaded](https://youtu.be/4ChA34Vlh7Q) |
+| 84 | Fri 12 Feb, 18:00 | PyTorch · `torch.masked_fill` | masked_fill in 60 seconds: overwrite where the mask is True #Shorts | [uploaded](https://youtu.be/GKqSRIuoT5c) |
 | | **Week of 15 Feb 2027** | | | |
-| 85 | Tue 16 Feb, 09:00 | NumPy · `np.hstack` | np.hstack in 60 seconds: (2,3) + (2,2) = (2,5) #Shorts | — |
-| 86 | Tue 16 Feb, 18:00 | PyTorch · `torch.max_pool2d` | max_pool2d in 60 seconds: why 4x4 becomes 2x2 #Shorts | — |
-| 87 | Wed 17 Feb, 09:00 | NumPy · `np.inner` | np.inner in 60 seconds: rows dotted with rows #Shorts | — |
-| 88 | Wed 17 Feb, 18:00 | PyTorch · `torch.mul` | torch.mul in 60 seconds: (3,1) * (1,4) builds a times table #Shorts | — |
-| 89 | Thu 18 Feb, 09:00 | NumPy · `np.inv` | np.linalg.inv in 60 seconds: invert a 2x2 by hand #Shorts | — |
-| 90 | Thu 18 Feb, 18:00 | PyTorch · `torch.narrow` | torch.narrow in 60 seconds: length, not end index #Shorts | — |
-| 91 | Fri 19 Feb, 09:00 | NumPy · `np.log` | np.log(0) doesn't crash: it's -inf! np.log in 60 seconds #Shorts | — |
+| 85 | Tue 16 Feb, 09:00 | NumPy · `np.hstack` | np.hstack in 60 seconds: (2,3) + (2,2) = (2,5) #Shorts | [uploaded](https://youtu.be/M9QRkWZtZpw) |
+| 86 | Tue 16 Feb, 18:00 | PyTorch · `torch.max_pool2d` | max_pool2d in 60 seconds: why 4x4 becomes 2x2 #Shorts | [uploaded](https://youtu.be/Gpo5EaeISXQ) |
+| 87 | Wed 17 Feb, 09:00 | NumPy · `np.inner` | np.inner in 60 seconds: rows dotted with rows #Shorts | [uploaded](https://youtu.be/K6-wl3ibu_8) |
+| 88 | Wed 17 Feb, 18:00 | PyTorch · `torch.mul` | torch.mul in 60 seconds: (3,1) * (1,4) builds a times table #Shorts | [uploaded](https://youtu.be/WXfaCPTNWQ8) |
+| 89 | Thu 18 Feb, 09:00 | NumPy · `np.inv` | np.linalg.inv in 60 seconds: invert a 2x2 by hand #Shorts | [uploaded](https://youtu.be/vp09cbFjkyw) |
+| 90 | Thu 18 Feb, 18:00 | PyTorch · `torch.narrow` | torch.narrow in 60 seconds: length, not end index #Shorts | [uploaded](https://youtu.be/J56rQ0n5ygE) |
+| 91 | Fri 19 Feb, 09:00 | NumPy · `np.log` | np.log(0) doesn't crash: it's -inf! np.log in 60 seconds #Shorts | [uploaded](https://youtu.be/-TC6y7HgG6s) |
 | 92 | Fri 19 Feb, 18:00 | PyTorch · `torch.norm` | torch.linalg.vector_norm in 60 seconds: the length of every row #Shorts | — |
 | | **Week of 22 Feb 2027** | | | |
 | 93 | Mon 22 Feb, 09:00 | NumPy · `np.max` | np.max in 60 seconds: why (2, 4) with axis=1 gives (2,) #Shorts | — |
