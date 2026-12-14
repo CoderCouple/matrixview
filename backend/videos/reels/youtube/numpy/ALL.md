@@ -165,7 +165,7 @@ Quiz: What does np.arange(0, 10, 2) return?
 A) [0 2 4 6 8 10]  B) [0 2 4 6 8]  C) [2 4 6 8 10]
 (answer in the video)
 
-Gotcha: Float steps can include the end. np.arange(1, 1.3, 0.1) → 4 values, last ≈ 1.3; np.linspace(1, 1.2, 3) → exactly 3 values.
+Gotcha: Float steps can include the end. np.arange(0.1, 0.4, 0.1) → [0.1 0.2 0.3 0.4]: stop sneaks in; np.linspace(0.1, 0.3, 3) → exactly [0.1 0.2 0.3].
 
 Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/arange?tab=animate
 

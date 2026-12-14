@@ -31,17 +31,17 @@
     },
     {
       "id": "gotcha",
-      "text": "With a fractional step, rounding can sneak the end in. One to one point three, step point one, gives four values, ending at one point three. Use num pie dot linspace for an exact count.",
+      "text": "Fractional steps are a trap. Arange of point one to point four, step point one, gives four values, ending at point four. Floats make the length three point zero zero zero something, which rounds up to four. Give linspace the count instead.",
       "caption": "Float steps can include the end",
       "code": [
         {
-          "code": "np.arange(1, 1.3, 0.1)",
-          "note": "4 values, last ≈ 1.3",
+          "code": "np.arange(0.1, 0.4, 0.1)",
+          "note": "[0.1 0.2 0.3 0.4]: stop sneaks in",
           "ok": false
         },
         {
-          "code": "np.linspace(1, 1.2, 3)",
-          "note": "exactly 3 values",
+          "code": "np.linspace(0.1, 0.3, 3)",
+          "note": "exactly [0.1 0.2 0.3]",
           "ok": true
         }
       ]

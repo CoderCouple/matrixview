@@ -395,7 +395,7 @@
     {
       "backend": "numpy",
       "op": "arange",
-      "duration": 68.93,
+      "duration": 74.17,
       "title": "np.arange",
       "caption": "What does np.arange(0, 10, 2) return?"
     },
