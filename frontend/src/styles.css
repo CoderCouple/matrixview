@@ -6748,3 +6748,43 @@ mark {
   color: #111;
   vertical-align: middle;
 }
+
+.gh-star {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.gh-star:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.gh-star b {
+  padding-left: 6px;
+  border-left: 1px solid var(--border-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .gh-star span {
+    display: none;
+  }
+}
+
+.g-edit {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+}

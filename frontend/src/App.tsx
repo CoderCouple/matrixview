@@ -19,6 +19,7 @@ const AdminReels = import.meta.env.DEV ? lazy(() => import("./components/AdminRe
 import { TermsView } from "./components/Terms";
 import { ReelsView, useReels } from "./components/Reels";
 import { GotchasView, OpGotchas, useGotchas } from "./components/Gotchas";
+import { GitHubStar } from "./components/GitHubStar";
 import { FlashcardsView, ReviewView, dueCount, useCardStates } from "./components/Flashcards";
 import { ChallengesList, LearnView, PresetsBar, QuizView, TABS, WatchView, type Tab } from "./components/Lesson";
 import { AnimateView, isBroadcastOp, BroadcastPanel, ParamVariants, StretchedView, broadcastPlan } from "./components/AnimateView";
@@ -456,6 +457,7 @@ export default function App() {
           )}
         </nav>
         <div className="topbar-right">
+          <GitHubStar />
           <span className={`status ${loading ? "busy" : error ? "err" : "ok"}`}>
             <i />
             {loading ? "running" : error ? "error" : "ready"}

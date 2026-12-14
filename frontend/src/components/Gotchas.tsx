@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, type Gotcha, type OpSpec } from "../api";
 import { TRACK_LABEL, navigate, playgroundPath, type Track } from "../routes";
+import { REPO_URL } from "./GitHubStar";
 import { Md } from "./Lesson";
 
 type Video = { backend: string; slug: string; duration: number };
@@ -113,6 +114,14 @@ function GotchaDetail({ g, track, video, onOpenOp, embedded = false }: { g: Gotc
             >
               ⌨ Run it in the Playground
             </a>
+            <a
+              className="g-edit"
+              href={`${REPO_URL}/blob/main/backend/flowviz/content/gotchas/${g.backend}/${g.slug}.yaml`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              ✎ Improve this gotcha on GitHub
+            </a>
             {[g.op, ...g.ops].map((op) => (
               <button key={op} className="g-chip" onClick={() => onOpenOp(op)}>
                 {op}
@@ -197,6 +206,9 @@ export function GotchasView({
             ▶ Watch as Shorts ({videos.filter((v) => v.backend === backend).length})
           </a>
         )}
+        <a className="g-edit" href={`${REPO_URL}/blob/main/CONTRIBUTING.md#add-a-gotcha`} target="_blank" rel="noreferrer">
+          ＋ Know a gotcha? Add it on GitHub
+        </a>
         {tags.length > 1 && (
           <div className="g-tags">
             <button className={`g-chip${tag === null ? " on" : ""}`} onClick={() => setTag(null)}>

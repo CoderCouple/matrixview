@@ -163,6 +163,10 @@ export function Home({
           Watch the 60-second explainers on YouTube · ContextZeroAI
         </a>
         <span className="sep">·</span>
+        <a href="https://github.com/CoderCouple/matrixview" target="_blank" rel="noreferrer">
+          Open source on GitHub: star it, fork it, add a gotcha
+        </a>
+        <span className="sep">·</span>
         {(["privacy", "terms"] as const).map((p, i) => (
           <span key={p}>
             {i > 0 && <span className="sep">·</span>}
