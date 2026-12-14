@@ -39,7 +39,8 @@ library on small inputs, then shows you:
 - **where every value comes from**: hover any output cell (or bar, or point) and the input cells it read light up;
 - **the arithmetic**: the exact expression for that element, symbols → numbers → result;
 - **an animation** that builds the output one element at a time;
-- **a voiced 60-second Short**, a lesson, a 5-question quiz, challenges and flash cards.
+- **a voiced 60-second Short**, a lesson, a 5-question quiz, challenges and flash cards;
+- **a gotcha**: the trap most people fall into with that op, why it happens and the fix, with its own Short.
 
 Nothing is hand-drawn or hard-coded: every visual, trace and quiz answer comes from actually calling the library,
 and the test suite re-checks the lesson content against it.
@@ -50,6 +51,15 @@ and the test suite re-checks the lesson content against it.
 | **NumPy** | 85 | the same engine for arrays, plus NumPy-only ops (`unique`, `where`, `linalg`, …) |
 | **pandas** | 83 | tables with index labels and dtypes; groupby, merge and pivot traced by row and column labels |
 | **Matplotlib** | 52 | matplotlib's own figure, every bar, point, line vertex and image cell traced to its data |
+
+## Code playground
+
+Write real PyTorch, NumPy, pandas or Matplotlib, press **Run**, and step through it line by line: every
+variable's shape, values and memory after each line, and an animation of the op on that line.
+
+<p align="center">
+  <img src="docs/playground-demo.gif" width="100%" alt="MatrixView code playground: typing x @ w, running it, and stepping through the matmul animation">
+</p>
 
 ## Every op page
 
