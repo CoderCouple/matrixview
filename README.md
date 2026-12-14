@@ -26,6 +26,10 @@ lessons and quizzes.
 </div>
 
 <p align="center">
+  <img src="docs/playground-demo.gif" width="100%" alt="MatrixView code playground: typing x @ w, running it, and stepping through the matmul animation">
+</p>
+
+<p align="center">
   <img src="frontend/public/videos/torch/matmul.jpg" width="49%" alt="torch.matmul: each output entry is a row times a column">
   <img src="frontend/public/videos/pandas/groupby_agg.jpg" width="49%" alt="pandas groupby: rows split into groups, each group summed">
 </p>
@@ -55,11 +59,8 @@ and the test suite re-checks the lesson content against it.
 ## Code playground
 
 Write real PyTorch, NumPy, pandas or Matplotlib, press **Run**, and step through it line by line: every
-variable's shape, values and memory after each line, and an animation of the op on that line.
+variable's shape, values and memory after each line, and an animation of the op on that line (the GIF at the top).
 
-<p align="center">
-  <img src="docs/playground-demo.gif" width="100%" alt="MatrixView code playground: typing x @ w, running it, and stepping through the matmul animation">
-</p>
 
 ## Every op page
 

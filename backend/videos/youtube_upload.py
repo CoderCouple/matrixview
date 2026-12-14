@@ -572,7 +572,7 @@ def main() -> None:
         print(f"Added {n} Shorts to their playlists; moved {sort_playlists(yt)} into publish order.")
         return
     if args.refresh_descriptions:
-        yt = youtube_client(interactive=not args.unattended)
+        yt = youtube_client(interactive=not args.unattended, scopes=PLAYLIST_SCOPES)  # editing videos needs `youtube`
         signed_in = channel_title(yt)
         if signed_in != args.channel:
             sys.exit(f"Signed in to channel {signed_in!r}, not {args.channel!r}.")
