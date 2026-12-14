@@ -9,9 +9,12 @@ deployed with the site), so nothing is uploaded from this Mac.
 
 Setup (once, by you — it needs your Meta sign-in):
   1. developers.facebook.com → My Apps → Create app → "Other" → "Business".
-  2. Add the product "Instagram" → "API setup with Instagram login".
+  2. Add the product "Instagram" → "API setup with Unified login" (newer apps; older ones have
+     "API setup with Instagram login") and connect the business portfolio that holds the account.
   3. "Generate access tokens": add the @contextzeroai account, sign in, allow the permissions
-     (instagram_business_basic, instagram_business_content_publish), copy the token.
+     (basic + content publish), copy the token.
+Either kind of token works: an Instagram-login token (graph.instagram.com) or a Facebook-login one
+(graph.facebook.com, the Instagram account reached through its Page / business portfolio).
   4. Put it in backend/.env as  INSTAGRAM_ACCESS_TOKEN=...  (a long-lived token, valid 60 days).
   5. uv run --group video python videos/instagram_post.py --whoami
 This script then keeps the token fresh itself (refreshes it weekly into reels/instagram/token.json,
@@ -49,7 +52,9 @@ LEDGER = IG_DIR / "posted.json"
 TOKEN = IG_DIR / "token.json"  # gitignored: the refreshed long-lived token
 REELS = HERE.parent.parent / "frontend" / "public" / "reels"
 SITE = "https://matrixview-puce.vercel.app"
-API = "https://graph.instagram.com/v23.0"
+IG_API = "https://graph.instagram.com/v23.0"
+FB_API = "https://graph.facebook.com/v23.0"
+API = IG_API  # switched to FB_API by connect() for a Facebook-login token
 TZ = ZoneInfo("America/Los_Angeles")
 TRACK = {"torch": "pytorch", "numpy": "numpy", "pandas": "pandas", "mpl": "matplotlib"}
 HASHTAGS = {
@@ -90,6 +95,8 @@ def access_token() -> str:
     if not tok:
         sys.exit("No Instagram token: see the setup steps at the top of videos/instagram_post.py.")
     refreshed = datetime.fromisoformat(saved["refreshed_at"]) if saved.get("refreshed_at") else None
+    if tok.startswith("EAA"):  # a Facebook-login token: no ig_refresh_token (long-lived Page tokens don't expire)
+        return tok
     if refreshed is None or datetime.now(TZ) - refreshed > timedelta(days=7):
         r = requests.get(f"{API.rsplit('/', 1)[0]}/refresh_access_token",
                          params={"grant_type": "ig_refresh_token", "access_token": tok}, timeout=60)
@@ -104,7 +111,8 @@ def access_token() -> str:
 
 
 def api(method: str, path: str, token: str, **params) -> dict:
-    r = requests.request(method, f"{API}/{path}", params={**params, "access_token": token}, timeout=120)
+    r = requests.request(method, f"{params.pop('_host', None) or API}/{path}",
+                         params={**params, "access_token": token}, timeout=120)
     data = r.json()
     if not r.ok or "error" in data:
         raise RuntimeError(data.get("error", {}).get("message", r.text)[:300])
@@ -112,7 +120,28 @@ def api(method: str, path: str, token: str, **params) -> dict:
 
 
 def whoami(token: str) -> dict:
-    return api("GET", "me", token, fields="user_id,username,account_type")
+    """{user_id, username, account_type} of the Instagram account this token posts to; picks the API host."""
+    global API
+    try:
+        me = api("GET", "me", token, _host=IG_API, fields="user_id,username,account_type")
+        API = IG_API
+        return me
+    except RuntimeError as ig_error:
+        try:  # Facebook-login token: find the Instagram account through the Pages it manages
+            accounts = api("GET", "me/accounts", token, _host=FB_API,
+                           fields="name,instagram_business_account{id,username}").get("data", [])
+        except RuntimeError:
+            accounts = []
+        try:  # or a Page token: the Page itself
+            accounts.append(api("GET", "me", token, _host=FB_API, fields="name,instagram_business_account{id,username}"))
+        except RuntimeError:
+            pass
+        found = [a["instagram_business_account"] for a in accounts if a.get("instagram_business_account")]
+        if not found:
+            raise RuntimeError(f"no Instagram account reachable with this token (Instagram API said: {ig_error})")
+        ig = next((a for a in found if a.get("username") == "contextzeroai"), found[0])
+        API = FB_API
+        return {"user_id": ig["id"], "username": ig.get("username"), "account_type": "BUSINESS (via Facebook login)"}
 
 
 # ---- what to post ----------------------------------------------------------------------------
