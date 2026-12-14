@@ -137,6 +137,15 @@ def whoami(token: str) -> dict:
         except RuntimeError:
             pass
         found = [a["instagram_business_account"] for a in accounts if a.get("instagram_business_account")]
+        # a system-user token may hold just the Instagram account (no Page): look it up by id —
+        # INSTAGRAM_USER_ID, else the asset id Business Suite shows for @contextzeroai
+        for cand in filter(None, [os.environ.get("INSTAGRAM_USER_ID"), "1487133767824780"]):
+            if found:
+                break
+            try:
+                found.append(api("GET", cand, token, _host=FB_API, fields="id,username"))
+            except RuntimeError:
+                pass
         if not found:
             raise RuntimeError(f"no Instagram account reachable with this token (Instagram API said: {ig_error})")
         ig = next((a for a in found if a.get("username") == "contextzeroai"), found[0])
