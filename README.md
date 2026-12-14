@@ -99,6 +99,11 @@ frontend/  React + Vite + TypeScript          backend/  FastAPI + the real libra
 - **Sandboxed playground**: an AST allowlist, a separate process with CPU/memory/time limits, and no file,
   network or subprocess access.
 
+## Contributing
+
+The easiest first PR is a **gotcha**: one YAML file, checked against the real library by the tests.
+See [CONTRIBUTING.md](CONTRIBUTING.md) — and if MatrixView helped you, a ⭐ helps others find it.
+
 ## Run it locally
 
 Requirements: Python 3.11+ with [uv](https://docs.astral.sh/uv/), Node 20+.
