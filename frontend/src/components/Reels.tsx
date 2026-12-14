@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { track } from "../analytics";
 
 /**
  * Reels: a vertical, swipeable feed of the 60-second op explainers rendered by
@@ -164,6 +165,7 @@ function Reel({
         const inView = e.isIntersecting && e.intersectionRatio > 0.6;
         if (inView && !active) {
           active = true;
+          track("short", `${reelSrc(reel)}`);
           v.currentTime = 0;
           v.play().catch(() => setPaused(true));
           setPaused(false);

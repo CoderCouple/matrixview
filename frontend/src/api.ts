@@ -1,3 +1,4 @@
+import { track } from "./analytics";
 import type { RunResult } from "./tensor";
 
 export interface BackendInfo {
@@ -219,7 +220,7 @@ export interface RunRequest {
 
 // Empty in dev (Vite proxies /api to :8000); set VITE_API_URL to the hosted
 // backend's origin for deployed builds, e.g. https://flowviz-api.example.com
-const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+export const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(API_BASE + path, init);
@@ -291,11 +292,11 @@ export const api = {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))))
       .then((m: { reels: { backend: string; op: string }[] }) => m.reels.filter((r) => r.backend === backend).map((r) => r.op)),
   execute: (backend: string, code: string) =>
-    request<ExecResult>("/api/execute", {
+    (track("run"), request<ExecResult>("/api/execute", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ backend, code }),
-    }),
+    })),
   syntax: (backend: string, op: string) => request<SyntaxInfo>(`/api/backends/${backend}/ops/${op}/syntax`),
   allCards: (backend: string) => request<Record<string, Flashcard[]>>(`/api/backends/${backend}/cards`),
   cards: (backend: string, op: string) => request<Flashcard[]>(`/api/backends/${backend}/ops/${op}/cards`),

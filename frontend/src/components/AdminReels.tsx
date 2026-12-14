@@ -1,3 +1,4 @@
+import { AdminVisitors } from "./AdminVisitors";
 import { useEffect, useMemo, useState } from "react";
 import { api, type AdminReel } from "../api";
 
@@ -89,7 +90,9 @@ export function AdminReels() {
 
   return (
     <div className="admin-reels">
-      <h1 className="op-name">Reels admin</h1>
+      <h1 className="op-name">Admin</h1>
+      <AdminVisitors />
+      <h2>Reels</h2>
       <p className="muted">
         Local only. <b>Complete</b> means ready to upload: script, a voiced 1080×1920 video (audio measured, not just
         present), and a YouTube title, description and tags. Upload schedules it as private on <b>ContextZeroAI</b>,

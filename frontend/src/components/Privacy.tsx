@@ -1,6 +1,6 @@
 /** Privacy policy for the MatrixView site and the ContextZeroAI YouTube uploader. */
 
-const UPDATED = "9 December 2026";
+const UPDATED = "14 December 2026";
 
 export function PrivacyView() {
   return (
@@ -15,7 +15,14 @@ export function PrivacyView() {
 
       <h2>The MatrixView website</h2>
       <ul>
-        <li>There are no accounts, no sign-in, no ads and no analytics or tracking cookies.</li>
+        <li>There are no accounts, no sign-in, no ads and no cookies.</li>
+        <li>
+          To see how many people use the site, each page view sends an anonymous count to the MatrixView server: the
+          page's address, the site that linked you here (just its name, e.g. youtube.com), whether you played a Short
+          or ran the playground, and a random id stored in your browser so repeat visits aren't double-counted. No IP
+          address, name or other personal data is stored with it, and it isn't shared with anyone. Clearing your
+          browser data resets the id.
+        </li>
         <li>
           Your progress (quiz scores, flash-card schedule, layout preferences, playground drafts) is saved only in your
           own browser's storage. It never leaves your device, and clearing your browser data removes it.

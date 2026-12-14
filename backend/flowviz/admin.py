@@ -157,3 +157,34 @@ def upload(backend: str, op: str, request: Request) -> dict:
         lines = [ln for ln in (out.stderr + out.stdout).strip().splitlines() if ln.strip()]
         raise HTTPException(400, lines[-1] if lines else f"upload failed (exit {out.returncode})")
     return json.loads(out.stdout.strip().splitlines()[-1])
+
+
+STATS_TOKEN_FILE = Path(__file__).resolve().parent.parent / ".secrets" / "stats_token"  # gitignored
+PUBLIC_API = "https://api-production-b3d72868.up.railway.app"
+
+
+@router.get("/visitors")
+def visitors(request: Request, days: int = 30) -> dict:
+    """The public site's visitor stats (your own browsers excluded), fetched from the live API with the
+    token that only this machine and the server know."""
+    _local_only(request)
+    import urllib.error
+    import urllib.request
+
+    if not STATS_TOKEN_FILE.exists():
+        raise HTTPException(500, "No backend/.secrets/stats_token on this machine.")
+    req = urllib.request.Request(f"{PUBLIC_API}/api/stats?days={int(days)}",
+                                 headers={"X-Stats-Token": STATS_TOKEN_FILE.read_text().strip()})
+    try:
+        try:
+            import truststore  # TLS-inspecting agents (Netskope): trust the macOS keychain
+
+            truststore.inject_into_ssl()
+        except ImportError:
+            pass
+        with urllib.request.urlopen(req, timeout=20) as r:  # noqa: S310 — fixed https URL
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise HTTPException(e.code, f"Live API said: {e.read()[:200].decode(errors='replace')}") from e
+    except OSError as e:
+        raise HTTPException(502, f"Couldn't reach the live API: {e}") from e

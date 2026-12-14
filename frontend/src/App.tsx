@@ -20,6 +20,7 @@ import { TermsView } from "./components/Terms";
 import { ReelsView, useReels } from "./components/Reels";
 import { GotchasView, OpGotchas, useGotchas } from "./components/Gotchas";
 import { GitHubStar } from "./components/GitHubStar";
+import { track } from "./analytics";
 import { FlashcardsView, ReviewView, dueCount, useCardStates } from "./components/Flashcards";
 import { ChallengesList, LearnView, PresetsBar, QuizView, TABS, WatchView, type Tab } from "./components/Lesson";
 import { AnimateView, isBroadcastOp, BroadcastPanel, ParamVariants, StretchedView, broadcastPlan } from "./components/AnimateView";
@@ -137,6 +138,9 @@ export default function App() {
       route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : route.kind === "review" ? "Review · MatrixView" : route.kind === "reels" ? "Reels · MatrixView" : route.kind === "gotchas" ? "Gotchas · MatrixView" : route.kind === "privacy" ? "Privacy · MatrixView" : route.kind === "terms" ? "Terms · MatrixView" : route.kind === "admin" ? "Reels admin · MatrixView" : `MatrixView — Visual ${TRACK_LABEL[route.track]}`;
   }, [route, opName]);
 
+  useEffect(() => {
+    track("view", location.pathname);
+  }, [route]);
   const reels = useReels();
   const gotchas = useGotchas(backend ?? undefined);
   const hasReel = (name: string) => !!reels?.some((r) => r.backend === backend && r.op === name);

@@ -28,6 +28,11 @@ app.add_middleware(
 )
 
 
+from .stats import router as stats_router  # noqa: E402
+
+app.include_router(stats_router)
+
+
 if os.environ.get("FLOWVIZ_ADMIN") == "1":  # local-only reel admin (never set on the public server)
     from .admin import router as admin_router
 
