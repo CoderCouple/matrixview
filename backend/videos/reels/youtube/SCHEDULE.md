@@ -149,107 +149,107 @@ Channel: **ContextZeroAI** · started Thu 10 Dec 2026. Reels not yet uploaded ke
 | 126 | Tue 16 Mar, 18:00 | PyTorch · `torch.triu` | torch.triu in 60 seconds: keep the upper triangle #Shorts | [uploaded](https://youtu.be/69GLft1-hV0) |
 | 127 | Wed 17 Mar, 09:00 | NumPy · `np.roll` | np.roll in 60 seconds: a circular shift, visualized #Shorts | [uploaded](https://youtu.be/BbH5hRjI-4g) |
 | 128 | Wed 17 Mar, 18:00 | PyTorch · `torch.where` | torch.where in 60 seconds: an if/else for every element #Shorts | [uploaded](https://youtu.be/ZsrJPRQ7ENw) |
-| 129 | Thu 18 Mar, 09:00 | NumPy · `np.round` | np.round in 60 seconds: why 2.5 rounds to 2 #Shorts | — |
-| 130 | Thu 18 Mar, 18:00 | PyTorch · `torch.zeros` | torch.zeros in 60 seconds: the size decides everything #Shorts | — |
-| 131 | Fri 19 Mar, 09:00 | NumPy · `np.searchsorted` | np.searchsorted in 60 seconds: where would each value go? #Shorts | — |
-| 132 | Fri 19 Mar, 18:00 | PyTorch · `torch.zeros_like` | torch.zeros_like in 60 seconds: it copies more than the shape #Shorts | — |
+| 129 | Thu 18 Mar, 09:00 | NumPy · `np.round` | np.round in 60 seconds: why 2.5 rounds to 2 #Shorts | [uploaded](https://youtu.be/kHQp8ae2lZw) |
+| 130 | Thu 18 Mar, 18:00 | PyTorch · `torch.zeros` | torch.zeros in 60 seconds: the size decides everything #Shorts | [uploaded](https://youtu.be/8imgIY9UddA) |
+| 131 | Fri 19 Mar, 09:00 | NumPy · `np.searchsorted` | np.searchsorted in 60 seconds: where would each value go? #Shorts | [uploaded](https://youtu.be/NOxmpAZ6erw) |
+| 132 | Fri 19 Mar, 18:00 | PyTorch · `torch.zeros_like` | torch.zeros_like in 60 seconds: it copies more than the shape #Shorts | [uploaded](https://youtu.be/c7zSfzAysHs) |
 | | **Week of 22 Mar 2027** | | | |
-| 133 | Mon 22 Mar, 09:00 | NumPy · `np.sign` | np.sign in 60 seconds: -1, 0 or +1 for every element #Shorts | — |
-| 134 | Mon 22 Mar, 18:00 | NumPy · `np.sin` | np.sin in 60 seconds: why np.sin(90) is not 1 #Shorts | — |
-| 135 | Tue 23 Mar, 09:00 | NumPy · `np.split` | np.split in 60 seconds: (4,4) into two (4,2) pieces #Shorts | — |
-| 136 | Tue 23 Mar, 18:00 | NumPy · `np.sqrt` | np.sqrt in 60 seconds: why sqrt(-4) is nan #Shorts | — |
-| 137 | Wed 24 Mar, 09:00 | NumPy · `np.square` | np.square in 60 seconds: why -3 and 3 both give 9 #Shorts | — |
-| 138 | Wed 24 Mar, 18:00 | NumPy · `np.std` | np.std in 60 seconds: double the data, double the spread #Shorts | — |
-| 139 | Thu 25 Mar, 09:00 | NumPy · `np.subtract` | np.subtract in 60 seconds: why x - x.mean(axis=1) fails #Shorts | — |
-| 140 | Thu 25 Mar, 18:00 | NumPy · `np.swapaxes` | np.swapaxes in 60 seconds: two axes trade places #Shorts | — |
-| 141 | Fri 26 Mar, 09:00 | NumPy · `np.take` | np.take in 60 seconds: pick whole rows by index #Shorts | — |
-| 142 | Fri 26 Mar, 18:00 | NumPy · `np.take_along_axis` | np.take_along_axis in 60 seconds: each row picks its own columns #Shorts | — |
+| 133 | Mon 22 Mar, 09:00 | NumPy · `np.sign` | np.sign in 60 seconds: -1, 0 or +1 for every element #Shorts | [uploaded](https://youtu.be/pcf7e3dfiWQ) |
+| 134 | Mon 22 Mar, 18:00 | NumPy · `np.sin` | np.sin in 60 seconds: why np.sin(90) is not 1 #Shorts | [uploaded](https://youtu.be/L-_GWbjmPfY) |
+| 135 | Tue 23 Mar, 09:00 | NumPy · `np.split` | np.split in 60 seconds: (4,4) into two (4,2) pieces #Shorts | [uploaded](https://youtu.be/2FN2vYndb4g) |
+| 136 | Tue 23 Mar, 18:00 | NumPy · `np.sqrt` | np.sqrt in 60 seconds: why sqrt(-4) is nan #Shorts | [uploaded](https://youtu.be/DlC1xgTwoys) |
+| 137 | Wed 24 Mar, 09:00 | NumPy · `np.square` | np.square in 60 seconds: why -3 and 3 both give 9 #Shorts | [uploaded](https://youtu.be/pr_Ch6StcI0) |
+| 138 | Wed 24 Mar, 18:00 | NumPy · `np.std` | np.std in 60 seconds: double the data, double the spread #Shorts | [uploaded](https://youtu.be/ZNNbbKRPYWY) |
+| 139 | Thu 25 Mar, 09:00 | NumPy · `np.subtract` | np.subtract in 60 seconds: why x - x.mean(axis=1) fails #Shorts | [uploaded](https://youtu.be/xyivlMg6pNM) |
+| 140 | Thu 25 Mar, 18:00 | NumPy · `np.swapaxes` | np.swapaxes in 60 seconds: two axes trade places #Shorts | [uploaded](https://youtu.be/pcPDi0ZuPDI) |
+| 141 | Fri 26 Mar, 09:00 | NumPy · `np.take` | np.take in 60 seconds: pick whole rows by index #Shorts | [uploaded](https://youtu.be/vvG5169MykA) |
+| 142 | Fri 26 Mar, 18:00 | NumPy · `np.take_along_axis` | np.take_along_axis in 60 seconds: each row picks its own columns #Shorts | [uploaded](https://youtu.be/6piKoZfAuME) |
 | | **Week of 29 Mar 2027** | | | |
-| 143 | Mon 29 Mar, 09:00 | NumPy · `np.tensordot` | np.tensordot in 60 seconds: axes=1 is matmul #Shorts | — |
-| 144 | Mon 29 Mar, 18:00 | NumPy · `np.tile` | np.tile in 60 seconds: [1, 2] becomes [1, 2, 1, 2] #Shorts | — |
-| 145 | Tue 30 Mar, 09:00 | NumPy · `np.trace` | np.trace in 60 seconds: sum the diagonal #Shorts | — |
-| 146 | Tue 30 Mar, 18:00 | NumPy · `np.tril` | np.tril in 60 seconds: keep the lower triangle #Shorts | — |
-| 147 | Wed 31 Mar, 09:00 | NumPy · `np.triu` | np.triu in 60 seconds: keep the upper triangle #Shorts | — |
-| 148 | Wed 31 Mar, 18:00 | NumPy · `np.var` | np.var in 60 seconds: double the data, 4x the variance #Shorts | — |
-| 149 | Thu 01 Apr, 09:00 | NumPy · `np.vstack` | np.vstack in 60 seconds: stack arrays on top of each other #Shorts | — |
-| 150 | Thu 01 Apr, 18:00 | NumPy · `np.zeros` | np.zeros in 60 seconds: shape in, zeros out #Shorts | — |
-| 151 | Fri 02 Apr, 09:00 | NumPy · `np.zeros_like` | np.zeros_like in 60 seconds: same shape, same dtype #Shorts | — |
-| 152 | Fri 02 Apr, 18:00 | pandas · `groupby_agg` | pandas groupby in 60 seconds: split, apply, combine #Shorts | — |
+| 143 | Mon 29 Mar, 09:00 | NumPy · `np.tensordot` | np.tensordot in 60 seconds: axes=1 is matmul #Shorts | [uploaded](https://youtu.be/9VuGFD2SGxE) |
+| 144 | Mon 29 Mar, 18:00 | NumPy · `np.tile` | np.tile in 60 seconds: [1, 2] becomes [1, 2, 1, 2] #Shorts | [uploaded](https://youtu.be/6IgvrdvYbDw) |
+| 145 | Tue 30 Mar, 09:00 | NumPy · `np.trace` | np.trace in 60 seconds: sum the diagonal #Shorts | [uploaded](https://youtu.be/_Vhx5DBPqLo) |
+| 146 | Tue 30 Mar, 18:00 | NumPy · `np.tril` | np.tril in 60 seconds: keep the lower triangle #Shorts | [uploaded](https://youtu.be/ElaXIEtsfG0) |
+| 147 | Wed 31 Mar, 09:00 | NumPy · `np.triu` | np.triu in 60 seconds: keep the upper triangle #Shorts | [uploaded](https://youtu.be/DLq7QxrfUlo) |
+| 148 | Wed 31 Mar, 18:00 | NumPy · `np.var` | np.var in 60 seconds: double the data, 4x the variance #Shorts | [uploaded](https://youtu.be/IsuSTFIcxMM) |
+| 149 | Thu 01 Apr, 09:00 | NumPy · `np.vstack` | np.vstack in 60 seconds: stack arrays on top of each other #Shorts | [uploaded](https://youtu.be/xwBwNupTba0) |
+| 150 | Thu 01 Apr, 18:00 | NumPy · `np.zeros` | np.zeros in 60 seconds: shape in, zeros out #Shorts | [uploaded](https://youtu.be/wOTw_qd_3a8) |
+| 151 | Fri 02 Apr, 09:00 | NumPy · `np.zeros_like` | np.zeros_like in 60 seconds: same shape, same dtype #Shorts | [uploaded](https://youtu.be/hrF3ebJgmQw) |
+| 152 | Fri 02 Apr, 18:00 | pandas · `groupby_agg` | pandas groupby in 60 seconds: split, apply, combine #Shorts | [uploaded](https://youtu.be/UvX6gJVi_L8) |
 | | **Week of 05 Apr 2027** | | | |
-| 153 | Mon 05 Apr, 09:00 | pandas · `merge` | pandas merge in 60 seconds: why Ben appears twice #Shorts | — |
-| 154 | Mon 05 Apr, 18:00 | pandas · `pivot_table` | pandas pivot_table in 60 seconds: where does each value land? #Shorts | — |
-| 155 | Tue 06 Apr, 09:00 | pandas · `loc` | pandas loc in 60 seconds: label slices include the end #Shorts | — |
-| 156 | Tue 06 Apr, 18:00 | pandas · `iloc` | pandas iloc in 60 seconds: slice by position #Shorts | — |
-| 157 | Wed 07 Apr, 09:00 | pandas · `filter_rows` | Filter pandas rows in 60 seconds: boolean masks #Shorts | — |
-| 158 | Wed 07 Apr, 18:00 | pandas · `sort_values` | pandas sort_values in 60 seconds: labels travel with rows #Shorts | — |
-| 159 | Thu 08 Apr, 09:00 | pandas · `fillna` | pandas fillna in 60 seconds: fill the holes, keep the shape #Shorts | — |
-| 160 | Thu 08 Apr, 18:00 | pandas · `dropna` | pandas dropna in 60 seconds: which rows survive? #Shorts | — |
-| 161 | Fri 09 Apr, 09:00 | pandas · `value_counts` | pandas value_counts in 60 seconds: count every value #Shorts | — |
-| 162 | Fri 09 Apr, 18:00 | pandas · `apply` | pandas apply in 60 seconds: one value per column #Shorts | — |
+| 153 | Mon 05 Apr, 09:00 | pandas · `merge` | pandas merge in 60 seconds: why Ben appears twice #Shorts | [uploaded](https://youtu.be/3_maRv7R3wc) |
+| 154 | Mon 05 Apr, 18:00 | pandas · `pivot_table` | pandas pivot_table in 60 seconds: where does each value land? #Shorts | [uploaded](https://youtu.be/TF1ZynfVUN8) |
+| 155 | Tue 06 Apr, 09:00 | pandas · `loc` | pandas loc in 60 seconds: label slices include the end #Shorts | [uploaded](https://youtu.be/sg9WpU7_v4M) |
+| 156 | Tue 06 Apr, 18:00 | pandas · `iloc` | pandas iloc in 60 seconds: slice by position #Shorts | [uploaded](https://youtu.be/K6w4og9Lm3Q) |
+| 157 | Wed 07 Apr, 09:00 | pandas · `filter_rows` | Filter pandas rows in 60 seconds: boolean masks #Shorts | [uploaded](https://youtu.be/4rTgVl8vjVQ) |
+| 158 | Wed 07 Apr, 18:00 | pandas · `sort_values` | pandas sort_values in 60 seconds: labels travel with rows #Shorts | [uploaded](https://youtu.be/2dJzwgpOLGo) |
+| 159 | Thu 08 Apr, 09:00 | pandas · `fillna` | pandas fillna in 60 seconds: fill the holes, keep the shape #Shorts | [uploaded](https://youtu.be/T6e4fgx5Wro) |
+| 160 | Thu 08 Apr, 18:00 | pandas · `dropna` | pandas dropna in 60 seconds: which rows survive? #Shorts | [uploaded](https://youtu.be/8F74C2z5sCw) |
+| 161 | Fri 09 Apr, 09:00 | pandas · `value_counts` | pandas value_counts in 60 seconds: count every value #Shorts | [uploaded](https://youtu.be/etgwi2S3Szk) |
+| 162 | Fri 09 Apr, 18:00 | pandas · `apply` | pandas apply in 60 seconds: one value per column #Shorts | [uploaded](https://youtu.be/agCbbETlhr0) |
 | | **Week of 12 Apr 2027** | | | |
-| 163 | Mon 12 Apr, 09:00 | pandas · `concat_rows` | pandas concat in 60 seconds: stacking rows #Shorts | — |
-| 164 | Mon 12 Apr, 18:00 | pandas · `melt` | pandas melt in 60 seconds: wide to long #Shorts | — |
-| 165 | Tue 13 Apr, 09:00 | pandas · `rolling_mean` | pandas rolling mean in 60 seconds: why the first rows are NaN #Shorts | — |
-| 166 | Tue 13 Apr, 18:00 | pandas · `drop_duplicates` | pandas drop_duplicates in 60 seconds: how many rows stay? #Shorts | — |
-| 167 | Wed 14 Apr, 09:00 | pandas · `isna` | pandas isna in 60 seconds: find missing values #Shorts | — |
-| 168 | Wed 14 Apr, 18:00 | pandas · `query` | pandas query in 60 seconds: filter with a string #Shorts | — |
-| 169 | Thu 15 Apr, 09:00 | pandas · `describe` | pandas describe in 60 seconds: 8 stats per column #Shorts | — |
-| 170 | Thu 15 Apr, 18:00 | pandas · `astype` | pandas astype in 60 seconds: int to float #Shorts | — |
-| 171 | Fri 16 Apr, 09:00 | pandas · `map` | pandas map in 60 seconds: why you get NaN #Shorts | — |
-| 172 | Fri 16 Apr, 18:00 | pandas · `join` | pandas join in 60 seconds: how many rows? #Shorts | — |
+| 163 | Mon 12 Apr, 09:00 | pandas · `concat_rows` | pandas concat in 60 seconds: stacking rows #Shorts | [uploaded](https://youtu.be/mx0thgOguHU) |
+| 164 | Mon 12 Apr, 18:00 | pandas · `melt` | pandas melt in 60 seconds: wide to long #Shorts | [uploaded](https://youtu.be/gEHc5ja4f8I) |
+| 165 | Tue 13 Apr, 09:00 | pandas · `rolling_mean` | pandas rolling mean in 60 seconds: why the first rows are NaN #Shorts | [uploaded](https://youtu.be/x7jUCxcpVoM) |
+| 166 | Tue 13 Apr, 18:00 | pandas · `drop_duplicates` | pandas drop_duplicates in 60 seconds: how many rows stay? #Shorts | [uploaded](https://youtu.be/DS3y6AnTV10) |
+| 167 | Wed 14 Apr, 09:00 | pandas · `isna` | pandas isna in 60 seconds: find missing values #Shorts | [uploaded](https://youtu.be/oNS_2bG1Fgk) |
+| 168 | Wed 14 Apr, 18:00 | pandas · `query` | pandas query in 60 seconds: filter with a string #Shorts | [uploaded](https://youtu.be/MXi4wwQ5OpU) |
+| 169 | Thu 15 Apr, 09:00 | pandas · `describe` | pandas describe in 60 seconds: 8 stats per column #Shorts | [uploaded](https://youtu.be/vtSoLSUop_s) |
+| 170 | Thu 15 Apr, 18:00 | pandas · `astype` | pandas astype in 60 seconds: int to float #Shorts | [uploaded](https://youtu.be/ZyWibRQZXik) |
+| 171 | Fri 16 Apr, 09:00 | pandas · `map` | pandas map in 60 seconds: why you get NaN #Shorts | [uploaded](https://youtu.be/ykS4lr5avhA) |
+| 172 | Fri 16 Apr, 18:00 | pandas · `join` | pandas join in 60 seconds: how many rows? #Shorts | [uploaded](https://youtu.be/ykORtiAk5eU) |
 | | **Week of 19 Apr 2027** | | | |
-| 173 | Mon 19 Apr, 09:00 | pandas · `set_index` | pandas set_index in 60 seconds: a column becomes the labels #Shorts | — |
-| 174 | Mon 19 Apr, 18:00 | pandas · `reset_index` | pandas reset_index in 60 seconds: labels become a column #Shorts | — |
-| 175 | Tue 20 Apr, 09:00 | pandas · `agg` | pandas agg in 60 seconds: many stats at once #Shorts | — |
-| 176 | Tue 20 Apr, 18:00 | pandas · `cumsum` | pandas cumsum in 60 seconds: running totals #Shorts | — |
-| 177 | Wed 21 Apr, 09:00 | pandas · `shift` | pandas shift in 60 seconds: where did my last value go? #Shorts | — |
-| 178 | Wed 21 Apr, 18:00 | pandas · `get_dummies` | pandas get_dummies in 60 seconds: one-hot encoding visualized #Shorts | — |
-| 179 | Thu 22 Apr, 09:00 | pandas · `crosstab` | pandas crosstab in 60 seconds: count pairs in a grid #Shorts | — |
-| 180 | Thu 22 Apr, 18:00 | pandas · `Series` | pandas Series in 60 seconds: labels vs positions #Shorts | — |
-| 181 | Fri 23 Apr, 09:00 | pandas · `assign` | pandas assign in 60 seconds: add computed columns #Shorts | — |
-| 182 | Fri 23 Apr, 18:00 | pandas · `at` | pandas at in 60 seconds: get one cell fast #Shorts | — |
+| 173 | Mon 19 Apr, 09:00 | pandas · `set_index` | pandas set_index in 60 seconds: a column becomes the labels #Shorts | [uploaded](https://youtu.be/VZOVWIEQzEQ) |
+| 174 | Mon 19 Apr, 18:00 | pandas · `reset_index` | pandas reset_index in 60 seconds: labels become a column #Shorts | [uploaded](https://youtu.be/PlcwILxZAjw) |
+| 175 | Tue 20 Apr, 09:00 | pandas · `agg` | pandas agg in 60 seconds: many stats at once #Shorts | [uploaded](https://youtu.be/Hx-3Ylcp_dU) |
+| 176 | Tue 20 Apr, 18:00 | pandas · `cumsum` | pandas cumsum in 60 seconds: running totals #Shorts | [uploaded](https://youtu.be/TtYJaOwA2ys) |
+| 177 | Wed 21 Apr, 09:00 | pandas · `shift` | pandas shift in 60 seconds: where did my last value go? #Shorts | [uploaded](https://youtu.be/D3-LfGGwr4w) |
+| 178 | Wed 21 Apr, 18:00 | pandas · `get_dummies` | pandas get_dummies in 60 seconds: one-hot encoding visualized #Shorts | [uploaded](https://youtu.be/NVSUiUL58Y4) |
+| 179 | Thu 22 Apr, 09:00 | pandas · `crosstab` | pandas crosstab in 60 seconds: count pairs in a grid #Shorts | [uploaded](https://youtu.be/gPn-vtlRUDg) |
+| 180 | Thu 22 Apr, 18:00 | pandas · `Series` | pandas Series in 60 seconds: labels vs positions #Shorts | [uploaded](https://youtu.be/KaYNnlGCLNQ) |
+| 181 | Fri 23 Apr, 09:00 | pandas · `assign` | pandas assign in 60 seconds: add computed columns #Shorts | [uploaded](https://youtu.be/CFlkw21eq6c) |
+| 182 | Fri 23 Apr, 18:00 | pandas · `at` | pandas at in 60 seconds: get one cell fast #Shorts | [uploaded](https://youtu.be/73MwQm-gtHI) |
 | | **Week of 26 Apr 2027** | | | |
-| 183 | Mon 26 Apr, 09:00 | pandas · `between` | pandas between in 60 seconds: ends included #Shorts | — |
-| 184 | Mon 26 Apr, 18:00 | pandas · `clip` | pandas clip in 60 seconds: cap values to a range #Shorts | — |
-| 185 | Tue 27 Apr, 09:00 | pandas · `combine_first` | pandas combine_first in 60 seconds: patch the holes #Shorts | — |
-| 186 | Tue 27 Apr, 18:00 | pandas · `concat_columns` | pandas concat axis=1 in 60 seconds: how many rows? #Shorts | — |
-| 187 | Wed 28 Apr, 09:00 | pandas · `corr` | pandas corr in 60 seconds: a correlation matrix #Shorts | — |
-| 188 | Wed 28 Apr, 18:00 | pandas · `count` | pandas count in 60 seconds: why it isn't the row count #Shorts | — |
-| 189 | Thu 29 Apr, 09:00 | pandas · `cummax` | pandas cummax in 60 seconds: the running maximum #Shorts | — |
-| 190 | Thu 29 Apr, 18:00 | pandas · `cut` | pandas cut in 60 seconds: turn numbers into bins #Shorts | — |
-| 191 | Fri 30 Apr, 09:00 | pandas · `diff` | pandas diff in 60 seconds: day-to-day change #Shorts | — |
-| 192 | Fri 30 Apr, 18:00 | pandas · `drop_columns` | pandas drop columns in 60 seconds: what's the shape? #Shorts | — |
+| 183 | Mon 26 Apr, 09:00 | pandas · `between` | pandas between in 60 seconds: ends included #Shorts | [uploaded](https://youtu.be/tVMvPZXvEa4) |
+| 184 | Mon 26 Apr, 18:00 | pandas · `clip` | pandas clip in 60 seconds: cap values to a range #Shorts | [uploaded](https://youtu.be/XCJ-0iDW9vE) |
+| 185 | Tue 27 Apr, 09:00 | pandas · `combine_first` | pandas combine_first in 60 seconds: patch the holes #Shorts | [uploaded](https://youtu.be/q4hv8ih-xNo) |
+| 186 | Tue 27 Apr, 18:00 | pandas · `concat_columns` | pandas concat axis=1 in 60 seconds: how many rows? #Shorts | [uploaded](https://youtu.be/envSI8v69J0) |
+| 187 | Wed 28 Apr, 09:00 | pandas · `corr` | pandas corr in 60 seconds: a correlation matrix #Shorts | [uploaded](https://youtu.be/yaikCUhJxZc) |
+| 188 | Wed 28 Apr, 18:00 | pandas · `count` | pandas count in 60 seconds: why it isn't the row count #Shorts | [uploaded](https://youtu.be/5Zcxu_abicw) |
+| 189 | Thu 29 Apr, 09:00 | pandas · `cummax` | pandas cummax in 60 seconds: the running maximum #Shorts | [uploaded](https://youtu.be/yAxqHLj73lg) |
+| 190 | Thu 29 Apr, 18:00 | pandas · `cut` | pandas cut in 60 seconds: turn numbers into bins #Shorts | [uploaded](https://youtu.be/6y2jgrMLZhc) |
+| 191 | Fri 30 Apr, 09:00 | pandas · `diff` | pandas diff in 60 seconds: day-to-day change #Shorts | [uploaded](https://youtu.be/bTuspD3tPiA) |
+| 192 | Fri 30 Apr, 18:00 | pandas · `drop_columns` | pandas drop columns in 60 seconds: what's the shape? #Shorts | [uploaded](https://youtu.be/bHP2XSyooJ0) |
 | | **Week of 03 May 2027** | | | |
-| 193 | Mon 03 May, 09:00 | pandas · `drop_rows` | pandas drop rows in 60 seconds: remove by label #Shorts | — |
-| 194 | Mon 03 May, 18:00 | pandas · `dt_day_name` | pandas dt.day_name in 60 seconds: dates to weekdays #Shorts | — |
-| 195 | Tue 04 May, 09:00 | pandas · `dtypes` | pandas dtypes in 60 seconds: text is str now #Shorts | — |
-| 196 | Tue 04 May, 18:00 | pandas · `duplicated` | pandas duplicated in 60 seconds: count the True flags #Shorts | — |
-| 197 | Wed 05 May, 09:00 | pandas · `expanding_sum` | pandas expanding sum in 60 seconds: a window that grows #Shorts | — |
-| 198 | Wed 05 May, 18:00 | pandas · `explode` | pandas explode in 60 seconds: one row per list item #Shorts | — |
-| 199 | Thu 06 May, 09:00 | pandas · `ffill` | pandas ffill in 60 seconds: why the first gap stays NaN #Shorts | — |
-| 200 | Thu 06 May, 18:00 | pandas · `from_dict` | pandas from_dict in 60 seconds: dict to DataFrame #Shorts | — |
-| 201 | Fri 07 May, 09:00 | pandas · `groupby_multi` | pandas groupby two columns in 60 seconds #Shorts | — |
-| 202 | Fri 07 May, 18:00 | pandas · `groupby_size` | pandas groupby size in 60 seconds: rows per group #Shorts | — |
+| 193 | Mon 03 May, 09:00 | pandas · `drop_rows` | pandas drop rows in 60 seconds: remove by label #Shorts | [uploaded](https://youtu.be/xk2YPSDnxt0) |
+| 194 | Mon 03 May, 18:00 | pandas · `dt_day_name` | pandas dt.day_name in 60 seconds: dates to weekdays #Shorts | [uploaded](https://youtu.be/bxifa88ZtZA) |
+| 195 | Tue 04 May, 09:00 | pandas · `dtypes` | pandas dtypes in 60 seconds: text is str now #Shorts | [uploaded](https://youtu.be/vRaKf5gMTbc) |
+| 196 | Tue 04 May, 18:00 | pandas · `duplicated` | pandas duplicated in 60 seconds: count the True flags #Shorts | [uploaded](https://youtu.be/HwEbFNxO93U) |
+| 197 | Wed 05 May, 09:00 | pandas · `expanding_sum` | pandas expanding sum in 60 seconds: a window that grows #Shorts | [uploaded](https://youtu.be/9SbAleFERiM) |
+| 198 | Wed 05 May, 18:00 | pandas · `explode` | pandas explode in 60 seconds: one row per list item #Shorts | [uploaded](https://youtu.be/i74oYDnFRbE) |
+| 199 | Thu 06 May, 09:00 | pandas · `ffill` | pandas ffill in 60 seconds: why the first gap stays NaN #Shorts | [uploaded](https://youtu.be/WTtgWmHHTik) |
+| 200 | Thu 06 May, 18:00 | pandas · `from_dict` | pandas from_dict in 60 seconds: dict to DataFrame #Shorts | [uploaded](https://youtu.be/GAyJuevDO0g) |
+| 201 | Fri 07 May, 09:00 | pandas · `groupby_multi` | pandas groupby two columns in 60 seconds #Shorts | [uploaded](https://youtu.be/EPE4eLSxINA) |
+| 202 | Fri 07 May, 18:00 | pandas · `groupby_size` | pandas groupby size in 60 seconds: rows per group #Shorts | [uploaded](https://youtu.be/J0odawa_AAU) |
 | | **Week of 10 May 2027** | | | |
-| 203 | Mon 10 May, 09:00 | pandas · `groupby_transform` | pandas groupby transform in 60 seconds #Shorts | — |
-| 204 | Mon 10 May, 18:00 | pandas · `head` | pandas head in 60 seconds: what shape comes back? #Shorts | — |
-| 205 | Tue 11 May, 09:00 | pandas · `interpolate` | pandas interpolate in 60 seconds: fill gaps with a line #Shorts | — |
-| 206 | Tue 11 May, 18:00 | pandas · `isin` | pandas isin in 60 seconds: filter by a list of values #Shorts | — |
-| 207 | Wed 12 May, 09:00 | pandas · `mask` | pandas mask in 60 seconds: hide what's True #Shorts | — |
-| 208 | Wed 12 May, 18:00 | pandas · `mean` | pandas mean in 60 seconds: average every column #Shorts | — |
-| 209 | Thu 13 May, 09:00 | pandas · `median` | pandas median in 60 seconds: the middle of four values #Shorts | — |
-| 210 | Thu 13 May, 18:00 | pandas · `merge_left_right_on` | pandas merge left_on right_on in 60 seconds #Shorts | — |
-| 211 | Fri 14 May, 09:00 | pandas · `nlargest` | pandas nlargest in 60 seconds: top n rows #Shorts | — |
-| 212 | Fri 14 May, 18:00 | pandas · `notna` | pandas notna in 60 seconds: a mask of real values #Shorts | — |
+| 203 | Mon 10 May, 09:00 | pandas · `groupby_transform` | pandas groupby transform in 60 seconds #Shorts | [uploaded](https://youtu.be/g0clr8dXpTM) |
+| 204 | Mon 10 May, 18:00 | pandas · `head` | pandas head in 60 seconds: what shape comes back? #Shorts | [uploaded](https://youtu.be/ifpiXgaAN4I) |
+| 205 | Tue 11 May, 09:00 | pandas · `interpolate` | pandas interpolate in 60 seconds: fill gaps with a line #Shorts | [uploaded](https://youtu.be/QRmiZ1kHSdc) |
+| 206 | Tue 11 May, 18:00 | pandas · `isin` | pandas isin in 60 seconds: filter by a list of values #Shorts | [uploaded](https://youtu.be/79BSQsPBaz8) |
+| 207 | Wed 12 May, 09:00 | pandas · `mask` | pandas mask in 60 seconds: hide what's True #Shorts | [uploaded](https://youtu.be/wBzbQsNwOAQ) |
+| 208 | Wed 12 May, 18:00 | pandas · `mean` | pandas mean in 60 seconds: average every column #Shorts | [uploaded](https://youtu.be/gNmjVoe1D-4) |
+| 209 | Thu 13 May, 09:00 | pandas · `median` | pandas median in 60 seconds: the middle of four values #Shorts | [uploaded](https://youtu.be/wuXvjbpoir8) |
+| 210 | Thu 13 May, 18:00 | pandas · `merge_left_right_on` | pandas merge left_on right_on in 60 seconds #Shorts | [uploaded](https://youtu.be/CeqlMesFeP8) |
+| 211 | Fri 14 May, 09:00 | pandas · `nlargest` | pandas nlargest in 60 seconds: top n rows #Shorts | [uploaded](https://youtu.be/H6G97-HkanA) |
+| 212 | Fri 14 May, 18:00 | pandas · `notna` | pandas notna in 60 seconds: a mask of real values #Shorts | [uploaded](https://youtu.be/5-fonZ377_g) |
 | | **Week of 17 May 2027** | | | |
-| 213 | Mon 17 May, 09:00 | pandas · `nsmallest` | pandas nsmallest in 60 seconds: bottom n rows #Shorts | — |
-| 214 | Mon 17 May, 18:00 | pandas · `nunique` | pandas nunique in 60 seconds: NaN doesn't count #Shorts | — |
-| 215 | Tue 18 May, 09:00 | pandas · `pct_change` | pandas pct_change in 60 seconds: fraction, not percent #Shorts | — |
-| 216 | Tue 18 May, 18:00 | pandas · `pivot` | pandas pivot in 60 seconds: long to wide #Shorts | — |
-| 217 | Wed 19 May, 09:00 | pandas · `rank` | pandas rank in 60 seconds: how ties are ranked #Shorts | — |
-| 218 | Wed 19 May, 18:00 | pandas · `rename_columns` | pandas rename columns in 60 seconds: where does it go? #Shorts | — |
-| 219 | Thu 20 May, 09:00 | pandas · `replace` | pandas replace in 60 seconds: how many cells change? #Shorts | — |
-| 220 | Thu 20 May, 18:00 | pandas · `resample` | pandas resample in 60 seconds: daily to 2-day averages #Shorts | — |
+| 213 | Mon 17 May, 09:00 | pandas · `nsmallest` | pandas nsmallest in 60 seconds: bottom n rows #Shorts | [uploaded](https://youtu.be/B6tULRcAjsA) |
+| 214 | Mon 17 May, 18:00 | pandas · `nunique` | pandas nunique in 60 seconds: NaN doesn't count #Shorts | [uploaded](https://youtu.be/NAQR9JjJijI) |
+| 215 | Tue 18 May, 09:00 | pandas · `pct_change` | pandas pct_change in 60 seconds: fraction, not percent #Shorts | [uploaded](https://youtu.be/29WfYGrcmQo) |
+| 216 | Tue 18 May, 18:00 | pandas · `pivot` | pandas pivot in 60 seconds: long to wide #Shorts | [uploaded](https://youtu.be/Nm4yiGA5PVA) |
+| 217 | Wed 19 May, 09:00 | pandas · `rank` | pandas rank in 60 seconds: how ties are ranked #Shorts | [uploaded](https://youtu.be/qlQrBShDB2M) |
+| 218 | Wed 19 May, 18:00 | pandas · `rename_columns` | pandas rename columns in 60 seconds: where does it go? #Shorts | [uploaded](https://youtu.be/VGS55mb-tig) |
+| 219 | Thu 20 May, 09:00 | pandas · `replace` | pandas replace in 60 seconds: how many cells change? #Shorts | [uploaded](https://youtu.be/ivN79t7OL-w) |
+| 220 | Thu 20 May, 18:00 | pandas · `resample` | pandas resample in 60 seconds: daily to 2-day averages #Shorts | [uploaded](https://youtu.be/w30UemyQVeg) |
 | 221 | Fri 21 May, 09:00 | pandas · `round` | pandas round in 60 seconds: why 0.125 becomes 0.12 #Shorts | — |
 | 222 | Fri 21 May, 18:00 | pandas · `sample` | pandas sample in 60 seconds: random rows, same shape #Shorts | — |
 | | **Week of 24 May 2027** | | | |
