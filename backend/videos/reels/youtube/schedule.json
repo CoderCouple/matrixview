@@ -908,9 +908,10 @@
   },
   "pandas/groupby_agg": {
     "video_id": "UvX6gJVi_L8",
-    "publish_at": "2027-04-02T18:00:00-07:00",
+    "publish_at": "2026-12-14T10:09:14-08:00",
     "uploaded_at": "2026-12-14T09:50:26.667062-08:00",
-    "playlist": "PLLZOPA8lPrt4"
+    "playlist": "PLLZOPA8lPrt4",
+    "published_early": true
   },
   "pandas/merge": {
     "video_id": "3_maRv7R3wc",
@@ -1319,5 +1320,12 @@
     "publish_at": "2027-05-20T18:00:00-07:00",
     "uploaded_at": "2026-12-14T09:53:01.170561-08:00",
     "playlist": "PLLZOPA8lPrt4"
+  },
+  "mpl/bar": {
+    "video_id": "XTCHvdX9HSk",
+    "publish_at": "2026-12-14T10:09:43-08:00",
+    "uploaded_at": "2026-12-14T10:09:27.769061-08:00",
+    "published_early": true,
+    "playlist": "PLXZONM9RuCgY"
   }
 }

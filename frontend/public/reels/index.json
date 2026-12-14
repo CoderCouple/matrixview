@@ -1,6 +1,370 @@
 {
   "reels": [
     {
+      "backend": "mpl",
+      "op": "alpha",
+      "duration": 67.27,
+      "title": "ax.scatter",
+      "caption": "ax.scatter(x, y, alpha=0.3): two markers overlap. What is the opacity where they stack?"
+    },
+    {
+      "backend": "mpl",
+      "op": "annotate",
+      "duration": 72.2,
+      "title": "ax.annotate",
+      "caption": "y = [1, 4, 2, 6, 3], k = y.argmax(), ax.annotate('max', xy=(k, y[k]), \u2026). Where is the arrow tip?"
+    },
+    {
+      "backend": "mpl",
+      "op": "axhline",
+      "duration": 70.37,
+      "title": "ax.axhline",
+      "caption": "y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axhline(4). How many points are above the line?"
+    },
+    {
+      "backend": "mpl",
+      "op": "axvline",
+      "duration": 73.97,
+      "title": "ax.axvline",
+      "caption": "y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axvline(3). Which point's value does the line pass through?"
+    },
+    {
+      "backend": "mpl",
+      "op": "axvspan",
+      "duration": 73.23,
+      "title": "ax.axvspan",
+      "caption": "y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axvspan(2, 4). How many points sit inside the band?"
+    },
+    {
+      "backend": "mpl",
+      "op": "bar",
+      "duration": 69.97,
+      "title": "ax.bar",
+      "caption": "ax.bar(range(5), [3, 7, 2, 5, 4]) draws how many rectangles?"
+    },
+    {
+      "backend": "mpl",
+      "op": "bar_label",
+      "duration": 72.47,
+      "title": "ax.bar_label",
+      "caption": "bars = ax.bar(range(5), [3, 7, 2, 5, 4]), then ax.bar_label(bars). How many marks in total?"
+    },
+    {
+      "backend": "mpl",
+      "op": "barh",
+      "duration": 73.63,
+      "title": "ax.barh",
+      "caption": "ax.barh(range(5), [3, 7, 2, 5, 4]). Which value's bar is drawn on top?"
+    },
+    {
+      "backend": "mpl",
+      "op": "boxplot",
+      "duration": 70.13,
+      "title": "ax.boxplot",
+      "caption": "X.shape == (6, 2), ax.boxplot(X). How many boxes?"
+    },
+    {
+      "backend": "mpl",
+      "op": "colorbar",
+      "duration": 74.5,
+      "title": "fig.colorbar",
+      "caption": "im = ax.imshow(Z), then fig.colorbar(im, ax=ax). How many axes are in the figure?"
+    },
+    {
+      "backend": "mpl",
+      "op": "contour",
+      "duration": 74.7,
+      "title": "ax.contour",
+      "caption": "Z is a hill from 1 to 9. ax.contour(Z, levels=4) draws how many contour lines?"
+    },
+    {
+      "backend": "mpl",
+      "op": "contourf",
+      "duration": 72.47,
+      "title": "ax.contourf",
+      "caption": "Z is a hill from 1 to 9. ax.contourf(Z, levels=4) fills how many bands?"
+    },
+    {
+      "backend": "mpl",
+      "op": "df_plot",
+      "duration": 73.33,
+      "title": "df.plot",
+      "caption": "df has a day index and one column, temp. df.plot() puts what on the x-axis?"
+    },
+    {
+      "backend": "mpl",
+      "op": "df_plot_bar",
+      "duration": 77.9,
+      "title": "df.plot.bar",
+      "caption": "df.plot.bar(x='product', y='units'), products tea, coffee, coffee, tea, tea, cake. How many tea bars?"
+    },
+    {
+      "backend": "mpl",
+      "op": "df_plot_box",
+      "duration": 73.97,
+      "title": "df.plot.box",
+      "caption": "df has columns name, math, physics, chem. How many boxes does df.plot.box() draw?"
+    },
+    {
+      "backend": "mpl",
+      "op": "df_plot_hist",
+      "duration": 73.0,
+      "title": "s.plot.hist",
+      "caption": "df['units'].plot.hist(bins=4) on 10 rows. How many bars?"
+    },
+    {
+      "backend": "mpl",
+      "op": "df_plot_scatter",
+      "duration": 72.23,
+      "title": "df.plot.scatter",
+      "caption": "df.plot.scatter(x='units', y='price') on 10 sales rows. How many horizontal bands of points?"
+    },
+    {
+      "backend": "mpl",
+      "op": "ecdf",
+      "duration": 73.4,
+      "title": "ax.ecdf",
+      "caption": "ax.ecdf([3, 1, 4, 2]). How high is the staircase at x = 2?"
+    },
+    {
+      "backend": "mpl",
+      "op": "errorbar",
+      "duration": 69.07,
+      "title": "ax.errorbar",
+      "caption": "ax.errorbar(range(4), [3, 5, 4, 6], yerr=[0.5, 1, 0.3, 0.8]). How long is the bar at y = 5?"
+    },
+    {
+      "backend": "mpl",
+      "op": "figsize",
+      "duration": 69.13,
+      "title": "plt.subplots",
+      "caption": "plt.subplots(figsize=(5, 3), dpi=100). How many pixels is the figure?"
+    },
+    {
+      "backend": "mpl",
+      "op": "fill_between",
+      "duration": 74.1,
+      "title": "ax.fill_between",
+      "caption": "ax.fill_between(x, y) with y = [1, 3, 2, 4, 3, 2]. The shading goes down to\u2026"
+    },
+    {
+      "backend": "mpl",
+      "op": "grid",
+      "duration": 72.97,
+      "title": "ax.grid",
+      "caption": "ax.grid(True, axis='y') draws which gridlines?"
+    },
+    {
+      "backend": "mpl",
+      "op": "hexbin",
+      "duration": 73.13,
+      "title": "ax.hexbin",
+      "caption": "x and y hold 8 points. ax.hexbin(x, y, gridsize=2) draws how many hexagons?"
+    },
+    {
+      "backend": "mpl",
+      "op": "hist",
+      "duration": 68.33,
+      "title": "ax.hist",
+      "caption": "x = [1, 2, 2, 3, 3, 3, 4, 4, 5, 9], ax.hist(x, bins=4). How tall is the tallest bar?"
+    },
+    {
+      "backend": "mpl",
+      "op": "hist2d",
+      "duration": 67.17,
+      "title": "ax.hist2d",
+      "caption": "ax.hist2d([0, 1, 1, 2, 3, 3, 3, 4], [0, 0, 1, 2, 2, 3, 4, 4], bins=2). Count in the top-right cell?"
+    },
+    {
+      "backend": "mpl",
+      "op": "imshow",
+      "duration": 66.33,
+      "title": "ax.imshow",
+      "caption": "Z = np.arange(12).reshape(3, 4), ax.imshow(Z). Which value sits in the top-left cell?"
+    },
+    {
+      "backend": "mpl",
+      "op": "invert_yaxis",
+      "duration": 72.47,
+      "title": "ax.invert_yaxis",
+      "caption": "ax.barh(range(5), [9, 7, 6, 4, 2]), then ax.invert_yaxis(). Which bar is on top?"
+    },
+    {
+      "backend": "mpl",
+      "op": "legend",
+      "duration": 76.93,
+      "title": "ax.legend",
+      "caption": "Y has shape (3, 4); each row is plotted with label=. How many legend entries?"
+    },
+    {
+      "backend": "mpl",
+      "op": "lognorm",
+      "duration": 68.7,
+      "title": "colors.LogNorm",
+      "caption": "Z spans 1 \u2026 1000, ax.imshow(Z, norm=LogNorm()). Where does 10 sit on the colormap?"
+    },
+    {
+      "backend": "mpl",
+      "op": "matshow",
+      "duration": 69.13,
+      "title": "ax.matshow",
+      "caption": "ax.matshow(Z) with a 3 \u00d7 3 matrix. Where are the column tick labels?"
+    },
+    {
+      "backend": "mpl",
+      "op": "pcolormesh",
+      "duration": 70.17,
+      "title": "ax.pcolormesh",
+      "caption": "Z = np.arange(12).reshape(3, 4), ax.pcolormesh(Z). Which value sits in the top-left cell?"
+    },
+    {
+      "backend": "mpl",
+      "op": "pie",
+      "duration": 78.47,
+      "title": "ax.pie",
+      "caption": "ax.pie([5, 3, 2]). Where does wedge A start, and which way do wedges go?"
+    },
+    {
+      "backend": "mpl",
+      "op": "plot",
+      "duration": 72.17,
+      "title": "ax.plot",
+      "caption": "ax.plot([0, 1, 2, 3, 4], [1, 3, 2, 5, 4]) draws how many line segments?"
+    },
+    {
+      "backend": "mpl",
+      "op": "scatter",
+      "duration": 67.13,
+      "title": "ax.scatter",
+      "caption": "ax.scatter([1, 2, 3, 4, 5], [2, 5, 1, 4, 3]). Which dot is highest?"
+    },
+    {
+      "backend": "mpl",
+      "op": "scatter_c",
+      "duration": 74.87,
+      "title": "ax.scatter",
+      "caption": "ax.scatter(x, y, c=[10, 20, 30, 40, 50], cmap='viridis'). Which point is yellow?"
+    },
+    {
+      "backend": "mpl",
+      "op": "series_plot",
+      "duration": 70.87,
+      "title": "s.plot",
+      "caption": "s.plot(kind='line') vs s.plot(kind='bar'), temps 12 to 19. Whose y-axis starts at 0?"
+    },
+    {
+      "backend": "mpl",
+      "op": "set_aspect",
+      "duration": 71.9,
+      "title": "ax.set_aspect",
+      "caption": "Twelve points on a circle, then ax.set_aspect('equal'). What does matplotlib change?"
+    },
+    {
+      "backend": "mpl",
+      "op": "set_labels",
+      "duration": 72.53,
+      "title": "ax.set",
+      "caption": "Which line labels the x-axis of an Axes ax?"
+    },
+    {
+      "backend": "mpl",
+      "op": "set_xlim",
+      "duration": 70.23,
+      "title": "ax.set_xlim",
+      "caption": "ax.plot(x, y) with 10 points, then ax.set_xlim(2, 7). How many points does the line still hold?"
+    },
+    {
+      "backend": "mpl",
+      "op": "set_xticks",
+      "duration": 78.73,
+      "title": "ax.set_xticks",
+      "caption": "y = [4, 7, 3, 6, 5], ax.set_xticks(range(5), labels=['Mon', \u2026 'Fri']). Which label is under the tallest bar?"
+    },
+    {
+      "backend": "mpl",
+      "op": "set_ylim",
+      "duration": 68.43,
+      "title": "ax.set_ylim",
+      "caption": "y = [0.5, -0.3, 1.8, \u2026], ax.set_ylim(-1, 1). What happens to the 1.8?"
+    },
+    {
+      "backend": "mpl",
+      "op": "set_yscale",
+      "duration": 70.83,
+      "title": "ax.set_yscale",
+      "caption": "y = [1, 3, 10, 30, 100, 300, 1000, 3000], ax.set_yscale('log'). Which step is as tall as 1 \u2192 10?"
+    },
+    {
+      "backend": "mpl",
+      "op": "sharex",
+      "duration": 72.47,
+      "title": "plt.subplots",
+      "caption": "Top: x = 0 \u2026 5. Bottom: x = 0 \u2026 10. With sharex=True, what x range does the top panel show?"
+    },
+    {
+      "backend": "mpl",
+      "op": "stackplot",
+      "duration": 72.83,
+      "title": "ax.stackplot",
+      "caption": "Y[:, 2] is [3, 1, 2]. In ax.stackplot(range(6), Y), how high is the top edge at x = 2?"
+    },
+    {
+      "backend": "mpl",
+      "op": "stem",
+      "duration": 72.5,
+      "title": "ax.stem",
+      "caption": "ax.stem([3, -1, 2, 4, -2]). The stem for -1 goes\u2026"
+    },
+    {
+      "backend": "mpl",
+      "op": "step",
+      "duration": 75.97,
+      "title": "ax.step",
+      "caption": "ax.step([0, 1, 2, 3, 4], [1, 3, 2, 4, 2], where='pre'). The line's height between x = 0 and x = 1?"
+    },
+    {
+      "backend": "mpl",
+      "op": "style",
+      "duration": 80.3,
+      "title": "style.context",
+      "caption": "with plt.style.context('ggplot'): the same two lines as before. What changes?"
+    },
+    {
+      "backend": "mpl",
+      "op": "subplot_mosaic",
+      "duration": 69.13,
+      "title": "fig.subplot_mosaic",
+      "caption": "fig, axd = plt.subplot_mosaic('AB;AC') creates how many axes?"
+    },
+    {
+      "backend": "mpl",
+      "op": "subplots",
+      "duration": 75.2,
+      "title": "plt.subplots",
+      "caption": "fig, axes = plt.subplots(2, 2), then for ax, row in zip(axes.flat, Y). Which axes plots Y[2]?"
+    },
+    {
+      "backend": "mpl",
+      "op": "text",
+      "duration": 74.4,
+      "title": "ax.text",
+      "caption": "y = [1, 4, 2, 6, 3], k = y.argmax(), ax.text(k, y[k], 'peak'). Where is the text anchored?"
+    },
+    {
+      "backend": "mpl",
+      "op": "twinx",
+      "duration": 68.03,
+      "title": "ax.twinx",
+      "caption": "ax.bar(...), ax2 = ax.twinx(), ax2.plot(...). What is len(fig.axes)?"
+    },
+    {
+      "backend": "mpl",
+      "op": "violinplot",
+      "duration": 69.97,
+      "title": "ax.violinplot",
+      "caption": "ax.violinplot(X), and column 0 is [2, 4, 6, 10]. Where does its body stop?"
+    },
+    {
       "backend": "numpy",
       "op": "abs",
       "duration": 68.03,
