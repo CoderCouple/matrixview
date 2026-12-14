@@ -327,7 +327,7 @@ def mark_uploaded_in_schedule(key: str, video_id: str) -> None:
     if not SCHEDULE_MD.exists():
         return
     backend, op = key.split("/")
-    call = {"torch": f"`torch.{op}`", "numpy": f"`np.{op}`", "pandas": f"pandas · `{op}`"}[backend]
+    call = {"torch": f"`torch.{op}`", "numpy": f"`np.{op}`", "pandas": f"pandas · `{op}`", "mpl": f"matplotlib · `{op}`"}[backend]
     lines = SCHEDULE_MD.read_text().splitlines()
     for i, line in enumerate(lines):
         if call in line and line.rstrip().endswith("| — |"):
@@ -487,8 +487,8 @@ def write_plan_md(path: Path, todo: list[tuple[str, datetime]], tz: ZoneInfo, le
         if wk != week:
             rows.append(f"| | **Week of {slot - timedelta(days=slot.weekday()):%d %b %Y}** | | | |")
             week = wk
-        lib = {"torch": "PyTorch", "numpy": "NumPy", "pandas": "pandas"}[backend]
-        call = {"torch": f"torch.{op}", "numpy": f"np.{op}", "pandas": op}[backend]
+        lib = {"torch": "PyTorch", "numpy": "NumPy", "pandas": "pandas", "mpl": "Matplotlib"}[backend]
+        call = {"torch": f"torch.{op}", "numpy": f"np.{op}", "pandas": op, "mpl": op}[backend]
         vid = ledger.get(key, {}).get("video_id")
         status = f"[uploaded](https://youtu.be/{vid})" if vid else "—"
         rows.append(f"| {i} | {slot:%a %d %b, %H:%M} | {lib} · `{call}` | {title} | {status} |")
