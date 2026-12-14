@@ -180,6 +180,23 @@ export function GotchasView({
         <p className="muted">
           Code that doesn't do what you'd expect, operator by operator: the trap, why it happens, and the fix. {list.length} so far.
         </p>
+        {videos.some((v) => v.backend === backend) && (
+          <a
+            className="g-btn"
+            href={`/${track}/reels`}
+            onClick={(e) => {
+              e.preventDefault();
+              try {
+                localStorage.setItem("mv.reels.kind", "gotchas");
+              } catch {
+                /* private mode */
+              }
+              navigate(`/${track}/reels`);
+            }}
+          >
+            ▶ Watch as Shorts ({videos.filter((v) => v.backend === backend).length})
+          </a>
+        )}
         {tags.length > 1 && (
           <div className="g-tags">
             <button className={`g-chip${tag === null ? " on" : ""}`} onClick={() => setTag(null)}>

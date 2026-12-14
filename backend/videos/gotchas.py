@@ -451,7 +451,11 @@ def write_index() -> Path:
     items = []
     for mp4 in sorted(OUT_ROOT.glob("*/*.mp4")):
         if RL.is_voiced(mp4):
-            items.append({"backend": mp4.parent.name, "slug": mp4.stem, "duration": round(RL.probe_duration(mp4), 2)})
+            backend, slug = mp4.parent.name, mp4.stem
+            g = load_gotchas(backend).get(slug)
+            items.append({"backend": backend, "slug": slug, "duration": round(RL.probe_duration(mp4), 2),
+                          "op": g.op if g else slug, "title": g.title.replace("`", "") if g else slug,
+                          "caption": g.quiz.question.replace("`", "") if g else ""})
     path = OUT_ROOT / "index.json"
     path.write_text(json.dumps({"gotchas": items}, indent=2) + "\n")
     return path

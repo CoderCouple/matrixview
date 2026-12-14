@@ -499,7 +499,7 @@ export default function App() {
           </Suspense>
         )}
         {route.kind === "reels" && backend && (
-          <ReelsView backend={backend} label={TRACK_LABEL[route.track]} start={route.op} onOpenOp={(n) => goOp(n)} />
+          <ReelsView backend={backend} label={TRACK_LABEL[route.track]} start={route.op} onOpenOp={(n) => goOp(n)} onOpenGotcha={(g) => navigate(`/${route.track}/gotchas/${g}`)} />
         )}
         {route.kind === "gotchas" && backend && (
           <GotchasView backend={backend} track={route.track} label={TRACK_LABEL[route.track]} slug={route.slug} ops={ops} onOpenOp={(n) => goOp(n)} />

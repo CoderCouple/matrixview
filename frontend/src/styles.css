@@ -6712,3 +6712,39 @@ mark {
   display: grid;
   gap: 28px;
 }
+
+.reels-kind {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  margin: 4px 0;
+}
+
+.reels-kind button {
+  font: inherit;
+  font-size: 13px;
+  border: 0;
+  border-radius: 99px;
+  padding: 4px 12px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.reels-kind button.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.reel-gotcha {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 7px;
+  border-radius: 99px;
+  font-size: 12px;
+  background: #f59e0b;
+  color: #111;
+  vertical-align: middle;
+}

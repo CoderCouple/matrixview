@@ -13,12 +13,32 @@ export interface ReelInfo {
   duration: number;
   title: string;
   caption: string;
+  /** gotcha Shorts (videos/gotchas.py) live under /gotchas/<backend>/<slug> */
+  gotcha?: string;
 }
 
 export const fetchReels = (): Promise<ReelInfo[]> =>
   fetch("/reels/index.json")
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))))
     .then((m: { reels: ReelInfo[] }) => m.reels);
+
+/** Gotcha Shorts, in the same shape as the op reels (an empty list when there are none yet). */
+export const fetchGotchaReels = (): Promise<ReelInfo[]> =>
+  fetch("/gotchas/index.json")
+    .then((r) => (r.ok ? r.json() : { gotchas: [] }))
+    .then((m: { gotchas: { backend: string; slug: string; op?: string; duration: number; title?: string; caption?: string }[] }) =>
+      m.gotchas.map((g) => ({
+        backend: g.backend,
+        op: g.op ?? g.slug,
+        duration: g.duration,
+        title: g.title ?? g.slug,
+        caption: g.caption ?? "",
+        gotcha: g.slug,
+      })),
+    )
+    .catch(() => []);
+
+const reelSrc = (r: ReelInfo) => (r.gotcha ? `/gotchas/${r.backend}/${r.gotcha}` : `/reels/${r.backend}/${r.op}`);
 
 export function useReels(): ReelInfo[] | null {
   const [reels, setReels] = useState<ReelInfo[] | null>(null);
@@ -69,14 +89,14 @@ function YouTubePanel({ reel, onClose }: { reel: ReelInfo; onClose: () => void }
   const [data, setData] = useState<YouTubeText | null | "missing">(null);
   useEffect(() => {
     let live = true;
-    fetch(`/reels/${reel.backend}/${reel.op}.youtube.json`)
+    fetch(`${reelSrc(reel)}.youtube.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))))
       .then((d: YouTubeText) => live && setData(d))
       .catch(() => live && setData("missing"));
     return () => {
       live = false;
     };
-  }, [reel.backend, reel.op]);
+  }, [reel.backend, reel.op, reel.gotcha]);
 
   return (
     <div className="yt-panel" onClick={(e) => e.stopPropagation()}>
@@ -117,18 +137,20 @@ function Reel({
   muted,
   onUnmute,
   onOpenOp,
+  onOpenGotcha,
 }: {
   reel: ReelInfo;
   muted: boolean;
   onUnmute: () => void;
   onOpenOp: (op: string) => void;
+  onOpenGotcha: (slug: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
   const [yt, setYt] = useState(false);
-  const src = `/reels/${reel.backend}/${reel.op}`;
+  const src = reelSrc(reel);
 
   useEffect(() => {
     const el = ref.current;
@@ -192,12 +214,21 @@ function Reel({
       )}
       {paused && !muted && <div className="reel-paused">▶</div>}
       <div className="reel-meta">
-        <div className="reel-title">{reel.title}</div>
+        <div className="reel-title">
+          {reel.gotcha && <span className="reel-gotcha">⚠ Gotcha</span>}
+          {reel.title}
+        </div>
         {reel.caption && <div className="reel-caption">{reel.caption}</div>}
         <div className="reel-actions">
-          <button className="reel-open" onClick={() => onOpenOp(reel.op)}>
-            Explore {reel.op} →
-          </button>
+          {reel.gotcha ? (
+            <button className="reel-open" onClick={() => onOpenGotcha(reel.gotcha!)}>
+              See the gotcha →
+            </button>
+          ) : (
+            <button className="reel-open" onClick={() => onOpenOp(reel.op)}>
+              Explore {reel.op} →
+            </button>
+          )}
           <button className="reel-open" onClick={() => setYt((v) => !v)} aria-expanded={yt}>
             ▸ YouTube text
           </button>
@@ -213,16 +244,44 @@ export function ReelsView({
   label,
   start,
   onOpenOp,
+  onOpenGotcha,
 }: {
   backend: string;
   label: string;
   start?: string | null;
   onOpenOp: (op: string) => void;
+  onOpenGotcha: (slug: string) => void;
 }) {
   const all = useReels();
+  const [gotchas, setGotchas] = useState<ReelInfo[]>([]);
+  const [kind, setKind] = useState<"all" | "ops" | "gotchas">(() => {
+    try {
+      return (localStorage.getItem("mv.reels.kind") as "all" | "ops" | "gotchas") || "all";
+    } catch {
+      return "all";
+    }
+  });
+  useEffect(() => {
+    fetchGotchaReels().then(setGotchas);
+  }, []);
+  const pick = (k: "all" | "ops" | "gotchas") => {
+    setKind(k);
+    try {
+      localStorage.setItem("mv.reels.kind", k);
+    } catch {
+      /* private mode */
+    }
+  };
   const [muted, setMuted] = useState(true);
   const feed = useRef<HTMLDivElement>(null);
-  const reels = (all ?? []).filter((r) => r.backend === backend);
+  const opReels = (all ?? []).filter((r) => r.backend === backend);
+  const gotchaReels = gotchas.filter((r) => r.backend === backend);
+  // "all": each op's explainer followed by its gotcha, in op order; gotchas without an explainer at the end
+  const mixed = [
+    ...opReels.flatMap((r) => [r, ...gotchaReels.filter((g) => g.op === r.op)]),
+    ...gotchaReels.filter((g) => !opReels.some((r) => r.op === g.op)),
+  ];
+  const reels = kind === "ops" ? opReels : kind === "gotchas" ? gotchaReels : mixed;
 
   // Deep link (?op=sum): jump to that reel once the feed is laid out.
   useEffect(() => {
@@ -258,11 +317,20 @@ export function ReelsView({
         <p className="muted">
           60-second {label} explainers. Scroll or use ↑ ↓ to move between them; tap a video to pause.
         </p>
+        {gotchaReels.length > 0 && (
+          <div className="reels-kind" role="tablist">
+            {(["all", "ops", "gotchas"] as const).map((k) => (
+              <button key={k} role="tab" aria-selected={kind === k} className={kind === k ? "on" : ""} onClick={() => pick(k)}>
+                {k === "all" ? "All" : k === "ops" ? "Explainers" : "⚠ Gotchas"}
+              </button>
+            ))}
+          </div>
+        )}
         <p className="muted">{reels.length} reels</p>
       </div>
       <div className="reels-feed" ref={feed}>
         {reels.map((r) => (
-          <Reel key={`${r.backend}/${r.op}`} reel={r} muted={muted} onUnmute={() => setMuted(false)} onOpenOp={onOpenOp} />
+          <Reel key={reelSrc(r)} reel={r} muted={muted} onUnmute={() => setMuted(false)} onOpenOp={onOpenOp} onOpenGotcha={onOpenGotcha} />
         ))}
       </div>
     </div>
