@@ -4,9 +4,9 @@
     "torch.flatten() ate my batch dimension #Shorts",
     "torch.flatten vs nn.Flatten: different defaults #Shorts"
   ],
-  "description": "x.flatten() starts at dim 0, so a batch of 8 images becomes one long vector of 384. nn.Flatten starts at dim 1, which is why the two disagree.\n\nQuiz: x is 8×3×4×4. What's x.flatten().shape?\nA) 384  B) 8×48  C) 8×3×16  D) 48\n(answer in the video)\n\nThe trap: x = torch.zeros(8, 3, 4, 4)\nx.flatten().shape\nYou expect: torch.Size([8, 48])\nYou get: torch.Size([384])\n\nThe fix: x = torch.zeros(8, 3, 4, 4)\nx.flatten(1).shape  →  torch.Size([8, 48])\n\nRule of thumb: On batched data write x.flatten(1); bare flatten() eats the batch.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/flatten\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "description": "x.flatten() starts at dim 0, so a batch of 8 images becomes one long vector of 384. nn.Flatten starts at dim 1, which is why the two disagree.\n\nQuiz: x is 8×3×4×4. What's x.flatten().shape?\nA) 384  B) 8×48  C) 8×3×16  D) 48\n(answer in the video)\n\nThe trap: x = torch.zeros(8, 3, 4, 4)\nx.flatten().shape\nYou expect: torch.Size([8, 48])\nYou get: torch.Size([384])\n\nThe fix: x = torch.zeros(8, 3, 4, 4)\nx.flatten(1).shape  →  torch.Size([8, 48])\n\nRule of thumb: On batched data write x.flatten(1); bare flatten() eats the batch.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/flatten\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
   "tags": "torch.flatten, pytorch gotcha, nn.Flatten, batch dimension, start_dim, cnn, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
-  "pinned": "Quiz time: x is 8×3×4×4. What's x.flatten().shape? A) 384  B) 8×48  C) 8×3×16  D) 48 Comment your answer before you watch to the end!",
+  "pinned": "Quiz time: x is 8×3×4×4. What's x.flatten().shape? A) 384  B) 8×48  C) 8×3×16  D) 48 Comment your answer before you watch to the end! Know another PyTorch gotcha? Add it: https://github.com/CoderCouple/matrixview",
   "settings": [
     "Category: Education",
     "Made for kids: No",

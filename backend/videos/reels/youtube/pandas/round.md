@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/round?tab=a
 
 df.round(2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas round, rounding, round half to even, bankers rounding, floating point, de
 ## Pinned comment
 
 ```
-Quiz time: weight holds 0.125. What does df.round(2) turn it into? A) 0.13  B) 0.12  C) 0.1  D) 0.125 Comment your answer before you watch to the end!
+Quiz time: weight holds 0.125. What does df.round(2) turn it into? A) 0.13  B) 0.12  C) 0.1  D) 0.125 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

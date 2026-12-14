@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/sin?tab=an
 
 np.sin(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.sin, numpy sin, numpy.sin, sine, radians, degrees, deg2rad, elementwise, trig
 ## Pinned comment
 
 ```
-Quiz time: What does np.sin(90) return? A) 1.0  B) about 0.894  C) 0.0  D) -1.0 Comment your answer before you watch to the end!
+Quiz time: What does np.sin(90) return? A) 1.0  B) about 0.894  C) 0.0  D) -1.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/eye?tab=anima
 
 np.eye(3)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.eye, numpy eye, identity matrix, diagonal, numpy, array creation, array shape
 ## Pinned comment
 
 ```
-Quiz time: What is the shape of np.eye(3, 1)? A) (3, 3), shifted  B) (3, 1)  C) (1, 3)  D) (4, 4) Comment your answer before you watch to the end!
+Quiz time: What is the shape of np.eye(3, 1)? A) (3, 3), shifted  B) (3, 1)  C) (1, 3)  D) (4, 4) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

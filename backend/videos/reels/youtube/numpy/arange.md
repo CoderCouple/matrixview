@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/arange?tab=an
 
 np.arange(0, 10, 2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.arange, numpy arange, numpy.arange, range, linspace, array creation, array sh
 ## Pinned comment
 
 ```
-Quiz time: What does np.arange(0, 10, 2) return? A) [0 2 4 6 8 10]  B) [0 2 4 6 8]  C) [2 4 6 8 10] Comment your answer before you watch to the end!
+Quiz time: What does np.arange(0, 10, 2) return? A) [0 2 4 6 8 10]  B) [0 2 4 6 8]  C) [2 4 6 8 10] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

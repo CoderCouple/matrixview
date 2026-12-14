@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/flip?tab=animate
 
 np.flip(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.flip, numpy flip, numpy.flip, reverse array, axis, fliplr, flipud, array view
 ## Pinned comment
 
 ```
-Quiz time: If x = np.arange(12).reshape(3, 4), what is np.flip(x, axis=1)[0]? A) [0 1 2 3]  B) [3 2 1 0]  C) [8 9 10 11]  D) [11 10 9 8] Comment your answer before you watch to the end!
+Quiz time: If x = np.arange(12).reshape(3, 4), what is np.flip(x, axis=1)[0]? A) [0 1 2 3]  B) [3 2 1 0]  C) [8 9 10 11]  D) [11 10 9 8] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

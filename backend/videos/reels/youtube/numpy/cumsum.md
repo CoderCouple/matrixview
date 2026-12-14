@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/cumsum?tab=a
 
 np.cumsum(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.cumsum, numpy cumsum, cumulative sum, running total, prefix sum, numpy, array
 ## Pinned comment
 
 ```
-Quiz time: x.shape == (2, 4). What is np.cumsum(x).shape (no axis)? A) (2, 4)  B) (8,)  C) ()  D) (4,) Comment your answer before you watch to the end!
+Quiz time: x.shape == (2, 4). What is np.cumsum(x).shape (no axis)? A) (2, 4)  B) (8,)  C) ()  D) (4,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

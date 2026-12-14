@@ -24,6 +24,8 @@ days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] * 3
 ax.bar(range(len(y)), y)
 ax.set_xticks(range(len(y)), labels=days[:len(y)], rotation=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -36,7 +38,7 @@ matplotlib set_xticks, ax.set_xticks, tick labels python, rotate tick labels, ma
 ## Pinned comment
 
 ```
-Quiz time: y = [4, 7, 3, 6, 5], ax.set_xticks(range(5), labels=['Mon', … 'Fri']). Which label is under the tallest bar? A) Mon  B) Wed  C) Tue  D) Fri Comment your answer before you watch to the end!
+Quiz time: y = [4, 7, 3, 6, 5], ax.set_xticks(range(5), labels=['Mon', … 'Fri']). Which label is under the tallest bar? A) Mon  B) Wed  C) Tue  D) Fri Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

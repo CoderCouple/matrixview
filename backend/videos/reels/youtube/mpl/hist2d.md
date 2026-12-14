@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/distributions/his
 fig, ax = plt.subplots()
 ax.hist2d(x, y, bins=2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib hist2d, ax.hist2d, 2d histogram python, heatmap, cmin, matplotlib, da
 ## Pinned comment
 
 ```
-Quiz time: ax.hist2d([0, 1, 1, 2, 3, 3, 3, 4], [0, 0, 1, 2, 2, 3, 4, 4], bins=2). Count in the top-right cell? A) 5  B) 3  C) 4  D) 8 Comment your answer before you watch to the end!
+Quiz time: ax.hist2d([0, 1, 1, 2, 3, 3, 3, 4], [0, 0, 1, 2, 2, 3, 4, 4], bins=2). Count in the top-right cell? A) 5  B) 3  C) 4  D) 8 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

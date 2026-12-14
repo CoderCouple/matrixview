@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/triu?tab=an
 
 torch.triu(x, diagonal=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.triu, triu, upper triangular, look-ahead mask, causal mask, transformer, t
 ## Pinned comment
 
 ```
-Quiz time: How many cells does torch.triu(x, diagonal=1) keep for a (4, 4) x? A) 4  B) 6  C) 10  D) 16 Comment your answer before you watch to the end!
+Quiz time: How many cells does torch.triu(x, diagonal=1) keep for a (4, 4) x? A) 4  B) 6  C) 10  D) 16 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

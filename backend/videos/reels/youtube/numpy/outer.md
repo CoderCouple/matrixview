@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/outer?t
 
 np.outer(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.outer, numpy outer, outer product, multiplication table, np.multiply.outer, l
 ## Pinned comment
 
 ```
-Quiz time: a.shape == (3,), b.shape == (4,). What is np.outer(a, b).shape? A) (), one number  B) (3, 4)  C) (4, 3)  D) an error Comment your answer before you watch to the end!
+Quiz time: a.shape == (3,), b.shape == (4,). What is np.outer(a, b).shape? A) (), one number  B) (3, 4)  C) (4, 3)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

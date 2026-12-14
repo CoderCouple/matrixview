@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/pad?tab=animate
 
 np.pad(x, 1, mode='constant')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.pad, numpy pad, numpy.pad, padding, zero padding, convolution, numpy, array s
 ## Pinned comment
 
 ```
-Quiz time: imgs is (8, 28, 28). What shape is np.pad(imgs, 2)? A) (8, 32, 32)  B) (12, 32, 32)  C) (8, 30, 30) Comment your answer before you watch to the end!
+Quiz time: imgs is (8, 28, 28). What shape is np.pad(imgs, 2)? A) (8, 32, 32)  B) (12, 32, 32)  C) (8, 30, 30) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

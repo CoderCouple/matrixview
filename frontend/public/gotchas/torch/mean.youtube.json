@@ -4,9 +4,9 @@
     "torch.mean on integers throws an error?! #Shorts",
     "Why torch.tensor([1, 2]).mean() fails #Shorts"
   ],
-  "description": "torch.tensor([1, 2]).mean() doesn't give 1.5: it raises, because the tensor is int64 and mean won't guess a float dtype for you.\n\nQuiz: What does torch.tensor([1, 2]).mean() give?\nA) tensor(1.5000)  B) tensor(1)  C) An error\n(answer in the video)\n\nThe trap: torch.tensor([1, 2]).mean()\nYou expect: tensor(1.5000)\nYou get: NotImplementedError: mean(): could not infer output dtype\n\nThe fix: torch.tensor([1, 2]).float().mean()  →  tensor(1.5000)\n\nRule of thumb: mean needs a float tensor. Cast with .float() or pass dtype=torch.float32.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/mean\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "description": "torch.tensor([1, 2]).mean() doesn't give 1.5: it raises, because the tensor is int64 and mean won't guess a float dtype for you.\n\nQuiz: What does torch.tensor([1, 2]).mean() give?\nA) tensor(1.5000)  B) tensor(1)  C) An error\n(answer in the video)\n\nThe trap: torch.tensor([1, 2]).mean()\nYou expect: tensor(1.5000)\nYou get: NotImplementedError: mean(): could not infer output dtype\n\nThe fix: torch.tensor([1, 2]).float().mean()  →  tensor(1.5000)\n\nRule of thumb: mean needs a float tensor. Cast with .float() or pass dtype=torch.float32.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/mean\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
   "tags": "torch.mean, pytorch gotcha, dtype, int64, could not infer output dtype, pytorch errors, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
-  "pinned": "Quiz time: What does torch.tensor([1, 2]).mean() give? A) tensor(1.5000)  B) tensor(1)  C) An error Comment your answer before you watch to the end!",
+  "pinned": "Quiz time: What does torch.tensor([1, 2]).mean() give? A) tensor(1.5000)  B) tensor(1)  C) An error Comment your answer before you watch to the end! Know another PyTorch gotcha? Add it: https://github.com/CoderCouple/matrixview",
   "settings": [
     "Category: Education",
     "Made for kids: No",

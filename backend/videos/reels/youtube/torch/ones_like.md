@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/ones_like?t
 
 torch.ones_like(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.ones_like, ones_like, pytorch, tensor creation, dtype, tensor shapes, deep
 ## Pinned comment
 
 ```
-Quiz time: x = torch.arange(4) (int64). What does torch.ones_like(x) print? A) tensor([1., 1., 1., 1.])  B) tensor([1, 1, 1, 1])  C) tensor([0, 1, 2, 3]) Comment your answer before you watch to the end!
+Quiz time: x = torch.arange(4) (int64). What does torch.ones_like(x) print? A) tensor([1., 1., 1., 1.])  B) tensor([1, 1, 1, 1])  C) tensor([0, 1, 2, 3]) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/tile?tab=animate
 
 np.tile(x, (2, 2))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.tile, numpy tile, np.repeat, torch repeat, array shapes, copy, numpy, NumPy, 
 ## Pinned comment
 
 ```
-Quiz time: What is np.tile([1, 2], 2)? A) [1, 1, 2, 2]  B) [1, 2, 1, 2]  C) [[1, 2], [1, 2]] Comment your answer before you watch to the end!
+Quiz time: What is np.tile([1, 2], 2)? A) [1, 1, 2, 2]  B) [1, 2, 1, 2]  C) [[1, 2], [1, 2]] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/argwhere?tab=
 
 np.argwhere(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.argwhere, numpy argwhere, np.nonzero, indices, coordinates, boolean mask, arr
 ## Pinned comment
 
 ```
-Quiz time: x is (3, 4) with 5 non-zeros. Shape of np.argwhere(x)? A) (5,)  B) (2, 5)  C) (5, 2)  D) (3, 4) Comment your answer before you watch to the end!
+Quiz time: x is (3, 4) with 5 non-zeros. Shape of np.argwhere(x)? A) (5,)  B) (2, 5)  C) (5, 2)  D) (3, 4) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

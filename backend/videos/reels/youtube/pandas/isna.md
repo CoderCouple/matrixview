@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/isna?tab=animat
 
 df.isna()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas isna, isnull, missing values, NaN, boolean mask, data cleaning, DataFrame
 ## Pinned comment
 
 ```
-Quiz time: How many True cells are in df.isna()? A) 2  B) 3  C) 30  D) 4 Comment your answer before you watch to the end!
+Quiz time: How many True cells are in df.isna()? A) 2  B) 3  C) 30  D) 4 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

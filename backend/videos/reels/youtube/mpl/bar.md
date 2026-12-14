@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/bar?t
 fig, ax = plt.subplots()
 ax.bar(range(len(height)), height, width=0.8)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib bar chart, ax.bar, bar chart python, matplotlib, data visualization, 
 ## Pinned comment
 
 ```
-Quiz time: ax.bar(range(5), [3, 7, 2, 5, 4]) draws how many rectangles? A) 1  B) 5  C) 7  D) 21 Comment your answer before you watch to the end!
+Quiz time: ax.bar(range(5), [3, 7, 2, 5, 4]) draws how many rectangles? A) 1  B) 5  C) 7  D) 21 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

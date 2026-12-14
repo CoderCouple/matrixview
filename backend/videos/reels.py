@@ -1431,6 +1431,8 @@ def poster(video: Path, timeline: dict) -> Path:
 
 YOUTUBE = REELS / "youtube"
 SITE = "https://matrixview-puce.vercel.app"
+REPO_URL = "https://github.com/CoderCouple/matrixview"
+GITHUB_LINE = f"⭐ MatrixView is open source: star or fork it on GitHub → {REPO_URL}"
 TRACK = {"torch": "pytorch", "numpy": "numpy", "pandas": "pandas", "mpl": "matplotlib"}
 HASHTAGS = {"torch": "#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
             "pandas": "#Shorts #pandas #Python #DataScience #DataAnalysis",
@@ -1479,13 +1481,15 @@ def youtube_data(backend: str, op: str) -> dict:
             f"Gotcha: {gotcha_line}", "",
             f"Try it yourself: {url}", "",
             plain(result["code"]), "",
+            GITHUB_LINE, "",
             HASHTAGS[backend]]
     return {
         "lib": lib,
         "titles": [yt_safe(t) for t in titles],
         "description": yt_safe("\n".join(desc)),
         "tags": ", ".join(tags),
-        "pinned": yt_safe(f"Quiz time: {plain(hook.get('question', ''))} {choices} Comment your answer before you watch to the end!"),
+        "pinned": yt_safe(f"Quiz time: {plain(hook.get('question', ''))} {choices} Comment your answer before you watch to the end! "
+                          f"Open source, star it: {REPO_URL}"),
         "settings": ["Category: Education", "Made for kids: No", "Language: English",
                      "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"],
     }

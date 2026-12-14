@@ -4,9 +4,9 @@
     "torch.narrow is not a slice! PyTorch gotcha #Shorts",
     "narrow(dim, start, length) explained #Shorts"
   ],
-  "description": "x.narrow(0, 2, 4) reads like the slice x[2:4], but the last argument is a **length**: you get 4 elements starting at 2.\n\nQuiz: x = torch.arange(6). How many values does x.narrow(0, 2, 4) return?\nA) 2  B) 3  C) 4\n(answer in the video)\n\nThe trap: x = torch.arange(6)\nx.narrow(0, 2, 4)\nYou expect: tensor([2, 3])\nYou get: tensor([2, 3, 4, 5])\n\nThe fix: x = torch.arange(6)\nx.narrow(0, 2, 2)  →  tensor([2, 3])\n\nRule of thumb: narrow(dim, start, length): the third number is how many, not where to stop.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/narrow\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "description": "x.narrow(0, 2, 4) reads like the slice x[2:4], but the last argument is a **length**: you get 4 elements starting at 2.\n\nQuiz: x = torch.arange(6). How many values does x.narrow(0, 2, 4) return?\nA) 2  B) 3  C) 4\n(answer in the video)\n\nThe trap: x = torch.arange(6)\nx.narrow(0, 2, 4)\nYou expect: tensor([2, 3])\nYou get: tensor([2, 3, 4, 5])\n\nThe fix: x = torch.arange(6)\nx.narrow(0, 2, 2)  →  tensor([2, 3])\n\nRule of thumb: narrow(dim, start, length): the third number is how many, not where to stop.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/narrow\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
   "tags": "torch.narrow, pytorch gotcha, tensor slicing, narrow length, pytorch views, indexing, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
-  "pinned": "Quiz time: x = torch.arange(6). How many values does x.narrow(0, 2, 4) return? A) 2  B) 3  C) 4 Comment your answer before you watch to the end!",
+  "pinned": "Quiz time: x = torch.arange(6). How many values does x.narrow(0, 2, 4) return? A) 2  B) 3  C) 4 Comment your answer before you watch to the end! Know another PyTorch gotcha? Add it: https://github.com/CoderCouple/matrixview",
   "settings": [
     "Category: Education",
     "Made for kids: No",

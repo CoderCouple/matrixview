@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/abs?tab=
 
 torch.abs(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.abs, abs, absolute value, elementwise, int8 overflow, L1 loss, tensor shap
 ## Pinned comment
 
 ```
-Quiz time: What is torch.abs(torch.tensor([-2.5, 2.5]))? A) [-2.5, 2.5]  B) [2.5, 2.5]  C) [2.5, -2.5]  D) [0, 5] Comment your answer before you watch to the end!
+Quiz time: What is torch.abs(torch.tensor([-2.5, 2.5]))? A) [-2.5, 2.5]  B) [2.5, 2.5]  C) [2.5, -2.5]  D) [0, 5] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -71,6 +73,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/add?tab=
 
 torch.add(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -83,7 +87,7 @@ torch.add, broadcasting, tensor addition, shape mismatch, unsqueeze, tensor shap
 ## Pinned comment
 
 ```
-Quiz time: Which addition raises a shape error? A) (3, 4) + (4,)  B) (3, 4) + (3, 1)  C) (3, 4) + (3,) Comment your answer before you watch to the end!
+Quiz time: Which addition raises a shape error? A) (3, 4) + (4,)  B) (3, 4) + (3, 1)  C) (3, 4) + (3,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -121,6 +125,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/arange?tab=
 
 torch.arange(0, 10, 2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -133,7 +139,7 @@ torch.arange, arange, pytorch, torch.linspace, range, tensor shapes, floating po
 ## Pinned comment
 
 ```
-Quiz time: What does torch.arange(0, 10, 2) return? A) [0, 2, 4, 6, 8, 10]  B) [0, 2, 4, 6, 8]  C) [2, 4, 6, 8, 10]  D) [0, 1, 2, 3, 4] Comment your answer before you watch to the end!
+Quiz time: What does torch.arange(0, 10, 2) return? A) [0, 2, 4, 6, 8, 10]  B) [0, 2, 4, 6, 8]  C) [2, 4, 6, 8, 10]  D) [0, 1, 2, 3, 4] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -171,6 +177,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/argmax?tab
 
 torch.argmax(x, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -183,7 +191,7 @@ torch.argmax, argmax, max vs argmax, predicted class, reduction, tensor shapes, 
 ## Pinned comment
 
 ```
-Quiz time: What does torch.argmax(torch.tensor([10., 50., 30.])) return? A) tensor(50.)  B) tensor(1)  C) tensor(2) Comment your answer before you watch to the end!
+Quiz time: What does torch.argmax(torch.tensor([10., 50., 30.])) return? A) tensor(50.)  B) tensor(1)  C) tensor(2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -221,6 +229,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/avg_pool2
 
 F.avg_pool2d(x, 2, 2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -233,7 +243,7 @@ avg_pool2d, average pooling, torch.nn.functional, pooling, CNN, stride, kernel s
 ## Pinned comment
 
 ```
-Quiz time: x is (1, 1, 4, 4). What shape is F.avg_pool2d(x, 2, 2)? A) (1, 1, 2, 2)  B) (1, 1, 3, 3)  C) (1, 1, 4, 4)  D) (1, 1, 8, 8) Comment your answer before you watch to the end!
+Quiz time: x is (1, 1, 4, 4). What shape is F.avg_pool2d(x, 2, 2)? A) (1, 1, 2, 2)  B) (1, 1, 3, 3)  C) (1, 1, 4, 4)  D) (1, 1, 8, 8) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -271,6 +281,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/linear-algebra/bmm?t
 
 torch.bmm(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -283,7 +295,7 @@ torch.bmm, bmm, batched matmul, matrix multiplication, torch.matmul, broadcastin
 ## Pinned comment
 
 ```
-Quiz time: In torch.bmm(a, b), which matrices make out[1]? A) a[0] and b[1]  B) a[1] and b[1]  C) all of a with all of b  D) a[1] and b[0] Comment your answer before you watch to the end!
+Quiz time: In torch.bmm(a, b), which matrices make out[1]? A) a[0] and b[1]  B) a[1] and b[1]  C) all of a with all of b  D) a[1] and b[0] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -321,6 +333,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/cat?tab=animat
 
 torch.cat([a, b], dim=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -333,7 +347,7 @@ torch.cat, concatenate, torch.stack, cat vs stack, join tensors, tensor shapes, 
 ## Pinned comment
 
 ```
-Quiz time: a and b are (2, 3). Shape of torch.cat([a, b], dim=0)? A) (2, 2, 3)  B) (4, 3)  C) (2, 6) Comment your answer before you watch to the end!
+Quiz time: a and b are (2, 3). Shape of torch.cat([a, b], dim=0)? A) (2, 2, 3)  B) (4, 3)  C) (2, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -371,6 +385,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/chunk?tab=anim
 
 torch.chunk(x, 2, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -383,7 +399,7 @@ torch.chunk, chunk, pytorch, split tensor, tensor shapes, views, torch.split, de
 ## Pinned comment
 
 ```
-Quiz time: What does torch.arange(5).chunk(2) return? A) two pieces of 2.5  B) sizes 3 and 2  C) sizes 2 and 3  D) an error Comment your answer before you watch to the end!
+Quiz time: What does torch.arange(5).chunk(2) return? A) two pieces of 2.5  B) sizes 3 and 2  C) sizes 2 and 3  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -421,6 +437,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/clamp?ta
 
 torch.clamp(x, min=-1.0, max=2.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -433,7 +451,7 @@ torch.clamp, clamp, clip, relu, gradient, pytorch, tensor shapes, deep learning,
 ## Pinned comment
 
 ```
-Quiz time: torch.clamp(x, min=-1, max=2). What does 5 become? A) -1  B) 2  C) 5  D) 0 Comment your answer before you watch to the end!
+Quiz time: torch.clamp(x, min=-1, max=2). What does 5 become? A) -1  B) 2  C) 5  D) 0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -471,6 +489,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/conv1d?ta
 
 F.conv1d(x, weight, stride=1, padding=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -483,7 +503,7 @@ conv1d, F.conv1d, torch.nn.functional, 1d convolution, sliding window, kernel, p
 ## Pinned comment
 
 ```
-Quiz time: x is (1, 1, 6), w is (1, 1, 3). Output length of F.conv1d(x, w)? A) 6  B) 4  C) 3  D) 8 Comment your answer before you watch to the end!
+Quiz time: x is (1, 1, 6), w is (1, 1, 3). Output length of F.conv1d(x, w)? A) 6  B) 4  C) 3  D) 8 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -521,6 +541,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/conv2d?ta
 
 F.conv2d(x, weight, stride=1, padding=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -533,7 +555,7 @@ conv2d, F.conv2d, convolution, CNN, kernel, padding, stride, output size, pytorc
 ## Pinned comment
 
 ```
-Quiz time: A 6×6 input, a 3×3 kernel, stride 1, no padding. Output size? A) 6×6  B) 4×4  C) 3×3 Comment your answer before you watch to the end!
+Quiz time: A 6×6 input, a 3×3 kernel, stride 1, no padding. Output size? A) 6×6  B) 4×4  C) 3×3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -571,6 +593,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/cumsum?tab
 
 torch.cumsum(x, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -583,7 +607,7 @@ torch.cumsum, cumsum, cumulative sum, running total, prefix sum, pytorch, tensor
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 4). What shape is torch.cumsum(x, dim=1)? A) (2,)  B) (4,)  C) (2, 4)  D) (8,) Comment your answer before you watch to the end!
+Quiz time: x is (2, 4). What shape is torch.cumsum(x, dim=1)? A) (2,)  B) (4,)  C) (2, 4)  D) (8,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -621,6 +645,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/div?tab=
 
 torch.div(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -633,7 +659,7 @@ torch.div, division, true division, floor division, broadcasting, divide by zero
 ## Pinned comment
 
 ```
-Quiz time: What is torch.tensor([7]) / torch.tensor([2])? A) tensor([3])  B) tensor([3.5000])  C) tensor([4])  D) an error Comment your answer before you watch to the end!
+Quiz time: What is torch.tensor([7]) / torch.tensor([2])? A) tensor([3])  B) tensor([3.5000])  C) tensor([4])  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -671,6 +697,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/linear-algebra/dot?t
 
 torch.dot(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -683,7 +711,7 @@ torch.dot, pytorch, dot product, 0-D tensor, scalar, matmul, @ operator, linear 
 ## Pinned comment
 
 ```
-Quiz time: a and b are (3,). What shape is torch.dot(a, b)? A) (3,)  B) (3, 3)  C) (), a scalar  D) (1,) Comment your answer before you watch to the end!
+Quiz time: a and b are (3,). What shape is torch.dot(a, b)? A) (3,)  B) (3, 3)  C) (), a scalar  D) (1,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -721,6 +749,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/activation/dropout?t
 
 F.dropout(x, p=0.5, training=True)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -733,7 +763,7 @@ torch dropout, F.dropout, nn.Dropout, dropout, regularization, inverted dropout,
 ## Pinned comment
 
 ```
-Quiz time: With p = 0.5, what happens to an element that is **not** dropped? A) It stays the same  B) It is doubled  C) It is halved  D) It becomes 1 Comment your answer before you watch to the end!
+Quiz time: With p = 0.5, what happens to an element that is **not** dropped? A) It stays the same  B) It is doubled  C) It is halved  D) It becomes 1 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -771,6 +801,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/linear-algebra/einsu
 
 torch.einsum('ij,jk→ik', a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -783,7 +815,7 @@ torch.einsum, einsum, einstein summation, pytorch, matrix multiplication, tensor
 ## Pinned comment
 
 ```
-Quiz time: a is (2, 3), b is (3, 2). Shape of torch.einsum('ij,jk→ik', a, b)? A) (2, 3)  B) (2, 2)  C) (3, 3)  D) (2, 3, 2) Comment your answer before you watch to the end!
+Quiz time: a is (2, 3), b is (3, 2). Shape of torch.einsum('ij,jk→ik', a, b)? A) (2, 3)  B) (2, 2)  C) (3, 3)  D) (2, 3, 2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -821,6 +853,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/exp?tab=
 
 torch.exp(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -833,7 +867,7 @@ torch.exp, exp, exponential, elementwise, softmax, overflow, float32, tensor sha
 ## Pinned comment
 
 ```
-Quiz time: Can torch.exp(x) ever be negative? A) Yes, for negative x  B) Only for x ‹ −1  C) No, never  D) Only for integers Comment your answer before you watch to the end!
+Quiz time: Can torch.exp(x) ever be negative? A) Yes, for negative x  B) Only for x ‹ −1  C) No, never  D) Only for integers Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -871,6 +905,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/expand?tab=ani
 
 x.expand(*(3, 4))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -883,7 +919,7 @@ torch.expand, pytorch expand, expand vs repeat, broadcasting, stride, tensor vie
 ## Pinned comment
 
 ```
-Quiz time: Which call fails? A) zeros(3, 1).expand(3, 5)  B) zeros(1, 5).expand(4, 5)  C) zeros(3, 2).expand(3, 4) Comment your answer before you watch to the end!
+Quiz time: Which call fails? A) zeros(3, 1).expand(3, 5)  B) zeros(1, 5).expand(4, 5)  C) zeros(3, 2).expand(3, 4) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -921,6 +957,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/eye?tab=ani
 
 torch.eye(4)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -933,7 +971,7 @@ torch.eye, identity matrix, eye, diagonal, pytorch, tensor creation, tensor shap
 ## Pinned comment
 
 ```
-Quiz time: How many ones does torch.eye(4) contain? A) 16  B) 4  C) 8  D) 1 Comment your answer before you watch to the end!
+Quiz time: How many ones does torch.eye(4) contain? A) 16  B) 4  C) 8  D) 1 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -971,6 +1009,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/flatten?tab=an
 
 torch.flatten(x, start_dim=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -983,7 +1023,7 @@ torch.flatten, flatten, pytorch, start_dim, row-major order, reshape, tensor sha
 ## Pinned comment
 
 ```
-Quiz time: x is (32, 3, 8, 8). What is torch.flatten(x).shape? A) (32, 192)  B) (6144,)  C) (32, 3, 64) Comment your answer before you watch to the end!
+Quiz time: x is (32, 3, 8, 8). What is torch.flatten(x).shape? A) (32, 192)  B) (6144,)  C) (32, 3, 64) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1021,6 +1061,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/flip?tab=anima
 
 torch.flip(x, (1,))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1033,7 +1075,7 @@ torch.flip, pytorch flip, reverse tensor, flip tensor, dims, negative stride, te
 ## Pinned comment
 
 ```
-Quiz time: What does torch.flip(x, dims=[0, 1]) give for a matrix? A) Its transpose  B) A 180° rotation  C) The original matrix  D) A 90° rotation Comment your answer before you watch to the end!
+Quiz time: What does torch.flip(x, dims=[0, 1]) give for a matrix? A) Its transpose  B) A 180° rotation  C) The original matrix  D) A 90° rotation Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1071,6 +1113,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/full?tab=an
 
 torch.full((2, 3), 7.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1083,7 +1127,7 @@ torch.full, pytorch full, tensor creation, dtype, int64, float32, tensor shapes,
 ## Pinned comment
 
 ```
-Quiz time: What is the dtype of torch.full((2, 2), 7)? A) torch.float32  B) torch.int64  C) torch.float64  D) torch.int32 Comment your answer before you watch to the end!
+Quiz time: What is the dtype of torch.full((2, 2), 7)? A) torch.float32  B) torch.int64  C) torch.float64  D) torch.int32 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1121,6 +1165,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/indexing/gather?tab=
 
 torch.gather(x, 1, index)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1133,7 +1179,7 @@ torch.gather, gather, pytorch, indexing, index tensor, unsqueeze, cross entropy,
 ## Pinned comment
 
 ```
-Quiz time: x is (4, 10), index is (4, 3). What shape is torch.gather(x, 1, index)? A) (4, 10)  B) (4, 3)  C) (3, 10)  D) (12,) Comment your answer before you watch to the end!
+Quiz time: x is (4, 10), index is (4, 3). What shape is torch.gather(x, 1, index)? A) (4, 10)  B) (4, 3)  C) (3, 10)  D) (12,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1171,6 +1217,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/gt?tab=a
 
 torch.gt(x, 0.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1183,7 +1231,7 @@ torch.gt, greater than, boolean mask, comparison, bool dtype, pytorch, tensor sh
 ## Pinned comment
 
 ```
-Quiz time: What is torch.tensor([3.]) › 3? A) tensor([True])  B) tensor([False])  C) tensor([1.])  D) an error Comment your answer before you watch to the end!
+Quiz time: What is torch.tensor([3.]) › 3? A) tensor([True])  B) tensor([False])  C) tensor([1.])  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1221,6 +1269,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/indexing/index_selec
 
 torch.index_select(x, 0, index)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1233,7 +1283,7 @@ torch.index_select, index_select, pytorch indexing, select rows, tensor shapes, 
 ## Pinned comment
 
 ```
-Quiz time: x is (10, 6), idx = [4, 4, 1]. Shape of torch.index_select(x, 0, idx)? A) (3,)  B) (3, 6)  C) (10, 3)  D) (2, 6) Comment your answer before you watch to the end!
+Quiz time: x is (10, 6), idx = [4, 4, 1]. Shape of torch.index_select(x, 0, idx)? A) (3,)  B) (3, 6)  C) (10, 3)  D) (2, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1271,6 +1321,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/layer_nor
 
 F.layer_norm(x, x.shape[-1:])
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1283,7 +1335,7 @@ layer norm, F.layer_norm, torch.nn.functional, LayerNorm, normalization, transfo
 ## Pinned comment
 
 ```
-Quiz time: Rows [1, 2, 3, 4] and [2, 4, 6, 8] go through layer norm. Then… A) Row 2 is twice row 1  B) Both rows are the same  C) Both rows are all zeros Comment your answer before you watch to the end!
+Quiz time: Rows [1, 2, 3, 4] and [2, 4, 6, 8] go through layer norm. Then… A) Row 2 is twice row 1  B) Both rows are the same  C) Both rows are all zeros Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1321,6 +1373,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/linear?ta
 
 F.linear(x, weight, bias)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1333,7 +1387,7 @@ F.linear, nn.Linear, linear layer, fully connected, weight transpose, bias, pyto
 ## Pinned comment
 
 ```
-Quiz time: nn.Linear(3, 4) stores a weight of which shape? A) (3, 4)  B) (4, 3)  C) (4,)  D) (3,) Comment your answer before you watch to the end!
+Quiz time: nn.Linear(3, 4) stores a weight of which shape? A) (3, 4)  B) (4, 3)  C) (4,)  D) (3,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1371,6 +1425,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/linspace?ta
 
 torch.linspace(0.0, 2.0, 5)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1383,7 +1439,7 @@ torch.linspace, linspace, pytorch, evenly spaced, arange vs linspace, tensor cre
 ## Pinned comment
 
 ```
-Quiz time: What is the gap between points in torch.linspace(0, 1, 5)? A) 0.2  B) 0.25  C) 0.5  D) 5 Comment your answer before you watch to the end!
+Quiz time: What is the gap between points in torch.linspace(0, 1, 5)? A) 0.2  B) 0.25  C) 0.5  D) 5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1421,6 +1477,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/log?tab=
 
 torch.log(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1433,7 +1491,7 @@ torch.log, pytorch log, natural logarithm, elementwise, log(0) -inf, nan, epsilo
 ## Pinned comment
 
 ```
-Quiz time: For which inputs is torch.log(x) negative? A) x ‹ 0  B) 0 ‹ x ‹ 1  C) x › 1  D) never Comment your answer before you watch to the end!
+Quiz time: For which inputs is torch.log(x) negative? A) x ‹ 0  B) 0 ‹ x ‹ 1  C) x › 1  D) never Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1471,6 +1529,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/indexing/masked_fill
 
 x.masked_fill(mask, -1.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1483,7 +1543,7 @@ masked_fill, torch masked_fill, pytorch, boolean mask, attention mask, broadcast
 ## Pinned comment
 
 ```
-Quiz time: Where mask is True, what does masked_fill do? A) The element is kept  B) It's replaced with -1  C) It's removed from x Comment your answer before you watch to the end!
+Quiz time: Where mask is True, what does masked_fill do? A) The element is kept  B) It's replaced with -1  C) It's removed from x Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1521,6 +1581,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/linear-algebra/matmu
 
 torch.matmul(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1533,7 +1595,7 @@ torch.matmul, matmul, matrix multiplication, @ operator, dot product, tensor sha
 ## Pinned comment
 
 ```
-Quiz time: What shape does (2, 3) @ (3, 2) give? A) (3, 3)  B) (2, 2)  C) (3, 2)  D) an error Comment your answer before you watch to the end!
+Quiz time: What shape does (2, 3) @ (3, 2) give? A) (3, 3)  B) (2, 2)  C) (3, 2)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1571,6 +1633,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/max?tab=an
 
 torch.max(x, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1583,7 +1647,7 @@ torch.max, max, argmax, values and indices, reduction, pytorch, tensor shapes, k
 ## Pinned comment
 
 ```
-Quiz time: What does torch.max(x, dim=1) return? A) just the max values  B) a pair: values and indices  C) one flat index Comment your answer before you watch to the end!
+Quiz time: What does torch.max(x, dim=1) return? A) just the max values  B) a pair: values and indices  C) one flat index Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1621,6 +1685,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/max_pool2
 
 F.max_pool2d(x, 2, 2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1633,7 +1699,7 @@ max_pool2d, max pooling, torch.nn.functional, CNN, pooling layer, stride, kernel
 ## Pinned comment
 
 ```
-Quiz time: x is (1, 1, 4, 4). What shape is F.max_pool2d(x, 2, 2)? A) (1, 1, 3, 3)  B) (1, 1, 2, 2)  C) (1, 1, 4, 4)  D) (2, 2) Comment your answer before you watch to the end!
+Quiz time: x is (1, 1, 4, 4). What shape is F.max_pool2d(x, 2, 2)? A) (1, 1, 3, 3)  B) (1, 1, 2, 2)  C) (1, 1, 4, 4)  D) (2, 2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1671,6 +1737,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/mean?tab=a
 
 torch.mean(x, dim=1, keepdim=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1683,7 +1751,7 @@ torch.mean, mean, average, dim, keepdim, reduction, tensor shapes, pytorch, PyTo
 ## Pinned comment
 
 ```
-Quiz time: What is x.mean(dim=1) for x = [[1, 2, 6], [3, 5, 7]]? A) [3., 5.]  B) [2., 3.5, 6.5]  C) [[3.], [5.]]  D) 4. Comment your answer before you watch to the end!
+Quiz time: What is x.mean(dim=1) for x = [[1, 2, 6], [3, 5, 7]]? A) [3., 5.]  B) [2., 3.5, 6.5]  C) [[3.], [5.]]  D) 4. Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1721,6 +1789,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/mul?tab=
 
 torch.mul(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1733,7 +1803,7 @@ torch.mul, elementwise multiplication, broadcasting, outer product, matmul vs mu
 ## Pinned comment
 
 ```
-Quiz time: What shape does (3, 1) * (1, 4) give? A) (3, 1)  B) (1, 4)  C) (3, 4)  D) an error Comment your answer before you watch to the end!
+Quiz time: What shape does (3, 1) * (1, 4) give? A) (3, 1)  B) (1, 4)  C) (3, 4)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1771,6 +1841,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/indexing/narrow?tab=
 
 torch.narrow(x, 1, 1, 3)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1783,7 +1855,7 @@ torch.narrow, narrow, pytorch slicing, tensor view, tensor shapes, dim, pytorch 
 ## Pinned comment
 
 ```
-Quiz time: Which slice is the same as torch.narrow(x, 1, 2, 3)? A) x[:, 2:3]  B) x[:, 2:5]  C) x[2:5, :]  D) x[:, 3:5] Comment your answer before you watch to the end!
+Quiz time: Which slice is the same as torch.narrow(x, 1, 2, 3)? A) x[:, 2:3]  B) x[:, 2:5]  C) x[2:5, :]  D) x[:, 3:5] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1821,6 +1893,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/norm?tab=a
 
 torch.linalg.vector_norm(x, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1833,7 +1907,7 @@ torch.linalg.vector_norm, torch.norm, pytorch norm, L2 norm, Euclidean norm, vec
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3). What shape is torch.linalg.vector_norm(x, dim=1)? A) (3,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end!
+Quiz time: x is (2, 3). What shape is torch.linalg.vector_norm(x, dim=1)? A) (3,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1871,6 +1945,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/ones?tab=an
 
 torch.ones((2, 3))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1883,7 +1959,7 @@ torch.ones, torch.full, tensor creation, pytorch, float32, tensor shapes, dtype,
 ## Pinned comment
 
 ```
-Quiz time: What does torch.ones(2, 3) + 7 contain? A) six sevens  B) six eights  C) an error Comment your answer before you watch to the end!
+Quiz time: What does torch.ones(2, 3) + 7 contain? A) six sevens  B) six eights  C) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1921,6 +1997,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/ones_like?t
 
 torch.ones_like(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1933,7 +2011,7 @@ torch.ones_like, ones_like, pytorch, tensor creation, dtype, tensor shapes, deep
 ## Pinned comment
 
 ```
-Quiz time: x = torch.arange(4) (int64). What does torch.ones_like(x) print? A) tensor([1., 1., 1., 1.])  B) tensor([1, 1, 1, 1])  C) tensor([0, 1, 2, 3]) Comment your answer before you watch to the end!
+Quiz time: x = torch.arange(4) (int64). What does torch.ones_like(x) print? A) tensor([1., 1., 1., 1.])  B) tensor([1, 1, 1, 1])  C) tensor([0, 1, 2, 3]) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1971,6 +2049,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/linear-algebra/outer
 
 torch.outer(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -1983,7 +2063,7 @@ torch.outer, outer product, pytorch, multiplication table, broadcasting, tensor 
 ## Pinned comment
 
 ```
-Quiz time: a.shape == (3,), b.shape == (4,). What is torch.outer(a, b).shape? A) (), one number  B) (4, 3)  C) (3, 4)  D) an error Comment your answer before you watch to the end!
+Quiz time: a.shape == (3,), b.shape == (4,). What is torch.outer(a, b).shape? A) (), one number  B) (4, 3)  C) (3, 4)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2021,6 +2101,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/pad?tab=a
 
 F.pad(x, (1, 1, 1, 1), mode='constant')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2033,7 +2115,7 @@ F.pad, torch.nn.functional.pad, padding, zero padding, pytorch, convolution, ten
 ## Pinned comment
 
 ```
-Quiz time: x is (1, 4, 4). What does F.pad(x, (1, 2, 0, 0)) pad? A) 1 row on top, 2 at the bottom  B) 1 column left, 2 right  C) 1 on every side Comment your answer before you watch to the end!
+Quiz time: x is (1, 4, 4). What does F.pad(x, (1, 2, 0, 0)) pad? A) 1 row on top, 2 at the bottom  B) 1 column left, 2 right  C) 1 on every side Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2071,6 +2153,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/permute?tab=an
 
 torch.permute(x, (2, 0, 1))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2083,7 +2167,7 @@ torch.permute, permute, pytorch, tensor axes, channels first, contiguous, view v
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3, 4). What is x.permute(2, 0, 1).shape? A) (3, 4, 2)  B) (4, 2, 3)  C) (4, 3, 2)  D) an error Comment your answer before you watch to the end!
+Quiz time: x is (2, 3, 4). What is x.permute(2, 0, 1).shape? A) (3, 4, 2)  B) (4, 2, 3)  C) (4, 3, 2)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2121,6 +2205,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/pow?tab=
 
 torch.pow(x, 2.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2133,7 +2219,7 @@ torch.pow, pow, power, elementwise, square, nan, tensor shapes, pytorch, PyTorch
 ## Pinned comment
 
 ```
-Quiz time: What is torch.tensor([-4.]) ** 0.5? A) 2  B) -2  C) nan  D) an error Comment your answer before you watch to the end!
+Quiz time: What is torch.tensor([-4.]) ** 0.5? A) 2  B) -2  C) nan  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2171,6 +2257,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/prod?tab=a
 
 torch.prod(x, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2183,7 +2271,7 @@ torch.prod, product, reduction, keepdim, underflow, log space, tensor shapes, py
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3). What shape is torch.prod(x, dim=1)? A) (3,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end!
+Quiz time: x is (2, 3). What shape is torch.prod(x, dim=1)? A) (3,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2221,6 +2309,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/activation/relu?tab=
 
 F.relu(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2233,7 +2323,7 @@ relu, F.relu, torch.relu, activation function, pytorch, neural networks, deep le
 ## Pinned comment
 
 ```
-Quiz time: What does F.relu do to a value of -0.5? A) Returns 0.5  B) Returns 0  C) Returns -0.5  D) Squashes it to 0.38 Comment your answer before you watch to the end!
+Quiz time: What does F.relu do to a value of -0.5? A) Returns 0.5  B) Returns 0  C) Returns -0.5  D) Squashes it to 0.38 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2271,6 +2361,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/repeat?tab=ani
 
 x.repeat(*(2, 3))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2283,7 +2375,7 @@ torch.repeat, tensor.repeat, pytorch repeat, repeat_interleave, expand, tiling, 
 ## Pinned comment
 
 ```
-Quiz time: What is x.repeat(2) for x = torch.tensor([1, 2])? A) [1, 1, 2, 2]  B) [1, 2, 1, 2]  C) [[1, 2], [1, 2]]  D) [2, 4] Comment your answer before you watch to the end!
+Quiz time: What is x.repeat(2) for x = torch.tensor([1, 2])? A) [1, 1, 2, 2]  B) [1, 2, 1, 2]  C) [[1, 2], [1, 2]]  D) [2, 4] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2321,6 +2413,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/reshape?tab=an
 
 torch.reshape(x, (3, 2))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2333,7 +2427,7 @@ torch.reshape, reshape, view, row-major order, transpose, tensor shapes, -1 in r
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3). How do x.reshape(3, 2) and x.T compare? A) They are identical  B) Same shape, different order  C) Different shapes Comment your answer before you watch to the end!
+Quiz time: x is (2, 3). How do x.reshape(3, 2) and x.T compare? A) They are identical  B) Same shape, different order  C) Different shapes Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2371,6 +2465,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/roll?tab=anima
 
 torch.roll(x, 1, 1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2383,7 +2479,7 @@ torch.roll, pytorch roll, circular shift, wrap around, pytorch, tensor shapes, d
 ## Pinned comment
 
 ```
-Quiz time: What is torch.roll(torch.tensor([1, 2, 3, 4]), -1)? A) [4, 1, 2, 3]  B) [2, 3, 4, 1]  C) [2, 3, 4, 0] Comment your answer before you watch to the end!
+Quiz time: What is torch.roll(torch.tensor([1, 2, 3, 4]), -1)? A) [4, 1, 2, 3]  B) [2, 3, 4, 1]  C) [2, 3, 4, 0] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2421,6 +2517,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/activation/sigmoid?t
 
 torch.sigmoid(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2433,7 +2531,7 @@ torch.sigmoid, sigmoid, logistic function, activation function, softmax, element
 ## Pinned comment
 
 ```
-Quiz time: torch.sigmoid on a row of 4 logits. Do the outputs sum to 1? A) Yes, always  B) Only if the logits sum to 0  C) No, each value is squashed alone Comment your answer before you watch to the end!
+Quiz time: torch.sigmoid on a row of 4 logits. Do the outputs sum to 1? A) Yes, always  B) Only if the logits sum to 0  C) No, each value is squashed alone Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2471,6 +2569,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/activation/softmax?t
 
 F.softmax(x, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2483,7 +2583,7 @@ torch.softmax, F.softmax, softmax, probabilities, logits, CrossEntropyLoss, dim,
 ## Pinned comment
 
 ```
-Quiz time: What shape is F.softmax(torch.zeros(3, 5), dim=0)? A) (3, 5)  B) (1, 5)  C) (3, 1)  D) (5,) Comment your answer before you watch to the end!
+Quiz time: What shape is F.softmax(torch.zeros(3, 5), dim=0)? A) (3, 5)  B) (1, 5)  C) (3, 1)  D) (5,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2521,6 +2621,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/indexing/sort?tab=an
 
 torch.sort(x, dim=1, descending=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2533,7 +2635,7 @@ torch.sort, sort, pytorch sort, sorting tensors, indices, argsort, tensor shapes
 ## Pinned comment
 
 ```
-Quiz time: With t = [3., 7., 2., 5.] what is torch.sort(t).indices[0]? A) 0  B) 2  C) 3 Comment your answer before you watch to the end!
+Quiz time: With t = [3., 7., 2., 5.] what is torch.sort(t).indices[0]? A) 0  B) 2  C) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2571,6 +2673,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/sqrt?tab
 
 torch.sqrt(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2583,7 +2687,7 @@ torch.sqrt, sqrt, square root, elementwise, nan, tensor shapes, pytorch, PyTorch
 ## Pinned comment
 
 ```
-Quiz time: What is torch.sqrt(torch.tensor([-9.]))? A) -3  B) 3  C) nan  D) an error Comment your answer before you watch to the end!
+Quiz time: What is torch.sqrt(torch.tensor([-9.]))? A) -3  B) 3  C) nan  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2621,6 +2725,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/squeeze?tab=an
 
 torch.squeeze(x, 0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2633,7 +2739,7 @@ torch.squeeze, squeeze, pytorch squeeze, size-1 axis, remove dimension, batch di
 ## Pinned comment
 
 ```
-Quiz time: x.shape == (2, 3). What does x.squeeze(0) return? A) an error  B) shape (3,)  C) shape (2, 3), unchanged  D) shape (6,) Comment your answer before you watch to the end!
+Quiz time: x.shape == (2, 3). What does x.squeeze(0) return? A) an error  B) shape (3,)  C) shape (2, 3), unchanged  D) shape (6,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2671,6 +2777,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/stack?tab=anim
 
 torch.stack([a, b], dim=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2683,7 +2791,7 @@ torch.stack, pytorch stack, torch.cat, new dimension, tensor shapes, batching, p
 ## Pinned comment
 
 ```
-Quiz time: a and b are (2, 3). Shape of torch.stack([a, b], dim=2)? A) (4, 3)  B) (2, 2, 3)  C) (2, 3, 2)  D) (2, 6) Comment your answer before you watch to the end!
+Quiz time: a and b are (2, 3). Shape of torch.stack([a, b], dim=2)? A) (4, 3)  B) (2, 2, 3)  C) (2, 3, 2)  D) (2, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2721,6 +2829,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/std?tab=an
 
 torch.std(x, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2733,7 +2843,7 @@ torch.std, standard deviation, pytorch, Bessel's correction, unbiased, correctio
 ## Pinned comment
 
 ```
-Quiz time: By default, torch.std divides the squared distances by… A) n  B) n − 1  C) n + 1  D) √n Comment your answer before you watch to the end!
+Quiz time: By default, torch.std divides the squared distances by… A) n  B) n − 1  C) n + 1  D) √n Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2771,6 +2881,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/sub?tab=
 
 torch.sub(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2783,7 +2895,7 @@ torch.sub, subtraction, broadcasting, tensor shapes, uint8 overflow, pytorch, ce
 ## Pinned comment
 
 ```
-Quiz time: x is (5, 3). Which y subtracts one value per column? A) (5,)  B) (3,)  C) (5, 1) Comment your answer before you watch to the end!
+Quiz time: x is (5, 3). Which y subtracts one value per column? A) (5,)  B) (3,)  C) (5, 1) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2821,6 +2933,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/sum?tab=an
 
 torch.sum(x, dim=1, keepdim=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2833,7 +2947,7 @@ torch.sum, sum dim, keepdim, reduction, tensor shapes, normalize rows, PyTorch, 
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3). What shape is x.sum(dim=1)? A) (3,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end!
+Quiz time: x is (2, 3). What shape is x.sum(dim=1)? A) (3,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2871,6 +2985,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/activation/tanh?tab=
 
 torch.tanh(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2883,7 +2999,7 @@ torch.tanh, tanh, hyperbolic tangent, activation function, sigmoid, elementwise,
 ## Pinned comment
 
 ```
-Quiz time: torch.tanh(x) squashes values into which range? A) (0, 1)  B) (−1, 1)  C) (0, ∞)  D) No limit Comment your answer before you watch to the end!
+Quiz time: torch.tanh(x) squashes values into which range? A) (0, 1)  B) (−1, 1)  C) (0, ∞)  D) No limit Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2921,6 +3037,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/indexing/topk?tab=an
 
 torch.topk(x, 2, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2933,7 +3051,7 @@ torch.topk, topk, top-k, pytorch, values and indices, top-5 accuracy, sorting, t
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 4). What does torch.topk(x, 2, dim=1) return? A) one (2,) tensor  B) one (2, 2) tensor  C) two (2, 2) tensors Comment your answer before you watch to the end!
+Quiz time: x is (2, 4). What does torch.topk(x, 2, dim=1) return? A) one (2,) tensor  B) one (2, 2) tensor  C) two (2, 2) tensors Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2971,6 +3089,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/transpose?tab=
 
 torch.transpose(x, 0, 1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -2983,7 +3103,7 @@ torch.transpose, transpose, .T, contiguous, view vs reshape, tensor shapes, stri
 ## Pinned comment
 
 ```
-Quiz time: x = [[0, 1, 2], [3, 4, 5]]. What is the first row of x.T? A) [0, 1]  B) [0, 3]  C) [0, 1, 2] Comment your answer before you watch to the end!
+Quiz time: x = [[0, 1, 2], [3, 4, 5]]. What is the first row of x.T? A) [0, 1]  B) [0, 3]  C) [0, 1, 2] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3021,6 +3141,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/tril?tab=an
 
 torch.tril(x, diagonal=-1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -3033,7 +3155,7 @@ torch.tril, tril, lower triangular, causal mask, attention mask, triu, tensor sh
 ## Pinned comment
 
 ```
-Quiz time: What happens to the main diagonal in torch.tril(x, diagonal=-1)? A) It is kept  B) It becomes 0  C) Only it survives Comment your answer before you watch to the end!
+Quiz time: What happens to the main diagonal in torch.tril(x, diagonal=-1)? A) It is kept  B) It becomes 0  C) Only it survives Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3071,6 +3193,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/triu?tab=an
 
 torch.triu(x, diagonal=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -3083,7 +3207,7 @@ torch.triu, triu, upper triangular, look-ahead mask, causal mask, transformer, t
 ## Pinned comment
 
 ```
-Quiz time: How many cells does torch.triu(x, diagonal=1) keep for a (4, 4) x? A) 4  B) 6  C) 10  D) 16 Comment your answer before you watch to the end!
+Quiz time: How many cells does torch.triu(x, diagonal=1) keep for a (4, 4) x? A) 4  B) 6  C) 10  D) 16 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3121,6 +3245,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/unsqueeze?tab=
 
 torch.unsqueeze(x, 1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -3133,7 +3259,7 @@ torch.unsqueeze, unsqueeze, add dimension, size-1 axis, broadcasting, tensor sha
 ## Pinned comment
 
 ```
-Quiz time: v has shape (5,). Which line gives shape (5, 1)? A) v.unsqueeze(0)  B) v.unsqueeze(1)  C) v.reshape(1, 5) Comment your answer before you watch to the end!
+Quiz time: v has shape (5,). Which line gives shape (5, 1)? A) v.unsqueeze(0)  B) v.unsqueeze(1)  C) v.reshape(1, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3171,6 +3297,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/where?ta
 
 torch.where(cond, x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -3183,7 +3311,7 @@ torch.where, pytorch where, conditional selection, boolean mask, broadcasting, t
 ## Pinned comment
 
 ```
-Quiz time: When c is False, where does a cell of torch.where(c, a, b) come from? A) a  B) b  C) It becomes 0  D) It becomes nan Comment your answer before you watch to the end!
+Quiz time: When c is False, where does a cell of torch.where(c, a, b) come from? A) a  B) b  C) It becomes 0  D) It becomes nan Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3221,6 +3349,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/zeros?tab=a
 
 torch.zeros((2, 3))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -3233,7 +3363,7 @@ torch.zeros, pytorch zeros, zeros_like, tensor creation, float32, dtype, tensor 
 ## Pinned comment
 
 ```
-Quiz time: What is the dtype of torch.zeros(2, 3)? A) torch.int64  B) torch.float32  C) torch.float64  D) torch.bool Comment your answer before you watch to the end!
+Quiz time: What is the dtype of torch.zeros(2, 3)? A) torch.int64  B) torch.float32  C) torch.float64  D) torch.bool Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3271,6 +3401,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/zeros_like?
 
 torch.zeros_like(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -3283,7 +3415,7 @@ torch.zeros_like, zeros_like, torch.zeros, dtype, tensor creation, tensor shapes
 ## Pinned comment
 
 ```
-Quiz time: x = torch.arange(6) (int64). What is the dtype of torch.zeros_like(x)? A) torch.float32  B) torch.int64  C) torch.float64  D) torch.bool Comment your answer before you watch to the end!
+Quiz time: x = torch.arange(6) (int64). What is the dtype of torch.zeros_like(x)? A) torch.float32  B) torch.int64  C) torch.float64  D) torch.bool Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

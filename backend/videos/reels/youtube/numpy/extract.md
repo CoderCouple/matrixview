@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/extract?tab=a
 
 np.extract(cond, x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.extract, numpy extract, boolean mask, boolean indexing, np.where, row-major o
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3) and cond has 3 Trues. What shape is np.extract(cond, x)? A) (2, 3)  B) (3,)  C) (1, 3)  D) (3, 1) Comment your answer before you watch to the end!
+Quiz time: x is (2, 3) and cond has 3 Trues. What shape is np.extract(cond, x)? A) (2, 3)  B) (3,)  C) (1, 3)  D) (3, 1) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

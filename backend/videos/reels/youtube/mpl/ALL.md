@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/colour/alpha?tab=
 fig, ax = plt.subplots()
 ax.scatter(x, y, s=300, alpha=0.3)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib alpha, transparency, ax.scatter, scatter plot density, matplotlib, da
 ## Pinned comment
 
 ```
-Quiz time: ax.scatter(x, y, alpha=0.3): two markers overlap. What is the opacity where they stack? A) 0.3  B) 0.51  C) 0.6  D) 0.09 Comment your answer before you watch to the end!
+Quiz time: ax.scatter(x, y, alpha=0.3): two markers overlap. What is the opacity where they stack? A) 0.3  B) 0.51  C) 0.6  D) 0.09 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -75,6 +77,8 @@ ax.plot(y, marker='o')
 k = y.argmax()
 ax.annotate('max', xy=(k, y[k]), xytext=(k, y[k] - (y.max() - y.min()) / 2), ha='center', arrowprops=dict(arrowstyle='→'))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -87,7 +91,7 @@ matplotlib annotate, ax.annotate, arrowprops, matplotlib arrow, matplotlib, data
 ## Pinned comment
 
 ```
-Quiz time: y = [1, 4, 2, 6, 3], k = y.argmax(), ax.annotate('max', xy=(k, y[k]), …). Where is the arrow tip? A) (3, 6)  B) (4, 6)  C) (6, 3)  D) (3, 4) Comment your answer before you watch to the end!
+Quiz time: y = [1, 4, 2, 6, 3], k = y.argmax(), ax.annotate('max', xy=(k, y[k]), …). Where is the arrow tip? A) (3, 6)  B) (4, 6)  C) (6, 3)  D) (3, 4) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -127,6 +131,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.axhline(4.0, color='C3', linestyle='--')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -139,7 +145,7 @@ matplotlib axhline, ax.axhline, horizontal line python, hlines, matplotlib, thre
 ## Pinned comment
 
 ```
-Quiz time: y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axhline(4). How many points are above the line? A) 3  B) 5  C) 8  D) 4 Comment your answer before you watch to the end!
+Quiz time: y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axhline(4). How many points are above the line? A) 3  B) 5  C) 8  D) 4 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -179,6 +185,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.axvline(3.0, color='C3', linestyle='--')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -191,7 +199,7 @@ matplotlib axvline, ax.axvline, vertical line python, vlines, matplotlib, data v
 ## Pinned comment
 
 ```
-Quiz time: y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axvline(3). Which point's value does the line pass through? A) 6  B) 3  C) 4  D) 7 Comment your answer before you watch to the end!
+Quiz time: y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axvline(3). Which point's value does the line pass through? A) 6  B) 3  C) 4  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -231,6 +239,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.axvspan(2.0, 4.0, color='C2', alpha=0.2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -243,7 +253,7 @@ matplotlib axvspan, ax.axvspan, shade region python, axhspan, matplotlib, data v
 ## Pinned comment
 
 ```
-Quiz time: y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axvspan(2, 4). How many points sit inside the band? A) 2  B) 8  C) 3  D) 4 Comment your answer before you watch to the end!
+Quiz time: y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axvspan(2, 4). How many points sit inside the band? A) 2  B) 8  C) 3  D) 4 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -282,6 +292,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/bar?t
 fig, ax = plt.subplots()
 ax.bar(range(len(height)), height, width=0.8)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -294,7 +306,7 @@ matplotlib bar chart, ax.bar, bar chart python, matplotlib, data visualization, 
 ## Pinned comment
 
 ```
-Quiz time: ax.bar(range(5), [3, 7, 2, 5, 4]) draws how many rectangles? A) 1  B) 5  C) 7  D) 21 Comment your answer before you watch to the end!
+Quiz time: ax.bar(range(5), [3, 7, 2, 5, 4]) draws how many rectangles? A) 1  B) 5  C) 7  D) 21 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -334,6 +346,8 @@ fig, ax = plt.subplots()
 bars = ax.bar(range(len(height)), height)
 ax.bar_label(bars, fmt='%d')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -346,7 +360,7 @@ matplotlib bar_label, ax.bar_label, bar chart labels, matplotlib bar chart, matp
 ## Pinned comment
 
 ```
-Quiz time: bars = ax.bar(range(5), [3, 7, 2, 5, 4]), then ax.bar_label(bars). How many marks in total? A) 5  B) 6  C) 10  D) 15 Comment your answer before you watch to the end!
+Quiz time: bars = ax.bar(range(5), [3, 7, 2, 5, 4]), then ax.bar_label(bars). How many marks in total? A) 5  B) 6  C) 10  D) 15 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -385,6 +399,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/barh?
 fig, ax = plt.subplots()
 ax.barh(range(len(width)), width, height=0.8)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -397,7 +413,7 @@ matplotlib barh, ax.barh, horizontal bar chart python, matplotlib, data visualiz
 ## Pinned comment
 
 ```
-Quiz time: ax.barh(range(5), [3, 7, 2, 5, 4]). Which value's bar is drawn on top? A) 3, the first  B) 7, the largest  C) 4, the last  D) 2, the smallest Comment your answer before you watch to the end!
+Quiz time: ax.barh(range(5), [3, 7, 2, 5, 4]). Which value's bar is drawn on top? A) 3, the first  B) 7, the largest  C) 4, the last  D) 2, the smallest Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -436,6 +452,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/distributions/box
 fig, ax = plt.subplots()
 ax.boxplot(X)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -448,7 +466,7 @@ matplotlib boxplot, ax.boxplot, box plot python, outliers, tick_labels, matplotl
 ## Pinned comment
 
 ```
-Quiz time: X.shape == (6, 2), ax.boxplot(X). How many boxes? A) 1  B) 6  C) 2  D) 12 Comment your answer before you watch to the end!
+Quiz time: X.shape == (6, 2), ax.boxplot(X). How many boxes? A) 1  B) 6  C) 2  D) 12 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -488,6 +506,8 @@ fig, ax = plt.subplots()
 im = ax.imshow(Z, cmap='viridis')
 fig.colorbar(im, ax=ax)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -500,7 +520,7 @@ matplotlib colorbar, fig.colorbar, imshow, colormap, viridis, matplotlib, data v
 ## Pinned comment
 
 ```
-Quiz time: im = ax.imshow(Z), then fig.colorbar(im, ax=ax). How many axes are in the figure? A) 1  B) 2  C) 3  D) 6 Comment your answer before you watch to the end!
+Quiz time: im = ax.imshow(Z), then fig.colorbar(im, ax=ax). How many axes are in the figure? A) 1  B) 2  C) 3  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -539,6 +559,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/grids-images/cont
 fig, ax = plt.subplots()
 ax.contour(Z, levels=4)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -551,7 +573,7 @@ matplotlib contour, ax.contour, contour plot python, levels, matplotlib, data vi
 ## Pinned comment
 
 ```
-Quiz time: Z is a hill from 1 to 9. ax.contour(Z, levels=4) draws how many contour lines? A) 3  B) 4  C) 5  D) 6 Comment your answer before you watch to the end!
+Quiz time: Z is a hill from 1 to 9. ax.contour(Z, levels=4) draws how many contour lines? A) 3  B) 4  C) 5  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -590,6 +612,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/grids-images/cont
 fig, ax = plt.subplots()
 ax.contourf(Z, levels=4)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -602,7 +626,7 @@ matplotlib contourf, ax.contourf, filled contour, contour plot python, matplotli
 ## Pinned comment
 
 ```
-Quiz time: Z is a hill from 1 to 9. ax.contourf(Z, levels=4) fills how many bands? A) 2  B) 3  C) 4  D) 5 Comment your answer before you watch to the end!
+Quiz time: Z is a hill from 1 to 9. ax.contourf(Z, levels=4) fills how many bands? A) 2  B) 3  C) 4  D) 5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -640,6 +664,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/pandas-plotting/d
 
 ax = df.plot(marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -652,7 +678,7 @@ pandas plot, df.plot, pandas line plot, matplotlib, pandas, data visualization, 
 ## Pinned comment
 
 ```
-Quiz time: df has a day index and one column, temp. df.plot() puts what on the x-axis? A) the temp column  B) nothing, y only  C) the column names  D) the day index Comment your answer before you watch to the end!
+Quiz time: df has a day index and one column, temp. df.plot() puts what on the x-axis? A) the temp column  B) nothing, y only  C) the column names  D) the day index Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -690,6 +716,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/pandas-plotting/d
 
 ax = df.plot.bar(x='product', y='units', rot=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -702,7 +730,7 @@ pandas bar plot, df.plot.bar, pandas groupby, bar chart python, matplotlib, pand
 ## Pinned comment
 
 ```
-Quiz time: df.plot.bar(x='product', y='units'), products tea, coffee, coffee, tea, tea, cake. How many tea bars? A) 0  B) 1  C) 3  D) 6 Comment your answer before you watch to the end!
+Quiz time: df.plot.bar(x='product', y='units'), products tea, coffee, coffee, tea, tea, cake. How many tea bars? A) 0  B) 1  C) 3  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -740,6 +768,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/pandas-plotting/d
 
 ax = df.plot.box()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -752,7 +782,7 @@ pandas box plot, df.plot.box, boxplot python, outliers, quartiles, matplotlib, d
 ## Pinned comment
 
 ```
-Quiz time: df has columns name, math, physics, chem. How many boxes does df.plot.box() draw? A) 3  B) 4  C) 5  D) 1 Comment your answer before you watch to the end!
+Quiz time: df has columns name, math, physics, chem. How many boxes does df.plot.box() draw? A) 3  B) 4  C) 5  D) 1 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -790,6 +820,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/pandas-plotting/d
 
 ax = df['units'].plot.hist(bins=4)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -802,7 +834,7 @@ pandas histogram, plot.hist, histogram python, bins, matplotlib, pandas, data vi
 ## Pinned comment
 
 ```
-Quiz time: df['units'].plot.hist(bins=4) on 10 rows. How many bars? A) 10  B) 7  C) 5  D) 4 Comment your answer before you watch to the end!
+Quiz time: df['units'].plot.hist(bins=4) on 10 rows. How many bars? A) 10  B) 7  C) 5  D) 4 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -840,6 +872,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/pandas-plotting/d
 
 ax = df.plot.scatter(x='units', y='price')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -852,7 +886,7 @@ pandas scatter plot, df.plot.scatter, scatter plot python, matplotlib, pandas, d
 ## Pinned comment
 
 ```
-Quiz time: df.plot.scatter(x='units', y='price') on 10 sales rows. How many horizontal bands of points? A) 1  B) 3  C) 5  D) 10 Comment your answer before you watch to the end!
+Quiz time: df.plot.scatter(x='units', y='price') on 10 sales rows. How many horizontal bands of points? A) 1  B) 3  C) 5  D) 10 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -891,6 +925,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/distributions/ecd
 fig, ax = plt.subplots()
 ax.ecdf(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -903,7 +939,7 @@ matplotlib ecdf, ax.ecdf, empirical cdf, cumulative distribution, matplotlib, da
 ## Pinned comment
 
 ```
-Quiz time: ax.ecdf([3, 1, 4, 2]). How high is the staircase at x = 2? A) 2  B) 0.25  C) 0.5  D) 0.75 Comment your answer before you watch to the end!
+Quiz time: ax.ecdf([3, 1, 4, 2]). How high is the staircase at x = 2? A) 2  B) 0.25  C) 0.5  D) 0.75 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -942,6 +978,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/error
 fig, ax = plt.subplots()
 ax.errorbar(range(len(y)), y, yerr=yerr, fmt='o', capsize=4.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -954,7 +992,7 @@ matplotlib errorbar, ax.errorbar, error bars python, yerr, capsize, matplotlib, 
 ## Pinned comment
 
 ```
-Quiz time: ax.errorbar(range(4), [3, 5, 4, 6], yerr=[0.5, 1, 0.3, 0.8]). How long is the bar at y = 5? A) 0.5  B) 1  C) 5  D) 2 Comment your answer before you watch to the end!
+Quiz time: ax.errorbar(range(4), [3, 5, 4, 6], yerr=[0.5, 1, 0.3, 0.8]). How long is the bar at y = 5? A) 0.5  B) 1  C) 5  D) 2 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -993,6 +1031,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/figure-layout/fig
 fig, ax = plt.subplots(figsize=(5.0, 3.0), dpi=100)
 ax.plot(y, marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1005,7 +1045,7 @@ matplotlib figsize, figure size, dpi, plt.subplots, matplotlib, data visualizati
 ## Pinned comment
 
 ```
-Quiz time: plt.subplots(figsize=(5, 3), dpi=100). How many pixels is the figure? A) 500 × 300  B) 5 × 3  C) 300 × 500  D) 640 × 480 Comment your answer before you watch to the end!
+Quiz time: plt.subplots(figsize=(5, 3), dpi=100). How many pixels is the figure? A) 500 × 300  B) 5 × 3  C) 300 × 500  D) 640 × 480 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1045,6 +1085,8 @@ fig, ax = plt.subplots()
 ax.fill_between(x, y, alpha=0.4)
 ax.plot(x, y, marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1057,7 +1099,7 @@ matplotlib fill_between, ax.fill_between, area chart python, shading, matplotlib
 ## Pinned comment
 
 ```
-Quiz time: ax.fill_between(x, y) with y = [1, 3, 2, 4, 3, 2]. The shading goes down to… A) the axes' bottom edge  B) y = 1, the smallest y  C) y = 0  D) the mean of y Comment your answer before you watch to the end!
+Quiz time: ax.fill_between(x, y) with y = [1, 3, 2, 4, 3, 2]. The shading goes down to… A) the axes' bottom edge  B) y = 1, the smallest y  C) y = 0  D) the mean of y Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1097,6 +1139,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.grid(True, axis='both')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1109,7 +1153,7 @@ matplotlib grid, ax.grid, gridlines python, matplotlib, data visualization, pyth
 ## Pinned comment
 
 ```
-Quiz time: ax.grid(True, axis='y') draws which gridlines? A) Horizontal lines  B) Vertical lines  C) Both directions  D) None at all Comment your answer before you watch to the end!
+Quiz time: ax.grid(True, axis='y') draws which gridlines? A) Horizontal lines  B) Vertical lines  C) Both directions  D) None at all Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1148,6 +1192,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/distributions/hex
 fig, ax = plt.subplots()
 ax.hexbin(x, y, gridsize=2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1160,7 +1206,7 @@ matplotlib hexbin, ax.hexbin, 2d histogram python, gridsize, density plot, matpl
 ## Pinned comment
 
 ```
-Quiz time: x and y hold 8 points. ax.hexbin(x, y, gridsize=2) draws how many hexagons? A) 2  B) 4  C) 6  D) 8 Comment your answer before you watch to the end!
+Quiz time: x and y hold 8 points. ax.hexbin(x, y, gridsize=2) draws how many hexagons? A) 2  B) 4  C) 6  D) 8 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1199,6 +1245,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/distributions/his
 fig, ax = plt.subplots()
 ax.hist(x, bins=4)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1211,7 +1259,7 @@ matplotlib histogram, ax.hist, histogram python, bins, np.histogram, matplotlib,
 ## Pinned comment
 
 ```
-Quiz time: x = [1, 2, 2, 3, 3, 3, 4, 4, 5, 9], ax.hist(x, bins=4). How tall is the tallest bar? A) 3  B) 4  C) 5  D) 10 Comment your answer before you watch to the end!
+Quiz time: x = [1, 2, 2, 3, 3, 3, 4, 4, 5, 9], ax.hist(x, bins=4). How tall is the tallest bar? A) 3  B) 4  C) 5  D) 10 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1250,6 +1298,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/distributions/his
 fig, ax = plt.subplots()
 ax.hist2d(x, y, bins=2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1262,7 +1312,7 @@ matplotlib hist2d, ax.hist2d, 2d histogram python, heatmap, cmin, matplotlib, da
 ## Pinned comment
 
 ```
-Quiz time: ax.hist2d([0, 1, 1, 2, 3, 3, 3, 4], [0, 0, 1, 2, 2, 3, 4, 4], bins=2). Count in the top-right cell? A) 5  B) 3  C) 4  D) 8 Comment your answer before you watch to the end!
+Quiz time: ax.hist2d([0, 1, 1, 2, 3, 3, 3, 4], [0, 0, 1, 2, 2, 3, 4, 4], bins=2). Count in the top-right cell? A) 5  B) 3  C) 4  D) 8 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1301,6 +1351,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/grids-images/imsh
 fig, ax = plt.subplots()
 ax.imshow(Z, cmap='viridis')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1313,7 +1365,7 @@ matplotlib imshow, ax.imshow, heatmap python, colormap, viridis, matplotlib, dat
 ## Pinned comment
 
 ```
-Quiz time: Z = np.arange(12).reshape(3, 4), ax.imshow(Z). Which value sits in the top-left cell? A) Z[0, 0]  B) Z[2, 0]  C) Z[0, 3]  D) Z[2, 3] Comment your answer before you watch to the end!
+Quiz time: Z = np.arange(12).reshape(3, 4), ax.imshow(Z). Which value sits in the top-left cell? A) Z[0, 0]  B) Z[2, 0]  C) Z[0, 3]  D) Z[2, 3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1353,6 +1405,8 @@ fig, ax = plt.subplots()
 ax.barh(range(len(width)), width)
 ax.invert_yaxis()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1365,7 +1419,7 @@ matplotlib invert_yaxis, ax.invert_yaxis, barh, horizontal bar chart, matplotlib
 ## Pinned comment
 
 ```
-Quiz time: ax.barh(range(5), [9, 7, 6, 4, 2]), then ax.invert_yaxis(). Which bar is on top? A) 9  B) 2  C) 6  D) 7 Comment your answer before you watch to the end!
+Quiz time: ax.barh(range(5), [9, 7, 6, 4, 2]), then ax.invert_yaxis(). Which bar is on top? A) 9  B) 2  C) 6  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1406,6 +1460,8 @@ for k, row in enumerate(Y):
     ax.plot(row, marker='o', label=f'series {k}')
 ax.legend(loc='best')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1418,7 +1474,7 @@ matplotlib legend, ax.legend, legend python, label, matplotlib, data visualizati
 ## Pinned comment
 
 ```
-Quiz time: Y has shape (3, 4); each row is plotted with label=. How many legend entries? A) 1  B) 4  C) 3  D) 12 Comment your answer before you watch to the end!
+Quiz time: Y has shape (3, 4); each row is plotted with label=. How many legend entries? A) 1  B) 4  C) 3  D) 12 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1460,6 +1516,8 @@ norm = LogNorm() if 'log' == "log" else None
 im = ax.imshow(Z, norm=norm)
 fig.colorbar(im, ax=ax)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1472,7 +1530,7 @@ matplotlib LogNorm, log color scale, imshow, colorbar, colormap, matplotlib, dat
 ## Pinned comment
 
 ```
-Quiz time: Z spans 1 … 1000, ax.imshow(Z, norm=LogNorm()). Where does 10 sit on the colormap? A) about 1%  B) 10%  C) a third  D) halfway Comment your answer before you watch to the end!
+Quiz time: Z spans 1 … 1000, ax.imshow(Z, norm=LogNorm()). Where does 10 sit on the colormap? A) about 1%  B) 10%  C) a third  D) halfway Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1511,6 +1569,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/grids-images/mats
 fig, ax = plt.subplots()
 ax.matshow(Z)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1523,7 +1583,7 @@ matplotlib matshow, ax.matshow, matrix plot python, heatmap python, matplotlib, 
 ## Pinned comment
 
 ```
-Quiz time: ax.matshow(Z) with a 3 × 3 matrix. Where are the column tick labels? A) Along the top  B) Along the bottom  C) On the right  D) Nowhere Comment your answer before you watch to the end!
+Quiz time: ax.matshow(Z) with a 3 × 3 matrix. Where are the column tick labels? A) Along the top  B) Along the bottom  C) On the right  D) Nowhere Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1562,6 +1622,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/grids-images/pcol
 fig, ax = plt.subplots()
 ax.pcolormesh(Z, cmap='viridis')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1574,7 +1636,7 @@ matplotlib pcolormesh, ax.pcolormesh, heatmap python, colormap, viridis, matplot
 ## Pinned comment
 
 ```
-Quiz time: Z = np.arange(12).reshape(3, 4), ax.pcolormesh(Z). Which value sits in the top-left cell? A) Z[2, 0]  B) Z[0, 0]  C) Z[0, 3]  D) Z[2, 3] Comment your answer before you watch to the end!
+Quiz time: Z = np.arange(12).reshape(3, 4), ax.pcolormesh(Z). Which value sits in the top-left cell? A) Z[2, 0]  B) Z[0, 0]  C) Z[0, 3]  D) Z[2, 3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1614,6 +1676,8 @@ fig, ax = plt.subplots()
 labels = list('ABCDEFGHIJKLMNOPQRSTUVWXYZ')[:len(x)]
 ax.pie(x, labels=labels, autopct='%1.0f%%' if True else None)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1626,7 +1690,7 @@ matplotlib pie chart, ax.pie, pie chart python, autopct, matplotlib, data visual
 ## Pinned comment
 
 ```
-Quiz time: ax.pie([5, 3, 2]). Where does wedge A start, and which way do wedges go? A) 12 o'clock, clockwise  B) 12 o'clock, counter-clockwise  C) 3 o'clock, clockwise  D) 3 o'clock, counter-clockwise Comment your answer before you watch to the end!
+Quiz time: ax.pie([5, 3, 2]). Where does wedge A start, and which way do wedges go? A) 12 o'clock, clockwise  B) 12 o'clock, counter-clockwise  C) 3 o'clock, clockwise  D) 3 o'clock, counter-clockwise Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1665,6 +1729,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/plot?
 fig, ax = plt.subplots()
 ax.plot(x, y, marker='o', linestyle='-')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1677,7 +1743,7 @@ matplotlib line plot, ax.plot, line chart python, matplotlib, data visualization
 ## Pinned comment
 
 ```
-Quiz time: ax.plot([0, 1, 2, 3, 4], [1, 3, 2, 5, 4]) draws how many line segments? A) 4  B) 5  C) 6  D) 10 Comment your answer before you watch to the end!
+Quiz time: ax.plot([0, 1, 2, 3, 4], [1, 3, 2, 5, 4]) draws how many line segments? A) 4  B) 5  C) 6  D) 10 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1716,6 +1782,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/scatt
 fig, ax = plt.subplots()
 ax.scatter(x, y, s=40.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1728,7 +1796,7 @@ matplotlib scatter plot, ax.scatter, scatter plot python, marker size, matplotli
 ## Pinned comment
 
 ```
-Quiz time: ax.scatter([1, 2, 3, 4, 5], [2, 5, 1, 4, 3]). Which dot is highest? A) the dot at x = 1  B) the dot at x = 2  C) the dot at x = 4  D) the dot at x = 5 Comment your answer before you watch to the end!
+Quiz time: ax.scatter([1, 2, 3, 4, 5], [2, 5, 1, 4, 3]). Which dot is highest? A) the dot at x = 1  B) the dot at x = 2  C) the dot at x = 4  D) the dot at x = 5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1768,6 +1836,8 @@ fig, ax = plt.subplots()
 sc = ax.scatter(x, y, c=c, cmap='viridis')
 fig.colorbar(sc, ax=ax)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1780,7 +1850,7 @@ matplotlib scatter, scatter colormap, ax.scatter c, viridis, colorbar, matplotli
 ## Pinned comment
 
 ```
-Quiz time: ax.scatter(x, y, c=[10, 20, 30, 40, 50], cmap='viridis'). Which point is yellow? A) c=10  B) c=30  C) c=40  D) c=50 Comment your answer before you watch to the end!
+Quiz time: ax.scatter(x, y, c=[10, 20, 30, 40, 50], cmap='viridis'). Which point is yellow? A) c=10  B) c=30  C) c=40  D) c=50 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1818,6 +1888,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/pandas-plotting/s
 
 ax = s.plot(kind='line')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1830,7 +1902,7 @@ pandas Series plot, s.plot, pandas line plot, pandas bar plot, matplotlib, panda
 ## Pinned comment
 
 ```
-Quiz time: s.plot(kind='line') vs s.plot(kind='bar'), temps 12 to 19. Whose y-axis starts at 0? A) line only  B) bar only  C) both  D) neither Comment your answer before you watch to the end!
+Quiz time: s.plot(kind='line') vs s.plot(kind='bar'), temps 12 to 19. Whose y-axis starts at 0? A) line only  B) bar only  C) both  D) neither Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1870,6 +1942,8 @@ fig, ax = plt.subplots()
 ax.scatter(x, y)
 ax.set_aspect('equal')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1882,7 +1956,7 @@ matplotlib set_aspect, ax.set_aspect, equal aspect ratio, matplotlib, scatter pl
 ## Pinned comment
 
 ```
-Quiz time: Twelve points on a circle, then ax.set_aspect('equal'). What does matplotlib change? A) The data values  B) The axes box size  C) The figure size  D) The x limits Comment your answer before you watch to the end!
+Quiz time: Twelve points on a circle, then ax.set_aspect('equal'). What does matplotlib change? A) The data values  B) The axes box size  C) The figure size  D) The x limits Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1922,6 +1996,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.set(title='Temperature', xlabel='day', ylabel='°C')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1934,7 +2010,7 @@ matplotlib xlabel, ax.set_xlabel, axis labels python, set_title, matplotlib, dat
 ## Pinned comment
 
 ```
-Quiz time: Which line labels the x-axis of an Axes ax? A) ax.xlabel('day')  B) ax.set_xlabel('day')  C) ax.label = 'day'  D) ax.x_label('day') Comment your answer before you watch to the end!
+Quiz time: Which line labels the x-axis of an Axes ax? A) ax.xlabel('day')  B) ax.set_xlabel('day')  C) ax.label = 'day'  D) ax.x_label('day') Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1974,6 +2050,8 @@ fig, ax = plt.subplots()
 ax.plot(x, y, marker='o')
 ax.set_xlim(2.0, 7.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -1986,7 +2064,7 @@ matplotlib set_xlim, ax.set_xlim, axis limits, zoom plot python, matplotlib, dat
 ## Pinned comment
 
 ```
-Quiz time: ax.plot(x, y) with 10 points, then ax.set_xlim(2, 7). How many points does the line still hold? A) 4  B) 5  C) 6  D) 10 Comment your answer before you watch to the end!
+Quiz time: ax.plot(x, y) with 10 points, then ax.set_xlim(2, 7). How many points does the line still hold? A) 4  B) 5  C) 6  D) 10 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2027,6 +2105,8 @@ days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] * 3
 ax.bar(range(len(y)), y)
 ax.set_xticks(range(len(y)), labels=days[:len(y)], rotation=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -2039,7 +2119,7 @@ matplotlib set_xticks, ax.set_xticks, tick labels python, rotate tick labels, ma
 ## Pinned comment
 
 ```
-Quiz time: y = [4, 7, 3, 6, 5], ax.set_xticks(range(5), labels=['Mon', … 'Fri']). Which label is under the tallest bar? A) Mon  B) Wed  C) Tue  D) Fri Comment your answer before you watch to the end!
+Quiz time: y = [4, 7, 3, 6, 5], ax.set_xticks(range(5), labels=['Mon', … 'Fri']). Which label is under the tallest bar? A) Mon  B) Wed  C) Tue  D) Fri Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2079,6 +2159,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.set_ylim(-1.0, 1.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -2091,7 +2173,7 @@ matplotlib set_ylim, ax.set_ylim, axis limits python, matplotlib, autoscale, dat
 ## Pinned comment
 
 ```
-Quiz time: y = [0.5, -0.3, 1.8, …], ax.set_ylim(-1, 1). What happens to the 1.8? A) It's moved down to 1  B) It's clipped off the top  C) It's deleted from the line  D) The top limit grows to 1.8 Comment your answer before you watch to the end!
+Quiz time: y = [0.5, -0.3, 1.8, …], ax.set_ylim(-1, 1). What happens to the 1.8? A) It's moved down to 1  B) It's clipped off the top  C) It's deleted from the line  D) The top limit grows to 1.8 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2131,6 +2213,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.set_yscale('log')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -2143,7 +2227,7 @@ matplotlib log scale, ax.set_yscale, log axis python, semilogy, matplotlib, data
 ## Pinned comment
 
 ```
-Quiz time: y = [1, 3, 10, 30, 100, 300, 1000, 3000], ax.set_yscale('log'). Which step is as tall as 1 → 10? A) 1 → 3  B) 10 → 50  C) 100 → 300  D) 100 → 1000 Comment your answer before you watch to the end!
+Quiz time: y = [1, 3, 10, 30, 100, 300, 1000, 3000], ax.set_yscale('log'). Which step is as tall as 1 → 10? A) 1 → 3  B) 10 → 50  C) 100 → 300  D) 100 → 1000 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2183,6 +2267,8 @@ fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
 ax1.plot(y1, marker='o')
 ax2.plot(range(0, 2 * len(y2), 2), y2, marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -2195,7 +2281,7 @@ matplotlib sharex, plt.subplots sharex, shared axis, subplots python, matplotlib
 ## Pinned comment
 
 ```
-Quiz time: Top: x = 0 … 5. Bottom: x = 0 … 10. With sharex=True, what x range does the top panel show? A) 0 … 5, its own  B) 5 … 10  C) 0 … 10, the bottom's  D) 0 … 15 Comment your answer before you watch to the end!
+Quiz time: Top: x = 0 … 5. Bottom: x = 0 … 10. With sharex=True, what x range does the top panel show? A) 0 … 5, its own  B) 5 … 10  C) 0 … 10, the bottom's  D) 0 … 15 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2234,6 +2320,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/stack
 fig, ax = plt.subplots()
 ax.stackplot(range(Y.shape[1]), Y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -2246,7 +2334,7 @@ matplotlib stackplot, ax.stackplot, stacked area chart python, matplotlib, data 
 ## Pinned comment
 
 ```
-Quiz time: Y[:, 2] is [3, 1, 2]. In ax.stackplot(range(6), Y), how high is the top edge at x = 2? A) 2  B) 3  C) 4  D) 6 Comment your answer before you watch to the end!
+Quiz time: Y[:, 2] is [3, 1, 2]. In ax.stackplot(range(6), Y), how high is the top edge at x = 2? A) 2  B) 3  C) 4  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2285,6 +2373,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/stem?
 fig, ax = plt.subplots()
 ax.stem(y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -2297,7 +2387,7 @@ matplotlib stem plot, ax.stem, lollipop chart python, matplotlib, data visualiza
 ## Pinned comment
 
 ```
-Quiz time: ax.stem([3, -1, 2, 4, -2]). The stem for -1 goes… A) down from 0 to -1  B) up from 0 to 1  C) up from the axes' bottom to -1  D) nowhere: negatives are skipped Comment your answer before you watch to the end!
+Quiz time: ax.stem([3, -1, 2, 4, -2]). The stem for -1 goes… A) down from 0 to -1  B) up from 0 to 1  C) up from the axes' bottom to -1  D) nowhere: negatives are skipped Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2336,6 +2426,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/step?
 fig, ax = plt.subplots()
 ax.step(x, y, where='pre')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -2348,7 +2440,7 @@ matplotlib step plot, ax.step, step function python, drawstyle, matplotlib, data
 ## Pinned comment
 
 ```
-Quiz time: ax.step([0, 1, 2, 3, 4], [1, 3, 2, 4, 2], where='pre'). The line's height between x = 0 and x = 1? A) 1  B) 3  C) 2  D) 4 Comment your answer before you watch to the end!
+Quiz time: ax.step([0, 1, 2, 3, 4], [1, 3, 2, 4, 2], where='pre'). The line's height between x = 0 and x = 1? A) 1  B) 3  C) 2  D) 4 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2389,6 +2481,8 @@ with plt.style.context('ggplot'):
     ax.plot(y, marker='o')
     ax.plot(y[::-1], marker='s')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -2401,7 +2495,7 @@ matplotlib style, plt.style.context, ggplot style, rcParams, seaborn-v0_8, matpl
 ## Pinned comment
 
 ```
-Quiz time: with plt.style.context('ggplot'): the same two lines as before. What changes? A) colours, background, grid  B) the data values  C) the number of marks  D) the figure size Comment your answer before you watch to the end!
+Quiz time: with plt.style.context('ggplot'): the same two lines as before. What changes? A) colours, background, grid  B) the data values  C) the number of marks  D) the figure size Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2441,6 +2535,8 @@ fig, axd = plt.subplot_mosaic('AB;AC')
 for name, row in zip('ABC', Y):
     axd[name].plot(row, marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -2453,7 +2549,7 @@ matplotlib subplot_mosaic, plt.subplot_mosaic, subplot layout, multiple plots py
 ## Pinned comment
 
 ```
-Quiz time: fig, axd = plt.subplot_mosaic('AB;AC') creates how many axes? A) 2  B) 3  C) 4  D) 6 Comment your answer before you watch to the end!
+Quiz time: fig, axd = plt.subplot_mosaic('AB;AC') creates how many axes? A) 2  B) 3  C) 4  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2493,6 +2589,8 @@ fig, axes = plt.subplots(2, 2, sharey=True)
 for ax, row in zip(axes.flat, Y):
     ax.plot(row, marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -2505,7 +2603,7 @@ matplotlib subplots, plt.subplots, subplot grid, multiple plots python, matplotl
 ## Pinned comment
 
 ```
-Quiz time: fig, axes = plt.subplots(2, 2), then for ax, row in zip(axes.flat, Y). Which axes plots Y[2]? A) axes[0, 2]  B) axes[0, 1]  C) axes[1, 0]  D) axes[1, 1] Comment your answer before you watch to the end!
+Quiz time: fig, axes = plt.subplots(2, 2), then for ax, row in zip(axes.flat, Y). Which axes plots Y[2]? A) axes[0, 2]  B) axes[0, 1]  C) axes[1, 0]  D) axes[1, 1] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2546,6 +2644,8 @@ ax.plot(y, marker='o')
 k = y.argmax()
 ax.text(k, y[k], 'peak', ha='center', va='bottom')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -2558,7 +2658,7 @@ matplotlib text, ax.text, annotate plot python, label data point, matplotlib, da
 ## Pinned comment
 
 ```
-Quiz time: y = [1, 4, 2, 6, 3], k = y.argmax(), ax.text(k, y[k], 'peak'). Where is the text anchored? A) (0, 1)  B) (6, 3)  C) (4, 3)  D) (3, 6) Comment your answer before you watch to the end!
+Quiz time: y = [1, 4, 2, 6, 3], k = y.argmax(), ax.text(k, y[k], 'peak'). Where is the text anchored? A) (0, 1)  B) (6, 3)  C) (4, 3)  D) (3, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2599,6 +2699,8 @@ ax.bar(range(len(units)), units)
 ax2 = ax.twinx()
 ax2.plot(range(len(temp)), temp, marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -2611,7 +2713,7 @@ matplotlib twinx, ax.twinx, secondary y axis, dual axis chart, matplotlib, data 
 ## Pinned comment
 
 ```
-Quiz time: ax.bar(...), ax2 = ax.twinx(), ax2.plot(...). What is len(fig.axes)? A) 1  B) 2  C) 3  D) 4 Comment your answer before you watch to the end!
+Quiz time: ax.bar(...), ax2 = ax.twinx(), ax2.plot(...). What is len(fig.axes)? A) 1  B) 2  C) 3  D) 4 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2650,6 +2752,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/distributions/vio
 fig, ax = plt.subplots()
 ax.violinplot(X, showmedians=True)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -2662,7 +2766,7 @@ matplotlib violinplot, ax.violinplot, violin plot python, KDE, matplotlib, data 
 ## Pinned comment
 
 ```
-Quiz time: ax.violinplot(X), and column 0 is [2, 4, 6, 10]. Where does its body stop? A) at 1.5 × IQR beyond the quartiles  B) at the min and max: 2 and 10  C) 3 standard deviations out  D) never: the KDE tails fade out Comment your answer before you watch to the end!
+Quiz time: ax.violinplot(X), and column 0 is [2, 4, 6, 10]. Where does its body stop? A) at 1.5 × IQR beyond the quartiles  B) at the min and max: 2 and 10  C) 3 standard deviations out  D) never: the KDE tails fade out Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

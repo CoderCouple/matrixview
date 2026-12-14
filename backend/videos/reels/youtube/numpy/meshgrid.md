@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/meshgrid?tab=
 
 np.meshgrid(x, y, indexing='xy')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.meshgrid, numpy meshgrid, numpy.meshgrid, coordinate grid, indexing xy ij, ar
 ## Pinned comment
 
 ```
-Quiz time: len(x) is 4, len(y) is 3. What is np.meshgrid(x, y)[0].shape? A) (4, 3)  B) (3, 4)  C) (12,)  D) (4, 4) Comment your answer before you watch to the end!
+Quiz time: len(x) is 4, len(y) is 3. What is np.meshgrid(x, y)[0].shape? A) (4, 3)  B) (3, 4)  C) (12,)  D) (4, 4) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

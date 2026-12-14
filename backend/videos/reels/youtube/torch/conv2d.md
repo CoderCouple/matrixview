@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/conv2d?ta
 
 F.conv2d(x, weight, stride=1, padding=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ conv2d, F.conv2d, convolution, CNN, kernel, padding, stride, output size, pytorc
 ## Pinned comment
 
 ```
-Quiz time: A 6×6 input, a 3×3 kernel, stride 1, no padding. Output size? A) 6×6  B) 4×4  C) 3×3 Comment your answer before you watch to the end!
+Quiz time: A 6×6 input, a 3×3 kernel, stride 1, no padding. Output size? A) 6×6  B) 4×4  C) 3×3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

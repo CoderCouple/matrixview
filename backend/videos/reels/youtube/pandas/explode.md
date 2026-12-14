@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/explode?tab=a
 
 df.explode('tags', ignore_index=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas explode, list column, explode, ignore_index, NaN, pandas index, DataFrame
 ## Pinned comment
 
 ```
-Quiz time: Tag lists have lengths 1, 2, 3 and 0. How many rows does df.explode('tags') have? A) 4  B) 6  C) 3  D) 7 Comment your answer before you watch to the end!
+Quiz time: Tag lists have lengths 1, 2, 3 and 0. How many rows does df.explode('tags') have? A) 4  B) 6  C) 3  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/prod?tab=ani
 
 np.prod(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.prod, numpy prod, numpy.prod, product, reduction, keepdims, integer overflow,
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 4). What shape is np.prod(x, axis=1)? A) (4,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end!
+Quiz time: x is (2, 4). What shape is np.prod(x, axis=1)? A) (4,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

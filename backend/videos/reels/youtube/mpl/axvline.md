@@ -23,6 +23,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.axvline(3.0, color='C3', linestyle='--')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib axvline, ax.axvline, vertical line python, vlines, matplotlib, data v
 ## Pinned comment
 
 ```
-Quiz time: y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axvline(3). Which point's value does the line pass through? A) 6  B) 3  C) 4  D) 7 Comment your answer before you watch to the end!
+Quiz time: y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axvline(3). Which point's value does the line pass through? A) 6  B) 3  C) 4  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

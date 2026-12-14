@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/pandas-plotting/d
 
 ax = df.plot.box()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -33,7 +35,7 @@ pandas box plot, df.plot.box, boxplot python, outliers, quartiles, matplotlib, d
 ## Pinned comment
 
 ```
-Quiz time: df has columns name, math, physics, chem. How many boxes does df.plot.box() draw? A) 3  B) 4  C) 5  D) 1 Comment your answer before you watch to the end!
+Quiz time: df has columns name, math, physics, chem. How many boxes does df.plot.box() draw? A) 3  B) 4  C) 5  D) 1 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

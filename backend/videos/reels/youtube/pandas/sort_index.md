@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/sort_index?
 
 df.sort_index(axis=0, ascending=True, kind='stable')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas sort_index, sort by index, sort_values, stable sort, index labels, case i
 ## Pinned comment
 
 ```
-Quiz time: df is indexed by product: tea, coffee, coffee, tea, tea, cake. What is the first label after df.sort_index()? A) cake  B) coffee  C) tea  D) an error Comment your answer before you watch to the end!
+Quiz time: df is indexed by product: tea, coffee, coffee, tea, tea, cake. What is the first label after df.sort_index()? A) cake  B) coffee  C) tea  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

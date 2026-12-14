@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/min?tab=anim
 
 np.min(x, axis=1, keepdims=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.min, numpy min, numpy.min, np.minimum, np.argmin, axis, keepdims, reduction, 
 ## Pinned comment
 
 ```
-Quiz time: x has shape (3, 4). What is np.min(x).shape? A) (3,)  B) (4,)  C) ()  D) (1, 1) Comment your answer before you watch to the end!
+Quiz time: x has shape (3, 4). What is np.min(x).shape? A) (3,)  B) (4,)  C) ()  D) (1, 1) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -23,6 +23,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.axvspan(2.0, 4.0, color='C2', alpha=0.2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib axvspan, ax.axvspan, shade region python, axhspan, matplotlib, data v
 ## Pinned comment
 
 ```
-Quiz time: y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axvspan(2, 4). How many points sit inside the band? A) 2  B) 8  C) 3  D) 4 Comment your answer before you watch to the end!
+Quiz time: y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axvspan(2, 4). How many points sit inside the band? A) 2  B) 8  C) 3  D) 4 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

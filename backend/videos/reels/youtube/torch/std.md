@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/std?tab=an
 
 torch.std(x, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.std, standard deviation, pytorch, Bessel's correction, unbiased, correctio
 ## Pinned comment
 
 ```
-Quiz time: By default, torch.std divides the squared distances by… A) n  B) n − 1  C) n + 1  D) √n Comment your answer before you watch to the end!
+Quiz time: By default, torch.std divides the squared distances by… A) n  B) n − 1  C) n + 1  D) √n Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

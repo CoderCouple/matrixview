@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/head?t
 
 df.head(3)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas head, head, nlargest, DataFrame, pandas basics, python pandas, data analy
 ## Pinned comment
 
 ```
-Quiz time: df is (6, 5). What is df.head(3).shape? A) (3, 5)  B) (6, 3)  C) (3, 3)  D) (5, 3) Comment your answer before you watch to the end!
+Quiz time: df is (6, 5). What is df.head(3).shape? A) (3, 5)  B) (6, 3)  C) (3, 3)  D) (5, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

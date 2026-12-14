@@ -23,6 +23,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.grid(True, axis='both')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib grid, ax.grid, gridlines python, matplotlib, data visualization, pyth
 ## Pinned comment
 
 ```
-Quiz time: ax.grid(True, axis='y') draws which gridlines? A) Horizontal lines  B) Vertical lines  C) Both directions  D) None at all Comment your answer before you watch to the end!
+Quiz time: ax.grid(True, axis='y') draws which gridlines? A) Horizontal lines  B) Vertical lines  C) Both directions  D) None at all Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

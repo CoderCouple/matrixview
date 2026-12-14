@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/dt_day_name
 
 s.dt.day_name()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas dt, day_name, weekday, datetime, to_datetime, dt accessor, time series, p
 ## Pinned comment
 
 ```
-Quiz time: s runs 2026-01-05 (a Monday) to 2026-01-11. What does s.dt.day_name() give for 2026-01-10? A) Saturday  B) Friday  C) Sunday  D) Monday Comment your answer before you watch to the end!
+Quiz time: s runs 2026-01-05 (a Monday) to 2026-01-11. What does s.dt.day_name() give for 2026-01-10? A) Saturday  B) Friday  C) Sunday  D) Monday Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

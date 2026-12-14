@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/argsort?tab=a
 
 np.argsort(x, axis=-1, kind='stable')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.argsort, numpy argsort, numpy.argsort, sorting, take_along_axis, indices, arr
 ## Pinned comment
 
 ```
-Quiz time: What is np.argsort([4, 1, 3])? A) [1, 3, 4]  B) [1, 2, 0]  C) [2, 0, 1] Comment your answer before you watch to the end!
+Quiz time: What is np.argsort([4, 1, 3])? A) [1, 3, 4]  B) [1, 2, 0]  C) [2, 0, 1] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

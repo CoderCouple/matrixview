@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/combine/combine_first
 
 sales.combine_first(estimates)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas combine_first, fill missing values, NaN, patch data, fillna, align, DataF
 ## Pinned comment
 
 ```
-Quiz time: sales units row 2 is NaN; estimates has 3.0 there. What is out.loc[2, 'units']? A) NaN  B) 5.0  C) 4.0  D) 3.0 Comment your answer before you watch to the end!
+Quiz time: sales units row 2 is NaN; estimates has 3.0 there. What is out.loc[2, 'units']? A) NaN  B) 5.0  C) 4.0  D) 3.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

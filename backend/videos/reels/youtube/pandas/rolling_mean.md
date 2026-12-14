@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/rolling_mea
 
 df.rolling(3).mean()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas rolling, moving average, rolling mean, min_periods, time series, window f
 ## Pinned comment
 
 ```
-Quiz time: 7 daily temperatures. How many NaN rows does df.rolling(3).mean() start with? A) 0  B) 1  C) 2  D) 3 Comment your answer before you watch to the end!
+Quiz time: 7 daily temperatures. How many NaN rows does df.rolling(3).mean() start with? A) 0  B) 1  C) 2  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

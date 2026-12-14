@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/layer_nor
 
 F.layer_norm(x, x.shape[-1:])
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ layer norm, F.layer_norm, torch.nn.functional, LayerNorm, normalization, transfo
 ## Pinned comment
 
 ```
-Quiz time: Rows [1, 2, 3, 4] and [2, 4, 6, 8] go through layer norm. Then… A) Row 2 is twice row 1  B) Both rows are the same  C) Both rows are all zeros Comment your answer before you watch to the end!
+Quiz time: Rows [1, 2, 3, 4] and [2, 4, 6, 8] go through layer norm. Then… A) Row 2 is twice row 1  B) Both rows are the same  C) Both rows are all zeros Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

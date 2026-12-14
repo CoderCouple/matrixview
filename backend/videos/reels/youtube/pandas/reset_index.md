@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/reset_index?t
 
 df.reset_index(level='name', drop=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas reset_index, MultiIndex, pandas index, set_index, drop=True, index level,
 ## Pinned comment
 
 ```
-Quiz time: df is indexed by (city, name) with columns id, age. Which column is first in df.reset_index(level='name')? A) id  B) city  C) age  D) name Comment your answer before you watch to the end!
+Quiz time: df is indexed by (city, name) with columns id, age. Which column is first in df.reset_index(level='name')? A) id  B) city  C) age  D) name Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/log?tab=
 
 torch.log(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.log, pytorch log, natural logarithm, elementwise, log(0) -inf, nan, epsilo
 ## Pinned comment
 
 ```
-Quiz time: For which inputs is torch.log(x) negative? A) x ‹ 0  B) 0 ‹ x ‹ 1  C) x › 1  D) never Comment your answer before you watch to the end!
+Quiz time: For which inputs is torch.log(x) negative? A) x ‹ 0  B) 0 ‹ x ‹ 1  C) x › 1  D) never Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

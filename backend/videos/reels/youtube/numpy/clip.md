@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/clip?tab=a
 
 np.clip(x, 2.0, 8.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.clip, numpy clip, numpy.clip, clamp, a_min, a_max, elementwise, array shapes,
 ## Pinned comment
 
 ```
-Quiz time: What is np.clip([1, 5, 9], 8, 2)? A) [8, 8, 8]  B) [2, 2, 2]  C) [1, 5, 9]  D) an error Comment your answer before you watch to the end!
+Quiz time: What is np.clip([1, 5, 9], 8, 2)? A) [8, 8, 8]  B) [2, 2, 2]  C) [1, 5, 9]  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/sum?tab=an
 
 torch.sum(x, dim=1, keepdim=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.sum, sum dim, keepdim, reduction, tensor shapes, normalize rows, PyTorch, 
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3). What shape is x.sum(dim=1)? A) (3,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end!
+Quiz time: x is (2, 3). What shape is x.sum(dim=1)? A) (3,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

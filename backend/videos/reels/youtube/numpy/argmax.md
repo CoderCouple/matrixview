@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/argmax?tab=a
 
 np.argmax(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.argmax, numpy argmax, numpy.argmax, argmax, max vs argmax, reduction, array s
 ## Pinned comment
 
 ```
-Quiz time: For a (2, 4) x, what shape is np.argmax(x, axis=1)? A) (2,)  B) (4,)  C) (2, 1)  D) () Comment your answer before you watch to the end!
+Quiz time: For a (2, 4) x, what shape is np.argmax(x, axis=1)? A) (2,)  B) (4,)  C) (2, 1)  D) () Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

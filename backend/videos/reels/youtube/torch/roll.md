@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/roll?tab=anima
 
 torch.roll(x, 1, 1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.roll, pytorch roll, circular shift, wrap around, pytorch, tensor shapes, d
 ## Pinned comment
 
 ```
-Quiz time: What is torch.roll(torch.tensor([1, 2, 3, 4]), -1)? A) [4, 1, 2, 3]  B) [2, 3, 4, 1]  C) [2, 3, 4, 0] Comment your answer before you watch to the end!
+Quiz time: What is torch.roll(torch.tensor([1, 2, 3, 4]), -1)? A) [4, 1, 2, 3]  B) [2, 3, 4, 1]  C) [2, 3, 4, 0] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

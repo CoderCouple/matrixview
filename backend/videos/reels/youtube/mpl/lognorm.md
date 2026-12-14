@@ -25,6 +25,8 @@ norm = LogNorm() if 'log' == "log" else None
 im = ax.imshow(Z, norm=norm)
 fig.colorbar(im, ax=ax)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -37,7 +39,7 @@ matplotlib LogNorm, log color scale, imshow, colorbar, colormap, matplotlib, dat
 ## Pinned comment
 
 ```
-Quiz time: Z spans 1 … 1000, ax.imshow(Z, norm=LogNorm()). Where does 10 sit on the colormap? A) about 1%  B) 10%  C) a third  D) halfway Comment your answer before you watch to the end!
+Quiz time: Z spans 1 … 1000, ax.imshow(Z, norm=LogNorm()). Where does 10 sit on the colormap? A) about 1%  B) 10%  C) a third  D) halfway Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

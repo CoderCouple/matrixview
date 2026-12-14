@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/cat?tab=animat
 
 torch.cat([a, b], dim=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.cat, concatenate, torch.stack, cat vs stack, join tensors, tensor shapes, 
 ## Pinned comment
 
 ```
-Quiz time: a and b are (2, 3). Shape of torch.cat([a, b], dim=0)? A) (2, 2, 3)  B) (4, 3)  C) (2, 6) Comment your answer before you watch to the end!
+Quiz time: a and b are (2, 3). Shape of torch.cat([a, b], dim=0)? A) (2, 2, 3)  B) (4, 3)  C) (2, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/indexing/index_selec
 
 torch.index_select(x, 0, index)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.index_select, index_select, pytorch indexing, select rows, tensor shapes, 
 ## Pinned comment
 
 ```
-Quiz time: x is (10, 6), idx = [4, 4, 1]. Shape of torch.index_select(x, 0, idx)? A) (3,)  B) (3, 6)  C) (10, 3)  D) (2, 6) Comment your answer before you watch to the end!
+Quiz time: x is (10, 6), idx = [4, 4, 1]. Shape of torch.index_select(x, 0, idx)? A) (3,)  B) (3, 6)  C) (10, 3)  D) (2, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

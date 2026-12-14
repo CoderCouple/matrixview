@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/combine/concat_rows?t
 
 pd.concat([people, newcomers], ignore_index=False, join='outer')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas concat, pd.concat, append rows, stack DataFrames, ignore_index, NaN, Data
 ## Pinned comment
 
 ```
-Quiz time: people is (4, 4), newcomers is (3, 4), with 3 shared columns. What is pd.concat([people, newcomers]).shape? A) (7, 4)  B) (4, 5)  C) (7, 8)  D) (7, 5) Comment your answer before you watch to the end!
+Quiz time: people is (4, 4), newcomers is (3, 4), with 3 shared columns. What is pd.concat([people, newcomers]).shape? A) (7, 4)  B) (4, 5)  C) (7, 8)  D) (7, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

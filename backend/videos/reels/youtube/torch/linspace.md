@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/linspace?ta
 
 torch.linspace(0.0, 2.0, 5)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.linspace, linspace, pytorch, evenly spaced, arange vs linspace, tensor cre
 ## Pinned comment
 
 ```
-Quiz time: What is the gap between points in torch.linspace(0, 1, 5)? A) 0.2  B) 0.25  C) 0.5  D) 5 Comment your answer before you watch to the end!
+Quiz time: What is the gap between points in torch.linspace(0, 1, 5)? A) 0.2  B) 0.25  C) 0.5  D) 5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

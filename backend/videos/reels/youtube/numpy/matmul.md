@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/matmul?
 
 np.matmul(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.matmul, numpy matmul, matrix multiplication, @ operator, dot product, numpy, 
 ## Pinned comment
 
 ```
-Quiz time: What shape does (2, 3) @ (3, 2) give? A) (3, 3)  B) (2, 2)  C) (3, 2)  D) an error Comment your answer before you watch to the end!
+Quiz time: What shape does (2, 3) @ (3, 2) give? A) (3, 3)  B) (2, 2)  C) (3, 2)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

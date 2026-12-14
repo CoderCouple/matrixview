@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/str_contain
 
 s.str.contains('e$')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas str.contains, regex, string matching, boolean mask, filter rows, text dat
 ## Pinned comment
 
 ```
-Quiz time: s is tea, coffee, coffee, tea, tea, cake. How many True values does s.str.contains('e$') give? A) 6  B) 0  C) 2  D) 3 Comment your answer before you watch to the end!
+Quiz time: s is tea, coffee, coffee, tea, tea, cake. How many True values does s.str.contains('e$') give? A) 6  B) 0  C) 2  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

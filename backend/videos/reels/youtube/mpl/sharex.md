@@ -23,6 +23,8 @@ fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
 ax1.plot(y1, marker='o')
 ax2.plot(range(0, 2 * len(y2), 2), y2, marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib sharex, plt.subplots sharex, shared axis, subplots python, matplotlib
 ## Pinned comment
 
 ```
-Quiz time: Top: x = 0 … 5. Bottom: x = 0 … 10. With sharex=True, what x range does the top panel show? A) 0 … 5, its own  B) 5 … 10  C) 0 … 10, the bottom's  D) 0 … 15 Comment your answer before you watch to the end!
+Quiz time: Top: x = 0 … 5. Bottom: x = 0 … 10. With sharex=True, what x range does the top panel show? A) 0 … 5, its own  B) 5 … 10  C) 0 … 10, the bottom's  D) 0 … 15 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

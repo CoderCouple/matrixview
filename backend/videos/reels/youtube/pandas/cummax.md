@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/cummax?tab=
 
 df.cummax()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas cummax, running maximum, cumulative max, rolling max, time series, window
 ## Pinned comment
 
 ```
-Quiz time: df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. What is the March 3 row of df.cummax()? A) 14.5  B) 13.0  C) 12.0  D) 27.5 Comment your answer before you watch to the end!
+Quiz time: df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. What is the March 3 row of df.cummax()? A) 14.5  B) 13.0  C) 12.0  D) 27.5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

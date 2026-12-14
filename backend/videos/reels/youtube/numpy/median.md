@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/median?tab=a
 
 np.median(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.median, numpy median, median, torch.median, reduction, axis, statistics, arra
 ## Pinned comment
 
 ```
-Quiz time: What is np.median([1, 2, 3, 4])? A) 2  B) 2.5  C) 3 Comment your answer before you watch to the end!
+Quiz time: What is np.median([1, 2, 3, 4])? A) 2  B) 2.5  C) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

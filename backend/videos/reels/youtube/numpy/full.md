@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/full?tab=anim
 
 np.full((2, 3), 7.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.full, numpy full, numpy.full, array creation, fill value, dtype, int64, array
 ## Pinned comment
 
 ```
-Quiz time: What is the dtype of np.full((2, 2), 7)? A) float64  B) int64  C) float32  D) object Comment your answer before you watch to the end!
+Quiz time: What is the dtype of np.full((2, 2), 7)? A) float64  B) int64  C) float32  D) object Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

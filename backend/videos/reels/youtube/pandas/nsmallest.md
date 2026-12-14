@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/nsmallest?tab=
 
 df.nsmallest(3, 'units', keep='first')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas nsmallest, bottom n rows, sort_values, head, ranking, index labels, DataF
 ## Pinned comment
 
 ```
-Quiz time: df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What is list(df.nsmallest(3, 'units').index)? A) [0, 1, 2]  B) [5, 2, 0]  C) [0, 2, 5]  D) [5, 3, 1] Comment your answer before you watch to the end!
+Quiz time: df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What is list(df.nsmallest(3, 'units').index)? A) [0, 1, 2]  B) [5, 2, 0]  C) [0, 2, 5]  D) [5, 3, 1] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

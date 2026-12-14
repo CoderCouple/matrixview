@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/between?tab=an
 
 s.between(2, 5, inclusive='both')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas between, boolean mask, range filter, inclusive, pandas Series, filter row
 ## Pinned comment
 
 ```
-Quiz time: s is units 3, 5, 2, 7, 4, 1. How many True values does s.between(2, 5) give? A) 2  B) 4  C) 3  D) 6 Comment your answer before you watch to the end!
+Quiz time: s is units 3, 5, 2, 7, 4, 1. How many True values does s.between(2, 5) give? A) 2  B) 4  C) 3  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

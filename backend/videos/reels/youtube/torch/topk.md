@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/indexing/topk?tab=an
 
 torch.topk(x, 2, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.topk, topk, top-k, pytorch, values and indices, top-5 accuracy, sorting, t
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 4). What does torch.topk(x, 2, dim=1) return? A) one (2,) tensor  B) one (2, 2) tensor  C) two (2, 2) tensors Comment your answer before you watch to the end!
+Quiz time: x is (2, 4). What does torch.topk(x, 2, dim=1) return? A) one (2,) tensor  B) one (2, 2) tensor  C) two (2, 2) tensors Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

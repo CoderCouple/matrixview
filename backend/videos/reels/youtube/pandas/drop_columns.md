@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/drop_columns?ta
 
 df.drop(columns=['date', 'price'])
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas drop, drop columns, KeyError, axis, select columns, clean data, DataFrame
 ## Pinned comment
 
 ```
-Quiz time: df is (4, 5). What is df.drop(columns=['date', 'price']).shape? A) (4, 3)  B) (2, 5)  C) (4, 2)  D) (4, 5) Comment your answer before you watch to the end!
+Quiz time: df is (4, 5). What is df.drop(columns=['date', 'price']).shape? A) (4, 3)  B) (2, 5)  C) (4, 2)  D) (4, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

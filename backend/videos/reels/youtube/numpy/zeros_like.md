@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/zeros_like?ta
 
 np.zeros_like(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.zeros_like, numpy zeros_like, np.zeros, dtype, int64, array creation, array s
 ## Pinned comment
 
 ```
-Quiz time: x = np.arange(6) (int64). What is the dtype of np.zeros_like(x)? A) float64  B) int64  C) float32  D) bool Comment your answer before you watch to the end!
+Quiz time: x = np.arange(6) (int64). What is the dtype of np.zeros_like(x)? A) float64  B) int64  C) float32  D) bool Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

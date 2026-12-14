@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/notna?tab=anima
 
 df.notna()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas notna, notnull, isna, missing values, boolean mask, data cleaning, DataFr
 ## Pinned comment
 
 ```
-Quiz time: df is (6, 5) with 4 NaN cells. What is df.notna().shape? A) (6, 5)  B) (2, 5)  C) (6,)  D) (4, 5) Comment your answer before you watch to the end!
+Quiz time: df is (6, 5) with 4 NaN cells. What is df.notna().shape? A) (6, 5)  B) (2, 5)  C) (6,)  D) (4, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

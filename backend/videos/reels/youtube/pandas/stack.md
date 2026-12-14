@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/stack?tab=ani
 
 df.stack()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas stack, unstack, MultiIndex, reshape data, wide to long, pandas 3, NaN, da
 ## Pinned comment
 
 ```
-Quiz time: df is 4 students × 3 subjects (index: name). What does df.stack() return? A) a 4×3 DataFrame  B) a Series of 12 values  C) a 3×4 DataFrame  D) a Series of 4 values Comment your answer before you watch to the end!
+Quiz time: df is 4 students × 3 subjects (index: name). What does df.stack() return? A) a 4×3 DataFrame  B) a Series of 12 values  C) a 3×4 DataFrame  D) a Series of 4 values Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -23,6 +23,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.set_ylim(-1.0, 1.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib set_ylim, ax.set_ylim, axis limits python, matplotlib, autoscale, dat
 ## Pinned comment
 
 ```
-Quiz time: y = [0.5, -0.3, 1.8, …], ax.set_ylim(-1, 1). What happens to the 1.8? A) It's moved down to 1  B) It's clipped off the top  C) It's deleted from the line  D) The top limit grows to 1.8 Comment your answer before you watch to the end!
+Quiz time: y = [0.5, -0.3, 1.8, …], ax.set_ylim(-1, 1). What happens to the 1.8? A) It's moved down to 1  B) It's clipped off the top  C) It's deleted from the line  D) The top limit grows to 1.8 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/interpolate?tab
 
 df.interpolate(method='linear', limit_direction='forward')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas interpolate, missing values, linear interpolation, time series, NaN, Date
 ## Pinned comment
 
 ```
-Quiz time: temp is 12, NaN, NaN, 15. After df.interpolate(), what is temp on 2026-04-02? A) 12.0  B) 13.5  C) 15.0  D) 13.0 Comment your answer before you watch to the end!
+Quiz time: temp is 12, NaN, NaN, 15. After df.interpolate(), what is temp on 2026-04-02? A) 12.0  B) 13.5  C) 15.0  D) 13.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

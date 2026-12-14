@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/argmin?tab=a
 
 np.argmin(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.argmin, numpy argmin, numpy.argmin, argmin vs min, unravel_index, reduction, 
 ## Pinned comment
 
 ```
-Quiz time: What does np.argmin([4., 1., 7., 1.]) return? A) 1.0  B) 1  C) 3  D) [1, 3] Comment your answer before you watch to the end!
+Quiz time: What does np.argmin([4., 1., 7., 1.]) return? A) 1.0  B) 1  C) 3  D) [1, 3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

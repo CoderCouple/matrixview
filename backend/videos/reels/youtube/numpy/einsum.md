@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/einsum?
 
 np.einsum('ij,jk→ik', a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.einsum, numpy einsum, einstein summation, numpy, matrix multiplication, array
 ## Pinned comment
 
 ```
-Quiz time: a is (2, 3), b is (3, 2). Shape of np.einsum('ij,jk→ik', a, b)? A) (2, 3)  B) (2, 2)  C) (3, 3)  D) (2, 3, 2) Comment your answer before you watch to the end!
+Quiz time: a is (2, 3), b is (3, 2). Shape of np.einsum('ij,jk→ik', a, b)? A) (2, 3)  B) (2, 2)  C) (3, 3)  D) (2, 3, 2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

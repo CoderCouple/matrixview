@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/count?tab=a
 
 df.count(axis='index')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas count, count, size, missing values, NaN, DataFrame, python pandas, data a
 ## Pinned comment
 
 ```
-Quiz time: 6 rows; units has one NaN. What is df.count()['units']? A) 6  B) 5  C) 4  D) 1 Comment your answer before you watch to the end!
+Quiz time: 6 rows; units has one NaN. What is df.count()['units']? A) 6  B) 5  C) 4  D) 1 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

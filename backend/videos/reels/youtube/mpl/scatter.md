@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/scatt
 fig, ax = plt.subplots()
 ax.scatter(x, y, s=40.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib scatter plot, ax.scatter, scatter plot python, marker size, matplotli
 ## Pinned comment
 
 ```
-Quiz time: ax.scatter([1, 2, 3, 4, 5], [2, 5, 1, 4, 3]). Which dot is highest? A) the dot at x = 1  B) the dot at x = 2  C) the dot at x = 4  D) the dot at x = 5 Comment your answer before you watch to the end!
+Quiz time: ax.scatter([1, 2, 3, 4, 5], [2, 5, 1, 4, 3]). Which dot is highest? A) the dot at x = 1  B) the dot at x = 2  C) the dot at x = 4  D) the dot at x = 5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

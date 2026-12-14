@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/error
 fig, ax = plt.subplots()
 ax.errorbar(range(len(y)), y, yerr=yerr, fmt='o', capsize=4.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib errorbar, ax.errorbar, error bars python, yerr, capsize, matplotlib, 
 ## Pinned comment
 
 ```
-Quiz time: ax.errorbar(range(4), [3, 5, 4, 6], yerr=[0.5, 1, 0.3, 0.8]). How long is the bar at y = 5? A) 0.5  B) 1  C) 5  D) 2 Comment your answer before you watch to the end!
+Quiz time: ax.errorbar(range(4), [3, 5, 4, 6], yerr=[0.5, 1, 0.3, 0.8]). How long is the bar at y = 5? A) 0.5  B) 1  C) 5  D) 2 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

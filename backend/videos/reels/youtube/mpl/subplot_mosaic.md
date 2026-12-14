@@ -23,6 +23,8 @@ fig, axd = plt.subplot_mosaic('AB;AC')
 for name, row in zip('ABC', Y):
     axd[name].plot(row, marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib subplot_mosaic, plt.subplot_mosaic, subplot layout, multiple plots py
 ## Pinned comment
 
 ```
-Quiz time: fig, axd = plt.subplot_mosaic('AB;AC') creates how many axes? A) 2  B) 3  C) 4  D) 6 Comment your answer before you watch to the end!
+Quiz time: fig, axd = plt.subplot_mosaic('AB;AC') creates how many axes? A) 2  B) 3  C) 4  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

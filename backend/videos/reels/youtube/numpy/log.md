@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/log?tab=an
 
 np.log(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.log, numpy log, natural logarithm, numpy.log, log of zero, nan, inf, elementw
 ## Pinned comment
 
 ```
-Quiz time: What does np.log(np.array([0., -1.])) return? A) a ValueError  B) [-inf, nan] with warnings  C) [0., 0.] Comment your answer before you watch to the end!
+Quiz time: What does np.log(np.array([0., -1.])) return? A) a ValueError  B) [-inf, nan] with warnings  C) [0., 0.] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/diag?tab=anim
 
 np.diag(x, k=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.diag, numpy diag, diagonal matrix, matrix diagonal, numpy, array shapes, line
 ## Pinned comment
 
 ```
-Quiz time: What is the shape of np.diag([1, 2, 3])? A) (3,)  B) (1, 3)  C) (3, 3) Comment your answer before you watch to the end!
+Quiz time: What is the shape of np.diag([1, 2, 3])? A) (3,)  B) (1, 3)  C) (3, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -23,6 +23,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.set_yscale('log')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib log scale, ax.set_yscale, log axis python, semilogy, matplotlib, data
 ## Pinned comment
 
 ```
-Quiz time: y = [1, 3, 10, 30, 100, 300, 1000, 3000], ax.set_yscale('log'). Which step is as tall as 1 → 10? A) 1 → 3  B) 10 → 50  C) 100 → 300  D) 100 → 1000 Comment your answer before you watch to the end!
+Quiz time: y = [1, 3, 10, 30, 100, 300, 1000, 3000], ax.set_yscale('log'). Which step is as tall as 1 → 10? A) 1 → 3  B) 10 → 50  C) 100 → 300  D) 100 → 1000 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -23,6 +23,8 @@ fig, axes = plt.subplots(2, 2, sharey=True)
 for ax, row in zip(axes.flat, Y):
     ax.plot(row, marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib subplots, plt.subplots, subplot grid, multiple plots python, matplotl
 ## Pinned comment
 
 ```
-Quiz time: fig, axes = plt.subplots(2, 2), then for ax, row in zip(axes.flat, Y). Which axes plots Y[2]? A) axes[0, 2]  B) axes[0, 1]  C) axes[1, 0]  D) axes[1, 1] Comment your answer before you watch to the end!
+Quiz time: fig, axes = plt.subplots(2, 2), then for ax, row in zip(axes.flat, Y). Which axes plots Y[2]? A) axes[0, 2]  B) axes[0, 1]  C) axes[1, 0]  D) axes[1, 1] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

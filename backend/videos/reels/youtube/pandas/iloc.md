@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/iloc?tab=anima
 
 df.iloc[1:4, 1:4]
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas iloc, loc vs iloc, position indexing, slice DataFrame, select rows, pytho
 ## Pinned comment
 
 ```
-Quiz time: df is (6, 5). What is df.iloc[1:4, 1:4].shape? A) (3, 3)  B) (4, 4)  C) (3, 4)  D) (4, 3) Comment your answer before you watch to the end!
+Quiz time: df is (6, 5). What is df.iloc[1:4, 1:4].shape? A) (3, 3)  B) (4, 4)  C) (3, 4)  D) (4, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

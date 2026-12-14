@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/assign?tab=
 
 df.assign(revenue=df['units'] * df['price'], with_tax=lambda d: d['revenue'] * (1 + 0.1))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas assign, new column, computed column, lambda, method chaining, feature eng
 ## Pinned comment
 
 ```
-Quiz time: Row 0 has units 3 and price 2.5. With revenue = units * price and with_tax = revenue * 1.1, what is row 0's with_tax? A) 7.5  B) 8.25  C) 3.3  D) 2.75 Comment your answer before you watch to the end!
+Quiz time: Row 0 has units 3 and price 2.5. With revenue = units * price and with_tax = revenue * 1.1, what is row 0's with_tax? A) 7.5  B) 8.25  C) 3.3  D) 2.75 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

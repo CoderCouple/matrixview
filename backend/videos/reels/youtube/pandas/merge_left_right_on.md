@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/combine/merge_left_ri
 
 pd.merge(people, cities, left_on='city', right_on='town', how='inner')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas merge, left_on, right_on, inner join, pd.merge, join keys, DataFrame, dat
 ## Pinned comment
 
 ```
-Quiz time: people has 4 columns, cities has 2. How many columns does pd.merge(people, cities, left_on='city', right_on='town') have? A) 6  B) 5  C) 4  D) 7 Comment your answer before you watch to the end!
+Quiz time: people has 4 columns, cities has 2. How many columns does pd.merge(people, cities, left_on='city', right_on='town') have? A) 6  B) 5  C) 4  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

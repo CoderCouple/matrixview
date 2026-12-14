@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/unstack?tab=a
 
 s.unstack(level='subject')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas unstack, pandas stack, MultiIndex, reshape data, long to wide, NaN, panda
 ## Pinned comment
 
 ```
-Quiz time: s has 6 scores indexed by (name, subject): 2 names, 3 subjects. What is s.unstack(level='subject').shape? A) (2, 3)  B) (3, 2)  C) (6, 1)  D) (1, 6) Comment your answer before you watch to the end!
+Quiz time: s has 6 scores indexed by (name, subject): 2 names, 3 subjects. What is s.unstack(level='subject').shape? A) (2, 3)  B) (3, 2)  C) (6, 1)  D) (1, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

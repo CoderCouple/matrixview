@@ -4,9 +4,9 @@
     "squeeze() deleted my batch dimension #Shorts",
     "Why torch.squeeze() breaks with batch size 1 #Shorts"
   ],
-  "description": "Meant to remove the channel dim from a 1×1×28×28 image batch, x.squeeze() removes **every** size-1 dim, batch included, leaving a bare 28×28.\n\nQuiz: x is 1×1×28×28. What's x.squeeze().shape?\nA) 1×28×28  B) 28×28  C) 1×1×28×28\n(answer in the video)\n\nThe trap: x = torch.zeros(1, 1, 28, 28)\nx.squeeze().shape\nYou expect: torch.Size([1, 28, 28])\nYou get: torch.Size([28, 28])\n\nThe fix: x = torch.zeros(1, 1, 28, 28)\nx.squeeze(1).shape  →  torch.Size([1, 28, 28])\n\nRule of thumb: Always pass a dim: squeeze(1), never bare squeeze() on batched data.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/squeeze\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "description": "Meant to remove the channel dim from a 1×1×28×28 image batch, x.squeeze() removes **every** size-1 dim, batch included, leaving a bare 28×28.\n\nQuiz: x is 1×1×28×28. What's x.squeeze().shape?\nA) 1×28×28  B) 28×28  C) 1×1×28×28\n(answer in the video)\n\nThe trap: x = torch.zeros(1, 1, 28, 28)\nx.squeeze().shape\nYou expect: torch.Size([1, 28, 28])\nYou get: torch.Size([28, 28])\n\nThe fix: x = torch.zeros(1, 1, 28, 28)\nx.squeeze(1).shape  →  torch.Size([1, 28, 28])\n\nRule of thumb: Always pass a dim: squeeze(1), never bare squeeze() on batched data.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/squeeze\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
   "tags": "torch.squeeze, pytorch gotcha, batch size 1, tensor shapes, unsqueeze, pytorch tips, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
-  "pinned": "Quiz time: x is 1×1×28×28. What's x.squeeze().shape? A) 1×28×28  B) 28×28  C) 1×1×28×28 Comment your answer before you watch to the end!",
+  "pinned": "Quiz time: x is 1×1×28×28. What's x.squeeze().shape? A) 1×28×28  B) 28×28  C) 1×1×28×28 Comment your answer before you watch to the end! Know another PyTorch gotcha? Add it: https://github.com/CoderCouple/matrixview",
   "settings": [
     "Category: Education",
     "Made for kids: No",

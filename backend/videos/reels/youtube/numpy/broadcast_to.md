@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/broadcast_to?tab
 
 np.broadcast_to(x, (3, 4))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.broadcast_to, numpy broadcast_to, broadcasting, read-only view, strides, arra
 ## Pinned comment
 
 ```
-Quiz time: v.shape == (3,). Which np.broadcast_to(v, shape) works? A) (3, 1)  B) (3, 4)  C) (4, 3) Comment your answer before you watch to the end!
+Quiz time: v.shape == (3,). Which np.broadcast_to(v, shape) works? A) (3, 1)  B) (3, 4)  C) (4, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

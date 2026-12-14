@@ -23,6 +23,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.set(title='Temperature', xlabel='day', ylabel='°C')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib xlabel, ax.set_xlabel, axis labels python, set_title, matplotlib, dat
 ## Pinned comment
 
 ```
-Quiz time: Which line labels the x-axis of an Axes ax? A) ax.xlabel('day')  B) ax.set_xlabel('day')  C) ax.label = 'day'  D) ax.x_label('day') Comment your answer before you watch to the end!
+Quiz time: Which line labels the x-axis of an Axes ax? A) ax.xlabel('day')  B) ax.set_xlabel('day')  C) ax.label = 'day'  D) ax.x_label('day') Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

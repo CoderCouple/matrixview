@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/groupby_agg
 
 df.groupby('city')['units'].agg('sum')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas groupby, groupby, split apply combine, pandas agg, pandas sum, dropna, Da
 ## Pinned comment
 
 ```
-Quiz time: 6 sales rows, 3 cities. How many rows does df.groupby('city')['units'].sum() return? A) 6  B) 3  C) 1  D) 5 Comment your answer before you watch to the end!
+Quiz time: 6 sales rows, 3 cities. How many rows does df.groupby('city')['units'].sum() return? A) 6  B) 3  C) 1  D) 5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

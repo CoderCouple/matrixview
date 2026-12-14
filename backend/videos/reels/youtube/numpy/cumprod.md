@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/cumprod?tab=
 
 np.cumprod(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.cumprod, numpy cumprod, cumulative product, running product, factorial, numpy
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 4). What shape is np.cumprod(x, axis=1)? A) (2,)  B) (2, 4)  C) (8,)  D) (4,) Comment your answer before you watch to the end!
+Quiz time: x is (2, 4). What shape is np.cumprod(x, axis=1)? A) (2,)  B) (2, 4)  C) (8,)  D) (4,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/sqrt?tab
 
 torch.sqrt(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.sqrt, sqrt, square root, elementwise, nan, tensor shapes, pytorch, PyTorch
 ## Pinned comment
 
 ```
-Quiz time: What is torch.sqrt(torch.tensor([-9.]))? A) -3  B) 3  C) nan  D) an error Comment your answer before you watch to the end!
+Quiz time: What is torch.sqrt(torch.tensor([-9.]))? A) -3  B) 3  C) nan  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

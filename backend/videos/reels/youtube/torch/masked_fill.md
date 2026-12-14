@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/indexing/masked_fill
 
 x.masked_fill(mask, -1.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ masked_fill, torch masked_fill, pytorch, boolean mask, attention mask, broadcast
 ## Pinned comment
 
 ```
-Quiz time: Where mask is True, what does masked_fill do? A) The element is kept  B) It's replaced with -1  C) It's removed from x Comment your answer before you watch to the end!
+Quiz time: Where mask is True, what does masked_fill do? A) The element is kept  B) It's replaced with -1  C) It's removed from x Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

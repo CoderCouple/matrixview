@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/multiply?t
 
 np.multiply(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.multiply, numpy multiply, elementwise multiplication, broadcasting, outer pro
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3), y is (3, 2). What does x * y do? A) Matrix product, (2, 2)  B) Gives shape (3, 3)  C) Raises a broadcasting error Comment your answer before you watch to the end!
+Quiz time: x is (2, 3), y is (3, 2). What does x * y do? A) Matrix product, (2, 2)  B) Gives shape (3, 3)  C) Raises a broadcasting error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

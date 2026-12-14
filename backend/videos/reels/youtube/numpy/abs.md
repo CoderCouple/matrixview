@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/abs?tab=an
 
 np.abs(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.abs, numpy abs, np.absolute, absolute value, elementwise, complex magnitude, 
 ## Pinned comment
 
 ```
-Quiz time: What is np.abs(3 + 4j)? A) 7.0  B) (3-4j)  C) 5.0  D) (3+4j) Comment your answer before you watch to the end!
+Quiz time: What is np.abs(3 + 4j)? A) 7.0  B) (3-4j)  C) 5.0  D) (3+4j) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

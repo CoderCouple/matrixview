@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/sum?tab=ani
 
 df.sum(axis='index')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas sum, axis, min_count, aggregation, NaN, DataFrame, python pandas, data an
 ## Pinned comment
 
 ```
-Quiz time: 4 students, 3 subjects. What is df.sum()['math']? A) 247  B) 302  C) 311  D) 77.75 Comment your answer before you watch to the end!
+Quiz time: 4 students, 3 subjects. What is df.sum()['math']? A) 247  B) 302  C) 311  D) 77.75 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

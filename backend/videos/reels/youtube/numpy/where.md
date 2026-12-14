@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/where?tab=
 
 np.where(cond, x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.where, numpy where, numpy.where, conditional selection, broadcasting, boolean
 ## Pinned comment
 
 ```
-Quiz time: c = [True, False]. What is np.where(c, [1, 2], [8, 9])? A) [1, 2]  B) [1, 9]  C) [8, 2] Comment your answer before you watch to the end!
+Quiz time: c = [True, False]. What is np.where(c, [1, 2], [8, 9])? A) [1, 2]  B) [1, 9]  C) [8, 2] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

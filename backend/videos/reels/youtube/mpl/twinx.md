@@ -24,6 +24,8 @@ ax.bar(range(len(units)), units)
 ax2 = ax.twinx()
 ax2.plot(range(len(temp)), temp, marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -36,7 +38,7 @@ matplotlib twinx, ax.twinx, secondary y axis, dual axis chart, matplotlib, data 
 ## Pinned comment
 
 ```
-Quiz time: ax.bar(...), ax2 = ax.twinx(), ax2.plot(...). What is len(fig.axes)? A) 1  B) 2  C) 3  D) 4 Comment your answer before you watch to the end!
+Quiz time: ax.bar(...), ax2 = ax.twinx(), ax2.plot(...). What is len(fig.axes)? A) 1  B) 2  C) 3  D) 4 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

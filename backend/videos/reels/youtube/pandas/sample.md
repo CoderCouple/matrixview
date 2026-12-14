@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/sample
 
 df.sample(n=3, random_state=0, replace=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas sample, random sample, random_state, replace, ValueError, pandas rows, Da
 ## Pinned comment
 
 ```
-Quiz time: df is (6, 5). What is df.sample(n=3, random_state=0).shape? A) (6, 5)  B) (3, 3)  C) (6, 3)  D) (3, 5) Comment your answer before you watch to the end!
+Quiz time: df is (6, 5). What is df.sample(n=3, random_state=0).shape? A) (6, 5)  B) (3, 3)  C) (6, 3)  D) (3, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

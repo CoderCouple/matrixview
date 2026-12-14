@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/swaplevel?tab
 
 s.swaplevel().sort_index(level='subject')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas swaplevel, MultiIndex, hierarchical index, sort_index, index levels, pand
 ## Pinned comment
 
 ```
-Quiz time: s is indexed by (name, subject). What is s.swaplevel().sort_index(level='subject').index[0]? A) ('Ana', 'chem')  B) ('chem', 'Ana')  C) ('math', 'Ana')  D) ('chem', 'Ben') Comment your answer before you watch to the end!
+Quiz time: s is indexed by (name, subject). What is s.swaplevel().sort_index(level='subject').index[0]? A) ('Ana', 'chem')  B) ('chem', 'Ana')  C) ('math', 'Ana')  D) ('chem', 'Ben') Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

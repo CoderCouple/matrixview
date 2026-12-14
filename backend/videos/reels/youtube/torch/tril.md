@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/tril?tab=an
 
 torch.tril(x, diagonal=-1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.tril, tril, lower triangular, causal mask, attention mask, triu, tensor sh
 ## Pinned comment
 
 ```
-Quiz time: What happens to the main diagonal in torch.tril(x, diagonal=-1)? A) It is kept  B) It becomes 0  C) Only it survives Comment your answer before you watch to the end!
+Quiz time: What happens to the main diagonal in torch.tril(x, diagonal=-1)? A) It is kept  B) It becomes 0  C) Only it survives Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

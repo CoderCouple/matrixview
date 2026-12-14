@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/permute?tab=an
 
 torch.permute(x, (2, 0, 1))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.permute, permute, pytorch, tensor axes, channels first, contiguous, view v
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3, 4). What is x.permute(2, 0, 1).shape? A) (3, 4, 2)  B) (4, 2, 3)  C) (4, 3, 2)  D) an error Comment your answer before you watch to the end!
+Quiz time: x is (2, 3, 4). What is x.permute(2, 0, 1).shape? A) (3, 4, 2)  B) (4, 2, 3)  C) (4, 3, 2)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

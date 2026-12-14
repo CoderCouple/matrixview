@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/resample?ta
 
 df.resample('2D').agg('mean')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas resample, time series, DatetimeIndex, downsampling, groupby time, pandas 
 ## Pinned comment
 
 ```
-Quiz time: 10 daily rows. How many rows does df.resample('2D').mean() give? A) 10  B) 2  C) 5  D) 20 Comment your answer before you watch to the end!
+Quiz time: 10 daily rows. How many rows does df.resample('2D').mean() give? A) 10  B) 2  C) 5  D) 20 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

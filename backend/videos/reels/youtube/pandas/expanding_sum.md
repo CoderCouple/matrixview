@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/expanding_s
 
 df.expanding(min_periods=1).sum()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas expanding, expanding sum, running total, rolling vs expanding, min_period
 ## Pinned comment
 
 ```
-Quiz time: df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. What is the last row of df.expanding().sum()? A) 18.5  B) 37.5  C) 92.0  D) 110.5 Comment your answer before you watch to the end!
+Quiz time: df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. What is the last row of df.expanding().sum()? A) 18.5  B) 37.5  C) 92.0  D) 110.5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/activation/tanh?tab=
 
 torch.tanh(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.tanh, tanh, hyperbolic tangent, activation function, sigmoid, elementwise,
 ## Pinned comment
 
 ```
-Quiz time: torch.tanh(x) squashes values into which range? A) (0, 1)  B) (−1, 1)  C) (0, ∞)  D) No limit Comment your answer before you watch to the end!
+Quiz time: torch.tanh(x) squashes values into which range? A) (0, 1)  B) (−1, 1)  C) (0, ∞)  D) No limit Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/diff?tab=an
 
 df.diff(1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas diff, difference, time series, day over day, NaN, astype, DataFrame, data
 ## Pinned comment
 
 ```
-Quiz time: df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. With df.diff(1), what is the March 4 row? A) 4.5  B) 17.5  C) -4.5  D) 30.5 Comment your answer before you watch to the end!
+Quiz time: df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. With df.diff(1), what is the March 4 row? A) 4.5  B) 17.5  C) -4.5  D) 30.5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

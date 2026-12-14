@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/descri
 
 df.describe()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas describe, summary statistics, pandas std, standard deviation, ddof, numpy
 ## Pinned comment
 
 ```
-Quiz time: df is 4 students: name, math, physics, chem. What is df.describe().shape? A) (4, 4)  B) (8, 4)  C) (4, 3)  D) (8, 3) Comment your answer before you watch to the end!
+Quiz time: df is 4 students: name, math, physics, chem. What is df.describe().shape? A) (4, 4)  B) (8, 4)  C) (4, 3)  D) (8, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

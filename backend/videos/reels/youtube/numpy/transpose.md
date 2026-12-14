@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/transpose?tab=an
 
 np.transpose(x, (1, 0))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.transpose, numpy transpose, .T, axes, permute, newaxis, array shapes, numpy, 
 ## Pinned comment
 
 ```
-Quiz time: x has shape (2, 3, 4). What is the shape of x.T? A) (3, 2, 4)  B) (2, 4, 3)  C) (4, 3, 2)  D) (4, 2, 3) Comment your answer before you watch to the end!
+Quiz time: x has shape (2, 3, 4). What is the shape of x.T? A) (3, 2, 4)  B) (2, 4, 3)  C) (4, 3, 2)  D) (4, 2, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

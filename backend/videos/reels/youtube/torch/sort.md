@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/indexing/sort?tab=an
 
 torch.sort(x, dim=1, descending=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.sort, sort, pytorch sort, sorting tensors, indices, argsort, tensor shapes
 ## Pinned comment
 
 ```
-Quiz time: With t = [3., 7., 2., 5.] what is torch.sort(t).indices[0]? A) 0  B) 2  C) 3 Comment your answer before you watch to the end!
+Quiz time: With t = [3., 7., 2., 5.] what is torch.sort(t).indices[0]? A) 0  B) 2  C) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

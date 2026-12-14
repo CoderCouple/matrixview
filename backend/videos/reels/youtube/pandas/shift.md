@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/shift?tab=a
 
 df.shift(1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas shift, lag, time series, previous row, shift freq, window functions, Data
 ## Pinned comment
 
 ```
-Quiz time: df.temp is 12.0, 14.5, 13.0, 17.5. What is the last row of df.shift(1)? A) 17.5  B) NaN  C) 14.5  D) 13.0 Comment your answer before you watch to the end!
+Quiz time: df.temp is 12.0, 14.5, 13.0, 17.5. What is the last row of df.shift(1)? A) 17.5  B) NaN  C) 14.5  D) 13.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

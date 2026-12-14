@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/linear-algebra/dot?t
 
 torch.dot(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.dot, pytorch, dot product, 0-D tensor, scalar, matmul, @ operator, linear 
 ## Pinned comment
 
 ```
-Quiz time: a and b are (3,). What shape is torch.dot(a, b)? A) (3,)  B) (3, 3)  C) (), a scalar  D) (1,) Comment your answer before you watch to the end!
+Quiz time: a and b are (3,). What shape is torch.dot(a, b)? A) (3,)  B) (3, 3)  C) (), a scalar  D) (1,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

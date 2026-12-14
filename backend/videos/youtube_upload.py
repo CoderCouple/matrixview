@@ -287,6 +287,39 @@ def upload(yt, key: str, publish_at: datetime) -> str:
     return response["id"]
 
 
+def refresh_descriptions(yt, ledger: dict, limit: int) -> int:
+    """Push each uploaded Short's current description (its .youtube.json) to YouTube, for videos whose description
+    on YouTube differs. videos.update replaces the whole snippet, so the live title, tags and category are kept.
+    Costs ~51 quota units per changed video; stops at the first quota error (rerun to continue)."""
+    n = 0
+    for key, row in ledger.items():
+        if n >= limit:
+            break
+        backend, op = key.split("/")
+        meta_file = REELS / backend / f"{op}.youtube.json"
+        if not meta_file.exists():
+            continue
+        want = yt_safe(json.loads(meta_file.read_text())["description"])[:4900]
+        items = yt.videos().list(part="snippet", id=row["video_id"]).execute().get("items", [])
+        if not items:
+            print(f"  {key}: video {row['video_id']} not found")
+            continue
+        snippet = items[0]["snippet"]
+        if snippet.get("description", "") == want:
+            continue
+        body = {"id": row["video_id"], "snippet": {k: snippet[k] for k in ("title", "categoryId", "tags", "defaultLanguage",
+                                                                           "defaultAudioLanguage") if k in snippet}}
+        body["snippet"]["description"] = want
+        try:
+            yt.videos().update(part="snippet", body=body).execute()
+        except Exception as e:  # noqa: BLE001 — quota: stop, the next run continues
+            print(f"  stopped at {key}: {str(e)[:200]}")
+            break
+        n += 1
+        print(f"  updated {key}", flush=True)
+    return n
+
+
 SCHEDULE_MD = YT_DIR / "SCHEDULE.md"
 
 
@@ -519,6 +552,8 @@ def main() -> None:
     ap.add_argument("--only", help="upload just this reel (backend/op), e.g. numpy/matmul")
     ap.add_argument("--playlists", action="store_true", help="put every uploaded Short into its track's playlist "
                     "(creates the playlists; the first run asks you to sign in to grant playlist access)")
+    ap.add_argument("--refresh-descriptions", type=int, metavar="N", help="update the description of up to N uploaded "
+                    "Shorts whose text changed (e.g. a new link); ~51 quota units each")
     ap.add_argument("--append-track", help="add this track's reels (e.g. pandas) to SCHEDULE.md after the last slot")
     ap.add_argument("--at", help="with --only: publish time, ISO 8601 with offset (default: next free slot)")
     ap.add_argument("--channel", default="ContextZeroAI",
@@ -535,6 +570,13 @@ def main() -> None:
             sys.exit(f"Signed in to channel {signed_in!r}, not {args.channel!r}.")
         n = add_to_playlists(yt, load_ledger())
         print(f"Added {n} Shorts to their playlists; moved {sort_playlists(yt)} into publish order.")
+        return
+    if args.refresh_descriptions:
+        yt = youtube_client(interactive=not args.unattended)
+        signed_in = channel_title(yt)
+        if signed_in != args.channel:
+            sys.exit(f"Signed in to channel {signed_in!r}, not {args.channel!r}.")
+        print(f"Updated {refresh_descriptions(yt, load_ledger(), args.refresh_descriptions)} descriptions.")
         return
     if args.append_track:
         append_track(args.append_track)

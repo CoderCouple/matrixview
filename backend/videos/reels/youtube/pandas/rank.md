@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/rank?tab=an
 
 s.rank(method='average', ascending=True)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas rank, rank ties, method dense, method average, ranking data, pandas Serie
 ## Pinned comment
 
 ```
-Quiz time: s is 2.5, 4.0, 4.0, 2.5, 2.5, 6.0. What rank does each 2.5 get from s.rank()? A) 1  B) 2  C) 1.5  D) 3 Comment your answer before you watch to the end!
+Quiz time: s is 2.5, 4.0, 4.0, 2.5, 2.5, 6.0. What rank does each 2.5 get from s.rank()? A) 1  B) 2  C) 1.5  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

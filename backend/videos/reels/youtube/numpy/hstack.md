@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/hstack?tab=anima
 
 np.hstack([a, b])
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.hstack, numpy hstack, np.concatenate, np.column_stack, stack arrays, array sh
 ## Pinned comment
 
 ```
-Quiz time: a and b are both (3,). What is np.hstack([a, b]).shape? A) (3, 2)  B) (2, 3)  C) (6,)  D) (1, 6) Comment your answer before you watch to the end!
+Quiz time: a and b are both (3,). What is np.hstack([a, b]).shape? A) (3, 2)  B) (2, 3)  C) (6,)  D) (1, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

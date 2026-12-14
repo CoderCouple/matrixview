@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/dtypes
 
 df.dtypes
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas dtypes, data types, pandas 3, str dtype, object dtype, int64, DataFrame, 
 ## Pinned comment
 
 ```
-Quiz time: In pandas 3, df['name'] holds Ana, Ben, Chen, Dev. What is its entry in df.dtypes? A) object  B) str  C) string[python]  D) category Comment your answer before you watch to the end!
+Quiz time: In pandas 3, df['name'] holds Ana, Ben, Chen, Dev. What is its entry in df.dtypes? A) object  B) str  C) string[python]  D) category Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

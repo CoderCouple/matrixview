@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/max?tab=anim
 
 np.max(x, axis=1, keepdims=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.max, numpy max, numpy.max, np.argmax, axis, keepdims, reduction, array shapes
 ## Pinned comment
 
 ```
-Quiz time: What shape is np.max(x, axis=1) for a (2, 4) x? A) shape (2,)  B) shape (4,)  C) a (values, indices) pair Comment your answer before you watch to the end!
+Quiz time: What shape is np.max(x, axis=1) for a (2, 4) x? A) shape (2,)  B) shape (4,)  C) a (values, indices) pair Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/expand_dims?tab=
 
 np.expand_dims(x, 0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.expand_dims, expand_dims, np.newaxis, numpy, add dimension, broadcasting, arr
 ## Pinned comment
 
 ```
-Quiz time: x has shape (4,). What is np.expand_dims(x, 1).shape? A) (1, 4)  B) (4, 1)  C) (4,) Comment your answer before you watch to the end!
+Quiz time: x has shape (4,). What is np.expand_dims(x, 1).shape? A) (1, 4)  B) (4, 1)  C) (4,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/add?tab=
 
 torch.add(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.add, broadcasting, tensor addition, shape mismatch, unsqueeze, tensor shap
 ## Pinned comment
 
 ```
-Quiz time: Which addition raises a shape error? A) (3, 4) + (4,)  B) (3, 4) + (3, 1)  C) (3, 4) + (3,) Comment your answer before you watch to the end!
+Quiz time: Which addition raises a shape error? A) (3, 4) + (4,)  B) (3, 4) + (3, 1)  C) (3, 4) + (3,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

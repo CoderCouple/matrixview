@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/inner?t
 
 np.inner(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.inner, numpy inner, inner product, dot product, gram matrix, matrix multiplic
 ## Pinned comment
 
 ```
-Quiz time: a is (2, 3), b is (4, 3). What shape is np.inner(a, b)? A) (3, 3)  B) (2, 4)  C) a ValueError Comment your answer before you watch to the end!
+Quiz time: a is (2, 3), b is (4, 3). What shape is np.inner(a, b)? A) (3, 3)  B) (2, 4)  C) a ValueError Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

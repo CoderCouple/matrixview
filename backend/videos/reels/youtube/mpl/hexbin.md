@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/distributions/hex
 fig, ax = plt.subplots()
 ax.hexbin(x, y, gridsize=2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib hexbin, ax.hexbin, 2d histogram python, gridsize, density plot, matpl
 ## Pinned comment
 
 ```
-Quiz time: x and y hold 8 points. ax.hexbin(x, y, gridsize=2) draws how many hexagons? A) 2  B) 4  C) 6  D) 8 Comment your answer before you watch to the end!
+Quiz time: x and y hold 8 points. ax.hexbin(x, y, gridsize=2) draws how many hexagons? A) 2  B) 4  C) 6  D) 8 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/grids-images/mats
 fig, ax = plt.subplots()
 ax.matshow(Z)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib matshow, ax.matshow, matrix plot python, heatmap python, matplotlib, 
 ## Pinned comment
 
 ```
-Quiz time: ax.matshow(Z) with a 3 × 3 matrix. Where are the column tick labels? A) Along the top  B) Along the bottom  C) On the right  D) Nowhere Comment your answer before you watch to the end!
+Quiz time: ax.matshow(Z) with a 3 × 3 matrix. Where are the column tick labels? A) Along the top  B) Along the bottom  C) On the right  D) Nowhere Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/distributions/his
 fig, ax = plt.subplots()
 ax.hist(x, bins=4)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib histogram, ax.hist, histogram python, bins, np.histogram, matplotlib,
 ## Pinned comment
 
 ```
-Quiz time: x = [1, 2, 2, 3, 3, 3, 4, 4, 5, 9], ax.hist(x, bins=4). How tall is the tallest bar? A) 3  B) 4  C) 5  D) 10 Comment your answer before you watch to the end!
+Quiz time: x = [1, 2, 2, 3, 3, 3, 4, 4, 5, 9], ax.hist(x, bins=4). How tall is the tallest bar? A) 3  B) 4  C) 5  D) 10 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

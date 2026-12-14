@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/pandas-plotting/d
 
 ax = df.plot.bar(x='product', y='units', rot=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -33,7 +35,7 @@ pandas bar plot, df.plot.bar, pandas groupby, bar chart python, matplotlib, pand
 ## Pinned comment
 
 ```
-Quiz time: df.plot.bar(x='product', y='units'), products tea, coffee, coffee, tea, tea, cake. How many tea bars? A) 0  B) 1  C) 3  D) 6 Comment your answer before you watch to the end!
+Quiz time: df.plot.bar(x='product', y='units'), products tea, coffee, coffee, tea, tea, cake. How many tea bars? A) 0  B) 1  C) 3  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

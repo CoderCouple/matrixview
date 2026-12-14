@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/dropna?tab=anim
 
 df.dropna(how='any', subset=None)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas dropna, missing values, NaN, subset, clean data, index labels, DataFrame,
 ## Pinned comment
 
 ```
-Quiz time: df has NaN in rows 2, 4 and 5. What is list(df.dropna().index)? A) [0, 1, 2]  B) [3, 4, 5]  C) [0, 1, 3]  D) [0, 1, 2, 3, 4] Comment your answer before you watch to the end!
+Quiz time: df has NaN in rows 2, 4 and 5. What is list(df.dropna().index)? A) [0, 1, 2]  B) [3, 4, 5]  C) [0, 1, 3]  D) [0, 1, 2, 3, 4] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

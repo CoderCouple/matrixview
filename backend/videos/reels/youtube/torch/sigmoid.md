@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/activation/sigmoid?t
 
 torch.sigmoid(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.sigmoid, sigmoid, logistic function, activation function, softmax, element
 ## Pinned comment
 
 ```
-Quiz time: torch.sigmoid on a row of 4 logits. Do the outputs sum to 1? A) Yes, always  B) Only if the logits sum to 0  C) No, each value is squashed alone Comment your answer before you watch to the end!
+Quiz time: torch.sigmoid on a row of 4 logits. Do the outputs sum to 1? A) Yes, always  B) Only if the logits sum to 0  C) No, each value is squashed alone Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/combine/join?tab=anim
 
 people.join(contacts, how='left')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas join, left join, join on index, merge, suffixes, NaN, DataFrame, data ana
 ## Pinned comment
 
 ```
-Quiz time: people has ids 1–4, contacts has 2, 3, 5. How many rows does people.join(contacts, how='left') have? A) 2  B) 5  C) 4  D) 3 Comment your answer before you watch to the end!
+Quiz time: people has ids 1–4, contacts has 2, 3, 5. How many rows does people.join(contacts, how='left') have? A) 2  B) 5  C) 4  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

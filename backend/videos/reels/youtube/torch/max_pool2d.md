@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/max_pool2
 
 F.max_pool2d(x, 2, 2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ max_pool2d, max pooling, torch.nn.functional, CNN, pooling layer, stride, kernel
 ## Pinned comment
 
 ```
-Quiz time: x is (1, 1, 4, 4). What shape is F.max_pool2d(x, 2, 2)? A) (1, 1, 3, 3)  B) (1, 1, 2, 2)  C) (1, 1, 4, 4)  D) (2, 2) Comment your answer before you watch to the end!
+Quiz time: x is (1, 1, 4, 4). What shape is F.max_pool2d(x, 2, 2)? A) (1, 1, 3, 3)  B) (1, 1, 2, 2)  C) (1, 1, 4, 4)  D) (2, 2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

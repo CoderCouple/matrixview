@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/argmax?tab
 
 torch.argmax(x, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.argmax, argmax, max vs argmax, predicted class, reduction, tensor shapes, 
 ## Pinned comment
 
 ```
-Quiz time: What does torch.argmax(torch.tensor([10., 50., 30.])) return? A) tensor(50.)  B) tensor(1)  C) tensor(2) Comment your answer before you watch to the end!
+Quiz time: What does torch.argmax(torch.tensor([10., 50., 30.])) return? A) tensor(50.)  B) tensor(1)  C) tensor(2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

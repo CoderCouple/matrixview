@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/square?tab
 
 np.square(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.square, numpy square, numpy, elementwise, parabola, integer overflow, dtype, 
 ## Pinned comment
 
 ```
-Quiz time: What is np.square(np.array([-3, 3]))? A) [-9, 9]  B) [9, 9]  C) [-6, 6] Comment your answer before you watch to the end!
+Quiz time: What is np.square(np.array([-3, 3]))? A) [-9, 9]  B) [9, 9]  C) [-6, 6] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

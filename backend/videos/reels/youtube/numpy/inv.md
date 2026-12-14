@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/inv?tab
 
 np.linalg.inv(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.linalg.inv, numpy inverse, matrix inverse, determinant, linear algebra, singu
 ## Pinned comment
 
 ```
-Quiz time: What is np.linalg.inv([[4, 7], [2, 6]])[0, 1]? A) 0.143  B) -0.7  C) 0.7  D) -7.0 Comment your answer before you watch to the end!
+Quiz time: What is np.linalg.inv([[4, 7], [2, 6]])[0, 1]? A) 0.143  B) -0.7  C) 0.7  D) -7.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

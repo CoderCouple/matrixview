@@ -23,6 +23,8 @@ fig, ax = plt.subplots()
 ax.fill_between(x, y, alpha=0.4)
 ax.plot(x, y, marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib fill_between, ax.fill_between, area chart python, shading, matplotlib
 ## Pinned comment
 
 ```
-Quiz time: ax.fill_between(x, y) with y = [1, 3, 2, 4, 3, 2]. The shading goes down to… A) the axes' bottom edge  B) y = 1, the smallest y  C) y = 0  D) the mean of y Comment your answer before you watch to the end!
+Quiz time: ax.fill_between(x, y) with y = [1, 3, 2, 4, 3, 2]. The shading goes down to… A) the axes' bottom edge  B) y = 1, the smallest y  C) y = 0  D) the mean of y Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

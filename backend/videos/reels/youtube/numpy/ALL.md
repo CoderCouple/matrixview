@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/abs?tab=an
 
 np.abs(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.abs, numpy abs, np.absolute, absolute value, elementwise, complex magnitude, 
 ## Pinned comment
 
 ```
-Quiz time: What is np.abs(3 + 4j)? A) 7.0  B) (3-4j)  C) 5.0  D) (3+4j) Comment your answer before you watch to the end!
+Quiz time: What is np.abs(3 + 4j)? A) 7.0  B) (3-4j)  C) 5.0  D) (3+4j) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -71,6 +73,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/add?tab=an
 
 np.add(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -83,7 +87,7 @@ np.add, numpy add, broadcasting, numpy, python lists, array addition, array shap
 ## Pinned comment
 
 ```
-Quiz time: What is [1, 2] + [3, 4] in plain Python? A) [4, 6]  B) [1, 2, 3, 4]  C) array([4, 6])  D) a TypeError Comment your answer before you watch to the end!
+Quiz time: What is [1, 2] + [3, 4] in plain Python? A) [4, 6]  B) [1, 2, 3, 4]  C) array([4, 6])  D) a TypeError Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -121,6 +125,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/any?tab=anim
 
 np.any(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -133,7 +139,7 @@ np.any, numpy any, numpy.any, logical or, reduction, boolean mask, axis, array s
 ## Pinned comment
 
 ```
-Quiz time: x is (3, 4). What shape is np.any(x, axis=1)? A) (4,)  B) (3,)  C) ()  D) (3, 1) Comment your answer before you watch to the end!
+Quiz time: x is (3, 4). What shape is np.any(x, axis=1)? A) (4,)  B) (3,)  C) ()  D) (3, 1) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -171,6 +177,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/arange?tab=an
 
 np.arange(0, 10, 2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -183,7 +191,7 @@ np.arange, numpy arange, numpy.arange, range, linspace, array creation, array sh
 ## Pinned comment
 
 ```
-Quiz time: What does np.arange(0, 10, 2) return? A) [0 2 4 6 8 10]  B) [0 2 4 6 8]  C) [2 4 6 8 10] Comment your answer before you watch to the end!
+Quiz time: What does np.arange(0, 10, 2) return? A) [0 2 4 6 8 10]  B) [0 2 4 6 8]  C) [2 4 6 8 10] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -221,6 +229,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/argmax?tab=a
 
 np.argmax(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -233,7 +243,7 @@ np.argmax, numpy argmax, numpy.argmax, argmax, max vs argmax, reduction, array s
 ## Pinned comment
 
 ```
-Quiz time: For a (2, 4) x, what shape is np.argmax(x, axis=1)? A) (2,)  B) (4,)  C) (2, 1)  D) () Comment your answer before you watch to the end!
+Quiz time: For a (2, 4) x, what shape is np.argmax(x, axis=1)? A) (2,)  B) (4,)  C) (2, 1)  D) () Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -271,6 +281,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/argmin?tab=a
 
 np.argmin(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -283,7 +295,7 @@ np.argmin, numpy argmin, numpy.argmin, argmin vs min, unravel_index, reduction, 
 ## Pinned comment
 
 ```
-Quiz time: What does np.argmin([4., 1., 7., 1.]) return? A) 1.0  B) 1  C) 3  D) [1, 3] Comment your answer before you watch to the end!
+Quiz time: What does np.argmin([4., 1., 7., 1.]) return? A) 1.0  B) 1  C) 3  D) [1, 3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -321,6 +333,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/argsort?tab=a
 
 np.argsort(x, axis=-1, kind='stable')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -333,7 +347,7 @@ np.argsort, numpy argsort, numpy.argsort, sorting, take_along_axis, indices, arr
 ## Pinned comment
 
 ```
-Quiz time: What is np.argsort([4, 1, 3])? A) [1, 3, 4]  B) [1, 2, 0]  C) [2, 0, 1] Comment your answer before you watch to the end!
+Quiz time: What is np.argsort([4, 1, 3])? A) [1, 3, 4]  B) [1, 2, 0]  C) [2, 0, 1] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -371,6 +385,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/argwhere?tab=
 
 np.argwhere(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -383,7 +399,7 @@ np.argwhere, numpy argwhere, np.nonzero, indices, coordinates, boolean mask, arr
 ## Pinned comment
 
 ```
-Quiz time: x is (3, 4) with 5 non-zeros. Shape of np.argwhere(x)? A) (5,)  B) (2, 5)  C) (5, 2)  D) (3, 4) Comment your answer before you watch to the end!
+Quiz time: x is (3, 4) with 5 non-zeros. Shape of np.argwhere(x)? A) (5,)  B) (2, 5)  C) (5, 2)  D) (3, 4) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -421,6 +437,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/broadcast_to?tab
 
 np.broadcast_to(x, (3, 4))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -433,7 +451,7 @@ np.broadcast_to, numpy broadcast_to, broadcasting, read-only view, strides, arra
 ## Pinned comment
 
 ```
-Quiz time: v.shape == (3,). Which np.broadcast_to(v, shape) works? A) (3, 1)  B) (3, 4)  C) (4, 3) Comment your answer before you watch to the end!
+Quiz time: v.shape == (3,). Which np.broadcast_to(v, shape) works? A) (3, 1)  B) (3, 4)  C) (4, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -471,6 +489,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/clip?tab=a
 
 np.clip(x, 2.0, 8.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -483,7 +503,7 @@ np.clip, numpy clip, numpy.clip, clamp, a_min, a_max, elementwise, array shapes,
 ## Pinned comment
 
 ```
-Quiz time: What is np.clip([1, 5, 9], 8, 2)? A) [8, 8, 8]  B) [2, 2, 2]  C) [1, 5, 9]  D) an error Comment your answer before you watch to the end!
+Quiz time: What is np.clip([1, 5, 9], 8, 2)? A) [8, 8, 8]  B) [2, 2, 2]  C) [1, 5, 9]  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -521,6 +541,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/concatenate?tab=
 
 np.concatenate([a, b], axis=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -533,7 +555,7 @@ np.concatenate, numpy concatenate, join arrays, np.stack, axis, array shapes, nu
 ## Pinned comment
 
 ```
-Quiz time: Two (2, 3) arrays: what is the shape of np.concatenate([a, b], axis=0)? A) (2, 2, 3)  B) (4, 3)  C) (2, 6)  D) (4, 6) Comment your answer before you watch to the end!
+Quiz time: Two (2, 3) arrays: what is the shape of np.concatenate([a, b], axis=0)? A) (2, 2, 3)  B) (4, 3)  C) (2, 6)  D) (4, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -571,6 +593,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/cos?tab=an
 
 np.cos(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -583,7 +607,7 @@ np.cos, numpy cos, numpy.cos, cosine, radians, deg2rad, elementwise, trigonometr
 ## Pinned comment
 
 ```
-Quiz time: What is np.cos(180)? A) -1.0  B) 1.0  C) 0.0  D) about -0.598 Comment your answer before you watch to the end!
+Quiz time: What is np.cos(180)? A) -1.0  B) 1.0  C) 0.0  D) about -0.598 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -621,6 +645,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/cumprod?tab=
 
 np.cumprod(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -633,7 +659,7 @@ np.cumprod, numpy cumprod, cumulative product, running product, factorial, numpy
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 4). What shape is np.cumprod(x, axis=1)? A) (2,)  B) (2, 4)  C) (8,)  D) (4,) Comment your answer before you watch to the end!
+Quiz time: x is (2, 4). What shape is np.cumprod(x, axis=1)? A) (2,)  B) (2, 4)  C) (8,)  D) (4,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -671,6 +697,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/cumsum?tab=a
 
 np.cumsum(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -683,7 +711,7 @@ np.cumsum, numpy cumsum, cumulative sum, running total, prefix sum, numpy, array
 ## Pinned comment
 
 ```
-Quiz time: x.shape == (2, 4). What is np.cumsum(x).shape (no axis)? A) (2, 4)  B) (8,)  C) ()  D) (4,) Comment your answer before you watch to the end!
+Quiz time: x.shape == (2, 4). What is np.cumsum(x).shape (no axis)? A) (2, 4)  B) (8,)  C) ()  D) (4,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -721,6 +749,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/det?tab
 
 np.linalg.det(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -733,7 +763,7 @@ np.linalg.det, numpy determinant, determinant, linear algebra, singular matrix, 
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 2). What is np.linalg.det(x).shape? A) (2, 2)  B) (2,)  C) ()  D) (1, 1) Comment your answer before you watch to the end!
+Quiz time: x is (2, 2). What is np.linalg.det(x).shape? A) (2, 2)  B) (2,)  C) ()  D) (1, 1) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -771,6 +801,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/diag?tab=anim
 
 np.diag(x, k=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -783,7 +815,7 @@ np.diag, numpy diag, diagonal matrix, matrix diagonal, numpy, array shapes, line
 ## Pinned comment
 
 ```
-Quiz time: What is the shape of np.diag([1, 2, 3])? A) (3,)  B) (1, 3)  C) (3, 3) Comment your answer before you watch to the end!
+Quiz time: What is the shape of np.diag([1, 2, 3])? A) (3,)  B) (1, 3)  C) (3, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -821,6 +853,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/diff?tab=ani
 
 np.diff(x, n=1, axis=-1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -833,7 +867,7 @@ np.diff, numpy diff, numpy.diff, differences, discrete derivative, cumsum, array
 ## Pinned comment
 
 ```
-Quiz time: What is np.diff(np.array([3, 7, 4]))? A) [4, -3]  B) [-4, 3]  C) [3, 4, -3] Comment your answer before you watch to the end!
+Quiz time: What is np.diff(np.array([3, 7, 4]))? A) [4, -3]  B) [-4, 3]  C) [3, 4, -3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -871,6 +905,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/divide?tab
 
 np.divide(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -883,7 +919,7 @@ np.divide, numpy divide, numpy.divide, true division, broadcasting, divide by ze
 ## Pinned comment
 
 ```
-Quiz time: x is (3, 4), y is (3, 1). What shape is np.divide(x, y)? A) (3, 4)  B) (3, 1)  C) (3, 3)  D) an error Comment your answer before you watch to the end!
+Quiz time: x is (3, 4), y is (3, 1). What shape is np.divide(x, y)? A) (3, 4)  B) (3, 1)  C) (3, 3)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -921,6 +957,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/dot?tab
 
 np.dot(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -933,7 +971,7 @@ np.dot, numpy dot, dot product, numpy, matmul, @ operator, linear algebra, array
 ## Pinned comment
 
 ```
-Quiz time: What does np.dot([0, 1, 2, 3], [1, 1, 1, 1]) return? A) [0, 1, 2, 3]  B) 6.0, a scalar  C) [6.0] Comment your answer before you watch to the end!
+Quiz time: What does np.dot([0, 1, 2, 3], [1, 1, 1, 1]) return? A) [0, 1, 2, 3]  B) 6.0, a scalar  C) [6.0] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -971,6 +1009,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/einsum?
 
 np.einsum('ij,jk→ik', a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -983,7 +1023,7 @@ np.einsum, numpy einsum, einstein summation, numpy, matrix multiplication, array
 ## Pinned comment
 
 ```
-Quiz time: a is (2, 3), b is (3, 2). Shape of np.einsum('ij,jk→ik', a, b)? A) (2, 3)  B) (2, 2)  C) (3, 3)  D) (2, 3, 2) Comment your answer before you watch to the end!
+Quiz time: a is (2, 3), b is (3, 2). Shape of np.einsum('ij,jk→ik', a, b)? A) (2, 3)  B) (2, 2)  C) (3, 3)  D) (2, 3, 2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1021,6 +1061,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/exp?tab=an
 
 np.exp(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1033,7 +1075,7 @@ np.exp, numpy exp, numpy.exp, exponential, elementwise, softmax, overflow, float
 ## Pinned comment
 
 ```
-Quiz time: What is np.exp(-1)? A) -2.718  B) 0.368  C) -0.368  D) 0.0 Comment your answer before you watch to the end!
+Quiz time: What is np.exp(-1)? A) -2.718  B) 0.368  C) -0.368  D) 0.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1071,6 +1113,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/expand_dims?tab=
 
 np.expand_dims(x, 0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1083,7 +1127,7 @@ np.expand_dims, expand_dims, np.newaxis, numpy, add dimension, broadcasting, arr
 ## Pinned comment
 
 ```
-Quiz time: x has shape (4,). What is np.expand_dims(x, 1).shape? A) (1, 4)  B) (4, 1)  C) (4,) Comment your answer before you watch to the end!
+Quiz time: x has shape (4,). What is np.expand_dims(x, 1).shape? A) (1, 4)  B) (4, 1)  C) (4,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1121,6 +1165,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/extract?tab=a
 
 np.extract(cond, x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1133,7 +1179,7 @@ np.extract, numpy extract, boolean mask, boolean indexing, np.where, row-major o
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3) and cond has 3 Trues. What shape is np.extract(cond, x)? A) (2, 3)  B) (3,)  C) (1, 3)  D) (3, 1) Comment your answer before you watch to the end!
+Quiz time: x is (2, 3) and cond has 3 Trues. What shape is np.extract(cond, x)? A) (2, 3)  B) (3,)  C) (1, 3)  D) (3, 1) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1171,6 +1217,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/eye?tab=anima
 
 np.eye(3)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1183,7 +1231,7 @@ np.eye, numpy eye, identity matrix, diagonal, numpy, array creation, array shape
 ## Pinned comment
 
 ```
-Quiz time: What is the shape of np.eye(3, 1)? A) (3, 3), shifted  B) (3, 1)  C) (1, 3)  D) (4, 4) Comment your answer before you watch to the end!
+Quiz time: What is the shape of np.eye(3, 1)? A) (3, 3), shifted  B) (3, 1)  C) (1, 3)  D) (4, 4) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1221,6 +1269,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/flip?tab=animate
 
 np.flip(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1233,7 +1283,7 @@ np.flip, numpy flip, numpy.flip, reverse array, axis, fliplr, flipud, array view
 ## Pinned comment
 
 ```
-Quiz time: If x = np.arange(12).reshape(3, 4), what is np.flip(x, axis=1)[0]? A) [0 1 2 3]  B) [3 2 1 0]  C) [8 9 10 11]  D) [11 10 9 8] Comment your answer before you watch to the end!
+Quiz time: If x = np.arange(12).reshape(3, 4), what is np.flip(x, axis=1)[0]? A) [0 1 2 3]  B) [3 2 1 0]  C) [8 9 10 11]  D) [11 10 9 8] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1271,6 +1321,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/floor?tab=
 
 np.floor(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1283,7 +1335,7 @@ np.floor, numpy floor, floor vs trunc, rounding, elementwise, negative numbers, 
 ## Pinned comment
 
 ```
-Quiz time: What is np.floor(-2.7)? A) -2.0  B) -3.0  C) -2 Comment your answer before you watch to the end!
+Quiz time: What is np.floor(-2.7)? A) -2.0  B) -3.0  C) -2 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1321,6 +1373,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/full?tab=anim
 
 np.full((2, 3), 7.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1333,7 +1387,7 @@ np.full, numpy full, numpy.full, array creation, fill value, dtype, int64, array
 ## Pinned comment
 
 ```
-Quiz time: What is the dtype of np.full((2, 2), 7)? A) float64  B) int64  C) float32  D) object Comment your answer before you watch to the end!
+Quiz time: What is the dtype of np.full((2, 2), 7)? A) float64  B) int64  C) float32  D) object Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1371,6 +1425,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/full_like?tab
 
 np.full_like(x, 7.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1383,7 +1439,7 @@ np.full_like, numpy full_like, np.full, dtype, int64, truncation, array creation
 ## Pinned comment
 
 ```
-Quiz time: x = np.arange(3) (int64). What is np.full_like(x, 2.7)? A) [2.7 2.7 2.7]  B) [2 2 2]  C) [3 3 3]  D) an error Comment your answer before you watch to the end!
+Quiz time: x = np.arange(3) (int64). What is np.full_like(x, 2.7)? A) [2.7 2.7 2.7]  B) [2 2 2]  C) [3 3 3]  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1421,6 +1477,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/greater?ta
 
 np.greater(x, 5.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1433,7 +1491,7 @@ np.greater, numpy greater, boolean mask, comparison, numpy, bool dtype, array sh
 ## Pinned comment
 
 ```
-Quiz time: x = np.arange(12).reshape(3, 4). What is np.sum(x › 5)? A) 5  B) 6  C) 7  D) 51 Comment your answer before you watch to the end!
+Quiz time: x = np.arange(12).reshape(3, 4). What is np.sum(x › 5)? A) 5  B) 6  C) 7  D) 51 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1471,6 +1529,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/hstack?tab=anima
 
 np.hstack([a, b])
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1483,7 +1543,7 @@ np.hstack, numpy hstack, np.concatenate, np.column_stack, stack arrays, array sh
 ## Pinned comment
 
 ```
-Quiz time: a and b are both (3,). What is np.hstack([a, b]).shape? A) (3, 2)  B) (2, 3)  C) (6,)  D) (1, 6) Comment your answer before you watch to the end!
+Quiz time: a and b are both (3,). What is np.hstack([a, b]).shape? A) (3, 2)  B) (2, 3)  C) (6,)  D) (1, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1521,6 +1581,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/inner?t
 
 np.inner(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1533,7 +1595,7 @@ np.inner, numpy inner, inner product, dot product, gram matrix, matrix multiplic
 ## Pinned comment
 
 ```
-Quiz time: a is (2, 3), b is (4, 3). What shape is np.inner(a, b)? A) (3, 3)  B) (2, 4)  C) a ValueError Comment your answer before you watch to the end!
+Quiz time: a is (2, 3), b is (4, 3). What shape is np.inner(a, b)? A) (3, 3)  B) (2, 4)  C) a ValueError Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1571,6 +1633,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/inv?tab
 
 np.linalg.inv(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1583,7 +1647,7 @@ np.linalg.inv, numpy inverse, matrix inverse, determinant, linear algebra, singu
 ## Pinned comment
 
 ```
-Quiz time: What is np.linalg.inv([[4, 7], [2, 6]])[0, 1]? A) 0.143  B) -0.7  C) 0.7  D) -7.0 Comment your answer before you watch to the end!
+Quiz time: What is np.linalg.inv([[4, 7], [2, 6]])[0, 1]? A) 0.143  B) -0.7  C) 0.7  D) -7.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1621,6 +1685,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/linspace?tab=
 
 np.linspace(0.0, 1.0, 5)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1633,7 +1699,7 @@ np.linspace, numpy linspace, numpy.linspace, linspace vs arange, evenly spaced, 
 ## Pinned comment
 
 ```
-Quiz time: What does np.linspace(0, 1, 5) return? A) [0, .2, .4, .6, .8]  B) [0, .25, .5, .75, 1]  C) [.2, .4, .6, .8, 1] Comment your answer before you watch to the end!
+Quiz time: What does np.linspace(0, 1, 5) return? A) [0, .2, .4, .6, .8]  B) [0, .25, .5, .75, 1]  C) [.2, .4, .6, .8, 1] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1671,6 +1737,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/log?tab=an
 
 np.log(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1683,7 +1751,7 @@ np.log, numpy log, natural logarithm, numpy.log, log of zero, nan, inf, elementw
 ## Pinned comment
 
 ```
-Quiz time: What does np.log(np.array([0., -1.])) return? A) a ValueError  B) [-inf, nan] with warnings  C) [0., 0.] Comment your answer before you watch to the end!
+Quiz time: What does np.log(np.array([0., -1.])) return? A) a ValueError  B) [-inf, nan] with warnings  C) [0., 0.] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1721,6 +1789,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/matmul?
 
 np.matmul(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1733,7 +1803,7 @@ np.matmul, numpy matmul, matrix multiplication, @ operator, dot product, numpy, 
 ## Pinned comment
 
 ```
-Quiz time: What shape does (2, 3) @ (3, 2) give? A) (3, 3)  B) (2, 2)  C) (3, 2)  D) an error Comment your answer before you watch to the end!
+Quiz time: What shape does (2, 3) @ (3, 2) give? A) (3, 3)  B) (2, 2)  C) (3, 2)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1771,6 +1841,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/max?tab=anim
 
 np.max(x, axis=1, keepdims=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1783,7 +1855,7 @@ np.max, numpy max, numpy.max, np.argmax, axis, keepdims, reduction, array shapes
 ## Pinned comment
 
 ```
-Quiz time: What shape is np.max(x, axis=1) for a (2, 4) x? A) shape (2,)  B) shape (4,)  C) a (values, indices) pair Comment your answer before you watch to the end!
+Quiz time: What shape is np.max(x, axis=1) for a (2, 4) x? A) shape (2,)  B) shape (4,)  C) a (values, indices) pair Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1821,6 +1893,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/maximum?ta
 
 np.maximum(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1833,7 +1907,7 @@ np.maximum, numpy maximum, np.max, elementwise maximum, ReLU, broadcasting, nump
 ## Pinned comment
 
 ```
-Quiz time: x has shape (3, 4). Which call returns shape (3, 4)? A) np.max(x)  B) np.max(x, axis=1)  C) np.maximum(x, 0) Comment your answer before you watch to the end!
+Quiz time: x has shape (3, 4). Which call returns shape (3, 4)? A) np.max(x)  B) np.max(x, axis=1)  C) np.maximum(x, 0) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1871,6 +1945,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/mean?tab=ani
 
 np.mean(x, axis=1, keepdims=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1883,7 +1959,7 @@ np.mean, numpy mean, numpy.mean, average, axis, keepdims, reduction, broadcastin
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3). Shape of np.mean(x, axis=1)? A) (3,)  B) (2,)  C) (2, 3)  D) () Comment your answer before you watch to the end!
+Quiz time: x is (2, 3). Shape of np.mean(x, axis=1)? A) (3,)  B) (2,)  C) (2, 3)  D) () Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1921,6 +1997,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/median?tab=a
 
 np.median(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1933,7 +2011,7 @@ np.median, numpy median, median, torch.median, reduction, axis, statistics, arra
 ## Pinned comment
 
 ```
-Quiz time: What is np.median([1, 2, 3, 4])? A) 2  B) 2.5  C) 3 Comment your answer before you watch to the end!
+Quiz time: What is np.median([1, 2, 3, 4])? A) 2  B) 2.5  C) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1971,6 +2049,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/meshgrid?tab=
 
 np.meshgrid(x, y, indexing='xy')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -1983,7 +2063,7 @@ np.meshgrid, numpy meshgrid, numpy.meshgrid, coordinate grid, indexing xy ij, ar
 ## Pinned comment
 
 ```
-Quiz time: len(x) is 4, len(y) is 3. What is np.meshgrid(x, y)[0].shape? A) (4, 3)  B) (3, 4)  C) (12,)  D) (4, 4) Comment your answer before you watch to the end!
+Quiz time: len(x) is 4, len(y) is 3. What is np.meshgrid(x, y)[0].shape? A) (4, 3)  B) (3, 4)  C) (12,)  D) (4, 4) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2021,6 +2101,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/min?tab=anim
 
 np.min(x, axis=1, keepdims=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2033,7 +2115,7 @@ np.min, numpy min, numpy.min, np.minimum, np.argmin, axis, keepdims, reduction, 
 ## Pinned comment
 
 ```
-Quiz time: x has shape (3, 4). What is np.min(x).shape? A) (3,)  B) (4,)  C) ()  D) (1, 1) Comment your answer before you watch to the end!
+Quiz time: x has shape (3, 4). What is np.min(x).shape? A) (3,)  B) (4,)  C) ()  D) (1, 1) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2071,6 +2153,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/minimum?ta
 
 np.minimum(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2083,7 +2167,7 @@ np.minimum, numpy minimum, np.min, elementwise, broadcasting, clip, numpy, array
 ## Pinned comment
 
 ```
-Quiz time: x is (3, 4). What is np.minimum(x, 0).shape? A) (3, 4)  B) (4,)  C) a scalar, () Comment your answer before you watch to the end!
+Quiz time: x is (3, 4). What is np.minimum(x, 0).shape? A) (3, 4)  B) (4,)  C) a scalar, () Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2121,6 +2205,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/mod?tab=an
 
 np.mod(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2133,7 +2219,7 @@ np.mod, numpy mod, numpy remainder, modulo, np.fmod, negative modulo, broadcasti
 ## Pinned comment
 
 ```
-Quiz time: What is np.mod(-7, 3)? A) -1  B) 1  C) 2  D) -2 Comment your answer before you watch to the end!
+Quiz time: What is np.mod(-7, 3)? A) -1  B) 1  C) 2  D) -2 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2171,6 +2257,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/multiply?t
 
 np.multiply(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2183,7 +2271,7 @@ np.multiply, numpy multiply, elementwise multiplication, broadcasting, outer pro
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3), y is (3, 2). What does x * y do? A) Matrix product, (2, 2)  B) Gives shape (3, 3)  C) Raises a broadcasting error Comment your answer before you watch to the end!
+Quiz time: x is (2, 3), y is (3, 2). What does x * y do? A) Matrix product, (2, 2)  B) Gives shape (3, 3)  C) Raises a broadcasting error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2221,6 +2309,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/nonzero?tab=a
 
 np.nonzero(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2233,7 +2323,7 @@ np.nonzero, numpy nonzero, numpy.nonzero, indices, boolean mask, argwhere, fancy
 ## Pinned comment
 
 ```
-Quiz time: What is np.nonzero(x) for x = [[0, 3, 0], [5, 0, 7]]? A) [3, 5, 7]  B) ([0, 1, 1], [1, 0, 2])  C) [[0, 1], [1, 0], [1, 2]] Comment your answer before you watch to the end!
+Quiz time: What is np.nonzero(x) for x = [[0, 3, 0], [5, 0, 7]]? A) [3, 5, 7]  B) ([0, 1, 1], [1, 0, 2])  C) [[0, 1], [1, 0], [1, 2]] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2271,6 +2361,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/norm?tab=ani
 
 np.linalg.norm(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2283,7 +2375,7 @@ np.linalg.norm, numpy norm, L2 norm, Euclidean norm, Frobenius norm, vector leng
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 4). What shape is np.linalg.norm(x, axis=1)? A) (4,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end!
+Quiz time: x is (2, 4). What shape is np.linalg.norm(x, axis=1)? A) (4,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2321,6 +2413,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/ones?tab=anim
 
 np.ones((2, 3))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2333,7 +2427,7 @@ np.ones, numpy ones, numpy.ones, array creation, float64, dtype, array shapes, n
 ## Pinned comment
 
 ```
-Quiz time: What does print(np.ones(3)) show? A) [1 1 1]  B) [1. 1. 1.]  C) [[1.] [1.] [1.]] Comment your answer before you watch to the end!
+Quiz time: What does print(np.ones(3)) show? A) [1 1 1]  B) [1. 1. 1.]  C) [[1.] [1.] [1.]] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2371,6 +2465,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/ones_like?tab
 
 np.ones_like(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2383,7 +2479,7 @@ np.ones_like, numpy ones_like, np.ones, dtype, int64, nan, array creation, array
 ## Pinned comment
 
 ```
-Quiz time: x = np.arange(4) (int64). What does print(np.ones_like(x)) show? A) [1. 1. 1. 1.]  B) [1 1 1 1]  C) [0 1 2 3] Comment your answer before you watch to the end!
+Quiz time: x = np.arange(4) (int64). What does print(np.ones_like(x)) show? A) [1. 1. 1. 1.]  B) [1 1 1 1]  C) [0 1 2 3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2421,6 +2517,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/outer?t
 
 np.outer(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2433,7 +2531,7 @@ np.outer, numpy outer, outer product, multiplication table, np.multiply.outer, l
 ## Pinned comment
 
 ```
-Quiz time: a.shape == (3,), b.shape == (4,). What is np.outer(a, b).shape? A) (), one number  B) (3, 4)  C) (4, 3)  D) an error Comment your answer before you watch to the end!
+Quiz time: a.shape == (3,), b.shape == (4,). What is np.outer(a, b).shape? A) (), one number  B) (3, 4)  C) (4, 3)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2471,6 +2569,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/pad?tab=animate
 
 np.pad(x, 1, mode='constant')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2483,7 +2583,7 @@ np.pad, numpy pad, numpy.pad, padding, zero padding, convolution, numpy, array s
 ## Pinned comment
 
 ```
-Quiz time: imgs is (8, 28, 28). What shape is np.pad(imgs, 2)? A) (8, 32, 32)  B) (12, 32, 32)  C) (8, 30, 30) Comment your answer before you watch to the end!
+Quiz time: imgs is (8, 28, 28). What shape is np.pad(imgs, 2)? A) (8, 32, 32)  B) (12, 32, 32)  C) (8, 30, 30) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2521,6 +2621,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/power?tab=
 
 np.power(x, 2.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2533,7 +2635,7 @@ np.power, numpy power, numpy.power, exponent, operator precedence, elementwise, 
 ## Pinned comment
 
 ```
-Quiz time: What does -2 ** 2 give? A) 4  B) -4  C) 0.25  D) an error Comment your answer before you watch to the end!
+Quiz time: What does -2 ** 2 give? A) 4  B) -4  C) 0.25  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2571,6 +2673,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/prod?tab=ani
 
 np.prod(x, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2583,7 +2687,7 @@ np.prod, numpy prod, numpy.prod, product, reduction, keepdims, integer overflow,
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 4). What shape is np.prod(x, axis=1)? A) (4,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end!
+Quiz time: x is (2, 4). What shape is np.prod(x, axis=1)? A) (4,)  B) (2,)  C) (2, 1)  D) () Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2621,6 +2725,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/ravel?tab=animat
 
 np.ravel(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2633,7 +2739,7 @@ np.ravel, numpy ravel, flatten, view vs copy, row-major order, reshape, array sh
 ## Pinned comment
 
 ```
-Quiz time: x has shape (2, 3, 2). What is np.ravel(x).shape? A) (2, 6)  B) (12,)  C) (1, 12)  D) (6, 2) Comment your answer before you watch to the end!
+Quiz time: x has shape (2, 3, 2). What is np.ravel(x).shape? A) (2, 6)  B) (12,)  C) (1, 12)  D) (6, 2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2671,6 +2777,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/repeat?tab=anima
 
 np.repeat(x, 2, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2683,7 +2791,7 @@ np.repeat, numpy repeat, np.tile, repeat_interleave, array shapes, axis, NumPy, 
 ## Pinned comment
 
 ```
-Quiz time: What is np.repeat([1, 2, 3], 2)? A) [1, 2, 3, 1, 2, 3]  B) [1, 1, 2, 2, 3, 3]  C) [[1, 2, 3], [1, 2, 3]] Comment your answer before you watch to the end!
+Quiz time: What is np.repeat([1, 2, 3], 2)? A) [1, 2, 3, 1, 2, 3]  B) [1, 1, 2, 2, 3, 3]  C) [[1, 2, 3], [1, 2, 3]] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2721,6 +2829,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/reshape?tab=anim
 
 np.reshape(x, (2, 6))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2733,7 +2843,7 @@ np.reshape, numpy reshape, numpy, row-major order, view vs copy, array shapes, -
 ## Pinned comment
 
 ```
-Quiz time: x is (3, 4). Which np.reshape(x, shape) fails? A) (2, 6)  B) (4, -1)  C) (5, 2)  D) (2, 2, 3) Comment your answer before you watch to the end!
+Quiz time: x is (3, 4). Which np.reshape(x, shape) fails? A) (2, 6)  B) (4, -1)  C) (5, 2)  D) (2, 2, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2771,6 +2881,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/roll?tab=animate
 
 np.roll(x, 1, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2783,7 +2895,7 @@ np.roll, numpy roll, numpy.roll, circular shift, wrap around, numpy, array shape
 ## Pinned comment
 
 ```
-Quiz time: What is np.roll(np.array([1, 2, 3, 4]), 1)? A) [2, 3, 4, 1]  B) [4, 1, 2, 3]  C) [0, 1, 2, 3] Comment your answer before you watch to the end!
+Quiz time: What is np.roll(np.array([1, 2, 3, 4]), 1)? A) [2, 3, 4, 1]  B) [4, 1, 2, 3]  C) [0, 1, 2, 3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2821,6 +2933,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/round?tab=
 
 np.round(x, 0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2833,7 +2947,7 @@ np.round, numpy round, np.around, banker's rounding, round half to even, roundin
 ## Pinned comment
 
 ```
-Quiz time: What is np.round(np.array([0.5, 1.5, 2.5]))? A) [1., 2., 3.]  B) [0., 2., 2.]  C) [0., 1., 2.] Comment your answer before you watch to the end!
+Quiz time: What is np.round(np.array([0.5, 1.5, 2.5]))? A) [1., 2., 3.]  B) [0., 2., 2.]  C) [0., 1., 2.] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2871,6 +2985,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/searchsorted?
 
 np.searchsorted(a, v)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2883,7 +2999,7 @@ np.searchsorted, numpy searchsorted, binary search, insertion index, sorted arra
 ## Pinned comment
 
 ```
-Quiz time: a = [1, 3, 5, 7]. What is np.searchsorted(a, 8)? A) 3  B) 4  C) -1  D) an IndexError Comment your answer before you watch to the end!
+Quiz time: a = [1, 3, 5, 7]. What is np.searchsorted(a, 8)? A) 3  B) 4  C) -1  D) an IndexError Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2921,6 +3037,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/sign?tab=a
 
 np.sign(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2933,7 +3051,7 @@ np.sign, numpy sign, numpy.sign, sign function, elementwise, nan, array shapes, 
 ## Pinned comment
 
 ```
-Quiz time: What is np.sign(np.array([-2.5, 0., np.nan]))? A) [-1., 0., 0.]  B) [-1., 1., nan]  C) [-1., 0., nan] Comment your answer before you watch to the end!
+Quiz time: What is np.sign(np.array([-2.5, 0., np.nan]))? A) [-1., 0., 0.]  B) [-1., 1., nan]  C) [-1., 0., nan] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2971,6 +3089,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/sin?tab=an
 
 np.sin(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -2983,7 +3103,7 @@ np.sin, numpy sin, numpy.sin, sine, radians, degrees, deg2rad, elementwise, trig
 ## Pinned comment
 
 ```
-Quiz time: What does np.sin(90) return? A) 1.0  B) about 0.894  C) 0.0  D) -1.0 Comment your answer before you watch to the end!
+Quiz time: What does np.sin(90) return? A) 1.0  B) about 0.894  C) 0.0  D) -1.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3021,6 +3141,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/sort?tab=anim
 
 np.sort(x, axis=-1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3033,7 +3155,7 @@ np.sort, numpy sort, sorting, axis, in-place sort, argsort, array shapes, numpy 
 ## Pinned comment
 
 ```
-Quiz time: What is np.sort(x)[1] for x = [[4, 1, 3], [2, 8, 5]]? A) [8, 5, 2]  B) [4, 8, 5]  C) [2, 5, 8]  D) [1, 2, 3] Comment your answer before you watch to the end!
+Quiz time: What is np.sort(x)[1] for x = [[4, 1, 3], [2, 8, 5]]? A) [8, 5, 2]  B) [4, 8, 5]  C) [2, 5, 8]  D) [1, 2, 3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3071,6 +3193,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/split?tab=animat
 
 np.split(x, 2, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3083,7 +3207,7 @@ np.split, numpy split, np.array_split, numpy, array shapes, axis, views, NumPy, 
 ## Pinned comment
 
 ```
-Quiz time: x is (4, 4). What is np.split(x, 2, axis=1)? A) two (2, 4) arrays  B) two (4, 2) arrays  C) one (4, 2) array Comment your answer before you watch to the end!
+Quiz time: x is (4, 4). What is np.split(x, 2, axis=1)? A) two (2, 4) arrays  B) two (4, 2) arrays  C) one (4, 2) array Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3121,6 +3245,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/sqrt?tab=a
 
 np.sqrt(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3133,7 +3259,7 @@ np.sqrt, numpy sqrt, square root, elementwise, nan, np.emath.sqrt, float64, arra
 ## Pinned comment
 
 ```
-Quiz time: What does np.sqrt(np.array([-4.])) return? A) array([-2.])  B) array([2j])  C) array([nan])  D) a ValueError Comment your answer before you watch to the end!
+Quiz time: What does np.sqrt(np.array([-4.])) return? A) array([-2.])  B) array([2j])  C) array([nan])  D) a ValueError Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3171,6 +3297,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/square?tab
 
 np.square(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3183,7 +3311,7 @@ np.square, numpy square, numpy, elementwise, parabola, integer overflow, dtype, 
 ## Pinned comment
 
 ```
-Quiz time: What is np.square(np.array([-3, 3]))? A) [-9, 9]  B) [9, 9]  C) [-6, 6] Comment your answer before you watch to the end!
+Quiz time: What is np.square(np.array([-3, 3]))? A) [-9, 9]  B) [9, 9]  C) [-6, 6] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3221,6 +3349,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/squeeze?tab=anim
 
 np.squeeze(x, axis=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3233,7 +3363,7 @@ np.squeeze, numpy squeeze, numpy.squeeze, size-1 axis, remove dimension, ValueEr
 ## Pinned comment
 
 ```
-Quiz time: What does np.squeeze(np.zeros((3, 4)), axis=0) do? A) returns (3, 4) unchanged  B) raises ValueError  C) returns shape (4,) Comment your answer before you watch to the end!
+Quiz time: What does np.squeeze(np.zeros((3, 4)), axis=0) do? A) returns (3, 4) unchanged  B) raises ValueError  C) returns shape (4,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3271,6 +3401,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/stack?tab=animat
 
 np.stack([a, b], axis=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3283,7 +3415,7 @@ np.stack, numpy stack, numpy.stack, np.concatenate, new axis, array shapes, nump
 ## Pinned comment
 
 ```
-Quiz time: a and b are both (2, 3). What is np.stack([a, b]).shape? A) (4, 3)  B) (2, 6)  C) (2, 2, 3)  D) (2, 3, 2) Comment your answer before you watch to the end!
+Quiz time: a and b are both (2, 3). What is np.stack([a, b]).shape? A) (4, 3)  B) (2, 6)  C) (2, 2, 3)  D) (2, 3, 2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3321,6 +3453,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/std?tab=anim
 
 np.std(x, axis=1, ddof=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3333,7 +3467,7 @@ np.std, numpy std, standard deviation, ddof, torch.std, variance, statistics, ar
 ## Pinned comment
 
 ```
-Quiz time: Row 1 is row 0 times 2. Its np.std is… A) the same  B) 2 times bigger  C) 4 times bigger Comment your answer before you watch to the end!
+Quiz time: Row 1 is row 0 times 2. Its np.std is… A) the same  B) 2 times bigger  C) 4 times bigger Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3371,6 +3505,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/subtract?t
 
 np.subtract(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3383,7 +3519,7 @@ np.subtract, numpy subtract, numpy.subtract, broadcasting, keepdims, mean center
 ## Pinned comment
 
 ```
-Quiz time: x is (3, 4). What does x - x.mean(axis=1) do? A) Centers each row  B) Centers each column  C) Raises an error Comment your answer before you watch to the end!
+Quiz time: x is (3, 4). What does x - x.mean(axis=1) do? A) Centers each row  B) Centers each column  C) Raises an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3421,6 +3557,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/sum?tab=anim
 
 np.sum(x, axis=1, keepdims=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3433,7 +3571,7 @@ np.sum, numpy sum, numpy.sum, axis, keepdims, reduction, array shapes, python su
 ## Pinned comment
 
 ```
-Quiz time: x = np.arange(6.).reshape(2, 3). What is np.sum(x, axis=1)? A) [3, 5, 7]  B) [3, 12]  C) 15  D) [[3], [12]] Comment your answer before you watch to the end!
+Quiz time: x = np.arange(6.).reshape(2, 3). What is np.sum(x, axis=1)? A) [3, 5, 7]  B) [3, 12]  C) 15  D) [[3], [12]] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3471,6 +3609,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/swapaxes?tab=ani
 
 np.swapaxes(x, 0, 1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3483,7 +3623,7 @@ np.swapaxes, numpy swapaxes, numpy.swapaxes, transpose, swapaxes vs reshape, arr
 ## Pinned comment
 
 ```
-Quiz time: What shape does np.swapaxes(x, 0, 1) give for a (3, 4) x? A) (3, 4)  B) (4, 3)  C) (12,)  D) an error Comment your answer before you watch to the end!
+Quiz time: What shape does np.swapaxes(x, 0, 1) give for a (3, 4) x? A) (3, 4)  B) (4, 3)  C) (12,)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3521,6 +3661,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/take?tab=anim
 
 np.take(x, indices, axis=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3533,7 +3675,7 @@ np.take, numpy take, numpy.take, fancy indexing, index selection, array shapes, 
 ## Pinned comment
 
 ```
-Quiz time: x is (3, 4). Shape of np.take(x, [2, 0], axis=0)? A) (2, 4)  B) (3, 2)  C) (2,)  D) (4, 2) Comment your answer before you watch to the end!
+Quiz time: x is (3, 4). Shape of np.take(x, [2, 0], axis=0)? A) (2, 4)  B) (3, 2)  C) (2,)  D) (4, 2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3571,6 +3713,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/take_along_ax
 
 np.take_along_axis(x, indices, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3583,7 +3727,7 @@ np.take_along_axis, take_along_axis, numpy, gather, argmax, argsort, fancy index
 ## Pinned comment
 
 ```
-Quiz time: x is (4, 10), idx is (4, 3). What shape is np.take_along_axis(x, idx, axis=1)? A) (4, 10)  B) (4, 3)  C) (4, 4, 3)  D) (12,) Comment your answer before you watch to the end!
+Quiz time: x is (4, 10), idx is (4, 3). What shape is np.take_along_axis(x, idx, axis=1)? A) (4, 10)  B) (4, 3)  C) (4, 4, 3)  D) (12,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3621,6 +3765,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/tensord
 
 np.tensordot(a, b, axes=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3633,7 +3779,7 @@ np.tensordot, numpy tensordot, tensor contraction, matmul, matrix multiplication
 ## Pinned comment
 
 ```
-Quiz time: Which axes makes np.tensordot(a, b, axes=?) equal a @ b? A) axes=0  B) axes=1  C) axes=2 Comment your answer before you watch to the end!
+Quiz time: Which axes makes np.tensordot(a, b, axes=?) equal a @ b? A) axes=0  B) axes=1  C) axes=2 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3671,6 +3817,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/tile?tab=animate
 
 np.tile(x, (2, 2))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3683,7 +3831,7 @@ np.tile, numpy tile, np.repeat, torch repeat, array shapes, copy, numpy, NumPy, 
 ## Pinned comment
 
 ```
-Quiz time: What is np.tile([1, 2], 2)? A) [1, 1, 2, 2]  B) [1, 2, 1, 2]  C) [[1, 2], [1, 2]] Comment your answer before you watch to the end!
+Quiz time: What is np.tile([1, 2], 2)? A) [1, 1, 2, 2]  B) [1, 2, 1, 2]  C) [[1, 2], [1, 2]] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3721,6 +3869,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/trace?t
 
 np.trace(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3733,7 +3883,7 @@ np.trace, numpy trace, matrix trace, diagonal sum, linear algebra, numpy, array 
 ## Pinned comment
 
 ```
-Quiz time: What is the shape of np.trace(x) for a (3, 3) array? A) (3,)  B) (3, 3)  C) ()  D) (1,) Comment your answer before you watch to the end!
+Quiz time: What is the shape of np.trace(x) for a (3, 3) array? A) (3,)  B) (3, 3)  C) ()  D) (1,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3771,6 +3921,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/transpose?tab=an
 
 np.transpose(x, (1, 0))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3783,7 +3935,7 @@ np.transpose, numpy transpose, .T, axes, permute, newaxis, array shapes, numpy, 
 ## Pinned comment
 
 ```
-Quiz time: x has shape (2, 3, 4). What is the shape of x.T? A) (3, 2, 4)  B) (2, 4, 3)  C) (4, 3, 2)  D) (4, 2, 3) Comment your answer before you watch to the end!
+Quiz time: x has shape (2, 3, 4). What is the shape of x.T? A) (3, 2, 4)  B) (2, 4, 3)  C) (4, 3, 2)  D) (4, 2, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3821,6 +3973,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/tril?tab=anim
 
 np.tril(x, k=-1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3833,7 +3987,7 @@ np.tril, numpy tril, lower triangular, causal mask, np.triu, numpy, array shapes
 ## Pinned comment
 
 ```
-Quiz time: x is (4, 4). How many cells does np.tril(x, k=-1) keep? A) 4  B) 6  C) 10  D) 16 Comment your answer before you watch to the end!
+Quiz time: x is (4, 4). How many cells does np.tril(x, k=-1) keep? A) 4  B) 6  C) 10  D) 16 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3871,6 +4025,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/triu?tab=anim
 
 np.triu(x, k=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3883,7 +4039,7 @@ np.triu, numpy triu, numpy.triu, upper triangular, causal mask, array shapes, nu
 ## Pinned comment
 
 ```
-Quiz time: What is the shape of np.triu(np.arange(4.))? A) (4,)  B) (4, 4)  C) (1, 4)  D) an error Comment your answer before you watch to the end!
+Quiz time: What is the shape of np.triu(np.arange(4.))? A) (4,)  B) (4, 4)  C) (1, 4)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3921,6 +4077,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/unique?tab=an
 
 np.unique(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3933,7 +4091,7 @@ np.unique, numpy unique, distinct values, remove duplicates, sorting, axis=0, ar
 ## Pinned comment
 
 ```
-Quiz time: What is np.unique(np.array([3, 1, 3, 2, 1]))? A) [3, 1, 2]  B) [1, 2, 3]  C) [1, 1, 2, 3, 3]  D) [2, 1, 2] Comment your answer before you watch to the end!
+Quiz time: What is np.unique(np.array([3, 1, 3, 2, 1]))? A) [3, 1, 2]  B) [1, 2, 3]  C) [1, 1, 2, 3, 3]  D) [2, 1, 2] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3971,6 +4129,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/var?tab=anim
 
 np.var(x, axis=1, ddof=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -3983,7 +4143,7 @@ np.var, numpy var, variance, ddof, torch.var, standard deviation, statistics, ar
 ## Pinned comment
 
 ```
-Quiz time: Row 1 is row 0 times 2. Its np.var is… A) the same  B) 2 times bigger  C) 4 times bigger Comment your answer before you watch to the end!
+Quiz time: Row 1 is row 0 times 2. Its np.var is… A) the same  B) 2 times bigger  C) 4 times bigger Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -4021,6 +4181,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/vstack?tab=anima
 
 np.vstack([a, b])
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -4033,7 +4195,7 @@ np.vstack, numpy vstack, vertical stack, np.concatenate, stack arrays, numpy, ar
 ## Pinned comment
 
 ```
-Quiz time: Shape of np.vstack([a, b]) for two length-3 vectors? A) (6,)  B) (2, 3)  C) (3, 2)  D) (1, 6) Comment your answer before you watch to the end!
+Quiz time: Shape of np.vstack([a, b]) for two length-3 vectors? A) (6,)  B) (2, 3)  C) (3, 2)  D) (1, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -4071,6 +4233,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/where?tab=
 
 np.where(cond, x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -4083,7 +4247,7 @@ np.where, numpy where, numpy.where, conditional selection, broadcasting, boolean
 ## Pinned comment
 
 ```
-Quiz time: c = [True, False]. What is np.where(c, [1, 2], [8, 9])? A) [1, 2]  B) [1, 9]  C) [8, 2] Comment your answer before you watch to the end!
+Quiz time: c = [True, False]. What is np.where(c, [1, 2], [8, 9])? A) [1, 2]  B) [1, 9]  C) [8, 2] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -4121,6 +4285,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/zeros?tab=ani
 
 np.zeros((2, 3))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -4133,7 +4299,7 @@ np.zeros, numpy zeros, numpy.zeros, float64, dtype, array creation, array shapes
 ## Pinned comment
 
 ```
-Quiz time: What dtype does np.zeros((2, 3)) give? A) int64  B) float32  C) float64 Comment your answer before you watch to the end!
+Quiz time: What dtype does np.zeros((2, 3)) give? A) int64  B) float32  C) float64 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -4171,6 +4337,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/zeros_like?ta
 
 np.zeros_like(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -4183,7 +4351,7 @@ np.zeros_like, numpy zeros_like, np.zeros, dtype, int64, array creation, array s
 ## Pinned comment
 
 ```
-Quiz time: x = np.arange(6) (int64). What is the dtype of np.zeros_like(x)? A) float64  B) int64  C) float32  D) bool Comment your answer before you watch to the end!
+Quiz time: x = np.arange(6) (int64). What is the dtype of np.zeros_like(x)? A) float64  B) int64  C) float32  D) bool Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

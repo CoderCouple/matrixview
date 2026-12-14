@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/det?tab
 
 np.linalg.det(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.linalg.det, numpy determinant, determinant, linear algebra, singular matrix, 
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 2). What is np.linalg.det(x).shape? A) (2, 2)  B) (2,)  C) ()  D) (1, 1) Comment your answer before you watch to the end!
+Quiz time: x is (2, 2). What is np.linalg.det(x).shape? A) (2, 2)  B) (2,)  C) ()  D) (1, 1) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

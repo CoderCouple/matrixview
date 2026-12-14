@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/cumsum?tab=
 
 df['units'].cumsum()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas cumsum, running total, cumulative sum, expanding, NaN, time series, panda
 ## Pinned comment
 
 ```
-Quiz time: df['units'] is 3, 5, 2, 7, 4, 1. What is the last value of df['units'].cumsum()? A) 1  B) 22  C) 21  D) 7 Comment your answer before you watch to the end!
+Quiz time: df['units'] is 3, 5, 2, 7, 4, 1. What is the last value of df['units'].cumsum()? A) 1  B) 22  C) 21  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

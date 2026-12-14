@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/pandas-plotting/d
 
 ax = df.plot(marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -33,7 +35,7 @@ pandas plot, df.plot, pandas line plot, matplotlib, pandas, data visualization, 
 ## Pinned comment
 
 ```
-Quiz time: df has a day index and one column, temp. df.plot() puts what on the x-axis? A) the temp column  B) nothing, y only  C) the column names  D) the day index Comment your answer before you watch to the end!
+Quiz time: df has a day index and one column, temp. df.plot() puts what on the x-axis? A) the temp column  B) nothing, y only  C) the column names  D) the day index Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

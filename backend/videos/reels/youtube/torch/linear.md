@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/linear?ta
 
 F.linear(x, weight, bias)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ F.linear, nn.Linear, linear layer, fully connected, weight transpose, bias, pyto
 ## Pinned comment
 
 ```
-Quiz time: nn.Linear(3, 4) stores a weight of which shape? A) (3, 4)  B) (4, 3)  C) (4,)  D) (3,) Comment your answer before you watch to the end!
+Quiz time: nn.Linear(3, 4) stores a weight of which shape? A) (3, 4)  B) (4, 3)  C) (4,)  D) (3,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

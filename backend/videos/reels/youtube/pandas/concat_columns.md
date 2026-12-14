@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/combine/concat_column
 
 pd.concat([people, contacts], axis=1, join='outer')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas concat, pd.concat, axis=1, index alignment, outer join, NaN, DataFrame, d
 ## Pinned comment
 
 ```
-Quiz time: people has index 1–4, contacts has 2, 3, 5. How many rows does pd.concat([people, contacts], axis=1) have? A) 4  B) 5  C) 3  D) 7 Comment your answer before you watch to the end!
+Quiz time: people has index 1–4, contacts has 2, 3, 5. How many rows does pd.concat([people, contacts], axis=1) have? A) 4  B) 5  C) 3  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

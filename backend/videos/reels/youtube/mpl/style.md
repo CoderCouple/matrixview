@@ -24,6 +24,8 @@ with plt.style.context('ggplot'):
     ax.plot(y, marker='o')
     ax.plot(y[::-1], marker='s')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -36,7 +38,7 @@ matplotlib style, plt.style.context, ggplot style, rcParams, seaborn-v0_8, matpl
 ## Pinned comment
 
 ```
-Quiz time: with plt.style.context('ggplot'): the same two lines as before. What changes? A) colours, background, grid  B) the data values  C) the number of marks  D) the figure size Comment your answer before you watch to the end!
+Quiz time: with plt.style.context('ggplot'): the same two lines as before. What changes? A) colours, background, grid  B) the data values  C) the number of marks  D) the figure size Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

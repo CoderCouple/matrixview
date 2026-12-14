@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/grids-images/imsh
 fig, ax = plt.subplots()
 ax.imshow(Z, cmap='viridis')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib imshow, ax.imshow, heatmap python, colormap, viridis, matplotlib, dat
 ## Pinned comment
 
 ```
-Quiz time: Z = np.arange(12).reshape(3, 4), ax.imshow(Z). Which value sits in the top-left cell? A) Z[0, 0]  B) Z[2, 0]  C) Z[0, 3]  D) Z[2, 3] Comment your answer before you watch to the end!
+Quiz time: Z = np.arange(12).reshape(3, 4), ax.imshow(Z). Which value sits in the top-left cell? A) Z[0, 0]  B) Z[2, 0]  C) Z[0, 3]  D) Z[2, 3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

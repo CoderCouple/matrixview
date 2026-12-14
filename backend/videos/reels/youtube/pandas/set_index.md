@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/set_index?tab
 
 df.set_index('name', drop=True)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas set_index, pandas index, row labels, reset_index, DataFrame index, pandas
 ## Pinned comment
 
 ```
-Quiz time: df is (4, 4): id, name, city, age. What is df.set_index('name').shape? A) (4, 4)  B) (3, 4)  C) (4, 3)  D) (4, 5) Comment your answer before you watch to the end!
+Quiz time: df is (4, 4): id, name, city, age. What is df.set_index('name').shape? A) (4, 4)  B) (3, 4)  C) (4, 3)  D) (4, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

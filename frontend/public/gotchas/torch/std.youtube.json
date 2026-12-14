@@ -4,9 +4,9 @@
     "torch.std and np.std give different answers! #Shorts",
     "Why torch.std([1, 3]) is 1.4142, not 1 #Shorts"
   ],
-  "description": "The standard deviation of [1, 3] is 1, yet torch.std says 1.4142: by default it's the *sample* estimate, which divides by $n - 1$. NumPy's np.std divides by $n$.\n\nQuiz: What does torch.tensor([1., 3.]).std() print?\nA) tensor(1.)  B) tensor(1.4142)  C) tensor(2.)\n(answer in the video)\n\nThe trap: torch.tensor([1., 3.]).std()\nYou expect: tensor(1.)\nYou get: tensor(1.4142)\n\nThe fix: torch.tensor([1., 3.]).std(correction=0)  →  tensor(1.)\n\nRule of thumb: torch.std and torch.var divide by $n-1$. Pass correction=0 for the population formula.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/std\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "description": "The standard deviation of [1, 3] is 1, yet torch.std says 1.4142: by default it's the *sample* estimate, which divides by $n - 1$. NumPy's np.std divides by $n$.\n\nQuiz: What does torch.tensor([1., 3.]).std() print?\nA) tensor(1.)  B) tensor(1.4142)  C) tensor(2.)\n(answer in the video)\n\nThe trap: torch.tensor([1., 3.]).std()\nYou expect: tensor(1.)\nYou get: tensor(1.4142)\n\nThe fix: torch.tensor([1., 3.]).std(correction=0)  →  tensor(1.)\n\nRule of thumb: torch.std and torch.var divide by $n-1$. Pass correction=0 for the population formula.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/std\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
   "tags": "torch.std, pytorch gotcha, bessel correction, numpy std, unbiased variance, statistics, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
-  "pinned": "Quiz time: What does torch.tensor([1., 3.]).std() print? A) tensor(1.)  B) tensor(1.4142)  C) tensor(2.) Comment your answer before you watch to the end!",
+  "pinned": "Quiz time: What does torch.tensor([1., 3.]).std() print? A) tensor(1.)  B) tensor(1.4142)  C) tensor(2.) Comment your answer before you watch to the end! Know another PyTorch gotcha? Add it: https://github.com/CoderCouple/matrixview",
   "settings": [
     "Category: Education",
     "Made for kids: No",

@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/distributions/box
 fig, ax = plt.subplots()
 ax.boxplot(X)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib boxplot, ax.boxplot, box plot python, outliers, tick_labels, matplotl
 ## Pinned comment
 
 ```
-Quiz time: X.shape == (6, 2), ax.boxplot(X). How many boxes? A) 1  B) 6  C) 2  D) 12 Comment your answer before you watch to the end!
+Quiz time: X.shape == (6, 2), ax.boxplot(X). How many boxes? A) 1  B) 6  C) 2  D) 12 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

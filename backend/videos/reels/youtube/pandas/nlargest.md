@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/nlargest?tab=a
 
 df.nlargest(3, 'units', keep='first')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas nlargest, top n rows, sort_values, ties, ranking, index labels, DataFrame
 ## Pinned comment
 
 ```
-Quiz time: df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What is list(df.nlargest(3, 'units').index)? A) [3, 1, 4]  B) [1, 3, 4]  C) [0, 1, 2]  D) [4, 1, 3] Comment your answer before you watch to the end!
+Quiz time: df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What is list(df.nlargest(3, 'units').index)? A) [3, 1, 4]  B) [1, 3, 4]  C) [0, 1, 2]  D) [4, 1, 3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

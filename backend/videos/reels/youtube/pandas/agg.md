@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/agg?tab=ani
 
 df.agg(['sum', 'mean'])
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas agg, aggregate, pandas sum, pandas mean, summary statistics, DataFrame, p
 ## Pinned comment
 
 ```
-Quiz time: df is (4, 3). What is df.agg(['sum', 'mean']).shape? A) (4, 2)  B) (2, 3)  C) (3, 2)  D) (2, 4) Comment your answer before you watch to the end!
+Quiz time: df is (4, 3). What is df.agg(['sum', 'mean']).shape? A) (4, 2)  B) (2, 3)  C) (3, 2)  D) (2, 4) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

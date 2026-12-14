@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/groupby_siz
 
 df.groupby('city').size()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas groupby, groupby size, pandas count, value counts, missing values, DataFr
 ## Pinned comment
 
 ```
-Quiz time: What is df.groupby('city').size()['Paris']? A) 3  B) 1  C) 2  D) 6 Comment your answer before you watch to the end!
+Quiz time: What is df.groupby('city').size()['Paris']? A) 3  B) 1  C) 2  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

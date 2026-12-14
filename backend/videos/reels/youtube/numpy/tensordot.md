@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/tensord
 
 np.tensordot(a, b, axes=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.tensordot, numpy tensordot, tensor contraction, matmul, matrix multiplication
 ## Pinned comment
 
 ```
-Quiz time: Which axes makes np.tensordot(a, b, axes=?) equal a @ b? A) axes=0  B) axes=1  C) axes=2 Comment your answer before you watch to the end!
+Quiz time: Which axes makes np.tensordot(a, b, axes=?) equal a @ b? A) axes=0  B) axes=1  C) axes=2 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

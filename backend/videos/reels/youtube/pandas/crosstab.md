@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/crosstab?ta
 
 pd.crosstab(df['city'], df['product'], margins=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas crosstab, crosstab, contingency table, frequency table, pivot table, aggf
 ## Pinned comment
 
 ```
-Quiz time: What is pd.crosstab(df['city'], df['product']).loc['Paris', 'tea']? A) 1  B) 2  C) 8  D) 3 Comment your answer before you watch to the end!
+Quiz time: What is pd.crosstab(df['city'], df['product']).loc['Paris', 'tea']? A) 1  B) 2  C) 8  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

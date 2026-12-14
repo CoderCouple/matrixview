@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/cut?tab=ani
 
 pd.cut(s, bins=(0, 30, 40, 100), right=True)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas cut, binning, categorical, age groups, include_lowest, data cleaning, pyt
 ## Pinned comment
 
 ```
-Quiz time: Ages 34, 28, 45, 23, 39, 31. How many fall in (30, 40]? A) 1  B) 2  C) 4  D) 3 Comment your answer before you watch to the end!
+Quiz time: Ages 34, 28, 45, 23, 39, 31. How many fall in (30, 40]? A) 1  B) 2  C) 4  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

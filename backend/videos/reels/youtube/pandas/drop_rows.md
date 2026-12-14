@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/drop_rows?tab=
 
 df.drop(index=['Ben', 'Dev'])
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas drop, drop rows, remove rows, index labels, inplace, data cleaning, DataF
 ## Pinned comment
 
 ```
-Quiz time: df is indexed Ana, Ben, Chen, Dev. What is list(df.drop(index=['Ben', 'Dev']).index)? A) [0, 1]  B) ['Ben', 'Dev']  C) ['Ana', 'Chen']  D) ['Ana', 'Ben'] Comment your answer before you watch to the end!
+Quiz time: df is indexed Ana, Ben, Chen, Dev. What is list(df.drop(index=['Ben', 'Dev']).index)? A) [0, 1]  B) ['Ben', 'Dev']  C) ['Ana', 'Chen']  D) ['Ana', 'Ben'] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

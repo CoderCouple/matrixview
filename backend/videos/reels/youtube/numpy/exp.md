@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/exp?tab=an
 
 np.exp(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.exp, numpy exp, numpy.exp, exponential, elementwise, softmax, overflow, float
 ## Pinned comment
 
 ```
-Quiz time: What is np.exp(-1)? A) -2.718  B) 0.368  C) -0.368  D) 0.0 Comment your answer before you watch to the end!
+Quiz time: What is np.exp(-1)? A) -2.718  B) 0.368  C) -0.368  D) 0.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

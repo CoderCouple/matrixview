@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/pct_change?
 
 df.pct_change(periods=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas pct_change, percent change, growth rate, time series, ffill, pandas 3, Da
 ## Pinned comment
 
 ```
-Quiz time: df.temp starts 12.0, 14.5, … What is the March 2 row of df.pct_change()? A) 2.5  B) 20.83  C) 0.2083  D) 1.2083 Comment your answer before you watch to the end!
+Quiz time: df.temp starts 12.0, 14.5, … What is the March 2 row of df.pct_change()? A) 2.5  B) 20.83  C) 0.2083  D) 1.2083 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

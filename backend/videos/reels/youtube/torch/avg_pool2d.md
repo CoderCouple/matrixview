@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/avg_pool2
 
 F.avg_pool2d(x, 2, 2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ avg_pool2d, average pooling, torch.nn.functional, pooling, CNN, stride, kernel s
 ## Pinned comment
 
 ```
-Quiz time: x is (1, 1, 4, 4). What shape is F.avg_pool2d(x, 2, 2)? A) (1, 1, 2, 2)  B) (1, 1, 3, 3)  C) (1, 1, 4, 4)  D) (1, 1, 8, 8) Comment your answer before you watch to the end!
+Quiz time: x is (1, 1, 4, 4). What shape is F.avg_pool2d(x, 2, 2)? A) (1, 1, 2, 2)  B) (1, 1, 3, 3)  C) (1, 1, 4, 4)  D) (1, 1, 8, 8) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

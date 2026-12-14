@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/pad?tab=a
 
 F.pad(x, (1, 1, 1, 1), mode='constant')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ F.pad, torch.nn.functional.pad, padding, zero padding, pytorch, convolution, ten
 ## Pinned comment
 
 ```
-Quiz time: x is (1, 4, 4). What does F.pad(x, (1, 2, 0, 0)) pad? A) 1 row on top, 2 at the bottom  B) 1 column left, 2 right  C) 1 on every side Comment your answer before you watch to the end!
+Quiz time: x is (1, 4, 4). What does F.pad(x, (1, 2, 0, 0)) pad? A) 1 row on top, 2 at the bottom  B) 1 column left, 2 right  C) 1 on every side Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

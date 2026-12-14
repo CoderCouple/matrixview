@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/chunk?tab=anim
 
 torch.chunk(x, 2, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.chunk, chunk, pytorch, split tensor, tensor shapes, views, torch.split, de
 ## Pinned comment
 
 ```
-Quiz time: What does torch.arange(5).chunk(2) return? A) two pieces of 2.5  B) sizes 3 and 2  C) sizes 2 and 3  D) an error Comment your answer before you watch to the end!
+Quiz time: What does torch.arange(5).chunk(2) return? A) two pieces of 2.5  B) sizes 3 and 2  C) sizes 2 and 3  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

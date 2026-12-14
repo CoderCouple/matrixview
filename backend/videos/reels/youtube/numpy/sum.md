@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/sum?tab=anim
 
 np.sum(x, axis=1, keepdims=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.sum, numpy sum, numpy.sum, axis, keepdims, reduction, array shapes, python su
 ## Pinned comment
 
 ```
-Quiz time: x = np.arange(6.).reshape(2, 3). What is np.sum(x, axis=1)? A) [3, 5, 7]  B) [3, 12]  C) 15  D) [[3], [12]] Comment your answer before you watch to the end!
+Quiz time: x = np.arange(6.).reshape(2, 3). What is np.sum(x, axis=1)? A) [3, 5, 7]  B) [3, 12]  C) 15  D) [[3], [12]] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

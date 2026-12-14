@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/eye?tab=ani
 
 torch.eye(4)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.eye, identity matrix, eye, diagonal, pytorch, tensor creation, tensor shap
 ## Pinned comment
 
 ```
-Quiz time: How many ones does torch.eye(4) contain? A) 16  B) 4  C) 8  D) 1 Comment your answer before you watch to the end!
+Quiz time: How many ones does torch.eye(4) contain? A) 16  B) 4  C) 8  D) 1 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

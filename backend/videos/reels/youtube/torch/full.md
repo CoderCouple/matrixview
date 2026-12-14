@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/full?tab=an
 
 torch.full((2, 3), 7.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.full, pytorch full, tensor creation, dtype, int64, float32, tensor shapes,
 ## Pinned comment
 
 ```
-Quiz time: What is the dtype of torch.full((2, 2), 7)? A) torch.float32  B) torch.int64  C) torch.float64  D) torch.int32 Comment your answer before you watch to the end!
+Quiz time: What is the dtype of torch.full((2, 2), 7)? A) torch.float32  B) torch.int64  C) torch.float64  D) torch.int32 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

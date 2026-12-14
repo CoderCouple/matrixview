@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/get_dummies?t
 
 pd.get_dummies(df, columns=['city'], dtype='int', drop_first=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas get_dummies, one-hot encoding, dummy variables, categorical data, feature
 ## Pinned comment
 
 ```
-Quiz time: df has 5 columns; city is Paris, Tokyo or Lima. How many columns does pd.get_dummies(df, columns=['city']) have? A) 5  B) 8  C) 7  D) 3 Comment your answer before you watch to the end!
+Quiz time: df has 5 columns; city is Paris, Tokyo or Lima. How many columns does pd.get_dummies(df, columns=['city']) have? A) 5  B) 8  C) 7  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/unsqueeze?tab=
 
 torch.unsqueeze(x, 1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.unsqueeze, unsqueeze, add dimension, size-1 axis, broadcasting, tensor sha
 ## Pinned comment
 
 ```
-Quiz time: v has shape (5,). Which line gives shape (5, 1)? A) v.unsqueeze(0)  B) v.unsqueeze(1)  C) v.reshape(1, 5) Comment your answer before you watch to the end!
+Quiz time: v has shape (5,). Which line gives shape (5, 1)? A) v.unsqueeze(0)  B) v.unsqueeze(1)  C) v.reshape(1, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

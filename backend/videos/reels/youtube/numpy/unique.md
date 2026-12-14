@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/unique?tab=an
 
 np.unique(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.unique, numpy unique, distinct values, remove duplicates, sorting, axis=0, ar
 ## Pinned comment
 
 ```
-Quiz time: What is np.unique(np.array([3, 1, 3, 2, 1]))? A) [3, 1, 2]  B) [1, 2, 3]  C) [1, 1, 2, 3, 3]  D) [2, 1, 2] Comment your answer before you watch to the end!
+Quiz time: What is np.unique(np.array([3, 1, 3, 2, 1]))? A) [3, 1, 2]  B) [1, 2, 3]  C) [1, 1, 2, 3, 3]  D) [2, 1, 2] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

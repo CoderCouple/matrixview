@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/str_upper?t
 
 s.str.upper()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas str, str.upper, string methods, str accessor, text data, data cleaning, p
 ## Pinned comment
 
 ```
-Quiz time: s is Ana, Ben, Chen, Dev. Which call returns ANA, BEN, CHEN, DEV? A) s.upper()  B) s.capitalize()  C) s.str.upper()  D) s.str().upper() Comment your answer before you watch to the end!
+Quiz time: s is Ana, Ben, Chen, Dev. Which call returns ANA, BEN, CHEN, DEV? A) s.upper()  B) s.capitalize()  C) s.str.upper()  D) s.str().upper() Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

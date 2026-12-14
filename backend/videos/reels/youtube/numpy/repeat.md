@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/repeat?tab=anima
 
 np.repeat(x, 2, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.repeat, numpy repeat, np.tile, repeat_interleave, array shapes, axis, NumPy, 
 ## Pinned comment
 
 ```
-Quiz time: What is np.repeat([1, 2, 3], 2)? A) [1, 2, 3, 1, 2, 3]  B) [1, 1, 2, 2, 3, 3]  C) [[1, 2, 3], [1, 2, 3]] Comment your answer before you watch to the end!
+Quiz time: What is np.repeat([1, 2, 3], 2)? A) [1, 2, 3, 1, 2, 3]  B) [1, 1, 2, 2, 3, 3]  C) [[1, 2, 3], [1, 2, 3]] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

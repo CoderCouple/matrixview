@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/flatten?tab=an
 
 torch.flatten(x, start_dim=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.flatten, flatten, pytorch, start_dim, row-major order, reshape, tensor sha
 ## Pinned comment
 
 ```
-Quiz time: x is (32, 3, 8, 8). What is torch.flatten(x).shape? A) (32, 192)  B) (6144,)  C) (32, 3, 64) Comment your answer before you watch to the end!
+Quiz time: x is (32, 3, 8, 8). What is torch.flatten(x).shape? A) (32, 192)  B) (6144,)  C) (32, 3, 64) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

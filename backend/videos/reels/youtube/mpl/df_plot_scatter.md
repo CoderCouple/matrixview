@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/pandas-plotting/d
 
 ax = df.plot.scatter(x='units', y='price')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -33,7 +35,7 @@ pandas scatter plot, df.plot.scatter, scatter plot python, matplotlib, pandas, d
 ## Pinned comment
 
 ```
-Quiz time: df.plot.scatter(x='units', y='price') on 10 sales rows. How many horizontal bands of points? A) 1  B) 3  C) 5  D) 10 Comment your answer before you watch to the end!
+Quiz time: df.plot.scatter(x='units', y='price') on 10 sales rows. How many horizontal bands of points? A) 1  B) 3  C) 5  D) 10 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/arange?tab=
 
 torch.arange(0, 10, 2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.arange, arange, pytorch, torch.linspace, range, tensor shapes, floating po
 ## Pinned comment
 
 ```
-Quiz time: What does torch.arange(0, 10, 2) return? A) [0, 2, 4, 6, 8, 10]  B) [0, 2, 4, 6, 8]  C) [2, 4, 6, 8, 10]  D) [0, 1, 2, 3, 4] Comment your answer before you watch to the end!
+Quiz time: What does torch.arange(0, 10, 2) return? A) [0, 2, 4, 6, 8, 10]  B) [0, 2, 4, 6, 8]  C) [2, 4, 6, 8, 10]  D) [0, 1, 2, 3, 4] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

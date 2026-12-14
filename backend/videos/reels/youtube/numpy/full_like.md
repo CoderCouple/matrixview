@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/full_like?tab
 
 np.full_like(x, 7.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.full_like, numpy full_like, np.full, dtype, int64, truncation, array creation
 ## Pinned comment
 
 ```
-Quiz time: x = np.arange(3) (int64). What is np.full_like(x, 2.7)? A) [2.7 2.7 2.7]  B) [2 2 2]  C) [3 3 3]  D) an error Comment your answer before you watch to the end!
+Quiz time: x = np.arange(3) (int64). What is np.full_like(x, 2.7)? A) [2.7 2.7 2.7]  B) [2 2 2]  C) [3 3 3]  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

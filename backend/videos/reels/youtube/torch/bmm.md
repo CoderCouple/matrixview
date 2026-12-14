@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/linear-algebra/bmm?t
 
 torch.bmm(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.bmm, bmm, batched matmul, matrix multiplication, torch.matmul, broadcastin
 ## Pinned comment
 
 ```
-Quiz time: In torch.bmm(a, b), which matrices make out[1]? A) a[0] and b[1]  B) a[1] and b[1]  C) all of a with all of b  D) a[1] and b[0] Comment your answer before you watch to the end!
+Quiz time: In torch.bmm(a, b), which matrices make out[1]? A) a[0] and b[1]  B) a[1] and b[1]  C) all of a with all of b  D) a[1] and b[0] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

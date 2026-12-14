@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/indexing/gather?tab=
 
 torch.gather(x, 1, index)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.gather, gather, pytorch, indexing, index tensor, unsqueeze, cross entropy,
 ## Pinned comment
 
 ```
-Quiz time: x is (4, 10), index is (4, 3). What shape is torch.gather(x, 1, index)? A) (4, 10)  B) (4, 3)  C) (3, 10)  D) (12,) Comment your answer before you watch to the end!
+Quiz time: x is (4, 10), index is (4, 3). What shape is torch.gather(x, 1, index)? A) (4, 10)  B) (4, 3)  C) (3, 10)  D) (12,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/searchsorted?
 
 np.searchsorted(a, v)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.searchsorted, numpy searchsorted, binary search, insertion index, sorted arra
 ## Pinned comment
 
 ```
-Quiz time: a = [1, 3, 5, 7]. What is np.searchsorted(a, 8)? A) 3  B) 4  C) -1  D) an IndexError Comment your answer before you watch to the end!
+Quiz time: a = [1, 3, 5, 7]. What is np.searchsorted(a, 8)? A) 3  B) 4  C) -1  D) an IndexError Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

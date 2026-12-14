@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/activation/dropout?t
 
 F.dropout(x, p=0.5, training=True)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch dropout, F.dropout, nn.Dropout, dropout, regularization, inverted dropout,
 ## Pinned comment
 
 ```
-Quiz time: With p = 0.5, what happens to an element that is **not** dropped? A) It stays the same  B) It is doubled  C) It is halved  D) It becomes 1 Comment your answer before you watch to the end!
+Quiz time: With p = 0.5, what happens to an element that is **not** dropped? A) It stays the same  B) It is doubled  C) It is halved  D) It becomes 1 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/distributions/vio
 fig, ax = plt.subplots()
 ax.violinplot(X, showmedians=True)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib violinplot, ax.violinplot, violin plot python, KDE, matplotlib, data 
 ## Pinned comment
 
 ```
-Quiz time: ax.violinplot(X), and column 0 is [2, 4, 6, 10]. Where does its body stop? A) at 1.5 × IQR beyond the quartiles  B) at the min and max: 2 and 10  C) 3 standard deviations out  D) never: the KDE tails fade out Comment your answer before you watch to the end!
+Quiz time: ax.violinplot(X), and column 0 is [2, 4, 6, 10]. Where does its body stop? A) at 1.5 × IQR beyond the quartiles  B) at the min and max: 2 and 10  C) 3 standard deviations out  D) never: the KDE tails fade out Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

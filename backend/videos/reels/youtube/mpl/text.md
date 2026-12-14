@@ -24,6 +24,8 @@ ax.plot(y, marker='o')
 k = y.argmax()
 ax.text(k, y[k], 'peak', ha='center', va='bottom')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -36,7 +38,7 @@ matplotlib text, ax.text, annotate plot python, label data point, matplotlib, da
 ## Pinned comment
 
 ```
-Quiz time: y = [1, 4, 2, 6, 3], k = y.argmax(), ax.text(k, y[k], 'peak'). Where is the text anchored? A) (0, 1)  B) (6, 3)  C) (4, 3)  D) (3, 6) Comment your answer before you watch to the end!
+Quiz time: y = [1, 4, 2, 6, 3], k = y.argmax(), ax.text(k, y[k], 'peak'). Where is the text anchored? A) (0, 1)  B) (6, 3)  C) (4, 3)  D) (3, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

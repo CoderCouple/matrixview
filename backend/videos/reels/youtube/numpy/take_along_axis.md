@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/take_along_ax
 
 np.take_along_axis(x, indices, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.take_along_axis, take_along_axis, numpy, gather, argmax, argsort, fancy index
 ## Pinned comment
 
 ```
-Quiz time: x is (4, 10), idx is (4, 3). What shape is np.take_along_axis(x, idx, axis=1)? A) (4, 10)  B) (4, 3)  C) (4, 4, 3)  D) (12,) Comment your answer before you watch to the end!
+Quiz time: x is (4, 10), idx is (4, 3). What shape is np.take_along_axis(x, idx, axis=1)? A) (4, 10)  B) (4, 3)  C) (4, 4, 3)  D) (12,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

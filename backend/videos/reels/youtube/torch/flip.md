@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/flip?tab=anima
 
 torch.flip(x, (1,))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.flip, pytorch flip, reverse tensor, flip tensor, dims, negative stride, te
 ## Pinned comment
 
 ```
-Quiz time: What does torch.flip(x, dims=[0, 1]) give for a matrix? A) Its transpose  B) A 180° rotation  C) The original matrix  D) A 90° rotation Comment your answer before you watch to the end!
+Quiz time: What does torch.flip(x, dims=[0, 1]) give for a matrix? A) Its transpose  B) A 180° rotation  C) The original matrix  D) A 90° rotation Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

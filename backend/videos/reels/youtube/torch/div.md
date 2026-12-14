@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/div?tab=
 
 torch.div(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.div, division, true division, floor division, broadcasting, divide by zero
 ## Pinned comment
 
 ```
-Quiz time: What is torch.tensor([7]) / torch.tensor([2])? A) tensor([3])  B) tensor([3.5000])  C) tensor([4])  D) an error Comment your answer before you watch to the end!
+Quiz time: What is torch.tensor([7]) / torch.tensor([2])? A) tensor([3])  B) tensor([3.5000])  C) tensor([4])  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

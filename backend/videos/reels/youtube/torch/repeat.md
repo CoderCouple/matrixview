@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/repeat?tab=ani
 
 x.repeat(*(2, 3))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.repeat, tensor.repeat, pytorch repeat, repeat_interleave, expand, tiling, 
 ## Pinned comment
 
 ```
-Quiz time: What is x.repeat(2) for x = torch.tensor([1, 2])? A) [1, 1, 2, 2]  B) [1, 2, 1, 2]  C) [[1, 2], [1, 2]]  D) [2, 4] Comment your answer before you watch to the end!
+Quiz time: What is x.repeat(2) for x = torch.tensor([1, 2])? A) [1, 1, 2, 2]  B) [1, 2, 1, 2]  C) [[1, 2], [1, 2]]  D) [2, 4] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

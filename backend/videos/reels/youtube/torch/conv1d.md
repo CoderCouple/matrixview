@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/neural-net/conv1d?ta
 
 F.conv1d(x, weight, stride=1, padding=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ conv1d, F.conv1d, torch.nn.functional, 1d convolution, sliding window, kernel, p
 ## Pinned comment
 
 ```
-Quiz time: x is (1, 1, 6), w is (1, 1, 3). Output length of F.conv1d(x, w)? A) 6  B) 4  C) 3  D) 8 Comment your answer before you watch to the end!
+Quiz time: x is (1, 1, 6), w is (1, 1, 3). Output length of F.conv1d(x, w)? A) 6  B) 4  C) 3  D) 8 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/where?tab=anim
 
 df.where(df › 80)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas where, pandas mask, conditional replace, NaN, boolean mask, data cleaning
 ## Pinned comment
 
 ```
-Quiz time: df holds 12 scores. How many cells of df.where(df › 80) are not NaN? A) 6  B) 7  C) 3  D) 5 Comment your answer before you watch to the end!
+Quiz time: df holds 12 scores. How many cells of df.where(df › 80) are not NaN? A) 6  B) 7  C) 3  D) 5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

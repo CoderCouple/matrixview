@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/take?tab=anim
 
 np.take(x, indices, axis=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.take, numpy take, numpy.take, fancy indexing, index selection, array shapes, 
 ## Pinned comment
 
 ```
-Quiz time: x is (3, 4). Shape of np.take(x, [2, 0], axis=0)? A) (2, 4)  B) (3, 2)  C) (2,)  D) (4, 2) Comment your answer before you watch to the end!
+Quiz time: x is (3, 4). Shape of np.take(x, [2, 0], axis=0)? A) (2, 4)  B) (3, 2)  C) (2,)  D) (4, 2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

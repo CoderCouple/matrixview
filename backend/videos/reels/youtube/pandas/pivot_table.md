@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/pivot_table?t
 
 df.pivot_table(index='city', columns='product', values='units', aggfunc='sum')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas pivot_table, pivot table, pandas pivot, aggfunc, reshape data, NaN, DataF
 ## Pinned comment
 
 ```
-Quiz time: Lima only sold tea. In df.pivot_table(index='city', columns='product', values='units', aggfunc='sum'), what is at (Lima, cake)? A) 0  B) 7  C) an error  D) NaN Comment your answer before you watch to the end!
+Quiz time: Lima only sold tea. In df.pivot_table(index='city', columns='product', values='units', aggfunc='sum'), what is at (Lima, cake)? A) 0  B) 7  C) an error  D) NaN Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

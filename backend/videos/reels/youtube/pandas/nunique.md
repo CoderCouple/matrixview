@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/nuniqu
 
 df.nunique(dropna=True)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas nunique, unique values, pandas unique, distinct count, NaN, dropna, DataF
 ## Pinned comment
 
 ```
-Quiz time: units is 3, 5, NaN, 7, 4, 1. What is df.nunique()['units']? A) 6  B) 4  C) 5  D) 1 Comment your answer before you watch to the end!
+Quiz time: units is 3, 5, NaN, 7, 4, 1. What is df.nunique()['units']? A) 6  B) 4  C) 5  D) 1 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

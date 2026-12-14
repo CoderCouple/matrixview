@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/sign?tab=a
 
 np.sign(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.sign, numpy sign, numpy.sign, sign function, elementwise, nan, array shapes, 
 ## Pinned comment
 
 ```
-Quiz time: What is np.sign(np.array([-2.5, 0., np.nan]))? A) [-1., 0., 0.]  B) [-1., 1., nan]  C) [-1., 0., nan] Comment your answer before you watch to the end!
+Quiz time: What is np.sign(np.array([-2.5, 0., np.nan]))? A) [-1., 0., 0.]  B) [-1., 1., nan]  C) [-1., 0., nan] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

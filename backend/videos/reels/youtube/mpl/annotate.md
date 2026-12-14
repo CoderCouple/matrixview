@@ -24,6 +24,8 @@ ax.plot(y, marker='o')
 k = y.argmax()
 ax.annotate('max', xy=(k, y[k]), xytext=(k, y[k] - (y.max() - y.min()) / 2), ha='center', arrowprops=dict(arrowstyle='→'))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -36,7 +38,7 @@ matplotlib annotate, ax.annotate, arrowprops, matplotlib arrow, matplotlib, data
 ## Pinned comment
 
 ```
-Quiz time: y = [1, 4, 2, 6, 3], k = y.argmax(), ax.annotate('max', xy=(k, y[k]), …). Where is the arrow tip? A) (3, 6)  B) (4, 6)  C) (6, 3)  D) (3, 4) Comment your answer before you watch to the end!
+Quiz time: y = [1, 4, 2, 6, 3], k = y.argmax(), ax.annotate('max', xy=(k, y[k]), …). Where is the arrow tip? A) (3, 6)  B) (4, 6)  C) (6, 3)  D) (3, 4) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -5,9 +5,9 @@
     "Tensor division with broadcasting, visualized #Shorts",
     "Divide by zero in PyTorch? No error, just inf and nan #Shorts"
   ],
-  "description": "How torch.div works: matching cells are divided element by element, with broadcasting, so a (2, 3) matrix divided by a (3,) vector divides each column by its own number. Slash is true division and always returns floats, and dividing by zero silently gives inf or nan.\n\nQuiz: What is torch.tensor([7]) / torch.tensor([2])?\nA) tensor([3])  B) tensor([3.5000])  C) tensor([4])  D) an error\n(answer in the video)\n\nGotcha: Divide by zero? No error. x / 0 → inf, or nan for 0 / 0; x / (y + 1e-8) → safe with an epsilon.\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/div?tab=animate\n\ntorch.div(x, y)\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
+  "description": "How torch.div works: matching cells are divided element by element, with broadcasting, so a (2, 3) matrix divided by a (3,) vector divides each column by its own number. Slash is true division and always returns floats, and dividing by zero silently gives inf or nan.\n\nQuiz: What is torch.tensor([7]) / torch.tensor([2])?\nA) tensor([3])  B) tensor([3.5000])  C) tensor([4])  D) an error\n(answer in the video)\n\nGotcha: Divide by zero? No error. x / 0 → inf, or nan for 0 / 0; x / (y + 1e-8) → safe with an epsilon.\n\nTry it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/div?tab=animate\n\ntorch.div(x, y)\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python",
   "tags": "torch.div, division, true division, floor division, broadcasting, divide by zero, inf nan, tensor shapes, PyTorch, Python, machine learning, MatrixView, visualization, PyTorch tutorial",
-  "pinned": "Quiz time: What is torch.tensor([7]) / torch.tensor([2])? A) tensor([3])  B) tensor([3.5000])  C) tensor([4])  D) an error Comment your answer before you watch to the end!",
+  "pinned": "Quiz time: What is torch.tensor([7]) / torch.tensor([2])? A) tensor([3])  B) tensor([3.5000])  C) tensor([4])  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview",
   "settings": [
     "Category: Education",
     "Made for kids: No",

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/sqrt?tab=a
 
 np.sqrt(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.sqrt, numpy sqrt, square root, elementwise, nan, np.emath.sqrt, float64, arra
 ## Pinned comment
 
 ```
-Quiz time: What does np.sqrt(np.array([-4.])) return? A) array([-2.])  B) array([2j])  C) array([nan])  D) a ValueError Comment your answer before you watch to the end!
+Quiz time: What does np.sqrt(np.array([-4.])) return? A) array([-2.])  B) array([2j])  C) array([nan])  D) a ValueError Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

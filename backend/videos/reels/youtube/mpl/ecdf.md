@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/distributions/ecd
 fig, ax = plt.subplots()
 ax.ecdf(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib ecdf, ax.ecdf, empirical cdf, cumulative distribution, matplotlib, da
 ## Pinned comment
 
 ```
-Quiz time: ax.ecdf([3, 1, 4, 2]). How high is the staircase at x = 2? A) 2  B) 0.25  C) 0.5  D) 0.75 Comment your answer before you watch to the end!
+Quiz time: ax.ecdf([3, 1, 4, 2]). How high is the staircase at x = 2? A) 2  B) 0.25  C) 0.5  D) 0.75 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

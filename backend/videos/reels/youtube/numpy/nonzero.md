@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/nonzero?tab=a
 
 np.nonzero(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.nonzero, numpy nonzero, numpy.nonzero, indices, boolean mask, argwhere, fancy
 ## Pinned comment
 
 ```
-Quiz time: What is np.nonzero(x) for x = [[0, 3, 0], [5, 0, 7]]? A) [3, 5, 7]  B) ([0, 1, 1], [1, 0, 2])  C) [[0, 1], [1, 0], [1, 2]] Comment your answer before you watch to the end!
+Quiz time: What is np.nonzero(x) for x = [[0, 3, 0], [5, 0, 7]]? A) [3, 5, 7]  B) ([0, 1, 1], [1, 0, 2])  C) [[0, 1], [1, 0], [1, 2]] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

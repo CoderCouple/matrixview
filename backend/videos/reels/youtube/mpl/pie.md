@@ -23,6 +23,8 @@ fig, ax = plt.subplots()
 labels = list('ABCDEFGHIJKLMNOPQRSTUVWXYZ')[:len(x)]
 ax.pie(x, labels=labels, autopct='%1.0f%%' if True else None)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib pie chart, ax.pie, pie chart python, autopct, matplotlib, data visual
 ## Pinned comment
 
 ```
-Quiz time: ax.pie([5, 3, 2]). Where does wedge A start, and which way do wedges go? A) 12 o'clock, clockwise  B) 12 o'clock, counter-clockwise  C) 3 o'clock, clockwise  D) 3 o'clock, counter-clockwise Comment your answer before you watch to the end!
+Quiz time: ax.pie([5, 3, 2]). Where does wedge A start, and which way do wedges go? A) 12 o'clock, clockwise  B) 12 o'clock, counter-clockwise  C) 3 o'clock, clockwise  D) 3 o'clock, counter-clockwise Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

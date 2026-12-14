@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/pandas-plotting/s
 
 ax = s.plot(kind='line')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -33,7 +35,7 @@ pandas Series plot, s.plot, pandas line plot, pandas bar plot, matplotlib, panda
 ## Pinned comment
 
 ```
-Quiz time: s.plot(kind='line') vs s.plot(kind='bar'), temps 12 to 19. Whose y-axis starts at 0? A) line only  B) bar only  C) both  D) neither Comment your answer before you watch to the end!
+Quiz time: s.plot(kind='line') vs s.plot(kind='bar'), temps 12 to 19. Whose y-axis starts at 0? A) line only  B) bar only  C) both  D) neither Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

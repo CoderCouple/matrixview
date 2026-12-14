@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/figure-layout/fig
 fig, ax = plt.subplots(figsize=(5.0, 3.0), dpi=100)
 ax.plot(y, marker='o')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib figsize, figure size, dpi, plt.subplots, matplotlib, data visualizati
 ## Pinned comment
 
 ```
-Quiz time: plt.subplots(figsize=(5, 3), dpi=100). How many pixels is the figure? A) 500 × 300  B) 5 × 3  C) 300 × 500  D) 640 × 480 Comment your answer before you watch to the end!
+Quiz time: plt.subplots(figsize=(5, 3), dpi=100). How many pixels is the figure? A) 500 × 300  B) 5 × 3  C) 300 × 500  D) 640 × 480 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

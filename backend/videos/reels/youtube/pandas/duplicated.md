@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/duplicated?tab=
 
 df.duplicated(subset=None, keep='first')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas duplicated, duplicates, boolean mask, keep, subset, clean data, DataFrame
 ## Pinned comment
 
 ```
-Quiz time: Ana-Paris is in rows 0, 2 and 5. How many True values does df.duplicated() return? A) 3  B) 2  C) 1  D) 0 Comment your answer before you watch to the end!
+Quiz time: Ana-Paris is in rows 0, 2 and 5. How many True values does df.duplicated() return? A) 3  B) 2  C) 1  D) 0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

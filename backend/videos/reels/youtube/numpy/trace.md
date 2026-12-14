@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/trace?t
 
 np.trace(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.trace, numpy trace, matrix trace, diagonal sum, linear algebra, numpy, array 
 ## Pinned comment
 
 ```
-Quiz time: What is the shape of np.trace(x) for a (3, 3) array? A) (3,)  B) (3, 3)  C) ()  D) (1,) Comment your answer before you watch to the end!
+Quiz time: What is the shape of np.trace(x) for a (3, 3) array? A) (3,)  B) (3, 3)  C) ()  D) (1,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

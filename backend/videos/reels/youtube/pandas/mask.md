@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/mask?tab=anima
 
 df.mask(df › 80)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas mask, pandas where, conditional replace, NaN, boolean mask, data cleaning
 ## Pinned comment
 
 ```
-Quiz time: Ben's chem score is 80. What is df.mask(df › 80).loc['Ben', 'chem']? A) NaN  B) 0.0  C) 80.0  D) True Comment your answer before you watch to the end!
+Quiz time: Ben's chem score is 80. What is df.mask(df › 80).loc['Ben', 'chem']? A) NaN  B) 0.0  C) 80.0  D) True Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

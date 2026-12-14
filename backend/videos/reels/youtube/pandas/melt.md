@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/melt?tab=anim
 
 df.melt(id_vars='name', var_name='subject', value_name='score')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas melt, wide to long, unpivot, id_vars, reshape data, tidy data, DataFrame,
 ## Pinned comment
 
 ```
-Quiz time: df has 4 rows: name, math, physics, chem. How many rows does df.melt(id_vars='name') have? A) 12  B) 4  C) 16  D) 3 Comment your answer before you watch to the end!
+Quiz time: df has 4 rows: name, math, physics, chem. How many rows does df.melt(id_vars='name') have? A) 12  B) 4  C) 16  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

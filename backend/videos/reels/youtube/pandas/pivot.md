@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/pivot?tab=ani
 
 df.pivot(index='name', columns='subject', values='score')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas pivot, pivot_table, long to wide, reshape data, ValueError, duplicate ent
 ## Pinned comment
 
 ```
-Quiz time: Ben scored chem 80, math 72, physics 68. In df.pivot(index='name', columns='subject', values='score'), what is at (Ben, math)? A) 72  B) 80  C) 68  D) NaN Comment your answer before you watch to the end!
+Quiz time: Ben scored chem 80, math 72, physics 68. In df.pivot(index='name', columns='subject', values='score'), what is at (Ben, math)? A) 72  B) 80  C) 68  D) NaN Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

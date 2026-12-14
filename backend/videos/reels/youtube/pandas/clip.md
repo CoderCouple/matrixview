@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/clip?tab=an
 
 df.clip(lower=70, upper=85)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas clip, cap values, outliers, winsorize, lower upper bound, data cleaning, 
 ## Pinned comment
 
 ```
-Quiz time: df is a 5 × 3 score table. How many cells does df.clip(lower=70, upper=85) change? A) 4  B) 5  C) 6  D) 7 Comment your answer before you watch to the end!
+Quiz time: df is a 5 × 3 score table. How many cells does df.clip(lower=70, upper=85) change? A) 4  B) 5  C) 6  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

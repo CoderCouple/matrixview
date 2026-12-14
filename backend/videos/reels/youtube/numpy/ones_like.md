@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/ones_like?tab
 
 np.ones_like(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.ones_like, numpy ones_like, np.ones, dtype, int64, nan, array creation, array
 ## Pinned comment
 
 ```
-Quiz time: x = np.arange(4) (int64). What does print(np.ones_like(x)) show? A) [1. 1. 1. 1.]  B) [1 1 1 1]  C) [0 1 2 3] Comment your answer before you watch to the end!
+Quiz time: x = np.arange(4) (int64). What does print(np.ones_like(x)) show? A) [1. 1. 1. 1.]  B) [1 1 1 1]  C) [0 1 2 3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

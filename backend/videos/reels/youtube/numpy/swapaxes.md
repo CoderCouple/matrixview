@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/swapaxes?tab=ani
 
 np.swapaxes(x, 0, 1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.swapaxes, numpy swapaxes, numpy.swapaxes, transpose, swapaxes vs reshape, arr
 ## Pinned comment
 
 ```
-Quiz time: What shape does np.swapaxes(x, 0, 1) give for a (3, 4) x? A) (3, 4)  B) (4, 3)  C) (12,)  D) an error Comment your answer before you watch to the end!
+Quiz time: What shape does np.swapaxes(x, 0, 1) give for a (3, 4) x? A) (3, 4)  B) (4, 3)  C) (12,)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/add?tab=an
 
 np.add(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.add, numpy add, broadcasting, numpy, python lists, array addition, array shap
 ## Pinned comment
 
 ```
-Quiz time: What is [1, 2] + [3, 4] in plain Python? A) [4, 6]  B) [1, 2, 3, 4]  C) array([4, 6])  D) a TypeError Comment your answer before you watch to the end!
+Quiz time: What is [1, 2] + [3, 4] in plain Python? A) [4, 6]  B) [1, 2, 3, 4]  C) array([4, 6])  D) a TypeError Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

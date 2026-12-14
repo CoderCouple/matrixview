@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/exp?tab=
 
 torch.exp(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.exp, exp, exponential, elementwise, softmax, overflow, float32, tensor sha
 ## Pinned comment
 
 ```
-Quiz time: Can torch.exp(x) ever be negative? A) Yes, for negative x  B) Only for x ‹ −1  C) No, never  D) Only for integers Comment your answer before you watch to the end!
+Quiz time: Can torch.exp(x) ever be negative? A) Yes, for negative x  B) Only for x ‹ −1  C) No, never  D) Only for integers Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

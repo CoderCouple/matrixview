@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/var?tab=anim
 
 np.var(x, axis=1, ddof=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.var, numpy var, variance, ddof, torch.var, standard deviation, statistics, ar
 ## Pinned comment
 
 ```
-Quiz time: Row 1 is row 0 times 2. Its np.var is… A) the same  B) 2 times bigger  C) 4 times bigger Comment your answer before you watch to the end!
+Quiz time: Row 1 is row 0 times 2. Its np.var is… A) the same  B) 2 times bigger  C) 4 times bigger Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

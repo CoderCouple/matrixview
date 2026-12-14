@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/stack?tab=anim
 
 torch.stack([a, b], dim=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.stack, pytorch stack, torch.cat, new dimension, tensor shapes, batching, p
 ## Pinned comment
 
 ```
-Quiz time: a and b are (2, 3). Shape of torch.stack([a, b], dim=2)? A) (4, 3)  B) (2, 2, 3)  C) (2, 3, 2)  D) (2, 6) Comment your answer before you watch to the end!
+Quiz time: a and b are (2, 3). Shape of torch.stack([a, b], dim=2)? A) (4, 3)  B) (2, 2, 3)  C) (2, 3, 2)  D) (2, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

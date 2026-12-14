@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/Series
 
 pd.Series([3, 5, 2, 7], index=['Paris', 'Tokyo', 'Lima', 'Oslo'], dtype='int64')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas Series, pd.Series, pandas index, iloc, loc, KeyError, pandas 3, data anal
 ## Pinned comment
 
 ```
-Quiz time: s = pd.Series([3, 5, 2, 7], index=['Paris', 'Tokyo', 'Lima', 'Oslo']). What is s.iloc[2]? A) 2  B) 5  C) 'Lima'  D) KeyError Comment your answer before you watch to the end!
+Quiz time: s = pd.Series([3, 5, 2, 7], index=['Paris', 'Tokyo', 'Lima', 'Oslo']). What is s.iloc[2]? A) 2  B) 5  C) 'Lima'  D) KeyError Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

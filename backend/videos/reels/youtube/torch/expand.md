@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/expand?tab=ani
 
 x.expand(*(3, 4))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.expand, pytorch expand, expand vs repeat, broadcasting, stride, tensor vie
 ## Pinned comment
 
 ```
-Quiz time: Which call fails? A) zeros(3, 1).expand(3, 5)  B) zeros(1, 5).expand(4, 5)  C) zeros(3, 2).expand(3, 4) Comment your answer before you watch to the end!
+Quiz time: Which call fails? A) zeros(3, 1).expand(3, 5)  B) zeros(1, 5).expand(4, 5)  C) zeros(3, 2).expand(3, 4) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

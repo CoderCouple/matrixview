@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/mod?tab=an
 
 np.mod(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.mod, numpy mod, numpy remainder, modulo, np.fmod, negative modulo, broadcasti
 ## Pinned comment
 
 ```
-Quiz time: What is np.mod(-7, 3)? A) -1  B) 1  C) 2  D) -2 Comment your answer before you watch to the end!
+Quiz time: What is np.mod(-7, 3)? A) -1  B) 1  C) 2  D) -2 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

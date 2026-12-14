@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/squeeze?tab=an
 
 torch.squeeze(x, 0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.squeeze, squeeze, pytorch squeeze, size-1 axis, remove dimension, batch di
 ## Pinned comment
 
 ```
-Quiz time: x.shape == (2, 3). What does x.squeeze(0) return? A) an error  B) shape (3,)  C) shape (2, 3), unchanged  D) shape (6,) Comment your answer before you watch to the end!
+Quiz time: x.shape == (2, 3). What does x.squeeze(0) return? A) an error  B) shape (3,)  C) shape (2, 3), unchanged  D) shape (6,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

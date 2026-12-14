@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/max?tab=an
 
 torch.max(x, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.max, max, argmax, values and indices, reduction, pytorch, tensor shapes, k
 ## Pinned comment
 
 ```
-Quiz time: What does torch.max(x, dim=1) return? A) just the max values  B) a pair: values and indices  C) one flat index Comment your answer before you watch to the end!
+Quiz time: What does torch.max(x, dim=1) return? A) just the max values  B) a pair: values and indices  C) one flat index Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

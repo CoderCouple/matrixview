@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/transpose?tab
 
 df.T
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas transpose, df.T, transpose, rows and columns, object dtype, reshape data,
 ## Pinned comment
 
 ```
-Quiz time: df has Chen's row: math 85, physics 91, chem 88. In out = df.T, what is out.loc['physics', 'Chen']? A) 85  B) 88  C) 91  D) 68 Comment your answer before you watch to the end!
+Quiz time: df has Chen's row: math 85, physics 91, chem 88. In out = df.T, what is out.loc['physics', 'Chen']? A) 85  B) 88  C) 91  D) 68 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

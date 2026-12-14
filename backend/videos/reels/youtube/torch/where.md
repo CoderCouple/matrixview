@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/where?ta
 
 torch.where(cond, x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.where, pytorch where, conditional selection, boolean mask, broadcasting, t
 ## Pinned comment
 
 ```
-Quiz time: When c is False, where does a cell of torch.where(c, a, b) come from? A) a  B) b  C) It becomes 0  D) It becomes nan Comment your answer before you watch to the end!
+Quiz time: When c is False, where does a cell of torch.where(c, a, b) come from? A) a  B) b  C) It becomes 0  D) It becomes nan Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

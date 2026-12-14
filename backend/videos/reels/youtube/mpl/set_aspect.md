@@ -23,6 +23,8 @@ fig, ax = plt.subplots()
 ax.scatter(x, y)
 ax.set_aspect('equal')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib set_aspect, ax.set_aspect, equal aspect ratio, matplotlib, scatter pl
 ## Pinned comment
 
 ```
-Quiz time: Twelve points on a circle, then ax.set_aspect('equal'). What does matplotlib change? A) The data values  B) The axes box size  C) The figure size  D) The x limits Comment your answer before you watch to the end!
+Quiz time: Twelve points on a circle, then ax.set_aspect('equal'). What does matplotlib change? A) The data values  B) The axes box size  C) The figure size  D) The x limits Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

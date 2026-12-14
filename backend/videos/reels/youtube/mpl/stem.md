@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/stem?
 fig, ax = plt.subplots()
 ax.stem(y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib stem plot, ax.stem, lollipop chart python, matplotlib, data visualiza
 ## Pinned comment
 
 ```
-Quiz time: ax.stem([3, -1, 2, 4, -2]). The stem for -1 goes… A) down from 0 to -1  B) up from 0 to 1  C) up from the axes' bottom to -1  D) nowhere: negatives are skipped Comment your answer before you watch to the end!
+Quiz time: ax.stem([3, -1, 2, 4, -2]). The stem for -1 goes… A) down from 0 to -1  B) up from 0 to 1  C) up from the axes' bottom to -1  D) nowhere: negatives are skipped Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

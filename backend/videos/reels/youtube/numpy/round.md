@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/round?tab=
 
 np.round(x, 0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.round, numpy round, np.around, banker's rounding, round half to even, roundin
 ## Pinned comment
 
 ```
-Quiz time: What is np.round(np.array([0.5, 1.5, 2.5]))? A) [1., 2., 3.]  B) [0., 2., 2.]  C) [0., 1., 2.] Comment your answer before you watch to the end!
+Quiz time: What is np.round(np.array([0.5, 1.5, 2.5]))? A) [1., 2., 3.]  B) [0., 2., 2.]  C) [0., 1., 2.] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

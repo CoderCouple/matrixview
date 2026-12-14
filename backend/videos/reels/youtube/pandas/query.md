@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/query?tab=anim
 
 df.query("units ›= 3 and city != 'Lima'")
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas query, filter rows, boolean mask, df.query, pandas filtering, index label
 ## Pinned comment
 
 ```
-Quiz time: df has 10 rows. How many rows does df.query("units ›= 3 and city != 'Lima'") keep? A) 4  B) 5  C) 7  D) 3 Comment your answer before you watch to the end!
+Quiz time: df has 10 rows. How many rows does df.query("units ›= 3 and city != 'Lima'") keep? A) 4  B) 5  C) 7  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

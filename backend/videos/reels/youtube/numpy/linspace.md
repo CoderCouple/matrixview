@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/linspace?tab=
 
 np.linspace(0.0, 1.0, 5)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.linspace, numpy linspace, numpy.linspace, linspace vs arange, evenly spaced, 
 ## Pinned comment
 
 ```
-Quiz time: What does np.linspace(0, 1, 5) return? A) [0, .2, .4, .6, .8]  B) [0, .25, .5, .75, 1]  C) [.2, .4, .6, .8, 1] Comment your answer before you watch to the end!
+Quiz time: What does np.linspace(0, 1, 5) return? A) [0, .2, .4, .6, .8]  B) [0, .25, .5, .75, 1]  C) [.2, .4, .6, .8, 1] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

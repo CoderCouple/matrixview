@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/sub?tab=
 
 torch.sub(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.sub, subtraction, broadcasting, tensor shapes, uint8 overflow, pytorch, ce
 ## Pinned comment
 
 ```
-Quiz time: x is (5, 3). Which y subtracts one value per column? A) (5,)  B) (3,)  C) (5, 1) Comment your answer before you watch to the end!
+Quiz time: x is (5, 3). Which y subtracts one value per column? A) (5,)  B) (3,)  C) (5, 1) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

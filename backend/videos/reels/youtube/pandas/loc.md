@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/loc?tab=animat
 
 df.loc['Ben':'Dev', ['city', 'age']]
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas loc, loc vs iloc, label indexing, select rows, slice DataFrame, index lab
 ## Pinned comment
 
 ```
-Quiz time: df is indexed Ana, Ben, Chen, Dev. How many rows does df.loc['Ben':'Dev', ['city', 'age']] have? A) 1  B) 2  C) 4  D) 3 Comment your answer before you watch to the end!
+Quiz time: df is indexed Ana, Ben, Chen, Dev. How many rows does df.loc['Ben':'Dev', ['city', 'age']] have? A) 1  B) 2  C) 4  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

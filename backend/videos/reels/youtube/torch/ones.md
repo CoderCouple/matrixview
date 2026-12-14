@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/ones?tab=an
 
 torch.ones((2, 3))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.ones, torch.full, tensor creation, pytorch, float32, tensor shapes, dtype,
 ## Pinned comment
 
 ```
-Quiz time: What does torch.ones(2, 3) + 7 contain? A) six sevens  B) six eights  C) an error Comment your answer before you watch to the end!
+Quiz time: What does torch.ones(2, 3) + 7 contain? A) six sevens  B) six eights  C) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

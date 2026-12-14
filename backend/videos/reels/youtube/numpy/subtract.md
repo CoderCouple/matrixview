@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/subtract?t
 
 np.subtract(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.subtract, numpy subtract, numpy.subtract, broadcasting, keepdims, mean center
 ## Pinned comment
 
 ```
-Quiz time: x is (3, 4). What does x - x.mean(axis=1) do? A) Centers each row  B) Centers each column  C) Raises an error Comment your answer before you watch to the end!
+Quiz time: x is (3, 4). What does x - x.mean(axis=1) do? A) Centers each row  B) Centers each column  C) Raises an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

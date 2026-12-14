@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/divide?tab
 
 np.divide(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.divide, numpy divide, numpy.divide, true division, broadcasting, divide by ze
 ## Pinned comment
 
 ```
-Quiz time: x is (3, 4), y is (3, 1). What shape is np.divide(x, y)? A) (3, 4)  B) (3, 1)  C) (3, 3)  D) an error Comment your answer before you watch to the end!
+Quiz time: x is (3, 4), y is (3, 1). What shape is np.divide(x, y)? A) (3, 4)  B) (3, 1)  C) (3, 3)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/mean?tab=a
 
 torch.mean(x, dim=1, keepdim=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.mean, mean, average, dim, keepdim, reduction, tensor shapes, pytorch, PyTo
 ## Pinned comment
 
 ```
-Quiz time: What is x.mean(dim=1) for x = [[1, 2, 6], [3, 5, 7]]? A) [3., 5.]  B) [2., 3.5, 6.5]  C) [[3.], [5.]]  D) 4. Comment your answer before you watch to the end!
+Quiz time: What is x.mean(dim=1) for x = [[1, 2, 6], [3, 5, 7]]? A) [3., 5.]  B) [2., 3.5, 6.5]  C) [[3.], [5.]]  D) 4. Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

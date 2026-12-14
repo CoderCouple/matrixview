@@ -4,9 +4,9 @@
     "F.pad pads the wrong dimension?! PyTorch gotcha #Shorts",
     "Why F.pad starts from the last dim #Shorts"
   ],
-  "description": "F.pad(x, (1, 1)) pads the columns, not the rows: the pad tuple starts at the last dimension and works backwards.\n\nQuiz: What is F.pad(torch.ones(2, 3), (1, 1)).shape?\nA) (4, 3)  B) (4, 5)  C) (2, 5)  D) (3, 4)\n(answer in the video)\n\nThe trap: F.pad(torch.ones(2, 3), (1, 1)).shape\nYou expect: torch.Size([4, 3])\nYou get: torch.Size([2, 5])\n\nThe fix: x = torch.ones(2, 3)\nF.pad(x, (0, 0, 1, 1)).shape  →  torch.Size([4, 3])\n\nRule of thumb: F.pad pairs go last dim first: (left, right, top, bottom, ...).\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/pad\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "description": "F.pad(x, (1, 1)) pads the columns, not the rows: the pad tuple starts at the last dimension and works backwards.\n\nQuiz: What is F.pad(torch.ones(2, 3), (1, 1)).shape?\nA) (4, 3)  B) (4, 5)  C) (2, 5)  D) (3, 4)\n(answer in the video)\n\nThe trap: F.pad(torch.ones(2, 3), (1, 1)).shape\nYou expect: torch.Size([4, 3])\nYou get: torch.Size([2, 5])\n\nThe fix: x = torch.ones(2, 3)\nF.pad(x, (0, 0, 1, 1)).shape  →  torch.Size([4, 3])\n\nRule of thumb: F.pad pairs go last dim first: (left, right, top, bottom, ...).\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/pad\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
   "tags": "F.pad, torch.nn.functional.pad, pytorch gotcha, padding, tensor shapes, pad order, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
-  "pinned": "Quiz time: What is F.pad(torch.ones(2, 3), (1, 1)).shape? A) (4, 3)  B) (4, 5)  C) (2, 5)  D) (3, 4) Comment your answer before you watch to the end!",
+  "pinned": "Quiz time: What is F.pad(torch.ones(2, 3), (1, 1)).shape? A) (4, 3)  B) (4, 5)  C) (2, 5)  D) (3, 4) Comment your answer before you watch to the end! Know another PyTorch gotcha? Add it: https://github.com/CoderCouple/matrixview",
   "settings": [
     "Category: Education",
     "Made for kids: No",

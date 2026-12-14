@@ -23,6 +23,8 @@ fig, ax = plt.subplots()
 sc = ax.scatter(x, y, c=c, cmap='viridis')
 fig.colorbar(sc, ax=ax)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib scatter, scatter colormap, ax.scatter c, viridis, colorbar, matplotli
 ## Pinned comment
 
 ```
-Quiz time: ax.scatter(x, y, c=[10, 20, 30, 40, 50], cmap='viridis'). Which point is yellow? A) c=10  B) c=30  C) c=40  D) c=50 Comment your answer before you watch to the end!
+Quiz time: ax.scatter(x, y, c=[10, 20, 30, 40, 50], cmap='viridis'). Which point is yellow? A) c=10  B) c=30  C) c=40  D) c=50 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

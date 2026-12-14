@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/creation/zeros?tab=a
 
 torch.zeros((2, 3))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.zeros, pytorch zeros, zeros_like, tensor creation, float32, dtype, tensor 
 ## Pinned comment
 
 ```
-Quiz time: What is the dtype of torch.zeros(2, 3)? A) torch.int64  B) torch.float32  C) torch.float64  D) torch.bool Comment your answer before you watch to the end!
+Quiz time: What is the dtype of torch.zeros(2, 3)? A) torch.int64  B) torch.float32  C) torch.float64  D) torch.bool Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

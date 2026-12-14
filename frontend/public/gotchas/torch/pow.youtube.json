@@ -4,9 +4,9 @@
     "Cube root of -8 is NaN in PyTorch?! #Shorts",
     "torch.pow returns NaN for negative numbers - PyTorch gotcha #Shorts"
   ],
-  "description": "A fractional power of a negative number has no real answer in general, so pow returns nan instead of the cube root you expected.\n\nQuiz: What is torch.pow(torch.tensor([-8.0]), 1/3)?\nA) tensor([nan])  B) tensor([-2.])  C) tensor([2.])\n(answer in the video)\n\nThe trap: x = torch.tensor([-8.0])\ntorch.pow(x, 1/3)\nYou expect: tensor([-2.])\nYou get: tensor([nan])\n\nThe fix: x = torch.tensor([-8.0])\nx.sign() * x.abs().pow(1/3)  →  tensor([-2.])\n\nRule of thumb: Fractional powers need a non-negative base: use sign(x) * abs(x) ** p for odd roots.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/pow\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "description": "A fractional power of a negative number has no real answer in general, so pow returns nan instead of the cube root you expected.\n\nQuiz: What is torch.pow(torch.tensor([-8.0]), 1/3)?\nA) tensor([nan])  B) tensor([-2.])  C) tensor([2.])\n(answer in the video)\n\nThe trap: x = torch.tensor([-8.0])\ntorch.pow(x, 1/3)\nYou expect: tensor([-2.])\nYou get: tensor([nan])\n\nThe fix: x = torch.tensor([-8.0])\nx.sign() * x.abs().pow(1/3)  →  tensor([-2.])\n\nRule of thumb: Fractional powers need a non-negative base: use sign(x) * abs(x) ** p for odd roots.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/pow\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
   "tags": "torch.pow, pytorch gotcha, NaN, cube root, negative power, floating point, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
-  "pinned": "Quiz time: What is torch.pow(torch.tensor([-8.0]), 1/3)? A) tensor([nan])  B) tensor([-2.])  C) tensor([2.]) Comment your answer before you watch to the end!",
+  "pinned": "Quiz time: What is torch.pow(torch.tensor([-8.0]), 1/3)? A) tensor([nan])  B) tensor([-2.])  C) tensor([2.]) Comment your answer before you watch to the end! Know another PyTorch gotcha? Add it: https://github.com/CoderCouple/matrixview",
   "settings": [
     "Category: Education",
     "Made for kids: No",

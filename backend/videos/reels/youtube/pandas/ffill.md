@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/ffill?tab=anima
 
 df.ffill(limit=None)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas ffill, forward fill, missing values, NaN, fillna, time series, DataFrame,
 ## Pinned comment
 
 ```
-Quiz time: humid starts NaN, 68, 66, NaN. After df.ffill(), what is humid on 2026-04-01? A) NaN  B) 68.0  C) 0.0  D) 63.0 Comment your answer before you watch to the end!
+Quiz time: humid starts NaN, 68, 66, NaN. After df.ffill(), what is humid on 2026-04-01? A) NaN  B) 68.0  C) 0.0  D) 63.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

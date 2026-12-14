@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/zeros?tab=ani
 
 np.zeros((2, 3))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.zeros, numpy zeros, numpy.zeros, float64, dtype, array creation, array shapes
 ## Pinned comment
 
 ```
-Quiz time: What dtype does np.zeros((2, 3)) give? A) int64  B) float32  C) float64 Comment your answer before you watch to the end!
+Quiz time: What dtype does np.zeros((2, 3)) give? A) int64  B) float32  C) float64 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

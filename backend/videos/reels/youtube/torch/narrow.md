@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/indexing/narrow?tab=
 
 torch.narrow(x, 1, 1, 3)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.narrow, narrow, pytorch slicing, tensor view, tensor shapes, dim, pytorch 
 ## Pinned comment
 
 ```
-Quiz time: Which slice is the same as torch.narrow(x, 1, 2, 3)? A) x[:, 2:3]  B) x[:, 2:5]  C) x[2:5, :]  D) x[:, 3:5] Comment your answer before you watch to the end!
+Quiz time: Which slice is the same as torch.narrow(x, 1, 2, 3)? A) x[:, 2:3]  B) x[:, 2:5]  C) x[2:5, :]  D) x[:, 3:5] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

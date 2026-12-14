@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/reduction/cumsum?tab
 
 torch.cumsum(x, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.cumsum, cumsum, cumulative sum, running total, prefix sum, pytorch, tensor
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 4). What shape is torch.cumsum(x, dim=1)? A) (2,)  B) (4,)  C) (2, 4)  D) (8,) Comment your answer before you watch to the end!
+Quiz time: x is (2, 4). What shape is torch.cumsum(x, dim=1)? A) (2,)  B) (4,)  C) (2, 4)  D) (8,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/fillna?tab=anim
 
 df.fillna(0.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas fillna, missing values, NaN, dropna, astype, clean data, DataFrame, data 
 ## Pinned comment
 
 ```
-Quiz time: df is (6, 5) with two NaN cells. What is df.fillna(0.0).shape? A) (4, 5)  B) (6, 4)  C) (5, 5)  D) (6, 5) Comment your answer before you watch to the end!
+Quiz time: df is (6, 5) with two NaN cells. What is df.fillna(0.0).shape? A) (4, 5)  B) (6, 4)  C) (5, 5)  D) (6, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

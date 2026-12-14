@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/activation/softmax?t
 
 F.softmax(x, dim=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.softmax, F.softmax, softmax, probabilities, logits, CrossEntropyLoss, dim,
 ## Pinned comment
 
 ```
-Quiz time: What shape is F.softmax(torch.zeros(3, 5), dim=0)? A) (3, 5)  B) (1, 5)  C) (3, 1)  D) (5,) Comment your answer before you watch to the end!
+Quiz time: What shape is F.softmax(torch.zeros(3, 5), dim=0)? A) (3, 5)  B) (1, 5)  C) (3, 1)  D) (5,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

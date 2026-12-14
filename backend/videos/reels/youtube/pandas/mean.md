@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/mean?tab=an
 
 df.mean(axis='index')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas mean, average, numeric_only, aggregation, TypeError, DataFrame, python pa
 ## Pinned comment
 
 ```
-Quiz time: Math scores 90, 72, 85, 64. What is df.mean()['math']? A) 311  B) 78.5  C) 77  D) 77.75 Comment your answer before you watch to the end!
+Quiz time: Math scores 90, 72, 85, 64. What is df.mean()['math']? A) 311  B) 78.5  C) 77  D) 77.75 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

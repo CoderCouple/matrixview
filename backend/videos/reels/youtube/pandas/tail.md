@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/tail?t
 
 df.tail(3)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas tail, df.tail, pandas head, DataFrame rows, pandas index, python pandas, 
 ## Pinned comment
 
 ```
-Quiz time: df has 10 rows labelled 0 to 9. Which index labels does df.tail(3) keep? A) 0, 1, 2  B) 9, 8, 7  C) 7, 8, 9  D) 1, 2, 3 Comment your answer before you watch to the end!
+Quiz time: df has 10 rows labelled 0 to 9. Which index labels does df.tail(3) keep? A) 0, 1, 2  B) 9, 8, 7  C) 7, 8, 9  D) 1, 2, 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

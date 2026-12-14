@@ -24,6 +24,8 @@ for k, row in enumerate(Y):
     ax.plot(row, marker='o', label=f'series {k}')
 ax.legend(loc='best')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -36,7 +38,7 @@ matplotlib legend, ax.legend, legend python, label, matplotlib, data visualizati
 ## Pinned comment
 
 ```
-Quiz time: Y has shape (3, 4); each row is plotted with label=. How many legend entries? A) 1  B) 4  C) 3  D) 12 Comment your answer before you watch to the end!
+Quiz time: Y has shape (3, 4); each row is plotted with label=. How many legend entries? A) 1  B) 4  C) 3  D) 12 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/minimum?ta
 
 np.minimum(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.minimum, numpy minimum, np.min, elementwise, broadcasting, clip, numpy, array
 ## Pinned comment
 
 ```
-Quiz time: x is (3, 4). What is np.minimum(x, 0).shape? A) (3, 4)  B) (4,)  C) a scalar, () Comment your answer before you watch to the end!
+Quiz time: x is (3, 4). What is np.minimum(x, 0).shape? A) (3, 4)  B) (4,)  C) a scalar, () Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

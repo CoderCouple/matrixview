@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/step?
 fig, ax = plt.subplots()
 ax.step(x, y, where='pre')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib step plot, ax.step, step function python, drawstyle, matplotlib, data
 ## Pinned comment
 
 ```
-Quiz time: ax.step([0, 1, 2, 3, 4], [1, 3, 2, 4, 2], where='pre'). The line's height between x = 0 and x = 1? A) 1  B) 3  C) 2  D) 4 Comment your answer before you watch to the end!
+Quiz time: ax.step([0, 1, 2, 3, 4], [1, 3, 2, 4, 2], where='pre'). The line's height between x = 0 and x = 1? A) 1  B) 3  C) 2  D) 4 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

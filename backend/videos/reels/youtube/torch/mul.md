@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/mul?tab=
 
 torch.mul(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.mul, elementwise multiplication, broadcasting, outer product, matmul vs mu
 ## Pinned comment
 
 ```
-Quiz time: What shape does (3, 1) * (1, 4) give? A) (3, 1)  B) (1, 4)  C) (3, 4)  D) an error Comment your answer before you watch to the end!
+Quiz time: What shape does (3, 1) * (1, 4) give? A) (3, 1)  B) (1, 4)  C) (3, 4)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

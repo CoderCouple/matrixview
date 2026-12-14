@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/groupby_mul
 
 df.groupby(['city', 'product']).agg(units=('units', 'sum'), price=('price', 'mean'))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas groupby, multiple columns, named aggregation, MultiIndex, reset_index, pa
 ## Pinned comment
 
 ```
-Quiz time: 10 rows, 3 cities × 3 products. How many rows does df.groupby(['city', 'product']).agg(...) give? A) 10  B) 3  C) 6  D) 9 Comment your answer before you watch to the end!
+Quiz time: 10 rows, 3 cities × 3 products. How many rows does df.groupby(['city', 'product']).agg(...) give? A) 10  B) 3  C) 6  D) 9 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

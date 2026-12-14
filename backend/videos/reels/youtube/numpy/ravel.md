@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/ravel?tab=animat
 
 np.ravel(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.ravel, numpy ravel, flatten, view vs copy, row-major order, reshape, array sh
 ## Pinned comment
 
 ```
-Quiz time: x has shape (2, 3, 2). What is np.ravel(x).shape? A) (2, 6)  B) (12,)  C) (1, 12)  D) (6, 2) Comment your answer before you watch to the end!
+Quiz time: x has shape (2, 3, 2). What is np.ravel(x).shape? A) (2, 6)  B) (12,)  C) (1, 12)  D) (6, 2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

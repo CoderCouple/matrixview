@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/grids-images/cont
 fig, ax = plt.subplots()
 ax.contourf(Z, levels=4)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib contourf, ax.contourf, filled contour, contour plot python, matplotli
 ## Pinned comment
 
 ```
-Quiz time: Z is a hill from 1 to 9. ax.contourf(Z, levels=4) fills how many bands? A) 2  B) 3  C) 4  D) 5 Comment your answer before you watch to the end!
+Quiz time: Z is a hill from 1 to 9. ax.contourf(Z, levels=4) fills how many bands? A) 2  B) 3  C) 4  D) 5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

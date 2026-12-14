@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/gt?tab=a
 
 torch.gt(x, 0.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.gt, greater than, boolean mask, comparison, bool dtype, pytorch, tensor sh
 ## Pinned comment
 
 ```
-Quiz time: What is torch.tensor([3.]) › 3? A) tensor([True])  B) tensor([False])  C) tensor([1.])  D) an error Comment your answer before you watch to the end!
+Quiz time: What is torch.tensor([3.]) › 3? A) tensor([True])  B) tensor([False])  C) tensor([1.])  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

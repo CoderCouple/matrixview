@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/activation/relu?tab=
 
 F.relu(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ relu, F.relu, torch.relu, activation function, pytorch, neural networks, deep le
 ## Pinned comment
 
 ```
-Quiz time: What does F.relu do to a value of -0.5? A) Returns 0.5  B) Returns 0  C) Returns -0.5  D) Squashes it to 0.38 Comment your answer before you watch to the end!
+Quiz time: What does F.relu do to a value of -0.5? A) Returns 0.5  B) Returns 0  C) Returns -0.5  D) Squashes it to 0.38 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

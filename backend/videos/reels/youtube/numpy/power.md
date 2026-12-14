@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/power?tab=
 
 np.power(x, 2.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.power, numpy power, numpy.power, exponent, operator precedence, elementwise, 
 ## Pinned comment
 
 ```
-Quiz time: What does -2 ** 2 give? A) 4  B) -4  C) 0.25  D) an error Comment your answer before you watch to the end!
+Quiz time: What does -2 ** 2 give? A) 4  B) -4  C) 0.25  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

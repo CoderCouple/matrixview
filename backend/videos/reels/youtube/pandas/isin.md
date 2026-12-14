@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/isin?tab=anima
 
 df[df['city'].isin(['Paris', 'Lima'])]
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas isin, filter rows, boolean mask, SQL IN, pandas filtering, TypeError, Dat
 ## Pinned comment
 
 ```
-Quiz time: df has 10 rows: 4 Paris, 3 Tokyo, 3 Lima. How many rows does df[df['city'].isin(['Paris', 'Lima'])] have? A) 4  B) 3  C) 6  D) 7 Comment your answer before you watch to the end!
+Quiz time: df has 10 rows: 4 Paris, 3 Tokyo, 3 Lima. How many rows does df[df['city'].isin(['Paris', 'Lima'])] have? A) 4  B) 3  C) 6  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

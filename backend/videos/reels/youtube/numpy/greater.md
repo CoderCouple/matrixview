@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/greater?ta
 
 np.greater(x, 5.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.greater, numpy greater, boolean mask, comparison, numpy, bool dtype, array sh
 ## Pinned comment
 
 ```
-Quiz time: x = np.arange(12).reshape(3, 4). What is np.sum(x › 5)? A) 5  B) 6  C) 7  D) 51 Comment your answer before you watch to the end!
+Quiz time: x = np.arange(12).reshape(3, 4). What is np.sum(x › 5)? A) 5  B) 6  C) 7  D) 51 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

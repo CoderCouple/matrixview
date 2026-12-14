@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/plot?
 fig, ax = plt.subplots()
 ax.plot(x, y, marker='o', linestyle='-')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib line plot, ax.plot, line chart python, matplotlib, data visualization
 ## Pinned comment
 
 ```
-Quiz time: ax.plot([0, 1, 2, 3, 4], [1, 3, 2, 5, 4]) draws how many line segments? A) 4  B) 5  C) 6  D) 10 Comment your answer before you watch to the end!
+Quiz time: ax.plot([0, 1, 2, 3, 4], [1, 3, 2, 5, 4]) draws how many line segments? A) 4  B) 5  C) 6  D) 10 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

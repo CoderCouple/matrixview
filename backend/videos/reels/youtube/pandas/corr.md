@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/corr?tab=an
 
 df.corr(method='pearson')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas corr, correlation matrix, pearson, spearman, statistics, DataFrame, pytho
 ## Pinned comment
 
 ```
-Quiz time: df is (4, 3): math, physics, chem. What is df.corr().shape? A) (4, 4)  B) (3, 3)  C) (4, 3)  D) (1, 3) Comment your answer before you watch to the end!
+Quiz time: df is (4, 3): math, physics, chem. What is df.corr().shape? A) (4, 4)  B) (3, 3)  C) (4, 3)  D) (1, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

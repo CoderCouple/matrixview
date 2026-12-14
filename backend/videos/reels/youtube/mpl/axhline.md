@@ -23,6 +23,8 @@ fig, ax = plt.subplots()
 ax.plot(y, marker='o')
 ax.axhline(4.0, color='C3', linestyle='--')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib axhline, ax.axhline, horizontal line python, hlines, matplotlib, thre
 ## Pinned comment
 
 ```
-Quiz time: y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axhline(4). How many points are above the line? A) 3  B) 5  C) 8  D) 4 Comment your answer before you watch to the end!
+Quiz time: y = [2, 5, 3, 6, 4, 7, 3, 5], ax.axhline(4). How many points are above the line? A) 3  B) 5  C) 8  D) 4 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

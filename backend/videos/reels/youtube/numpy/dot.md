@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/linear-algebra/dot?tab
 
 np.dot(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.dot, numpy dot, dot product, numpy, matmul, @ operator, linear algebra, array
 ## Pinned comment
 
 ```
-Quiz time: What does np.dot([0, 1, 2, 3], [1, 1, 1, 1]) return? A) [0, 1, 2, 3]  B) 6.0, a scalar  C) [6.0] Comment your answer before you watch to the end!
+Quiz time: What does np.dot([0, 1, 2, 3], [1, 1, 1, 1]) return? A) [0, 1, 2, 3]  B) 6.0, a scalar  C) [6.0] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

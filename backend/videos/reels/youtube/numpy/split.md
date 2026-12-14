@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/split?tab=animat
 
 np.split(x, 2, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.split, numpy split, np.array_split, numpy, array shapes, axis, views, NumPy, 
 ## Pinned comment
 
 ```
-Quiz time: x is (4, 4). What is np.split(x, 2, axis=1)? A) two (2, 4) arrays  B) two (4, 2) arrays  C) one (4, 2) array Comment your answer before you watch to the end!
+Quiz time: x is (4, 4). What is np.split(x, 2, axis=1)? A) two (2, 4) arrays  B) two (4, 2) arrays  C) one (4, 2) array Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

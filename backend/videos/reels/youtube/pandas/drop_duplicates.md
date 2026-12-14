@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/drop_duplicates
 
 df.drop_duplicates(subset=None, keep='first')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas drop_duplicates, duplicates, remove duplicates, subset, keep, clean data,
 ## Pinned comment
 
 ```
-Quiz time: Rows 0 and 2 are both Ana, Paris, free. How many rows does df.drop_duplicates() keep? A) 3  B) 5  C) 4  D) 6 Comment your answer before you watch to the end!
+Quiz time: Rows 0 and 2 are both Ana, Paris, free. How many rows does df.drop_duplicates() keep? A) 3  B) 5  C) 4  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

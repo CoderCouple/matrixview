@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/at?tab=animate
 
 df.at['Chen', 'age']
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas at, pandas iat, get a cell, loc vs iloc, scalar, index labels, DataFrame,
 ## Pinned comment
 
 ```
-Quiz time: df is indexed by name, columns id, city, age. What does df.at['Chen', 'age'] return? A) 3  B) Paris  C) a one-row DataFrame  D) 45 Comment your answer before you watch to the end!
+Quiz time: df is indexed by name, columns id, city, age. What does df.at['Chen', 'age'] return? A) 3  B) Paris  C) a one-row DataFrame  D) 45 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

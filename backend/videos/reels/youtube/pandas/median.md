@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/median?tab=
 
 df.median(axis='index')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas median, median, quantile, statistics, aggregation, DataFrame, python pand
 ## Pinned comment
 
 ```
-Quiz time: Math scores 90, 72, 85, 64. What is df.median()['math']? A) 85  B) 77.75  C) 78.5  D) 72 Comment your answer before you watch to the end!
+Quiz time: Math scores 90, 72, 85, 64. What is df.median()['math']? A) 85  B) 77.75  C) 78.5  D) 72 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

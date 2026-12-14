@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/combine/merge?tab=ani
 
 pd.merge(left, right, on='id', how='inner')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas merge, pd.merge, inner join, join DataFrames, SQL join, validate, DataFra
 ## Pinned comment
 
 ```
-Quiz time: Ben has 2 orders, Chen has 0, Ana and Dev 1 each. How many rows does pd.merge(left, right, on='id') give? A) 5  B) 3  C) 4  D) 6 Comment your answer before you watch to the end!
+Quiz time: Ben has 2 orders, Chen has 0, Ana and Dev 1 each. How many rows does pd.merge(left, right, on='id') give? A) 5  B) 3  C) 4  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

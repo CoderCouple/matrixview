@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/value_
 
 s.value_counts(normalize=False, ascending=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas value_counts, value_counts, count values, frequency table, dropna, NaN, p
 ## Pinned comment
 
 ```
-Quiz time: s is 6 cities: Paris ×3, Tokyo ×2, Lima ×1. What is the first row of s.value_counts()? A) Lima 1  B) Paris 3  C) Paris 1  D) Tokyo 2 Comment your answer before you watch to the end!
+Quiz time: s is 6 cities: Paris ×3, Tokyo ×2, Lima ×1. What is the first row of s.value_counts()? A) Lima 1  B) Paris 3  C) Paris 1  D) Tokyo 2 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

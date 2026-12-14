@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/reshape?tab=an
 
 torch.reshape(x, (3, 2))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.reshape, reshape, view, row-major order, transpose, tensor shapes, -1 in r
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3). How do x.reshape(3, 2) and x.T compare? A) They are identical  B) Same shape, different order  C) Different shapes Comment your answer before you watch to the end!
+Quiz time: x is (2, 3). How do x.reshape(3, 2) and x.T compare? A) They are identical  B) Same shape, different order  C) Different shapes Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

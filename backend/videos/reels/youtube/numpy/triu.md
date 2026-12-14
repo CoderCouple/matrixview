@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/triu?tab=anim
 
 np.triu(x, k=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.triu, numpy triu, numpy.triu, upper triangular, causal mask, array shapes, nu
 ## Pinned comment
 
 ```
-Quiz time: What is the shape of np.triu(np.arange(4.))? A) (4,)  B) (4, 4)  C) (1, 4)  D) an error Comment your answer before you watch to the end!
+Quiz time: What is the shape of np.triu(np.arange(4.))? A) (4,)  B) (4, 4)  C) (1, 4)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

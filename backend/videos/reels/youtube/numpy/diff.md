@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/diff?tab=ani
 
 np.diff(x, n=1, axis=-1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.diff, numpy diff, numpy.diff, differences, discrete derivative, cumsum, array
 ## Pinned comment
 
 ```
-Quiz time: What is np.diff(np.array([3, 7, 4]))? A) [4, -3]  B) [-4, 3]  C) [3, 4, -3] Comment your answer before you watch to the end!
+Quiz time: What is np.diff(np.array([3, 7, 4]))? A) [4, -3]  B) [-4, 3]  C) [3, 4, -3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -23,6 +23,8 @@ fig, ax = plt.subplots()
 ax.plot(x, y, marker='o')
 ax.set_xlim(2.0, 7.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib set_xlim, ax.set_xlim, axis limits, zoom plot python, matplotlib, dat
 ## Pinned comment
 
 ```
-Quiz time: ax.plot(x, y) with 10 points, then ax.set_xlim(2, 7). How many points does the line still hold? A) 4  B) 5  C) 6  D) 10 Comment your answer before you watch to the end!
+Quiz time: ax.plot(x, y) with 10 points, then ax.set_xlim(2, 7). How many points does the line still hold? A) 4  B) 5  C) 6  D) 10 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

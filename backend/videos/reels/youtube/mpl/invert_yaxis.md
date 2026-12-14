@@ -23,6 +23,8 @@ fig, ax = plt.subplots()
 ax.barh(range(len(width)), width)
 ax.invert_yaxis()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -35,7 +37,7 @@ matplotlib invert_yaxis, ax.invert_yaxis, barh, horizontal bar chart, matplotlib
 ## Pinned comment
 
 ```
-Quiz time: ax.barh(range(5), [9, 7, 6, 4, 2]), then ax.invert_yaxis(). Which bar is on top? A) 9  B) 2  C) 6  D) 7 Comment your answer before you watch to the end!
+Quiz time: ax.barh(range(5), [9, 7, 6, 4, 2]), then ax.invert_yaxis(). Which bar is on top? A) 9  B) 2  C) 6  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

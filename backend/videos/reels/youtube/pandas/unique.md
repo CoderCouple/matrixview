@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/unique
 
 df['city'].unique()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas unique, unique values, drop_duplicates, pandas Series, distinct values, A
 ## Pinned comment
 
 ```
-Quiz time: city is Paris, Tokyo, Paris, Lima, Tokyo, Paris. What does df['city'].unique() give? A) Paris, Tokyo, Lima  B) Lima, Paris, Tokyo  C) Paris, Paris, Paris  D) Lima, Tokyo, Paris Comment your answer before you watch to the end!
+Quiz time: city is Paris, Tokyo, Paris, Lima, Tokyo, Paris. What does df['city'].unique() give? A) Paris, Tokyo, Lima  B) Lima, Paris, Tokyo  C) Paris, Paris, Paris  D) Lima, Tokyo, Paris Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

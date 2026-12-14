@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/shape/transpose?tab=
 
 torch.transpose(x, 0, 1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.transpose, transpose, .T, contiguous, view vs reshape, tensor shapes, stri
 ## Pinned comment
 
 ```
-Quiz time: x = [[0, 1, 2], [3, 4, 5]]. What is the first row of x.T? A) [0, 1]  B) [0, 3]  C) [0, 1, 2] Comment your answer before you watch to the end!
+Quiz time: x = [[0, 1, 2], [3, 4, 5]]. What is the first row of x.T? A) [0, 1]  B) [0, 3]  C) [0, 1, 2] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

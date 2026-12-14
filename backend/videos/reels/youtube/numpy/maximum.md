@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/elementwise/maximum?ta
 
 np.maximum(x, y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.maximum, numpy maximum, np.max, elementwise maximum, ReLU, broadcasting, nump
 ## Pinned comment
 
 ```
-Quiz time: x has shape (3, 4). Which call returns shape (3, 4)? A) np.max(x)  B) np.max(x, axis=1)  C) np.maximum(x, 0) Comment your answer before you watch to the end!
+Quiz time: x has shape (3, 4). Which call returns shape (3, 4)? A) np.max(x)  B) np.max(x, axis=1)  C) np.maximum(x, 0) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

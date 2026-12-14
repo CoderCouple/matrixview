@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/indexing/sort?tab=anim
 
 np.sort(x, axis=-1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.sort, numpy sort, sorting, axis, in-place sort, argsort, array shapes, numpy 
 ## Pinned comment
 
 ```
-Quiz time: What is np.sort(x)[1] for x = [[4, 1, 3], [2, 8, 5]]? A) [8, 5, 2]  B) [4, 8, 5]  C) [2, 5, 8]  D) [1, 2, 3] Comment your answer before you watch to the end!
+Quiz time: What is np.sort(x)[1] for x = [[4, 1, 3], [2, 8, 5]]? A) [8, 5, 2]  B) [4, 8, 5]  C) [2, 5, 8]  D) [1, 2, 3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

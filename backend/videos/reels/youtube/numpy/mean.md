@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/reduction/mean?tab=ani
 
 np.mean(x, axis=1, keepdims=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.mean, numpy mean, numpy.mean, average, axis, keepdims, reduction, broadcastin
 ## Pinned comment
 
 ```
-Quiz time: x is (2, 3). Shape of np.mean(x, axis=1)? A) (3,)  B) (2,)  C) (2, 3)  D) () Comment your answer before you watch to the end!
+Quiz time: x is (2, 3). Shape of np.mean(x, axis=1)? A) (3,)  B) (2,)  C) (2, 3)  D) () Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

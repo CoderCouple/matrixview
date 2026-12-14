@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/apply?tab=a
 
 df.apply(lambda s: s.max() - s.min(), axis=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas apply, apply axis, lambda, DataFrame apply, column aggregation, pandas Se
 ## Pinned comment
 
 ```
-Quiz time: df.apply(lambda s: s.max() - s.min()) on a 4 × 3 score table. What is the value for chem? A) 13  B) 16  C) 88  D) 29 Comment your answer before you watch to the end!
+Quiz time: df.apply(lambda s: s.max() - s.min()) on a 4 × 3 score table. What is the value for chem? A) 13  B) 16  C) 88  D) 29 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

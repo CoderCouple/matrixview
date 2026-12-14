@@ -426,6 +426,7 @@ def youtube_data(g: Gotcha) -> dict:
             f"The fix: {g.fix.code}  →  {g.fix.out}", "",
             f"Rule of thumb: {plain(g.rule)}", "",
             f"Every {lib} gotcha, op by op: {url}", "",
+            RL.GITHUB_LINE, "",
             RL.HASHTAGS[g.backend] + " #Gotcha"]
     tags, total = [], 0
     for t in [*g.youtube.tags, f"{lib} gotcha", f"{lib} tips", lib, "Python", "MatrixView", f"{lib} tutorial", "coding tips"]:
@@ -437,7 +438,8 @@ def youtube_data(g: Gotcha) -> dict:
         "titles": [RL.yt_safe(t) for t in g.youtube.titles],
         "description": RL.yt_safe("\n".join(desc)),
         "tags": ", ".join(tags),
-        "pinned": RL.yt_safe(f"Quiz time: {plain(g.quiz.question)} {choices} Comment your answer before you watch to the end!"),
+        "pinned": RL.yt_safe(f"Quiz time: {plain(g.quiz.question)} {choices} Comment your answer before you watch to the end! "
+                             f"Know another {lib} gotcha? Add it: {RL.REPO_URL}"),
         "settings": ["Category: Education", "Made for kids: No", "Language: English",
                      "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"],
     }

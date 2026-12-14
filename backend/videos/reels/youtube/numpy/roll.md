@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/roll?tab=animate
 
 np.roll(x, 1, axis=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.roll, numpy roll, numpy.roll, circular shift, wrap around, numpy, array shape
 ## Pinned comment
 
 ```
-Quiz time: What is np.roll(np.array([1, 2, 3, 4]), 1)? A) [2, 3, 4, 1]  B) [4, 1, 2, 3]  C) [0, 1, 2, 3] Comment your answer before you watch to the end!
+Quiz time: What is np.roll(np.array([1, 2, 3, 4]), 1)? A) [2, 3, 4, 1]  B) [4, 1, 2, 3]  C) [0, 1, 2, 3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

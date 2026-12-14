@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/from_d
 
 pd.DataFrame.from_dict(dict(city=['Paris', 'Tokyo', 'Lima'], units=[3, 5, 7], price=[2.5, 4.0, 6.0]), orient='columns')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas from_dict, dict to DataFrame, create DataFrame, orient, ValueError, panda
 ## Pinned comment
 
 ```
-Quiz time: Three keys, each a list of 3 values. What is pd.DataFrame.from_dict(d).shape? A) (3, 1)  B) (3, 3)  C) (1, 3)  D) (9, 1) Comment your answer before you watch to the end!
+Quiz time: Three keys, each a list of 3 values. What is pd.DataFrame.from_dict(d).shape? A) (3, 1)  B) (3, 3)  C) (1, 3)  D) (9, 1) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

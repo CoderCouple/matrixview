@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/ones?tab=anim
 
 np.ones((2, 3))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.ones, numpy ones, numpy.ones, array creation, float64, dtype, array shapes, n
 ## Pinned comment
 
 ```
-Quiz time: What does print(np.ones(3)) show? A) [1 1 1]  B) [1. 1. 1.]  C) [[1.] [1.] [1.]] Comment your answer before you watch to the end!
+Quiz time: What does print(np.ones(3)) show? A) [1 1 1]  B) [1. 1. 1.]  C) [[1.] [1.] [1.]] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

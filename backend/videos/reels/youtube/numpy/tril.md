@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/creation/tril?tab=anim
 
 np.tril(x, k=-1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.tril, numpy tril, lower triangular, causal mask, np.triu, numpy, array shapes
 ## Pinned comment
 
 ```
-Quiz time: x is (4, 4). How many cells does np.tril(x, k=-1) keep? A) 4  B) 6  C) 10  D) 16 Comment your answer before you watch to the end!
+Quiz time: x is (4, 4). How many cells does np.tril(x, k=-1) keep? A) 4  B) 6  C) 10  D) 16 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

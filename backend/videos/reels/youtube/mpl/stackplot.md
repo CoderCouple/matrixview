@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/basic-plots/stack
 fig, ax = plt.subplots()
 ax.stackplot(range(Y.shape[1]), Y)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib stackplot, ax.stackplot, stacked area chart python, matplotlib, data 
 ## Pinned comment
 
 ```
-Quiz time: Y[:, 2] is [3, 1, 2]. In ax.stackplot(range(6), Y), how high is the top edge at x = 2? A) 2  B) 3  C) 4  D) 6 Comment your answer before you watch to the end!
+Quiz time: Y[:, 2] is [3, 1, 2]. In ax.stackplot(range(6), Y), how high is the top edge at x = 2? A) 2  B) 3  C) 4  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

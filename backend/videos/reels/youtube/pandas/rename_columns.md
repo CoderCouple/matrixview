@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/rename_columns?
 
 df.rename(columns=dict(units='qty'))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas rename, rename columns, column names, errors raise, KeyError, clean data,
 ## Pinned comment
 
 ```
-Quiz time: df has columns date, city, product, units, price. What is out.columns.get_loc('qty')? A) 0  B) 4  C) 5  D) 3 Comment your answer before you watch to the end!
+Quiz time: df has columns date, city, product, units, price. What is out.columns.get_loc('qty')? A) 0  B) 4  C) 5  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

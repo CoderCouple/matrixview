@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/abs?tab=
 
 torch.abs(x)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.abs, abs, absolute value, elementwise, int8 overflow, L1 loss, tensor shap
 ## Pinned comment
 
 ```
-Quiz time: What is torch.abs(torch.tensor([-2.5, 2.5]))? A) [-2.5, 2.5]  B) [2.5, 2.5]  C) [2.5, -2.5]  D) [0, 5] Comment your answer before you watch to the end!
+Quiz time: What is torch.abs(torch.tensor([-2.5, 2.5]))? A) [-2.5, 2.5]  B) [2.5, 2.5]  C) [2.5, -2.5]  D) [0, 5] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

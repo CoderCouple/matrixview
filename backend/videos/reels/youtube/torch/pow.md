@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/elementwise/pow?tab=
 
 torch.pow(x, 2.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.pow, pow, power, elementwise, square, nan, tensor shapes, pytorch, PyTorch
 ## Pinned comment
 
 ```
-Quiz time: What is torch.tensor([-4.]) ** 0.5? A) 2  B) -2  C) nan  D) an error Comment your answer before you watch to the end!
+Quiz time: What is torch.tensor([-4.]) ** 0.5? A) 2  B) -2  C) nan  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

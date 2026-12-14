@@ -22,6 +22,8 @@ Try it yourself: https://matrixview-puce.vercel.app/matplotlib/colour/alpha?tab=
 fig, ax = plt.subplots()
 ax.scatter(x, y, s=300, alpha=0.3)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #Matplotlib #Python #DataVisualization #DataScience
 ```
 
@@ -34,7 +36,7 @@ matplotlib alpha, transparency, ax.scatter, scatter plot density, matplotlib, da
 ## Pinned comment
 
 ```
-Quiz time: ax.scatter(x, y, alpha=0.3): two markers overlap. What is the opacity where they stack? A) 0.3  B) 0.51  C) 0.6  D) 0.09 Comment your answer before you watch to the end!
+Quiz time: ax.scatter(x, y, alpha=0.3): two markers overlap. What is the opacity where they stack? A) 0.3  B) 0.51  C) 0.6  D) 0.09 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

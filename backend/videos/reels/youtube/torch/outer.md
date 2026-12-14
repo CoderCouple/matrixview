@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pytorch/linear-algebra/outer
 
 torch.outer(a, b)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #PyTorch #MachineLearning #DeepLearning #Python
 ```
 
@@ -33,7 +35,7 @@ torch.outer, outer product, pytorch, multiplication table, broadcasting, tensor 
 ## Pinned comment
 
 ```
-Quiz time: a.shape == (3,), b.shape == (4,). What is torch.outer(a, b).shape? A) (), one number  B) (4, 3)  C) (3, 4)  D) an error Comment your answer before you watch to the end!
+Quiz time: a.shape == (3,), b.shape == (4,). What is torch.outer(a, b).shape? A) (), one number  B) (4, 3)  C) (3, 4)  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

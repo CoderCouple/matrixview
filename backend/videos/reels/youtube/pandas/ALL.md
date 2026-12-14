@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/Series
 
 pd.Series([3, 5, 2, 7], index=['Paris', 'Tokyo', 'Lima', 'Oslo'], dtype='int64')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas Series, pd.Series, pandas index, iloc, loc, KeyError, pandas 3, data anal
 ## Pinned comment
 
 ```
-Quiz time: s = pd.Series([3, 5, 2, 7], index=['Paris', 'Tokyo', 'Lima', 'Oslo']). What is s.iloc[2]? A) 2  B) 5  C) 'Lima'  D) KeyError Comment your answer before you watch to the end!
+Quiz time: s = pd.Series([3, 5, 2, 7], index=['Paris', 'Tokyo', 'Lima', 'Oslo']). What is s.iloc[2]? A) 2  B) 5  C) 'Lima'  D) KeyError Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -71,6 +73,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/agg?tab=ani
 
 df.agg(['sum', 'mean'])
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -83,7 +87,7 @@ pandas agg, aggregate, pandas sum, pandas mean, summary statistics, DataFrame, p
 ## Pinned comment
 
 ```
-Quiz time: df is (4, 3). What is df.agg(['sum', 'mean']).shape? A) (4, 2)  B) (2, 3)  C) (3, 2)  D) (2, 4) Comment your answer before you watch to the end!
+Quiz time: df is (4, 3). What is df.agg(['sum', 'mean']).shape? A) (4, 2)  B) (2, 3)  C) (3, 2)  D) (2, 4) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -121,6 +125,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/apply?tab=a
 
 df.apply(lambda s: s.max() - s.min(), axis=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -133,7 +139,7 @@ pandas apply, apply axis, lambda, DataFrame apply, column aggregation, pandas Se
 ## Pinned comment
 
 ```
-Quiz time: df.apply(lambda s: s.max() - s.min()) on a 4 × 3 score table. What is the value for chem? A) 13  B) 16  C) 88  D) 29 Comment your answer before you watch to the end!
+Quiz time: df.apply(lambda s: s.max() - s.min()) on a 4 × 3 score table. What is the value for chem? A) 13  B) 16  C) 88  D) 29 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -171,6 +177,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/assign?tab=
 
 df.assign(revenue=df['units'] * df['price'], with_tax=lambda d: d['revenue'] * (1 + 0.1))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -183,7 +191,7 @@ pandas assign, new column, computed column, lambda, method chaining, feature eng
 ## Pinned comment
 
 ```
-Quiz time: Row 0 has units 3 and price 2.5. With revenue = units * price and with_tax = revenue * 1.1, what is row 0's with_tax? A) 7.5  B) 8.25  C) 3.3  D) 2.75 Comment your answer before you watch to the end!
+Quiz time: Row 0 has units 3 and price 2.5. With revenue = units * price and with_tax = revenue * 1.1, what is row 0's with_tax? A) 7.5  B) 8.25  C) 3.3  D) 2.75 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -221,6 +229,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/astype?tab=anim
 
 df.astype(dict(units='float64'))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -233,7 +243,7 @@ pandas astype, dtype, float64, Int64, nullable integer, type conversion, DataFra
 ## Pinned comment
 
 ```
-Quiz time: units is int64: 3, 5, 2, 7. What is out['units'].tolist() after astype(float64)? A) [3, 5, 2, 7]  B) [3.0, 5.0, 2.0, 7.0]  C) ['3', '5', '2', '7']  D) an error Comment your answer before you watch to the end!
+Quiz time: units is int64: 3, 5, 2, 7. What is out['units'].tolist() after astype(float64)? A) [3, 5, 2, 7]  B) [3.0, 5.0, 2.0, 7.0]  C) ['3', '5', '2', '7']  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -271,6 +281,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/at?tab=animate
 
 df.at['Chen', 'age']
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -283,7 +295,7 @@ pandas at, pandas iat, get a cell, loc vs iloc, scalar, index labels, DataFrame,
 ## Pinned comment
 
 ```
-Quiz time: df is indexed by name, columns id, city, age. What does df.at['Chen', 'age'] return? A) 3  B) Paris  C) a one-row DataFrame  D) 45 Comment your answer before you watch to the end!
+Quiz time: df is indexed by name, columns id, city, age. What does df.at['Chen', 'age'] return? A) 3  B) Paris  C) a one-row DataFrame  D) 45 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -321,6 +333,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/between?tab=an
 
 s.between(2, 5, inclusive='both')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -333,7 +347,7 @@ pandas between, boolean mask, range filter, inclusive, pandas Series, filter row
 ## Pinned comment
 
 ```
-Quiz time: s is units 3, 5, 2, 7, 4, 1. How many True values does s.between(2, 5) give? A) 2  B) 4  C) 3  D) 6 Comment your answer before you watch to the end!
+Quiz time: s is units 3, 5, 2, 7, 4, 1. How many True values does s.between(2, 5) give? A) 2  B) 4  C) 3  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -371,6 +385,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/clip?tab=an
 
 df.clip(lower=70, upper=85)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -383,7 +399,7 @@ pandas clip, cap values, outliers, winsorize, lower upper bound, data cleaning, 
 ## Pinned comment
 
 ```
-Quiz time: df is a 5 × 3 score table. How many cells does df.clip(lower=70, upper=85) change? A) 4  B) 5  C) 6  D) 7 Comment your answer before you watch to the end!
+Quiz time: df is a 5 × 3 score table. How many cells does df.clip(lower=70, upper=85) change? A) 4  B) 5  C) 6  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -421,6 +437,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/combine/combine_first
 
 sales.combine_first(estimates)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -433,7 +451,7 @@ pandas combine_first, fill missing values, NaN, patch data, fillna, align, DataF
 ## Pinned comment
 
 ```
-Quiz time: sales units row 2 is NaN; estimates has 3.0 there. What is out.loc[2, 'units']? A) NaN  B) 5.0  C) 4.0  D) 3.0 Comment your answer before you watch to the end!
+Quiz time: sales units row 2 is NaN; estimates has 3.0 there. What is out.loc[2, 'units']? A) NaN  B) 5.0  C) 4.0  D) 3.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -471,6 +489,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/combine/concat_column
 
 pd.concat([people, contacts], axis=1, join='outer')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -483,7 +503,7 @@ pandas concat, pd.concat, axis=1, index alignment, outer join, NaN, DataFrame, d
 ## Pinned comment
 
 ```
-Quiz time: people has index 1–4, contacts has 2, 3, 5. How many rows does pd.concat([people, contacts], axis=1) have? A) 4  B) 5  C) 3  D) 7 Comment your answer before you watch to the end!
+Quiz time: people has index 1–4, contacts has 2, 3, 5. How many rows does pd.concat([people, contacts], axis=1) have? A) 4  B) 5  C) 3  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -521,6 +541,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/combine/concat_rows?t
 
 pd.concat([people, newcomers], ignore_index=False, join='outer')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -533,7 +555,7 @@ pandas concat, pd.concat, append rows, stack DataFrames, ignore_index, NaN, Data
 ## Pinned comment
 
 ```
-Quiz time: people is (4, 4), newcomers is (3, 4), with 3 shared columns. What is pd.concat([people, newcomers]).shape? A) (7, 4)  B) (4, 5)  C) (7, 8)  D) (7, 5) Comment your answer before you watch to the end!
+Quiz time: people is (4, 4), newcomers is (3, 4), with 3 shared columns. What is pd.concat([people, newcomers]).shape? A) (7, 4)  B) (4, 5)  C) (7, 8)  D) (7, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -571,6 +593,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/corr?tab=an
 
 df.corr(method='pearson')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -583,7 +607,7 @@ pandas corr, correlation matrix, pearson, spearman, statistics, DataFrame, pytho
 ## Pinned comment
 
 ```
-Quiz time: df is (4, 3): math, physics, chem. What is df.corr().shape? A) (4, 4)  B) (3, 3)  C) (4, 3)  D) (1, 3) Comment your answer before you watch to the end!
+Quiz time: df is (4, 3): math, physics, chem. What is df.corr().shape? A) (4, 4)  B) (3, 3)  C) (4, 3)  D) (1, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -621,6 +645,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/count?tab=a
 
 df.count(axis='index')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -633,7 +659,7 @@ pandas count, count, size, missing values, NaN, DataFrame, python pandas, data a
 ## Pinned comment
 
 ```
-Quiz time: 6 rows; units has one NaN. What is df.count()['units']? A) 6  B) 5  C) 4  D) 1 Comment your answer before you watch to the end!
+Quiz time: 6 rows; units has one NaN. What is df.count()['units']? A) 6  B) 5  C) 4  D) 1 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -671,6 +697,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/crosstab?ta
 
 pd.crosstab(df['city'], df['product'], margins=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -683,7 +711,7 @@ pandas crosstab, crosstab, contingency table, frequency table, pivot table, aggf
 ## Pinned comment
 
 ```
-Quiz time: What is pd.crosstab(df['city'], df['product']).loc['Paris', 'tea']? A) 1  B) 2  C) 8  D) 3 Comment your answer before you watch to the end!
+Quiz time: What is pd.crosstab(df['city'], df['product']).loc['Paris', 'tea']? A) 1  B) 2  C) 8  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -721,6 +749,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/cummax?tab=
 
 df.cummax()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -733,7 +763,7 @@ pandas cummax, running maximum, cumulative max, rolling max, time series, window
 ## Pinned comment
 
 ```
-Quiz time: df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. What is the March 3 row of df.cummax()? A) 14.5  B) 13.0  C) 12.0  D) 27.5 Comment your answer before you watch to the end!
+Quiz time: df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. What is the March 3 row of df.cummax()? A) 14.5  B) 13.0  C) 12.0  D) 27.5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -771,6 +801,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/cumsum?tab=
 
 df['units'].cumsum()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -783,7 +815,7 @@ pandas cumsum, running total, cumulative sum, expanding, NaN, time series, panda
 ## Pinned comment
 
 ```
-Quiz time: df['units'] is 3, 5, 2, 7, 4, 1. What is the last value of df['units'].cumsum()? A) 1  B) 22  C) 21  D) 7 Comment your answer before you watch to the end!
+Quiz time: df['units'] is 3, 5, 2, 7, 4, 1. What is the last value of df['units'].cumsum()? A) 1  B) 22  C) 21  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -821,6 +853,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/cut?tab=ani
 
 pd.cut(s, bins=(0, 30, 40, 100), right=True)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -833,7 +867,7 @@ pandas cut, binning, categorical, age groups, include_lowest, data cleaning, pyt
 ## Pinned comment
 
 ```
-Quiz time: Ages 34, 28, 45, 23, 39, 31. How many fall in (30, 40]? A) 1  B) 2  C) 4  D) 3 Comment your answer before you watch to the end!
+Quiz time: Ages 34, 28, 45, 23, 39, 31. How many fall in (30, 40]? A) 1  B) 2  C) 4  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -871,6 +905,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/descri
 
 df.describe()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -883,7 +919,7 @@ pandas describe, summary statistics, pandas std, standard deviation, ddof, numpy
 ## Pinned comment
 
 ```
-Quiz time: df is 4 students: name, math, physics, chem. What is df.describe().shape? A) (4, 4)  B) (8, 4)  C) (4, 3)  D) (8, 3) Comment your answer before you watch to the end!
+Quiz time: df is 4 students: name, math, physics, chem. What is df.describe().shape? A) (4, 4)  B) (8, 4)  C) (4, 3)  D) (8, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -921,6 +957,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/diff?tab=an
 
 df.diff(1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -933,7 +971,7 @@ pandas diff, difference, time series, day over day, NaN, astype, DataFrame, data
 ## Pinned comment
 
 ```
-Quiz time: df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. With df.diff(1), what is the March 4 row? A) 4.5  B) 17.5  C) -4.5  D) 30.5 Comment your answer before you watch to the end!
+Quiz time: df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. With df.diff(1), what is the March 4 row? A) 4.5  B) 17.5  C) -4.5  D) 30.5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -971,6 +1009,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/drop_columns?ta
 
 df.drop(columns=['date', 'price'])
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -983,7 +1023,7 @@ pandas drop, drop columns, KeyError, axis, select columns, clean data, DataFrame
 ## Pinned comment
 
 ```
-Quiz time: df is (4, 5). What is df.drop(columns=['date', 'price']).shape? A) (4, 3)  B) (2, 5)  C) (4, 2)  D) (4, 5) Comment your answer before you watch to the end!
+Quiz time: df is (4, 5). What is df.drop(columns=['date', 'price']).shape? A) (4, 3)  B) (2, 5)  C) (4, 2)  D) (4, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1021,6 +1061,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/drop_duplicates
 
 df.drop_duplicates(subset=None, keep='first')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1033,7 +1075,7 @@ pandas drop_duplicates, duplicates, remove duplicates, subset, keep, clean data,
 ## Pinned comment
 
 ```
-Quiz time: Rows 0 and 2 are both Ana, Paris, free. How many rows does df.drop_duplicates() keep? A) 3  B) 5  C) 4  D) 6 Comment your answer before you watch to the end!
+Quiz time: Rows 0 and 2 are both Ana, Paris, free. How many rows does df.drop_duplicates() keep? A) 3  B) 5  C) 4  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1071,6 +1113,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/drop_rows?tab=
 
 df.drop(index=['Ben', 'Dev'])
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1083,7 +1127,7 @@ pandas drop, drop rows, remove rows, index labels, inplace, data cleaning, DataF
 ## Pinned comment
 
 ```
-Quiz time: df is indexed Ana, Ben, Chen, Dev. What is list(df.drop(index=['Ben', 'Dev']).index)? A) [0, 1]  B) ['Ben', 'Dev']  C) ['Ana', 'Chen']  D) ['Ana', 'Ben'] Comment your answer before you watch to the end!
+Quiz time: df is indexed Ana, Ben, Chen, Dev. What is list(df.drop(index=['Ben', 'Dev']).index)? A) [0, 1]  B) ['Ben', 'Dev']  C) ['Ana', 'Chen']  D) ['Ana', 'Ben'] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1121,6 +1165,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/dropna?tab=anim
 
 df.dropna(how='any', subset=None)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1133,7 +1179,7 @@ pandas dropna, missing values, NaN, subset, clean data, index labels, DataFrame,
 ## Pinned comment
 
 ```
-Quiz time: df has NaN in rows 2, 4 and 5. What is list(df.dropna().index)? A) [0, 1, 2]  B) [3, 4, 5]  C) [0, 1, 3]  D) [0, 1, 2, 3, 4] Comment your answer before you watch to the end!
+Quiz time: df has NaN in rows 2, 4 and 5. What is list(df.dropna().index)? A) [0, 1, 2]  B) [3, 4, 5]  C) [0, 1, 3]  D) [0, 1, 2, 3, 4] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1171,6 +1217,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/dt_day_name
 
 s.dt.day_name()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1183,7 +1231,7 @@ pandas dt, day_name, weekday, datetime, to_datetime, dt accessor, time series, p
 ## Pinned comment
 
 ```
-Quiz time: s runs 2026-01-05 (a Monday) to 2026-01-11. What does s.dt.day_name() give for 2026-01-10? A) Saturday  B) Friday  C) Sunday  D) Monday Comment your answer before you watch to the end!
+Quiz time: s runs 2026-01-05 (a Monday) to 2026-01-11. What does s.dt.day_name() give for 2026-01-10? A) Saturday  B) Friday  C) Sunday  D) Monday Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1221,6 +1269,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/dtypes
 
 df.dtypes
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1233,7 +1283,7 @@ pandas dtypes, data types, pandas 3, str dtype, object dtype, int64, DataFrame, 
 ## Pinned comment
 
 ```
-Quiz time: In pandas 3, df['name'] holds Ana, Ben, Chen, Dev. What is its entry in df.dtypes? A) object  B) str  C) string[python]  D) category Comment your answer before you watch to the end!
+Quiz time: In pandas 3, df['name'] holds Ana, Ben, Chen, Dev. What is its entry in df.dtypes? A) object  B) str  C) string[python]  D) category Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1271,6 +1321,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/duplicated?tab=
 
 df.duplicated(subset=None, keep='first')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1283,7 +1335,7 @@ pandas duplicated, duplicates, boolean mask, keep, subset, clean data, DataFrame
 ## Pinned comment
 
 ```
-Quiz time: Ana-Paris is in rows 0, 2 and 5. How many True values does df.duplicated() return? A) 3  B) 2  C) 1  D) 0 Comment your answer before you watch to the end!
+Quiz time: Ana-Paris is in rows 0, 2 and 5. How many True values does df.duplicated() return? A) 3  B) 2  C) 1  D) 0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1321,6 +1373,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/expanding_s
 
 df.expanding(min_periods=1).sum()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1333,7 +1387,7 @@ pandas expanding, expanding sum, running total, rolling vs expanding, min_period
 ## Pinned comment
 
 ```
-Quiz time: df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. What is the last row of df.expanding().sum()? A) 18.5  B) 37.5  C) 92.0  D) 110.5 Comment your answer before you watch to the end!
+Quiz time: df.temp is 12, 14.5, 13, 17.5, 16, 19, 18.5. What is the last row of df.expanding().sum()? A) 18.5  B) 37.5  C) 92.0  D) 110.5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1371,6 +1425,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/explode?tab=a
 
 df.explode('tags', ignore_index=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1383,7 +1439,7 @@ pandas explode, list column, explode, ignore_index, NaN, pandas index, DataFrame
 ## Pinned comment
 
 ```
-Quiz time: Tag lists have lengths 1, 2, 3 and 0. How many rows does df.explode('tags') have? A) 4  B) 6  C) 3  D) 7 Comment your answer before you watch to the end!
+Quiz time: Tag lists have lengths 1, 2, 3 and 0. How many rows does df.explode('tags') have? A) 4  B) 6  C) 3  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1421,6 +1477,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/ffill?tab=anima
 
 df.ffill(limit=None)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1433,7 +1491,7 @@ pandas ffill, forward fill, missing values, NaN, fillna, time series, DataFrame,
 ## Pinned comment
 
 ```
-Quiz time: humid starts NaN, 68, 66, NaN. After df.ffill(), what is humid on 2026-04-01? A) NaN  B) 68.0  C) 0.0  D) 63.0 Comment your answer before you watch to the end!
+Quiz time: humid starts NaN, 68, 66, NaN. After df.ffill(), what is humid on 2026-04-01? A) NaN  B) 68.0  C) 0.0  D) 63.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1471,6 +1529,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/fillna?tab=anim
 
 df.fillna(0.0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1483,7 +1543,7 @@ pandas fillna, missing values, NaN, dropna, astype, clean data, DataFrame, data 
 ## Pinned comment
 
 ```
-Quiz time: df is (6, 5) with two NaN cells. What is df.fillna(0.0).shape? A) (4, 5)  B) (6, 4)  C) (5, 5)  D) (6, 5) Comment your answer before you watch to the end!
+Quiz time: df is (6, 5) with two NaN cells. What is df.fillna(0.0).shape? A) (4, 5)  B) (6, 4)  C) (5, 5)  D) (6, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1521,6 +1581,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/filter_rows?ta
 
 df[df['units'] › 3.0]
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1533,7 +1595,7 @@ pandas filter, boolean indexing, boolean mask, pandas where rows, filter DataFra
 ## Pinned comment
 
 ```
-Quiz time: df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What labels does df[df['units'] › 3] have? A) [0, 1, 2]  B) [1, 3, 4]  C) [1, 2, 3]  D) [3, 4, 5] Comment your answer before you watch to the end!
+Quiz time: df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What labels does df[df['units'] › 3] have? A) [0, 1, 2]  B) [1, 3, 4]  C) [1, 2, 3]  D) [3, 4, 5] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1571,6 +1633,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/from_d
 
 pd.DataFrame.from_dict(dict(city=['Paris', 'Tokyo', 'Lima'], units=[3, 5, 7], price=[2.5, 4.0, 6.0]), orient='columns')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1583,7 +1647,7 @@ pandas from_dict, dict to DataFrame, create DataFrame, orient, ValueError, panda
 ## Pinned comment
 
 ```
-Quiz time: Three keys, each a list of 3 values. What is pd.DataFrame.from_dict(d).shape? A) (3, 1)  B) (3, 3)  C) (1, 3)  D) (9, 1) Comment your answer before you watch to the end!
+Quiz time: Three keys, each a list of 3 values. What is pd.DataFrame.from_dict(d).shape? A) (3, 1)  B) (3, 3)  C) (1, 3)  D) (9, 1) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1621,6 +1685,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/get_dummies?t
 
 pd.get_dummies(df, columns=['city'], dtype='int', drop_first=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1633,7 +1699,7 @@ pandas get_dummies, one-hot encoding, dummy variables, categorical data, feature
 ## Pinned comment
 
 ```
-Quiz time: df has 5 columns; city is Paris, Tokyo or Lima. How many columns does pd.get_dummies(df, columns=['city']) have? A) 5  B) 8  C) 7  D) 3 Comment your answer before you watch to the end!
+Quiz time: df has 5 columns; city is Paris, Tokyo or Lima. How many columns does pd.get_dummies(df, columns=['city']) have? A) 5  B) 8  C) 7  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1671,6 +1737,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/groupby_agg
 
 df.groupby('city')['units'].agg('sum')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1683,7 +1751,7 @@ pandas groupby, groupby, split apply combine, pandas agg, pandas sum, dropna, Da
 ## Pinned comment
 
 ```
-Quiz time: 6 sales rows, 3 cities. How many rows does df.groupby('city')['units'].sum() return? A) 6  B) 3  C) 1  D) 5 Comment your answer before you watch to the end!
+Quiz time: 6 sales rows, 3 cities. How many rows does df.groupby('city')['units'].sum() return? A) 6  B) 3  C) 1  D) 5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1721,6 +1789,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/groupby_mul
 
 df.groupby(['city', 'product']).agg(units=('units', 'sum'), price=('price', 'mean'))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1733,7 +1803,7 @@ pandas groupby, multiple columns, named aggregation, MultiIndex, reset_index, pa
 ## Pinned comment
 
 ```
-Quiz time: 10 rows, 3 cities × 3 products. How many rows does df.groupby(['city', 'product']).agg(...) give? A) 10  B) 3  C) 6  D) 9 Comment your answer before you watch to the end!
+Quiz time: 10 rows, 3 cities × 3 products. How many rows does df.groupby(['city', 'product']).agg(...) give? A) 10  B) 3  C) 6  D) 9 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1771,6 +1841,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/groupby_siz
 
 df.groupby('city').size()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1783,7 +1855,7 @@ pandas groupby, groupby size, pandas count, value counts, missing values, DataFr
 ## Pinned comment
 
 ```
-Quiz time: What is df.groupby('city').size()['Paris']? A) 3  B) 1  C) 2  D) 6 Comment your answer before you watch to the end!
+Quiz time: What is df.groupby('city').size()['Paris']? A) 3  B) 1  C) 2  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1821,6 +1893,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/groupby_tra
 
 df.groupby('city')['units'].transform('mean')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1833,7 +1907,7 @@ pandas transform, groupby transform, pandas groupby, pandas agg, group mean, fea
 ## Pinned comment
 
 ```
-Quiz time: 6 rows, 3 cities. How long is df.groupby('city')['units'].transform('mean')? A) 6  B) 3  C) 4  D) 1 Comment your answer before you watch to the end!
+Quiz time: 6 rows, 3 cities. How long is df.groupby('city')['units'].transform('mean')? A) 6  B) 3  C) 4  D) 1 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1871,6 +1945,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/head?t
 
 df.head(3)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1883,7 +1959,7 @@ pandas head, head, nlargest, DataFrame, pandas basics, python pandas, data analy
 ## Pinned comment
 
 ```
-Quiz time: df is (6, 5). What is df.head(3).shape? A) (3, 5)  B) (6, 3)  C) (3, 3)  D) (5, 3) Comment your answer before you watch to the end!
+Quiz time: df is (6, 5). What is df.head(3).shape? A) (3, 5)  B) (6, 3)  C) (3, 3)  D) (5, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1921,6 +1997,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/iloc?tab=anima
 
 df.iloc[1:4, 1:4]
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1933,7 +2011,7 @@ pandas iloc, loc vs iloc, position indexing, slice DataFrame, select rows, pytho
 ## Pinned comment
 
 ```
-Quiz time: df is (6, 5). What is df.iloc[1:4, 1:4].shape? A) (3, 3)  B) (4, 4)  C) (3, 4)  D) (4, 3) Comment your answer before you watch to the end!
+Quiz time: df is (6, 5). What is df.iloc[1:4, 1:4].shape? A) (3, 3)  B) (4, 4)  C) (3, 4)  D) (4, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -1971,6 +2049,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/interpolate?tab
 
 df.interpolate(method='linear', limit_direction='forward')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -1983,7 +2063,7 @@ pandas interpolate, missing values, linear interpolation, time series, NaN, Date
 ## Pinned comment
 
 ```
-Quiz time: temp is 12, NaN, NaN, 15. After df.interpolate(), what is temp on 2026-04-02? A) 12.0  B) 13.5  C) 15.0  D) 13.0 Comment your answer before you watch to the end!
+Quiz time: temp is 12, NaN, NaN, 15. After df.interpolate(), what is temp on 2026-04-02? A) 12.0  B) 13.5  C) 15.0  D) 13.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2021,6 +2101,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/isin?tab=anima
 
 df[df['city'].isin(['Paris', 'Lima'])]
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2033,7 +2115,7 @@ pandas isin, filter rows, boolean mask, SQL IN, pandas filtering, TypeError, Dat
 ## Pinned comment
 
 ```
-Quiz time: df has 10 rows: 4 Paris, 3 Tokyo, 3 Lima. How many rows does df[df['city'].isin(['Paris', 'Lima'])] have? A) 4  B) 3  C) 6  D) 7 Comment your answer before you watch to the end!
+Quiz time: df has 10 rows: 4 Paris, 3 Tokyo, 3 Lima. How many rows does df[df['city'].isin(['Paris', 'Lima'])] have? A) 4  B) 3  C) 6  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2071,6 +2153,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/isna?tab=animat
 
 df.isna()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2083,7 +2167,7 @@ pandas isna, isnull, missing values, NaN, boolean mask, data cleaning, DataFrame
 ## Pinned comment
 
 ```
-Quiz time: How many True cells are in df.isna()? A) 2  B) 3  C) 30  D) 4 Comment your answer before you watch to the end!
+Quiz time: How many True cells are in df.isna()? A) 2  B) 3  C) 30  D) 4 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2121,6 +2205,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/combine/join?tab=anim
 
 people.join(contacts, how='left')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2133,7 +2219,7 @@ pandas join, left join, join on index, merge, suffixes, NaN, DataFrame, data ana
 ## Pinned comment
 
 ```
-Quiz time: people has ids 1–4, contacts has 2, 3, 5. How many rows does people.join(contacts, how='left') have? A) 2  B) 5  C) 4  D) 3 Comment your answer before you watch to the end!
+Quiz time: people has ids 1–4, contacts has 2, 3, 5. How many rows does people.join(contacts, how='left') have? A) 2  B) 5  C) 4  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2171,6 +2257,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/loc?tab=animat
 
 df.loc['Ben':'Dev', ['city', 'age']]
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2183,7 +2271,7 @@ pandas loc, loc vs iloc, label indexing, select rows, slice DataFrame, index lab
 ## Pinned comment
 
 ```
-Quiz time: df is indexed Ana, Ben, Chen, Dev. How many rows does df.loc['Ben':'Dev', ['city', 'age']] have? A) 1  B) 2  C) 4  D) 3 Comment your answer before you watch to the end!
+Quiz time: df is indexed Ana, Ben, Chen, Dev. How many rows does df.loc['Ben':'Dev', ['city', 'age']] have? A) 1  B) 2  C) 4  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2221,6 +2309,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/map?tab=ani
 
 s.map(dict(Paris='France', Tokyo='Japan'))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2233,7 +2323,7 @@ pandas map, Series.map, dictionary mapping, pandas replace, NaN, recode values, 
 ## Pinned comment
 
 ```
-Quiz time: s is Paris, Tokyo, Paris, Lima. With s.map(dict(Paris='France', Tokyo='Japan')), what does Lima become? A) 'Lima'  B) 'Peru'  C) NaN  D) KeyError Comment your answer before you watch to the end!
+Quiz time: s is Paris, Tokyo, Paris, Lima. With s.map(dict(Paris='France', Tokyo='Japan')), what does Lima become? A) 'Lima'  B) 'Peru'  C) NaN  D) KeyError Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2271,6 +2361,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/mask?tab=anima
 
 df.mask(df › 80)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2283,7 +2375,7 @@ pandas mask, pandas where, conditional replace, NaN, boolean mask, data cleaning
 ## Pinned comment
 
 ```
-Quiz time: Ben's chem score is 80. What is df.mask(df › 80).loc['Ben', 'chem']? A) NaN  B) 0.0  C) 80.0  D) True Comment your answer before you watch to the end!
+Quiz time: Ben's chem score is 80. What is df.mask(df › 80).loc['Ben', 'chem']? A) NaN  B) 0.0  C) 80.0  D) True Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2321,6 +2413,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/mean?tab=an
 
 df.mean(axis='index')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2333,7 +2427,7 @@ pandas mean, average, numeric_only, aggregation, TypeError, DataFrame, python pa
 ## Pinned comment
 
 ```
-Quiz time: Math scores 90, 72, 85, 64. What is df.mean()['math']? A) 311  B) 78.5  C) 77  D) 77.75 Comment your answer before you watch to the end!
+Quiz time: Math scores 90, 72, 85, 64. What is df.mean()['math']? A) 311  B) 78.5  C) 77  D) 77.75 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2371,6 +2465,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/median?tab=
 
 df.median(axis='index')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2383,7 +2479,7 @@ pandas median, median, quantile, statistics, aggregation, DataFrame, python pand
 ## Pinned comment
 
 ```
-Quiz time: Math scores 90, 72, 85, 64. What is df.median()['math']? A) 85  B) 77.75  C) 78.5  D) 72 Comment your answer before you watch to the end!
+Quiz time: Math scores 90, 72, 85, 64. What is df.median()['math']? A) 85  B) 77.75  C) 78.5  D) 72 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2421,6 +2517,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/melt?tab=anim
 
 df.melt(id_vars='name', var_name='subject', value_name='score')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2433,7 +2531,7 @@ pandas melt, wide to long, unpivot, id_vars, reshape data, tidy data, DataFrame,
 ## Pinned comment
 
 ```
-Quiz time: df has 4 rows: name, math, physics, chem. How many rows does df.melt(id_vars='name') have? A) 12  B) 4  C) 16  D) 3 Comment your answer before you watch to the end!
+Quiz time: df has 4 rows: name, math, physics, chem. How many rows does df.melt(id_vars='name') have? A) 12  B) 4  C) 16  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2471,6 +2569,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/combine/merge?tab=ani
 
 pd.merge(left, right, on='id', how='inner')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2483,7 +2583,7 @@ pandas merge, pd.merge, inner join, join DataFrames, SQL join, validate, DataFra
 ## Pinned comment
 
 ```
-Quiz time: Ben has 2 orders, Chen has 0, Ana and Dev 1 each. How many rows does pd.merge(left, right, on='id') give? A) 5  B) 3  C) 4  D) 6 Comment your answer before you watch to the end!
+Quiz time: Ben has 2 orders, Chen has 0, Ana and Dev 1 each. How many rows does pd.merge(left, right, on='id') give? A) 5  B) 3  C) 4  D) 6 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2521,6 +2621,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/combine/merge_left_ri
 
 pd.merge(people, cities, left_on='city', right_on='town', how='inner')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2533,7 +2635,7 @@ pandas merge, left_on, right_on, inner join, pd.merge, join keys, DataFrame, dat
 ## Pinned comment
 
 ```
-Quiz time: people has 4 columns, cities has 2. How many columns does pd.merge(people, cities, left_on='city', right_on='town') have? A) 6  B) 5  C) 4  D) 7 Comment your answer before you watch to the end!
+Quiz time: people has 4 columns, cities has 2. How many columns does pd.merge(people, cities, left_on='city', right_on='town') have? A) 6  B) 5  C) 4  D) 7 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2571,6 +2673,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/nlargest?tab=a
 
 df.nlargest(3, 'units', keep='first')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2583,7 +2687,7 @@ pandas nlargest, top n rows, sort_values, ties, ranking, index labels, DataFrame
 ## Pinned comment
 
 ```
-Quiz time: df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What is list(df.nlargest(3, 'units').index)? A) [3, 1, 4]  B) [1, 3, 4]  C) [0, 1, 2]  D) [4, 1, 3] Comment your answer before you watch to the end!
+Quiz time: df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What is list(df.nlargest(3, 'units').index)? A) [3, 1, 4]  B) [1, 3, 4]  C) [0, 1, 2]  D) [4, 1, 3] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2621,6 +2725,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/notna?tab=anima
 
 df.notna()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2633,7 +2739,7 @@ pandas notna, notnull, isna, missing values, boolean mask, data cleaning, DataFr
 ## Pinned comment
 
 ```
-Quiz time: df is (6, 5) with 4 NaN cells. What is df.notna().shape? A) (6, 5)  B) (2, 5)  C) (6,)  D) (4, 5) Comment your answer before you watch to the end!
+Quiz time: df is (6, 5) with 4 NaN cells. What is df.notna().shape? A) (6, 5)  B) (2, 5)  C) (6,)  D) (4, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2671,6 +2777,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/nsmallest?tab=
 
 df.nsmallest(3, 'units', keep='first')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2683,7 +2791,7 @@ pandas nsmallest, bottom n rows, sort_values, head, ranking, index labels, DataF
 ## Pinned comment
 
 ```
-Quiz time: df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What is list(df.nsmallest(3, 'units').index)? A) [0, 1, 2]  B) [5, 2, 0]  C) [0, 2, 5]  D) [5, 3, 1] Comment your answer before you watch to the end!
+Quiz time: df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. What is list(df.nsmallest(3, 'units').index)? A) [0, 1, 2]  B) [5, 2, 0]  C) [0, 2, 5]  D) [5, 3, 1] Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2721,6 +2829,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/nuniqu
 
 df.nunique(dropna=True)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2733,7 +2843,7 @@ pandas nunique, unique values, pandas unique, distinct count, NaN, dropna, DataF
 ## Pinned comment
 
 ```
-Quiz time: units is 3, 5, NaN, 7, 4, 1. What is df.nunique()['units']? A) 6  B) 4  C) 5  D) 1 Comment your answer before you watch to the end!
+Quiz time: units is 3, 5, NaN, 7, 4, 1. What is df.nunique()['units']? A) 6  B) 4  C) 5  D) 1 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2771,6 +2881,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/pct_change?
 
 df.pct_change(periods=1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2783,7 +2895,7 @@ pandas pct_change, percent change, growth rate, time series, ffill, pandas 3, Da
 ## Pinned comment
 
 ```
-Quiz time: df.temp starts 12.0, 14.5, … What is the March 2 row of df.pct_change()? A) 2.5  B) 20.83  C) 0.2083  D) 1.2083 Comment your answer before you watch to the end!
+Quiz time: df.temp starts 12.0, 14.5, … What is the March 2 row of df.pct_change()? A) 2.5  B) 20.83  C) 0.2083  D) 1.2083 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2821,6 +2933,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/pivot?tab=ani
 
 df.pivot(index='name', columns='subject', values='score')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2833,7 +2947,7 @@ pandas pivot, pivot_table, long to wide, reshape data, ValueError, duplicate ent
 ## Pinned comment
 
 ```
-Quiz time: Ben scored chem 80, math 72, physics 68. In df.pivot(index='name', columns='subject', values='score'), what is at (Ben, math)? A) 72  B) 80  C) 68  D) NaN Comment your answer before you watch to the end!
+Quiz time: Ben scored chem 80, math 72, physics 68. In df.pivot(index='name', columns='subject', values='score'), what is at (Ben, math)? A) 72  B) 80  C) 68  D) NaN Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2871,6 +2985,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/pivot_table?t
 
 df.pivot_table(index='city', columns='product', values='units', aggfunc='sum')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2883,7 +2999,7 @@ pandas pivot_table, pivot table, pandas pivot, aggfunc, reshape data, NaN, DataF
 ## Pinned comment
 
 ```
-Quiz time: Lima only sold tea. In df.pivot_table(index='city', columns='product', values='units', aggfunc='sum'), what is at (Lima, cake)? A) 0  B) 7  C) an error  D) NaN Comment your answer before you watch to the end!
+Quiz time: Lima only sold tea. In df.pivot_table(index='city', columns='product', values='units', aggfunc='sum'), what is at (Lima, cake)? A) 0  B) 7  C) an error  D) NaN Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2921,6 +3037,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/query?tab=anim
 
 df.query("units ›= 3 and city != 'Lima'")
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2933,7 +3051,7 @@ pandas query, filter rows, boolean mask, df.query, pandas filtering, index label
 ## Pinned comment
 
 ```
-Quiz time: df has 10 rows. How many rows does df.query("units ›= 3 and city != 'Lima'") keep? A) 4  B) 5  C) 7  D) 3 Comment your answer before you watch to the end!
+Quiz time: df has 10 rows. How many rows does df.query("units ›= 3 and city != 'Lima'") keep? A) 4  B) 5  C) 7  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -2971,6 +3089,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/rank?tab=an
 
 s.rank(method='average', ascending=True)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -2983,7 +3103,7 @@ pandas rank, rank ties, method dense, method average, ranking data, pandas Serie
 ## Pinned comment
 
 ```
-Quiz time: s is 2.5, 4.0, 4.0, 2.5, 2.5, 6.0. What rank does each 2.5 get from s.rank()? A) 1  B) 2  C) 1.5  D) 3 Comment your answer before you watch to the end!
+Quiz time: s is 2.5, 4.0, 4.0, 2.5, 2.5, 6.0. What rank does each 2.5 get from s.rank()? A) 1  B) 2  C) 1.5  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3021,6 +3141,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/rename_columns?
 
 df.rename(columns=dict(units='qty'))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3033,7 +3155,7 @@ pandas rename, rename columns, column names, errors raise, KeyError, clean data,
 ## Pinned comment
 
 ```
-Quiz time: df has columns date, city, product, units, price. What is out.columns.get_loc('qty')? A) 0  B) 4  C) 5  D) 3 Comment your answer before you watch to the end!
+Quiz time: df has columns date, city, product, units, price. What is out.columns.get_loc('qty')? A) 0  B) 4  C) 5  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3071,6 +3193,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/replace?tab=ani
 
 df.replace('Paris', 'Rome')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3083,7 +3207,7 @@ pandas replace, replace values, regex, string replace, clean data, find and repl
 ## Pinned comment
 
 ```
-Quiz time: df is (4, 5); city is Paris, Tokyo, Paris, Lima. How many cells does df.replace('Paris', 'Rome') change? A) 2  B) 1  C) 4  D) 0 Comment your answer before you watch to the end!
+Quiz time: df is (4, 5); city is Paris, Tokyo, Paris, Lima. How many cells does df.replace('Paris', 'Rome') change? A) 2  B) 1  C) 4  D) 0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3121,6 +3245,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/resample?ta
 
 df.resample('2D').agg('mean')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3133,7 +3259,7 @@ pandas resample, time series, DatetimeIndex, downsampling, groupby time, pandas 
 ## Pinned comment
 
 ```
-Quiz time: 10 daily rows. How many rows does df.resample('2D').mean() give? A) 10  B) 2  C) 5  D) 20 Comment your answer before you watch to the end!
+Quiz time: 10 daily rows. How many rows does df.resample('2D').mean() give? A) 10  B) 2  C) 5  D) 20 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3171,6 +3297,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/reset_index?t
 
 df.reset_index(level='name', drop=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3183,7 +3311,7 @@ pandas reset_index, MultiIndex, pandas index, set_index, drop=True, index level,
 ## Pinned comment
 
 ```
-Quiz time: df is indexed by (city, name) with columns id, age. Which column is first in df.reset_index(level='name')? A) id  B) city  C) age  D) name Comment your answer before you watch to the end!
+Quiz time: df is indexed by (city, name) with columns id, age. Which column is first in df.reset_index(level='name')? A) id  B) city  C) age  D) name Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3221,6 +3349,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/rolling_mea
 
 df.rolling(3).mean()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3233,7 +3363,7 @@ pandas rolling, moving average, rolling mean, min_periods, time series, window f
 ## Pinned comment
 
 ```
-Quiz time: 7 daily temperatures. How many NaN rows does df.rolling(3).mean() start with? A) 0  B) 1  C) 2  D) 3 Comment your answer before you watch to the end!
+Quiz time: 7 daily temperatures. How many NaN rows does df.rolling(3).mean() start with? A) 0  B) 1  C) 2  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3271,6 +3401,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/round?tab=a
 
 df.round(2)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3283,7 +3415,7 @@ pandas round, rounding, round half to even, bankers rounding, floating point, de
 ## Pinned comment
 
 ```
-Quiz time: weight holds 0.125. What does df.round(2) turn it into? A) 0.13  B) 0.12  C) 0.1  D) 0.125 Comment your answer before you watch to the end!
+Quiz time: weight holds 0.125. What does df.round(2) turn it into? A) 0.13  B) 0.12  C) 0.1  D) 0.125 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3321,6 +3453,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/sample
 
 df.sample(n=3, random_state=0, replace=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3333,7 +3467,7 @@ pandas sample, random sample, random_state, replace, ValueError, pandas rows, Da
 ## Pinned comment
 
 ```
-Quiz time: df is (6, 5). What is df.sample(n=3, random_state=0).shape? A) (6, 5)  B) (3, 3)  C) (6, 3)  D) (3, 5) Comment your answer before you watch to the end!
+Quiz time: df is (6, 5). What is df.sample(n=3, random_state=0).shape? A) (6, 5)  B) (3, 3)  C) (6, 3)  D) (3, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3371,6 +3505,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/select_columns
 
 df[['city', 'units']]
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3383,7 +3519,7 @@ pandas select columns, double brackets, subset DataFrame, KeyError, column selec
 ## Pinned comment
 
 ```
-Quiz time: df is (4, 5). What is df[['city', 'units']].shape? A) (2, 4)  B) (4, 5)  C) (4, 2)  D) (2, 2) Comment your answer before you watch to the end!
+Quiz time: df is (4, 5). What is df[['city', 'units']].shape? A) (2, 4)  B) (4, 5)  C) (4, 2)  D) (2, 2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3421,6 +3557,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/set_index?tab
 
 df.set_index('name', drop=True)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3433,7 +3571,7 @@ pandas set_index, pandas index, row labels, reset_index, DataFrame index, pandas
 ## Pinned comment
 
 ```
-Quiz time: df is (4, 4): id, name, city, age. What is df.set_index('name').shape? A) (4, 4)  B) (3, 4)  C) (4, 3)  D) (4, 5) Comment your answer before you watch to the end!
+Quiz time: df is (4, 4): id, name, city, age. What is df.set_index('name').shape? A) (4, 4)  B) (3, 4)  C) (4, 3)  D) (4, 5) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3471,6 +3609,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/shift?tab=a
 
 df.shift(1)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3483,7 +3623,7 @@ pandas shift, lag, time series, previous row, shift freq, window functions, Data
 ## Pinned comment
 
 ```
-Quiz time: df.temp is 12.0, 14.5, 13.0, 17.5. What is the last row of df.shift(1)? A) 17.5  B) NaN  C) 14.5  D) 13.0 Comment your answer before you watch to the end!
+Quiz time: df.temp is 12.0, 14.5, 13.0, 17.5. What is the last row of df.shift(1)? A) 17.5  B) NaN  C) 14.5  D) 13.0 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3521,6 +3661,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/sort_index?
 
 df.sort_index(axis=0, ascending=True, kind='stable')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3533,7 +3675,7 @@ pandas sort_index, sort by index, sort_values, stable sort, index labels, case i
 ## Pinned comment
 
 ```
-Quiz time: df is indexed by product: tea, coffee, coffee, tea, tea, cake. What is the first label after df.sort_index()? A) cake  B) coffee  C) tea  D) an error Comment your answer before you watch to the end!
+Quiz time: df is indexed by product: tea, coffee, coffee, tea, tea, cake. What is the first label after df.sort_index()? A) cake  B) coffee  C) tea  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3571,6 +3713,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/sort_values
 
 df.sort_values('units', ascending=True)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3583,7 +3727,7 @@ pandas sort_values, sort DataFrame, loc vs iloc, index labels, ascending, DataFr
 ## Pinned comment
 
 ```
-Quiz time: df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. After out = df.sort_values('units'), what is out.index[0]? A) 0  B) 1  C) 5  D) an error Comment your answer before you watch to the end!
+Quiz time: df has labels 0 to 5 and units 3, 5, 2, 7, 4, 1. After out = df.sort_values('units'), what is out.index[0]? A) 0  B) 1  C) 5  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3621,6 +3765,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/stack?tab=ani
 
 df.stack()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3633,7 +3779,7 @@ pandas stack, unstack, MultiIndex, reshape data, wide to long, pandas 3, NaN, da
 ## Pinned comment
 
 ```
-Quiz time: df is 4 students × 3 subjects (index: name). What does df.stack() return? A) a 4×3 DataFrame  B) a Series of 12 values  C) a 3×4 DataFrame  D) a Series of 4 values Comment your answer before you watch to the end!
+Quiz time: df is 4 students × 3 subjects (index: name). What does df.stack() return? A) a 4×3 DataFrame  B) a Series of 12 values  C) a 3×4 DataFrame  D) a Series of 4 values Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3671,6 +3817,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/str_contain
 
 s.str.contains('e$')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3683,7 +3831,7 @@ pandas str.contains, regex, string matching, boolean mask, filter rows, text dat
 ## Pinned comment
 
 ```
-Quiz time: s is tea, coffee, coffee, tea, tea, cake. How many True values does s.str.contains('e$') give? A) 6  B) 0  C) 2  D) 3 Comment your answer before you watch to the end!
+Quiz time: s is tea, coffee, coffee, tea, tea, cake. How many True values does s.str.contains('e$') give? A) 6  B) 0  C) 2  D) 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3721,6 +3869,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/str_upper?t
 
 s.str.upper()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3733,7 +3883,7 @@ pandas str, str.upper, string methods, str accessor, text data, data cleaning, p
 ## Pinned comment
 
 ```
-Quiz time: s is Ana, Ben, Chen, Dev. Which call returns ANA, BEN, CHEN, DEV? A) s.upper()  B) s.capitalize()  C) s.str.upper()  D) s.str().upper() Comment your answer before you watch to the end!
+Quiz time: s is Ana, Ben, Chen, Dev. Which call returns ANA, BEN, CHEN, DEV? A) s.upper()  B) s.capitalize()  C) s.str.upper()  D) s.str().upper() Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3771,6 +3921,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/sum?tab=ani
 
 df.sum(axis='index')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3783,7 +3935,7 @@ pandas sum, axis, min_count, aggregation, NaN, DataFrame, python pandas, data an
 ## Pinned comment
 
 ```
-Quiz time: 4 students, 3 subjects. What is df.sum()['math']? A) 247  B) 302  C) 311  D) 77.75 Comment your answer before you watch to the end!
+Quiz time: 4 students, 3 subjects. What is df.sum()['math']? A) 247  B) 302  C) 311  D) 77.75 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3821,6 +3973,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/swaplevel?tab
 
 s.swaplevel().sort_index(level='subject')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3833,7 +3987,7 @@ pandas swaplevel, MultiIndex, hierarchical index, sort_index, index levels, pand
 ## Pinned comment
 
 ```
-Quiz time: s is indexed by (name, subject). What is s.swaplevel().sort_index(level='subject').index[0]? A) ('Ana', 'chem')  B) ('chem', 'Ana')  C) ('math', 'Ana')  D) ('chem', 'Ben') Comment your answer before you watch to the end!
+Quiz time: s is indexed by (name, subject). What is s.swaplevel().sort_index(level='subject').index[0]? A) ('Ana', 'chem')  B) ('chem', 'Ana')  C) ('math', 'Ana')  D) ('chem', 'Ben') Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3871,6 +4025,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/tail?t
 
 df.tail(3)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3883,7 +4039,7 @@ pandas tail, df.tail, pandas head, DataFrame rows, pandas index, python pandas, 
 ## Pinned comment
 
 ```
-Quiz time: df has 10 rows labelled 0 to 9. Which index labels does df.tail(3) keep? A) 0, 1, 2  B) 9, 8, 7  C) 7, 8, 9  D) 1, 2, 3 Comment your answer before you watch to the end!
+Quiz time: df has 10 rows labelled 0 to 9. Which index labels does df.tail(3) keep? A) 0, 1, 2  B) 9, 8, 7  C) 7, 8, 9  D) 1, 2, 3 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3921,6 +4077,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/transpose?tab
 
 df.T
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3933,7 +4091,7 @@ pandas transpose, df.T, transpose, rows and columns, object dtype, reshape data,
 ## Pinned comment
 
 ```
-Quiz time: df has Chen's row: math 85, physics 91, chem 88. In out = df.T, what is out.loc['physics', 'Chen']? A) 85  B) 88  C) 91  D) 68 Comment your answer before you watch to the end!
+Quiz time: df has Chen's row: math 85, physics 91, chem 88. In out = df.T, what is out.loc['physics', 'Chen']? A) 85  B) 88  C) 91  D) 68 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -3971,6 +4129,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/unique
 
 df['city'].unique()
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -3983,7 +4143,7 @@ pandas unique, unique values, drop_duplicates, pandas Series, distinct values, A
 ## Pinned comment
 
 ```
-Quiz time: city is Paris, Tokyo, Paris, Lima, Tokyo, Paris. What does df['city'].unique() give? A) Paris, Tokyo, Lima  B) Lima, Paris, Tokyo  C) Paris, Paris, Paris  D) Lima, Tokyo, Paris Comment your answer before you watch to the end!
+Quiz time: city is Paris, Tokyo, Paris, Lima, Tokyo, Paris. What does df['city'].unique() give? A) Paris, Tokyo, Lima  B) Lima, Paris, Tokyo  C) Paris, Paris, Paris  D) Lima, Tokyo, Paris Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -4021,6 +4181,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/reshape/unstack?tab=a
 
 s.unstack(level='subject')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -4033,7 +4195,7 @@ pandas unstack, pandas stack, MultiIndex, reshape data, long to wide, NaN, panda
 ## Pinned comment
 
 ```
-Quiz time: s has 6 scores indexed by (name, subject): 2 names, 3 subjects. What is s.unstack(level='subject').shape? A) (2, 3)  B) (3, 2)  C) (6, 1)  D) (1, 6) Comment your answer before you watch to the end!
+Quiz time: s has 6 scores indexed by (name, subject): 2 names, 3 subjects. What is s.unstack(level='subject').shape? A) (2, 3)  B) (3, 2)  C) (6, 1)  D) (1, 6) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -4071,6 +4233,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/create-inspect/value_
 
 s.value_counts(normalize=False, ascending=False)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -4083,7 +4247,7 @@ pandas value_counts, value_counts, count values, frequency table, dropna, NaN, p
 ## Pinned comment
 
 ```
-Quiz time: s is 6 cities: Paris ×3, Tokyo ×2, Lima ×1. What is the first row of s.value_counts()? A) Lima 1  B) Paris 3  C) Paris 1  D) Tokyo 2 Comment your answer before you watch to the end!
+Quiz time: s is 6 cities: Paris ×3, Tokyo ×2, Lima ×1. What is the first row of s.value_counts()? A) Lima 1  B) Paris 3  C) Paris 1  D) Tokyo 2 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
@@ -4121,6 +4285,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/where?tab=anim
 
 df.where(df › 80)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -4133,7 +4299,7 @@ pandas where, pandas mask, conditional replace, NaN, boolean mask, data cleaning
 ## Pinned comment
 
 ```
-Quiz time: df holds 12 scores. How many cells of df.where(df › 80) are not NaN? A) 6  B) 7  C) 3  D) 5 Comment your answer before you watch to the end!
+Quiz time: df holds 12 scores. How many cells of df.where(df › 80) are not NaN? A) 6  B) 7  C) 3  D) 5 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/reshape?tab=anim
 
 np.reshape(x, (2, 6))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.reshape, numpy reshape, numpy, row-major order, view vs copy, array shapes, -
 ## Pinned comment
 
 ```
-Quiz time: x is (3, 4). Which np.reshape(x, shape) fails? A) (2, 6)  B) (4, -1)  C) (5, 2)  D) (2, 2, 3) Comment your answer before you watch to the end!
+Quiz time: x is (3, 4). Which np.reshape(x, shape) fails? A) (2, 6)  B) (4, -1)  C) (5, 2)  D) (2, 2, 3) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/numpy/shape/squeeze?tab=anim
 
 np.squeeze(x, axis=0)
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #NumPy #Python #DataScience #MachineLearning
 ```
 
@@ -33,7 +35,7 @@ np.squeeze, numpy squeeze, numpy.squeeze, size-1 axis, remove dimension, ValueEr
 ## Pinned comment
 
 ```
-Quiz time: What does np.squeeze(np.zeros((3, 4)), axis=0) do? A) returns (3, 4) unchanged  B) raises ValueError  C) returns shape (4,) Comment your answer before you watch to the end!
+Quiz time: What does np.squeeze(np.zeros((3, 4)), axis=0) do? A) returns (3, 4) unchanged  B) raises ValueError  C) returns shape (4,) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

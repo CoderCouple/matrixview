@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/clean/astype?tab=anim
 
 df.astype(dict(units='float64'))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas astype, dtype, float64, Int64, nullable integer, type conversion, DataFra
 ## Pinned comment
 
 ```
-Quiz time: units is int64: 3, 5, 2, 7. What is out['units'].tolist() after astype(float64)? A) [3, 5, 2, 7]  B) [3.0, 5.0, 2.0, 7.0]  C) ['3', '5', '2', '7']  D) an error Comment your answer before you watch to the end!
+Quiz time: units is int64: 3, 5, 2, 7. What is out['units'].tolist() after astype(float64)? A) [3, 5, 2, 7]  B) [3.0, 5.0, 2.0, 7.0]  C) ['3', '5', '2', '7']  D) an error Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

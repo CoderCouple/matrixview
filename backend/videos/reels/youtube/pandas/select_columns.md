@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/select/select_columns
 
 df[['city', 'units']]
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas select columns, double brackets, subset DataFrame, KeyError, column selec
 ## Pinned comment
 
 ```
-Quiz time: df is (4, 5). What is df[['city', 'units']].shape? A) (2, 4)  B) (4, 5)  C) (4, 2)  D) (2, 2) Comment your answer before you watch to the end!
+Quiz time: df is (4, 5). What is df[['city', 'units']].shape? A) (2, 4)  B) (4, 5)  C) (4, 2)  D) (2, 2) Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

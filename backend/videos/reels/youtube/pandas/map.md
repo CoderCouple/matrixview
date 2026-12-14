@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/transform/map?tab=ani
 
 s.map(dict(Paris='France', Tokyo='Japan'))
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas map, Series.map, dictionary mapping, pandas replace, NaN, recode values, 
 ## Pinned comment
 
 ```
-Quiz time: s is Paris, Tokyo, Paris, Lima. With s.map(dict(Paris='France', Tokyo='Japan')), what does Lima become? A) 'Lima'  B) 'Peru'  C) NaN  D) KeyError Comment your answer before you watch to the end!
+Quiz time: s is Paris, Tokyo, Paris, Lima. With s.map(dict(Paris='France', Tokyo='Japan')), what does Lima become? A) 'Lima'  B) 'Peru'  C) NaN  D) KeyError Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings

@@ -21,6 +21,8 @@ Try it yourself: https://matrixview-puce.vercel.app/pandas/aggregate/groupby_tra
 
 df.groupby('city')['units'].transform('mean')
 
+⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview
+
 #Shorts #pandas #Python #DataScience #DataAnalysis
 ```
 
@@ -33,7 +35,7 @@ pandas transform, groupby transform, pandas groupby, pandas agg, group mean, fea
 ## Pinned comment
 
 ```
-Quiz time: 6 rows, 3 cities. How long is df.groupby('city')['units'].transform('mean')? A) 6  B) 3  C) 4  D) 1 Comment your answer before you watch to the end!
+Quiz time: 6 rows, 3 cities. How long is df.groupby('city')['units'].transform('mean')? A) 6  B) 3  C) 4  D) 1 Comment your answer before you watch to the end! Open source, star it: https://github.com/CoderCouple/matrixview
 ```
 
 ## Settings
