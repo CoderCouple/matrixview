@@ -2,7 +2,7 @@ title: "`torch.tril(torch.ones(3))` raises: it needs a matrix"
 summary: "`tril` keeps the lower triangle *of a matrix you give it*. Passing a length-3 vector, hoping for a 3×3 mask, raises an error."
 op: tril
 ops: [triu, ones, eye]
-tags: [shape, masks, attention]
+tags: [shapes, masks, attention]
 trap:
   code: torch.tril(torch.ones(3))
   expect: a 3×3 lower-triangular mask

@@ -2,7 +2,7 @@ title: "Adding a `(2,)` and a `(2, 1)` tensor gives a 2×2 grid"
 summary: "Two tensors with 2 values each don't add pairwise if one is a column: broadcasting stretches both into a 2×2 and adds every pair."
 op: add
 ops: [unsqueeze, squeeze, expand]
-tags: [broadcasting, shape]
+tags: [broadcasting, shapes]
 trap:
   code: |-
     a = torch.tensor([1, 2])

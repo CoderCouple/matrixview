@@ -2,7 +2,7 @@ title: "`torch.full(3, 7)` raises: the size must be a tuple"
 summary: "`torch.zeros(3)` and `torch.ones(3)` take the size as loose ints, but `torch.full` needs it as a tuple, because its second argument is the fill value."
 op: full
 ops: [zeros, ones]
-tags: [creation, arguments, shape]
+tags: [creation, arguments, shapes]
 trap:
   code: torch.full(3, 7)
   expect: tensor([7, 7, 7])

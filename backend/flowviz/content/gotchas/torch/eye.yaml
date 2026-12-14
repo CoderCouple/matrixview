@@ -2,7 +2,7 @@ title: "`torch.eye(3, 1)` is a 3×1 matrix, not a shifted diagonal"
 summary: "In `torch.eye(n, m)` the second number is the column count. There is no diagonal offset like NumPy's `np.eye(3, k=1)`."
 op: eye
 ops: [tril, triu]
-tags: [creation, arguments, shape]
+tags: [creation, arguments, shapes]
 trap:
   code: torch.eye(3, 1)
   expect: a 3×3 with ones just above the diagonal
