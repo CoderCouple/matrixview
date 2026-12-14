@@ -1,0 +1,59 @@
+title: "`np.square` of a `uint8` 200 is 64"
+summary: "Squaring keeps the input's dtype. For `uint8` pixels, anything above 15 squared overflows and wraps around silently."
+op: square
+ops: [power, multiply, sqrt]
+tags: [dtype, overflow]
+trap:
+  code: |-
+    a = np.array([200], dtype=np.uint8)
+    np.square(a)
+  expect: array([40000])
+  get: array([64], dtype=uint8)
+  highlight: ["64"]
+why: |
+  The result of `np.square` has the same dtype as the input. A `uint8` only goes up to 255, so $200^2 = 40000$ is wrapped modulo 256.
+  $40000 - 156 \cdot 256 = 64$. No error, no warning. Only values up to 15 square safely in `uint8`.
+  It shows up when computing squared errors or energy directly on images.
+formula: "200^2 = 40000 \\equiv 64 \\pmod{256}"
+steps:
+  - code: 200 * 200
+    out: "40000"
+    note: the true square
+  - code: 40000 % 256
+    out: "64"
+    note: what fits in 8 bits
+fix:
+  code: |-
+    a = np.array([200], dtype=np.uint8)
+    np.square(a.astype(int))
+  out: array([40000])
+  note: widen before squaring
+rule: "Square (or multiply) small integer types only after `astype(int)` or `astype(float)`."
+quiz:
+  question: "What is `np.square` of a `uint8` array holding 200?"
+  choices: ["40000", "255", "64", "An overflow error"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. A u int eight array holds two hundred. What is num pie dot square of it?"
+    caption: 200 squared is?
+  trap:
+    text: "Two hundred squared is forty thousand. NumPy prints sixty four, still u int eight."
+    caption: It prints 64
+  why:
+    text: "Square keeps the input's dtype, and u int eight only goes up to two fifty five. Forty thousand wraps around modulo two fifty six, and what's left is sixty four. No error and no warning. Only values up to fifteen square safely."
+    caption: uint8 wraps modulo 256
+  fix:
+    text: "The fix: widen first. A as type int, then square, gives forty thousand. Do this before squared errors on images."
+    caption: astype(int) before squaring
+  reveal:
+    text: "The answer is C, sixty four."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "200 squared = 64 in NumPy?! NumPy gotcha #Shorts"
+    - "np.square overflows on uint8 images #Shorts"
+  tags: [numpy, np.square, numpy gotcha, uint8, overflow, dtype]

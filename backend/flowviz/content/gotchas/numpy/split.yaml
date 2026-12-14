@@ -1,0 +1,54 @@
+title: "`np.split` raises when the pieces can't be equal"
+summary: "Splitting 5 items into 2 parts sounds harmless, but `np.split` insists on equal sizes and raises. `np.array_split` allows uneven pieces."
+op: split
+ops: [concatenate, arange]
+tags: [shapes]
+trap:
+  code: np.split(np.arange(5), 2)
+  expect: "[array([0, 1, 2]), array([3, 4])]"
+  get: "ValueError: array split does not result in an equal division"
+  highlight: ["equal division"]
+  raises: true
+why: |
+  When you pass a whole number, `np.split` promises that many pieces of **exactly equal** length. 5 / 2 is 2.5, so there is no way to keep that promise, and it raises instead of guessing.
+  `np.array_split` takes the same arguments but lets the first pieces be one longer. Batching data whose length isn't a multiple is exactly where this bites.
+steps:
+  - code: len(np.arange(5)) / 2
+    out: "2.5"
+    note: not a whole number
+  - code: np.split(np.arange(6), 2)
+    out: "[array([0, 1, 2]), array([3, 4, 5])]"
+    note: works only when it divides
+fix:
+  code: np.array_split(np.arange(5), 2)
+  out: "[array([0, 1, 2]), array([3, 4])]"
+  note: uneven pieces allowed
+rule: "`np.split(x, n)` needs `len(x) % n == 0`. Use `np.array_split` when it might not."
+quiz:
+  question: "What does `np.split(np.arange(5), 2)` do?"
+  choices: ["Pieces of 3 and 2", "Pieces of 2 and 3", "Drops the last item", "Raises an error"]
+  answer: 3
+video:
+  hook:
+    text: "NumPy gotcha. You split num pie dot arange of five into two pieces. What do you get?"
+    caption: Five into two?
+  trap:
+    text: "You'd expect a piece of three and a piece of two. Instead you get a value error. Array split does not result in an equal division."
+    caption: Not an equal division
+  why:
+    text: "With a whole number, split promises that many pieces of exactly equal length. Five over two is two point five, so it can't keep that promise, and it raises instead of guessing. Six into two works fine."
+    caption: Split wants equal pieces
+  fix:
+    text: "The fix: use num pie dot array split. Same arguments, but uneven pieces are allowed. You get zero to two, then three and four."
+    caption: Use array_split
+  reveal:
+    text: "The answer is D, it raises an error. When lengths may not divide, use array split."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.split: array split does not result in an equal division #Shorts"
+    - "np.split vs np.array_split: NumPy gotcha #Shorts"
+  tags: [numpy, numpy gotcha, np.split, np.array_split, ValueError, batching]

@@ -1,0 +1,54 @@
+title: "One `nan` makes `np.min` return `nan`"
+summary: "A single missing value hides every real number: `np.min([3, nan, 1])` is `nan`, not 1. NumPy's reductions propagate `nan`; the `nan`-aware versions skip it."
+op: min
+ops: [max, minimum]
+tags: [nan, reduction]
+trap:
+  code: np.min(np.array([3, np.nan, 1]))
+  expect: np.float64(1.0)
+  get: np.float64(nan)
+  highlight: ["nan"]
+why: |
+  `nan` means "not a number": any comparison with it is `False`, so it is neither bigger nor smaller than 1.
+  Rather than give an answer that depends on where the `nan` sits, `np.min` **propagates** it: if any element is `nan`, the result is `nan`. `np.max`, `np.sum` and `np.mean` do the same.
+  Missing data loaded from a CSV usually arrives as `nan`, so this bites as soon as one cell is empty. `np.nanmin` ignores the `nan`s.
+steps:
+  - code: np.nan < 1
+    out: "False"
+    note: nan compares False with everything
+  - code: np.nan > 1
+    out: "False"
+    note: in both directions
+fix:
+  code: np.nanmin(np.array([3, np.nan, 1]))
+  out: np.float64(1.0)
+  note: skips the missing value
+rule: "Data may have gaps? Use `np.nanmin`, `np.nanmax`, `np.nanmean`, or clean the `nan`s first."
+quiz:
+  question: "What is `np.min(np.array([3, np.nan, 1]))`?"
+  choices: ["1.0", "3.0", "An error", "nan"]
+  answer: 3
+video:
+  hook:
+    text: "NumPy gotcha. What is the minimum of three, not a number, and one, using num pie dot min?"
+    caption: Guess before the end
+  trap:
+    text: "One is clearly the smallest number there. But num pie dot min says not a number. The nan wins."
+    caption: The answer is nan, not 1
+  why:
+    text: "Not a number compares false with everything. It's not smaller than one, and not bigger either. So NumPy doesn't guess. If any element is nan, min returns nan. Max, sum and mean do the same, and one empty cell in a CSV is enough."
+    caption: nan spreads through reductions
+  fix:
+    text: "The fix: num pie dot nan min. It skips the missing values and returns one."
+    caption: Use np.nanmin
+  reveal:
+    text: "The answer is D, not a number. Got gaps in your data? Use the nan versions."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.min returns nan?! NumPy gotcha #Shorts"
+    - "np.min vs np.nanmin with missing data, NumPy #Shorts"
+  tags: [numpy min, numpy gotcha, np.nanmin, nan, missing data, numpy tutorial]

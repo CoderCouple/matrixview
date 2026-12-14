@@ -1,0 +1,54 @@
+title: "`np.maximum` lets `nan` win"
+summary: "`np.maximum` compares elementwise, but a `nan` on either side always comes out as `nan`, never the other number."
+op: maximum
+ops: [minimum, max, clip]
+tags: [nan]
+trap:
+  code: np.maximum(np.array([1, np.nan]), 2)
+  expect: array([2., 2.])
+  get: array([ 2., nan])
+  highlight: ["nan"]
+why: |
+  Any comparison with `nan` is false, so "is 2 bigger than nan?" has no answer. NumPy's `maximum` resolves this by **propagating** the `nan`: a missing value stays visibly missing.
+  That's deliberate, but surprising if you use `maximum` to put a floor under data with gaps, like `np.maximum(x, 0)` for a ReLU.
+  `np.fmax` makes the opposite choice: it ignores `nan` and keeps the real number.
+steps:
+  - code: np.nan > 2
+    out: "False"
+    note: nan compares false with everything
+  - code: np.max(np.array([1, np.nan]))
+    out: np.float64(nan)
+    note: the reduction does the same
+fix:
+  code: np.fmax(np.array([1, np.nan]), 2)
+  out: array([2., 2.])
+  note: fmax ignores nan
+rule: "`maximum`/`minimum` propagate `nan`; use `fmax`/`fmin` to skip it (and `nanmax` for reductions)."
+quiz:
+  question: "What does `np.maximum(np.array([1, np.nan]), 2)` give?"
+  choices: ["[2., 2.]", "[2., nan]", "[1., 2.]", "A ValueError"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. What is num pie dot maximum of the array one, nan, and two?"
+    caption: Maximum of nan and 2?
+  trap:
+    text: "Two is bigger than one, and surely bigger than a missing value, so you'd expect two and two. You get two, and nan."
+    caption: The nan survives
+  why:
+    text: "Every comparison with nan is false, so is two bigger than nan has no answer. NumPy's maximum chooses to propagate the nan, so a missing value stays visibly missing. That's surprising when you use maximum as a floor, like a ReLU, on data with gaps."
+    caption: maximum propagates nan
+  fix:
+    text: "The fix: use num pie dot f max. It ignores nan and keeps the real number, giving two and two."
+    caption: Use np.fmax to skip nan
+  reveal:
+    text: "The answer is B, two and nan."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.maximum(nan, 2) is nan?! NumPy gotcha #Shorts"
+    - "np.maximum vs np.fmax with missing values #Shorts"
+  tags: [numpy, np.maximum, numpy gotcha, nan, np.fmax, missing values]

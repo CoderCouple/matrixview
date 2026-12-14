@@ -1,0 +1,61 @@
+title: "`np.take` without `axis` flattens the array first"
+summary: "You ask for items 0 and 1 of a 2×2 matrix and expect two rows. `np.take` with no `axis` reads the array as one flat list and hands back two numbers."
+op: take
+ops: [take_along_axis, ravel]
+tags: [indexing, shapes]
+trap:
+  code: |-
+    a = np.array([[1, 2], [3, 4]])
+    np.take(a, [0, 1])
+  expect: |-
+    array([[1, 2],
+           [3, 4]])
+  get: array([1, 2])
+  highlight: ["array([1, 2])"]
+why: |
+  `np.take`'s `axis` defaults to **None**, and `None` means "use the flattened array". So the indices count through `a.ravel()`, which is `[1, 2, 3, 4]`, and 0 and 1 are just the first two numbers.
+  Fancy indexing `a[[0, 1]]` picks rows, so people assume `take` does too. It only does once you say `axis=0`.
+steps:
+  - code: np.array([[1, 2], [3, 4]]).ravel()
+    out: array([1, 2, 3, 4])
+    note: what take sees with no axis
+  - code: np.take(np.arange(4) * 10, [0, 3])
+    out: array([ 0, 30])
+    note: indices count through the flat list
+fix:
+  code: |-
+    a = np.array([[1, 2], [3, 4]])
+    np.take(a, [0, 1], axis=0)
+  out: |-
+    array([[1, 2],
+           [3, 4]])
+  note: axis=0 picks rows
+rule: "`np.take` on anything but 1-D: always pass `axis`, or it flattens."
+quiz:
+  question: "a is [[1, 2], [3, 4]]. What does `np.take(a, [0, 1])` return?"
+  choices: ["Both rows of a", "array([1, 2])", "array([1, 3])", "An error"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. A is the matrix one two, three four. What does num pie dot take of a, with indices zero and one, return?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect rows zero and one, the whole matrix. You get array one, two. Just two numbers."
+    caption: Two numbers, not two rows
+  why:
+    text: "Take's axis defaults to none, and none means flatten first. The matrix becomes one, two, three, four, and indices zero and one are simply the first two numbers. Square bracket indexing picks rows, so it's easy to assume take does too."
+    caption: No axis means flatten first
+  fix:
+    text: "The fix: pass axis equals zero. Now take picks rows, and you get the full two by two matrix back."
+    caption: Pass axis=0 to pick rows
+  reveal:
+    text: "The answer is B, array one, two. On a matrix, always give take an axis."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.take on a matrix returns numbers, not rows?! NumPy gotcha #Shorts"
+    - "Why NumPy take flattens your array #Shorts"
+  tags: [numpy, np.take, numpy gotcha, numpy indexing, axis, python]

@@ -1,0 +1,61 @@
+title: "`np.eye(3)` is floats, so it can't pick out the diagonal"
+summary: "`np.eye` looks like a perfect diagonal mask, but it's `float64`. Indexing with it raises; a mask has to be boolean."
+op: eye
+ops: [diag, trace, where]
+tags: [masks, indexing, dtype]
+trap:
+  code: |-
+    a = np.arange(9).reshape(3, 3)
+    a[np.eye(3)]
+  expect: array([0, 4, 8])
+  get: "IndexError: arrays used as indices must be of integer (or boolean) type"
+  highlight: ["must be of integer (or boolean) type"]
+  raises: true
+why: |
+  `np.eye(3)` holds `1.0` and `0.0`: its dtype is `float64`, like most NumPy creators.
+  NumPy only accepts two kinds of index arrays: **integers** (positions) and **booleans** (masks). Floats are neither, so the "mask" is rejected.
+  Even an int `eye` wouldn't work: ints mean *row numbers*, and you'd get rows 1 and 0 back, not the diagonal.
+steps:
+  - code: np.eye(3).dtype
+    out: dtype('float64')
+    note: ones and zeros, but floats
+  - code: np.eye(2)
+    out: |-
+      array([[1., 0.],
+             [0., 1.]])
+    note: "1. is a float, not True"
+fix:
+  code: |-
+    a = np.arange(9).reshape(3, 3)
+    a[np.eye(3, dtype=bool)]
+  out: array([0, 4, 8])
+  note: a boolean mask selects
+rule: "A mask must be boolean: `np.eye(n, dtype=bool)`, or just use `np.diag(a)`."
+quiz:
+  question: "What does `a[np.eye(3)]` do for a 3 by 3 array `a`?"
+  choices: ["Returns the diagonal", "Raises an error", "Returns a zeroed copy"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. You want the diagonal of a three by three array, so you index it with num pie dot eye of three. What happens?"
+    caption: Use eye(3) as a mask?
+  trap:
+    text: "You'd expect zero, four, eight, the diagonal. Instead it raises an index error: arrays used as indices must be of integer or boolean type."
+    caption: It raises an IndexError
+  why:
+    text: "Num pie dot eye returns floats, one point zero and zero point zero. NumPy only indexes with integers, meaning positions, or booleans, meaning masks. Floats are neither, so the mask is rejected."
+    caption: eye is float64, not a mask
+  fix:
+    text: "The fix: ask for a boolean eye, with dtype bool. Now it's a real mask, and you get zero, four, eight. Or just call num pie dot diag."
+    caption: np.eye(3, dtype=bool)
+  reveal:
+    text: "The answer is B, an error. A mask must be boolean."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "Indexing with np.eye raises an error?! NumPy gotcha #Shorts"
+    - "NumPy masks must be boolean, not np.eye floats #Shorts"
+  tags: [np.eye, numpy gotcha, boolean mask, indexing, identity matrix, np.diag]

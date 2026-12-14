@@ -1,0 +1,55 @@
+title: "`np.log(100)` is 4.6, not 2"
+summary: "`np.log` is the natural logarithm (base *e*). If you wanted base 10, that's `np.log10`."
+op: log
+ops: [exp]
+tags: [floating point]
+trap:
+  code: np.log(100)
+  expect: np.float64(2.0)
+  get: np.float64(4.605170185988092)
+  highlight: ["4.605170185988092"]
+why: |
+  In maths and NumPy, `log` means $\ln$, the logarithm to base $e \approx 2.718$. It answers "$e$ to what power is 100?", and that's about 4.6.
+  Calculators and spreadsheets often label base 10 as "log", so the expectation is natural, and the wrong base silently scales every result by $\ln 10 \approx 2.3$.
+  NumPy has `np.log10` and `np.log2` for the other common bases.
+formula: "\\ln 100 = \\frac{\\log_{10} 100}{\\log_{10} e} \\approx 4.605"
+steps:
+  - code: np.log(np.e)
+    out: np.float64(1.0)
+    note: log is base e
+  - code: np.exp(4.605170185988092)
+    out: np.float64(100.00000000000004)
+    note: e to the 4.6 is 100
+fix:
+  code: np.log10(100)
+  out: np.float64(2.0)
+  note: base 10 has its own function
+rule: "`np.log` is ln. For base 10 use `np.log10`, for base 2 `np.log2`."
+quiz:
+  question: "What does `np.log(100)` return?"
+  choices: ["4.605", "2.0", "10.0", "6.644"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. What does num pie dot log of one hundred return?"
+    caption: log of 100 is?
+  trap:
+    text: "Ten squared is a hundred, so log of a hundred should be two. NumPy says four point six zero five."
+    caption: 4.605, not 2
+  why:
+    text: "In NumPy, log means the natural logarithm, base e, about two point seven one eight. It answers, e to what power is a hundred? About four point six. Calculators often call base ten log, so the wrong base sneaks in and scales every result by about two point three."
+    caption: np.log is base e
+  fix:
+    text: "The fix: for base ten, call num pie dot log ten. Log ten of a hundred is exactly two. There's log two for base two as well."
+    caption: Use np.log10 for base 10
+  reveal:
+    text: "The answer is A, four point six zero five."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.log(100) is not 2?! NumPy gotcha #Shorts"
+    - "np.log vs np.log10 in NumPy #Shorts"
+  tags: [numpy, np.log, numpy gotcha, natural log, log10, python math]

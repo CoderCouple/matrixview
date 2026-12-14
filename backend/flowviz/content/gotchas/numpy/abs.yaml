@@ -1,0 +1,61 @@
+title: "`np.abs(a - b)` on `uint8` gives 254, not 2"
+summary: "Taking the distance between two image pixels with `np.abs(a - b)` is wrong for `uint8`: the subtraction already wrapped around before `abs` runs."
+op: abs
+ops: [subtract, clip]
+tags: [dtype, overflow]
+trap:
+  code: |-
+    a = np.array([3], dtype=np.uint8)
+    b = np.array([5], dtype=np.uint8)
+    np.abs(a - b)
+  expect: array([2], dtype=uint8)
+  get: array([254], dtype=uint8)
+  highlight: ["254"]
+why: |
+  `abs` is applied to the result of `a - b`, and that result is already `uint8`. Unsigned integers can't be negative, so $3 - 5$ wraps to $256 - 2 = 254$.
+  By the time `np.abs` sees it, 254 is a perfectly positive number, so it's left as is.
+  This is the classic image-difference bug: dark-minus-bright pixels show up as almost white.
+formula: "3 - 5 \\equiv 254 \\pmod{256}"
+steps:
+  - code: |-
+      a = np.array([3], dtype=np.uint8)
+      b = np.array([5], dtype=np.uint8)
+      a - b
+    out: array([254], dtype=uint8)
+    note: the subtraction wraps first
+fix:
+  code: |-
+    a = np.array([3], dtype=np.uint8)
+    b = np.array([5], dtype=np.uint8)
+    np.abs(a.astype(int) - b)
+  out: array([2])
+  note: switch to a signed type before subtracting
+rule: "Cast `uint8` to a signed type before subtracting; `abs` can't undo a wraparound."
+quiz:
+  question: "`a` and `b` are `uint8`, 3 and 5. What is `np.abs(a - b)`?"
+  choices: ["2", "-2", "0", "254"]
+  answer: 3
+video:
+  hook:
+    text: "NumPy gotcha. A and b are u int eight pixels, three and five. What is num pie dot abs of a minus b?"
+    caption: Distance between two pixels
+  trap:
+    text: "The distance between three and five is two. NumPy gives two hundred fifty four."
+    caption: 254, not 2
+  why:
+    text: "Abs runs on the result of a minus b, and that result is already u int eight. Unsigned numbers can't be negative, so three minus five wraps around to two fifty four. Abs sees a positive number and leaves it alone. Image differences light up almost white."
+    caption: The subtraction wrapped first
+  fix:
+    text: "The fix: cast to a signed type before subtracting. A as type int, minus b, then abs, gives two."
+    caption: Cast to int, then subtract
+  reveal:
+    text: "The answer is D, two hundred fifty four."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "abs(3 - 5) = 254 in NumPy?! NumPy gotcha #Shorts"
+    - "The uint8 image difference bug #Shorts"
+  tags: [numpy, np.abs, numpy gotcha, uint8, image difference, overflow]

@@ -1,0 +1,60 @@
+title: "`np.floor` returns floats, so you can't index with it"
+summary: "`np.floor(1.7)` is `1.0`, not `1`: the result keeps a float dtype, and NumPy refuses float arrays as indices."
+op: floor
+ops: [round, take]
+tags: [dtype, indexing]
+trap:
+  code: |-
+    idx = np.floor(np.array([1.7]))
+    np.array([5, 6, 7])[idx]
+  expect: array([6])
+  get: "IndexError: arrays used as indices must be of integer (or boolean) type"
+  highlight: ["integer (or boolean)"]
+  raises: true
+why: |
+  Unlike Python's `math.floor`, which returns an `int`, `np.floor` returns the **same dtype it was given**: float in, float out. It rounds the value down but leaves it as `1.0`.
+  Indexing needs integer (or boolean) arrays, so a float index array raises, even when every value is a whole number.
+  It bites when you turn positions or bin edges into indices.
+steps:
+  - code: np.floor(np.array([1.7]))
+    out: array([1.])
+    note: still a float
+  - code: math.floor(1.7)
+    out: "1"
+    note: Python's floor gives an int
+fix:
+  code: |-
+    idx = np.floor(np.array([1.7]))
+    idx = idx.astype(int)
+    np.array([5, 6, 7])[idx]
+  out: array([6])
+  note: cast to int before indexing
+rule: "`np.floor`, `np.ceil` and `np.round` keep floats; add `.astype(int)` before using the result as an index."
+quiz:
+  question: "`idx = np.floor([1.7])`. What does `np.array([5, 6, 7])[idx]` do?"
+  choices: ["Returns [6]", "Returns [5]", "Returns [7]", "Raises an IndexError"]
+  answer: 3
+video:
+  hook:
+    text: "NumPy gotcha. Idx is num pie dot floor of one point seven. You index the array five, six, seven with it. What happens?"
+    caption: Index with a floored value
+  trap:
+    text: "Floor of one point seven is one, so you'd expect six. Instead you get an index error: indices must be integer or boolean."
+    caption: IndexError
+  why:
+    text: "Python's math floor returns an int. NumPy's floor keeps the dtype it was given. Float in, float out, so you get one point zero, not one. And NumPy refuses float arrays as indices, even when every value is a whole number."
+    caption: Float in, float out
+  fix:
+    text: "The fix: cast to int before indexing. Floor, then as type int, and you get six."
+    caption: Add .astype(int)
+  reveal:
+    text: "The answer is D, an index error."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.floor breaks your indexing?! NumPy gotcha #Shorts"
+    - "Why np.floor returns a float in NumPy #Shorts"
+  tags: [numpy, np.floor, numpy gotcha, IndexError, dtype, indexing]

@@ -1,0 +1,59 @@
+title: "`np.full(3, 0)` is an int array, so `0.5` becomes `0`"
+summary: "`np.full` takes its dtype from the fill value. Fill with `0` and you get ints, so writing `0.5` in later is silently truncated."
+op: full
+ops: [zeros, full_like]
+tags: [dtype, creation]
+trap:
+  code: |-
+    x = np.full(3, 0)
+    x[:] = 0.5
+    x
+  expect: array([0.5, 0.5, 0.5])
+  get: array([0, 0, 0])
+  highlight: ["0, 0, 0"]
+why: |
+  `np.zeros` and `np.ones` default to `float64`. `np.full` doesn't have a fixed default: it picks the dtype **from the fill value**.
+  `0` is a Python int, so `np.full(3, 0)` is `int64`. Assigning `0.5` into it writes into an int buffer: the fraction is dropped, with no warning.
+steps:
+  - code: np.full(3, 0).dtype
+    out: dtype('int64')
+    note: the fill value sets the dtype
+  - code: np.zeros(3).dtype
+    out: dtype('float64')
+    note: zeros defaults to float
+fix:
+  code: |-
+    x = np.full(3, 0.0)
+    x[:] = 0.5
+    x
+  out: array([0.5, 0.5, 0.5])
+  note: a float fill makes a float array
+rule: "`np.full` copies the fill value's type: write `0.0`, or pass `dtype=float`."
+quiz:
+  question: "After `x = np.full(3, 0)` and `x[:] = 0.5`, what is `x`?"
+  choices: ["All zeros", "All point fives", "It raises an error"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. X is num pie dot full of three, zero. Then you set every value to point five. What is x?"
+    caption: Fill with 0, then write 0.5
+  trap:
+    text: "You'd expect three point fives. You get zero, zero, zero. The point five vanished, with no warning."
+    caption: The 0.5 silently vanishes
+  why:
+    text: "Num pie dot zeros defaults to floats. But full has no fixed default. It takes the dtype from the fill value, and zero is an integer. So x is an int array, and writing point five into it chops off the fraction."
+    caption: The fill value sets the dtype
+  fix:
+    text: "The fix: fill with zero point zero, or pass dtype float. Now x holds point five, point five, point five."
+    caption: Fill with 0.0, not 0
+  reveal:
+    text: "The answer is A, all zeros. Full copies the fill value's type."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.full(3, 0) eats your 0.5?! NumPy gotcha #Shorts"
+    - "NumPy full takes its dtype from the fill value #Shorts"
+  tags: [np.full, numpy gotcha, dtype, int truncation, np.zeros, python]

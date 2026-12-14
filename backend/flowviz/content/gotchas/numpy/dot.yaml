@@ -1,0 +1,64 @@
+title: "`np.dot` on 3-D arrays isn't a batched matrix product"
+summary: "A batch of two 3×4 matrices dotted with a batch of two 4×5 gives shape `(2, 3, 2, 5)`, not `(2, 3, 5)`: `np.dot` pairs every matrix with every other."
+op: dot
+ops: [matmul, tensordot, einsum]
+tags: [shapes, linear algebra]
+trap:
+  code: |-
+    a = np.ones((2, 3, 4))
+    b = np.ones((2, 4, 5))
+    np.dot(a, b).shape
+  expect: (2, 3, 5)
+  get: (2, 3, 2, 5)
+  highlight: ["2, 3, 2, 5"]
+why: |
+  On 2-D arrays `dot` is the matrix product, so it's easy to assume it batches like `matmul`. It doesn't. For N-D it sums over the **last axis of `a`** and the **second-to-last of `b`**, and keeps **every other axis of both**.
+  So both batch axes survive: every matrix of `a` meets every matrix of `b`. `matmul` (`@`) is the one that treats leading axes as a batch and pairs them up.
+formula: "\\text{dot}(a, b)[i,j,k,m] = \\sum_l a[i,j,l]\\, b[k,l,m]"
+steps:
+  - code: |-
+      a, b = np.ones((3, 4)), np.ones((4, 5))
+      np.dot(a, b).shape
+    out: (3, 5)
+    note: 2-D is the usual product
+  - code: |-
+      a = np.ones((2, 3, 4))
+      np.dot(a, np.ones(4)).shape
+    out: (2, 3)
+    note: it contracts a's last axis
+fix:
+  code: |-
+    a = np.ones((2, 3, 4))
+    b = np.ones((2, 4, 5))
+    (a @ b).shape
+  out: (2, 3, 5)
+  note: matmul batches the leading axis
+rule: "For batches of matrices use `@` / `np.matmul`, never `np.dot`."
+quiz:
+  question: "a is (2, 3, 4) and b is (2, 4, 5). What shape is `np.dot(a, b)`?"
+  choices: ["(2, 3, 2, 5)", "(2, 3, 5)", "(3, 5)", "An error"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. A is two by three by four, b is two by four by five. What shape is num pie dot dot of a and b?"
+    caption: Guess before the end
+  trap:
+    text: "Two batches of matrices, so you'd expect two by three by five. You get two by three by two by five. Four dimensions."
+    caption: Four dims, not three
+  why:
+    text: "On two D arrays, dot is the matrix product. But in higher dimensions it sums over the last axis of a and the second to last of b, and keeps every other axis of both. So both batch axes survive, and every matrix in a meets every matrix in b."
+    caption: dot pairs every matrix with every other
+  fix:
+    text: "The fix: use matmul, the at operator. It treats the leading axis as a batch, and gives two by three by five."
+    caption: Use @ for batches
+  reveal:
+    text: "The answer is A, two by three by two by five. Batches need matmul."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.dot on 3D arrays gives a 4D result?! NumPy gotcha #Shorts"
+    - "NumPy dot vs matmul for batched matrices #Shorts"
+  tags: [numpy, np.dot, np.matmul, numpy gotcha, batch matrix multiply, array shapes]

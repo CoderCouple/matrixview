@@ -1,0 +1,57 @@
+title: "`np.median` of an even-length array isn't one of the values"
+summary: "The median of `[4, 1, 3, 2]` is `2.5`, a number that isn't in the data, and it's a float even though the input is all ints. With an even count, `np.median` averages the two middle values."
+op: median
+ops: [mean, sort]
+tags: [reduction, dtype]
+trap:
+  code: np.median(np.array([4, 1, 3, 2]))
+  expect: np.int64(2)
+  get: np.float64(2.5)
+  highlight: ["2.5", "float64"]
+why: |
+  `np.median` sorts the values and takes the middle one. With an **odd** count that's a real element. With an **even** count there are two middles, here 2 and 3, and NumPy returns their **mean**, 2.5.
+  Averaging also turns the result into a float, even for integer data. That breaks code that uses the median as an index, a label, or a category.
+  If you need an actual element, `np.percentile` with `method="lower"` or `"higher"` picks one of the two middles.
+formula: "\\text{median} = \\tfrac{1}{2}\\left(x_{(n/2)} + x_{(n/2+1)}\\right)"
+steps:
+  - code: np.sort(np.array([4, 1, 3, 2]))
+    out: array([1, 2, 3, 4])
+    note: two middles, 2 and 3
+  - code: np.median(np.array([3, 1, 2]))
+    out: np.float64(2.0)
+    note: odd count picks one (still a float)
+fix:
+  code: |-
+    x = np.array([4, 1, 3, 2])
+    np.percentile(x, 50, method='lower')
+  out: np.int64(2)
+  note: an actual element of the data
+rule: "Even length means `np.median` averages two values. Need a real element? `np.percentile(..., method='lower')`."
+quiz:
+  question: "What is `np.median(np.array([4, 1, 3, 2]))`?"
+  choices: ["2.5", "2", "3"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. What is the median of four, one, three, two, using num pie dot median?"
+    caption: Guess before the end
+  trap:
+    text: "The median is the middle value, so you'd expect one of the numbers, two or three. You get two point five, a float that isn't in the data."
+    caption: 2.5 isn't in the data
+  why:
+    text: "Median sorts the values: one, two, three, four. With an even count there are two middles, two and three, so NumPy returns their average. And averaging makes a float, even from integers. Use that as an index and it breaks."
+    caption: Even length averages two middles
+  fix:
+    text: "The fix: if you need a real element, use num pie dot percentile, fifty, with method lower. You get two."
+    caption: "percentile(x, 50, method='lower')"
+  reveal:
+    text: "The answer is A, two point five. Even length means an average."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.median returns a number not in your data! NumPy gotcha #Shorts"
+    - "NumPy median of an even-length array explained #Shorts"
+  tags: [numpy median, numpy gotcha, np.median, np.percentile, statistics, numpy tutorial]

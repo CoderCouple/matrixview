@@ -1,0 +1,56 @@
+title: "`np.full_like(np.arange(3), 0.5)` is all zeros"
+summary: "`full_like` copies the dtype of the array you pass, not of the fill value. An int array plus a fill of `0.5` gives `[0, 0, 0]`."
+op: full_like
+ops: [full, arange, zeros_like]
+tags: [dtype, creation]
+trap:
+  code: np.full_like(np.arange(3), 0.5)
+  expect: array([0.5, 0.5, 0.5])
+  get: array([0, 0, 0])
+  highlight: ["0, 0, 0"]
+why: |
+  `full_like(a, v)` makes an array with `a`'s shape **and dtype**, then fills it with `v`.
+  `np.arange(3)` is `int64`, so the fill value is cast to an int first: `0.5` truncates to `0`. A fill of `2.9` would give 2s.
+  This is the opposite of `np.full`, which takes its dtype from the fill value.
+steps:
+  - code: np.arange(3).dtype
+    out: dtype('int64')
+    note: the template is int
+  - code: np.full_like(np.arange(3), 2.9)
+    out: array([2, 2, 2])
+    note: the fill is truncated
+fix:
+  code: |-
+    x = np.arange(3)
+    np.full_like(x, 0.5, dtype=float)
+  out: array([0.5, 0.5, 0.5])
+  note: override the dtype
+rule: "`full_like` keeps the template's dtype, not the fill value's. Pass `dtype=` to change it."
+quiz:
+  question: "What does `np.full_like(np.arange(3), 0.5)` return?"
+  choices: ["[0, 0, 0]", "[0.5, 0.5, 0.5]", "[1, 1, 1]"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. Num pie dot full like, of arange three, filled with point five. What do you get?"
+    caption: Fill with 0.5. What do you get?
+  trap:
+    text: "You asked for point five, so you'd expect three point fives. You get zero, zero, zero."
+    caption: The 0.5 became 0
+  why:
+    text: "Full like copies the shape and the dtype of the array you pass, not of the fill value. Arange of three is an integer array. So point five is cast to an integer first, and the fraction is dropped. A fill of two point nine would give twos."
+    caption: It copies the template's dtype
+  fix:
+    text: "The fix: pass dtype float. Full like of arange three, point five, dtype float, gives three point fives."
+    caption: Pass dtype=float
+  reveal:
+    text: "The answer is A, all zeros. Full like keeps the template's dtype."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.full_like(x, 0.5) gives zeros?! NumPy gotcha #Shorts"
+    - "NumPy full_like keeps the int dtype #Shorts"
+  tags: [np.full_like, numpy gotcha, dtype, int truncation, np.full, python]

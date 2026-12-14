@@ -1,0 +1,60 @@
+title: "Naive softmax with `np.exp` gives `[nan, nan]`"
+summary: "`np.exp(1000)` overflows to `inf`, and `inf / inf` is `nan`, so a textbook softmax on large scores returns nothing but NaNs."
+op: exp
+ops: [log, sum, max]
+tags: [overflow, nan, inf, floating point]
+trap:
+  code: |-
+    x = np.array([1000., 1001.])
+    np.exp(x) / np.exp(x).sum()
+  expect: array([0.26894142, 0.73105858])
+  get: array([nan, nan])
+  highlight: ["nan"]
+why: |
+  A `float64` tops out near $1.8 \times 10^{308}$, which is about $e^{709}$. Anything bigger overflows to `inf`.
+  Both exponentials become `inf`, the sum is `inf`, and $\infty / \infty$ is undefined: `nan`.
+  Softmax only cares about the *differences* between scores, so subtracting the max first gives the same answer with no overflow.
+formula: "\\frac{e^{x_i}}{\\sum_j e^{x_j}} = \\frac{e^{x_i - m}}{\\sum_j e^{x_j - m}}"
+steps:
+  - code: np.exp(np.array([1000.]))
+    out: array([inf])
+    note: past e^709 overflows
+  - code: np.inf / np.inf
+    out: nan
+    note: inf / inf is undefined
+fix:
+  code: |-
+    x = np.array([1000., 1001.])
+    e = np.exp(x - x.max())
+    e / e.sum()
+  out: array([0.26894142, 0.73105858])
+  note: subtract the max first
+rule: "Never `exp` raw scores: subtract the max first (the log-sum-exp trick)."
+quiz:
+  question: "`x = [1000., 1001.]`. What does `np.exp(x) / np.exp(x).sum()` give?"
+  choices: ["[0.27, 0.73]", "[nan, nan]", "[0., 1.]", "An OverflowError"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. X is one thousand and one thousand one. You compute softmax: num pie dot exp of x, over its sum. What do you get?"
+    caption: Softmax of 1000 and 1001
+  trap:
+    text: "Softmax only cares about differences, so you'd expect point two seven and point seven three. Instead you get nan, nan."
+    caption: "[nan, nan]"
+  why:
+    text: "A float sixty four tops out around e to the seven hundred nine. E to the one thousand overflows to infinity. Both terms are infinity, the sum is infinity, and infinity over infinity is nan."
+    caption: exp(1000) overflows to inf
+  fix:
+    text: "The fix: subtract the max before exp. The scores become minus one and zero, nothing overflows, and you get point two seven and point seven three."
+    caption: Subtract the max first
+  reveal:
+    text: "The answer is B, nan and nan."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "Your NumPy softmax returns NaN?! NumPy gotcha #Shorts"
+    - "np.exp overflow and the subtract-the-max trick #Shorts"
+  tags: [numpy, np.exp, numpy gotcha, softmax, overflow, nan, log-sum-exp]

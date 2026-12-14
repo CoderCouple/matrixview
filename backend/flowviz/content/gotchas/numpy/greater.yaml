@@ -1,0 +1,58 @@
+title: "`np.greater` on strings: '10' is less than '5'"
+summary: "Numbers read from a CSV as text compare **alphabetically**, character by character, so `'10' > '5'` is `False`."
+op: greater
+ops: [where, sort]
+tags: [dtype, masks]
+trap:
+  code: |-
+    a = np.array(['10', '9'])
+    np.greater(a, '5')
+  expect: array([ True,  True])
+  get: array([False,  True])
+  highlight: ["False"]
+why: |
+  `np.array(['10', '9'])` is a string array (dtype `<U2`), not numbers. Comparing strings goes character by character, like a dictionary.
+  `'1'` comes before `'5'`, so `'10'` is "less than" `'5'`, no matter how many digits follow. NumPy doesn't warn: string comparison is a perfectly valid operation.
+  It sneaks in when data comes from a CSV, a JSON file or user input, and the dtype never gets checked.
+steps:
+  - code: np.array(['10', '9']).dtype
+    out: dtype('<U2')
+    note: a string array, not numbers
+  - code: "'10' > '5'"
+    out: "False"
+    note: compared like words in a dictionary
+fix:
+  code: |-
+    a = np.array(['10', '9'])
+    np.greater(a.astype(int), 5)
+  out: array([ True,  True])
+  note: convert to numbers first
+rule: "Check `.dtype` before comparing: string arrays compare alphabetically; `astype(int)` or `astype(float)` first."
+quiz:
+  question: "`a = np.array(['10', '9'])`. What is `np.greater(a, '5')`?"
+  choices: ["[True, True]", "[False, True]", "A TypeError", "[True, False]"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. A holds the strings ten and nine, read from a CSV. What is num pie dot greater, a, five?"
+    caption: Is 10 greater than 5?
+  trap:
+    text: "Ten and nine are both bigger than five, so you'd expect true, true. You get false for ten, and true for nine."
+    caption: 10 is not greater than 5?
+  why:
+    text: "These are strings, not numbers. Strings compare character by character, like words in a dictionary. The character one comes before five, so ten counts as smaller than five, however many digits follow. No warning, because comparing strings is perfectly valid."
+    caption: Strings compare alphabetically
+  fix:
+    text: "The fix: check the dtype, and convert to numbers first. A as type int, greater than five, gives true, true."
+    caption: astype(int) before comparing
+  reveal:
+    text: "The answer is B, false and true."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "NumPy says 10 is not greater than 5?! NumPy gotcha #Shorts"
+    - "String arrays compare alphabetically in NumPy #Shorts"
+  tags: [numpy, np.greater, numpy gotcha, string comparison, dtype, csv]

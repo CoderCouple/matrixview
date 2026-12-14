@@ -1,0 +1,65 @@
+title: "`a.sort()` sorts in place and returns `None`"
+summary: "`b = a.sort()` leaves `b` as `None`: the method sorts `a` itself. `np.sort(a)` is the one that returns a sorted copy."
+op: sort
+ops: [argsort]
+tags: [views]
+trap:
+  code: |-
+    a = np.array([3, 1, 2])
+    b = a.sort()
+    b
+  expect: array([1, 2, 3])
+  get: None
+  highlight: ["None"]
+why: |
+  NumPy has two sorts. The **method** `a.sort()` reorders `a`'s own memory and, like Python's `list.sort()`, returns `None` so you don't mistake it for a copy.
+  The **function** `np.sort(a)` leaves `a` alone and returns a new sorted array. Mixing them up gives you `None` downstream, or an original array that quietly changed.
+steps:
+  - code: |-
+      a = np.array([3, 1, 2])
+      a.sort()
+      a
+    out: array([1, 2, 3])
+    note: a itself was sorted
+  - code: |-
+      a = np.array([3, 1, 2])
+      b = np.sort(a)
+      a
+    out: array([3, 1, 2])
+    note: np.sort leaves a alone
+fix:
+  code: |-
+    a = np.array([3, 1, 2])
+    b = np.sort(a)
+    b
+  out: array([1, 2, 3])
+  note: the function returns a copy
+rule: "`a.sort()` changes `a` and returns `None`. `np.sort(a)` returns a sorted copy."
+quiz:
+  question: "a = np.array([3, 1, 2]); b = a.sort(). What is b?"
+  choices: ["array([1, 2, 3])", "array([3, 1, 2])", "None"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. A is three, one, two. B equals a dot sort. What is b?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect one, two, three. B is none. Nothing at all."
+    caption: b is None
+  why:
+    text: "The sort method sorts the array in place. It rearranges a's own memory and returns none, just like a Python list's sort. So a is now one, two, three, and b got nothing. The function num pie dot sort is different: it leaves a alone and returns a new sorted copy."
+    caption: The method sorts in place
+  fix:
+    text: "The fix: b equals num pie dot sort of a. B is one, two, three, and a stays unchanged."
+    caption: Use np.sort(a) for a copy
+  reveal:
+    text: "The answer is C, none. The method sorts in place."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "a.sort() returns None in NumPy?! #Shorts"
+    - "NumPy sort vs np.sort: in place or copy #Shorts"
+  tags: [numpy, np.sort, numpy gotcha, sort in place, python sort, ndarray.sort]

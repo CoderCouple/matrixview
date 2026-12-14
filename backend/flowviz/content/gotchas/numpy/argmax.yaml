@@ -1,0 +1,62 @@
+title: "`np.argmax(mask)` returns 0 when nothing matches"
+summary: "A popular trick finds the first `True` with `np.argmax(mask)`. But when no element matches, it still answers `0`, which looks exactly like \"the first element matched\"."
+op: argmax
+ops: [nonzero, argwhere, any]
+tags: [masks, indexing]
+trap:
+  code: |-
+    x = np.array([1, 2, 3])
+    np.argmax(x > 5)
+  expect: "-1 or an error"
+  get: np.int64(0)
+  highlight: ["0"]
+why: |
+  `argmax` returns the position of the **largest** value, and on ties the **first** one. On a boolean mask `True > False`, so it finds the first `True`.
+  When the mask is all `False`, every element ties at the maximum, `False`, and the first of them is at index **0**. No `-1`, no error, no warning.
+  So `0` means either "the first element matched" or "nothing matched": you can't tell them apart without checking the mask.
+steps:
+  - code: |-
+      x = np.array([1, 2, 3])
+      np.argmax(x > 1)
+    out: np.int64(1)
+    note: first True, as intended
+  - code: |-
+      x = np.array([1, 2, 3])
+      x[np.argmax(x > 5)]
+    out: np.int64(1)
+    note: a bogus "match" used downstream
+fix:
+  code: |-
+    x = np.array([1, 2, 3])
+    np.flatnonzero(x > 5)
+  out: array([], dtype=int64)
+  note: empty means no match
+rule: "Using `argmax` to find the first `True`? Check `mask.any()` first, or use `np.flatnonzero`."
+quiz:
+  question: "x = [1, 2, 3]. What does `np.argmax(x > 5)` return?"
+  choices: ["-1", "An error", "0"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. X is one, two, three. You find the first value above five with num pie dot arg max of x greater than five. What do you get?"
+    caption: Guess before the end
+  trap:
+    text: "Nothing is above five, so you'd expect minus one, or an error. You get zero. As if the very first element matched."
+    caption: It says 0, as if it matched
+  why:
+    text: "Arg max returns the position of the largest value, and the first one on a tie. On a mask, true beats false, so it finds the first true. But when every value is false, they all tie, and the first tie is at index zero. No error, no warning."
+    caption: All False ties at index 0
+  fix:
+    text: "The fix: check mask dot any first, or use num pie dot flat nonzero, which returns an empty array when nothing matches."
+    caption: Check .any() or use np.flatnonzero
+  reveal:
+    text: "The answer is C, zero. A silent, wrong match."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.argmax returns 0 when nothing matches! NumPy gotcha #Shorts"
+    - "The first-True trick in NumPy has a trap #Shorts"
+  tags: [numpy argmax, numpy gotcha, np.argmax, boolean mask, flatnonzero, numpy tutorial]

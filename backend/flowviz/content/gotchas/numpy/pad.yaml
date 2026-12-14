@@ -1,0 +1,55 @@
+title: "`np.pad(x, (0, 1))` pads every axis, not just the last"
+summary: "To add one column of zeros you might write `np.pad(x, (0, 1))`. A single pair is reused for **every** axis, so you get an extra row too."
+op: pad
+ops: [concatenate, zeros]
+tags: [shapes, dimensions]
+trap:
+  code: np.pad(np.ones((2, 2)), (0, 1)).shape
+  expect: (2, 3)
+  get: (3, 3)
+  highlight: ["(3, 3)"]
+why: |
+  `pad_width` is one `(before, after)` pair **per axis**. If you give a single pair, NumPy broadcasts it to all of them: `(0, 1)` becomes `((0, 1), (0, 1))`, one more row *and* one more column.
+  The same goes for a plain number: `np.pad(x, 1)` adds 1 on both sides of every axis. The default mode is `constant`, so the new cells are zeros.
+steps:
+  - code: np.pad(np.array([1, 2]), (0, 1))
+    out: array([1, 2, 0])
+    note: on 1-D it's what you'd expect
+  - code: np.pad(np.ones((2, 2)), 1).shape
+    out: (4, 4)
+    note: one number, both sides, every axis
+fix:
+  code: |-
+    x = np.ones((2, 2))
+    np.pad(x, ((0, 0), (0, 1))).shape
+  out: (2, 3)
+  note: one pair per axis
+rule: "On 2-D and up, give `np.pad` one `(before, after)` pair for each axis."
+quiz:
+  question: "What is `np.pad(np.ones((2, 2)), (0, 1)).shape`?"
+  choices: ["(2, 3)", "(3, 3)", "(3, 2)", "(4, 4)"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. You pad a two by two array with zero, one, to add one column. What shape do you get?"
+    caption: One extra column?
+  trap:
+    text: "You'd expect two by three, one new column. You get three by three. A new row appeared too."
+    caption: An extra row too
+  why:
+    text: "Pad width is a before, after pair for each axis. Give a single pair and NumPy uses it for every axis. So zero, one adds a row and a column. A plain one pads both sides of every axis, giving four by four."
+    caption: One pair is reused for every axis
+  fix:
+    text: "The fix: give one pair per axis. Zero, zero for rows, and zero, one for columns. Now you get two by three."
+    caption: One pair per axis
+  reveal:
+    text: "The answer is B, three by three. Give pad a pair for every axis."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.pad added a row I didn't ask for: NumPy gotcha #Shorts"
+    - "np.pad pad_width explained in 40 seconds #Shorts"
+  tags: [numpy, numpy gotcha, np.pad, pad_width, zero padding, shapes]

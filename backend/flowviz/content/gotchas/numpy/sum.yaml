@@ -1,0 +1,54 @@
+title: "Python's `sum` on a 2-D array adds rows, not everything"
+summary: "`sum(a)` and `np.sum(a)` look interchangeable, but on a 2-D array the built-in `sum` loops over the rows and adds them up: you get a row of column totals, not one number."
+op: sum
+ops: [mean, cumsum]
+tags: [reduction, shapes, dimensions]
+trap:
+  code: sum(np.ones((2, 3)))
+  expect: np.float64(6.0)
+  get: array([2., 2., 2.])
+  highlight: ["array([2., 2., 2.])"]
+why: |
+  Python's built-in `sum` knows nothing about arrays. It **iterates** over its argument and adds the items with `+`, starting from `0`.
+  Iterating a 2-D array gives its **rows**, so `sum` computes `0 + row0 + row1`: an element-wise row addition, which is the column totals, shape `(3,)`.
+  `np.sum` with no `axis` reduces **every** axis and returns one scalar. Only it (or `a.sum()`) means "add everything".
+steps:
+  - code: list(np.ones((2, 3)))
+    out: "[array([1., 1., 1.]), array([1., 1., 1.])]"
+    note: iterating gives the rows
+  - code: np.ones((2, 3)).sum(axis=0)
+    out: array([2., 2., 2.])
+    note: same as summing over axis 0
+fix:
+  code: np.sum(np.ones((2, 3)))
+  out: np.float64(6.0)
+  note: reduces every axis to one number
+rule: "Never use built-in `sum` on arrays. Use `np.sum` or `a.sum()`, and pass `axis` when you mean one."
+quiz:
+  question: "What does built-in `sum(np.ones((2, 3)))` return?"
+  choices: ["6.0", "An error", "array([2., 2., 2.])", "array([3., 3.])"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. You call Python's built in sum on a two by three array of ones. What comes back?"
+    caption: Guess before the end
+  trap:
+    text: "Six ones, so you'd expect six. Instead you get an array: two, two, two. Not one number at all."
+    caption: You get a row, not a number
+  why:
+    text: "The built in sum knows nothing about arrays. It just loops over its argument and adds the items. Looping over a two D array gives you its rows. So it adds row zero plus row one, element by element. That's the column totals, the same as summing over axis zero."
+    caption: Built-in sum loops over the rows
+  fix:
+    text: "The fix: call num pie dot sum, or a dot sum. With no axis it reduces everything, and you get six."
+    caption: Use np.sum, not sum
+  reveal:
+    text: "The answer is C, an array of three twos. On arrays, always reach for num pie dot sum."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "sum() vs np.sum() on a 2-D array: not the same! NumPy gotcha #Shorts"
+    - "Why Python's sum gives the wrong NumPy total #Shorts"
+  tags: [numpy sum, numpy gotcha, np.sum, python sum, numpy axis, numpy tutorial]

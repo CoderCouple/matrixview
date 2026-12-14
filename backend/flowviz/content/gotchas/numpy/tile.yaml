@@ -1,0 +1,55 @@
+title: "`np.tile(x, 2)` on a 2-D array tiles columns, not rows"
+summary: "A single repeat count in `np.tile` applies to the **last** axis. Tiling a 2×2 by 2 gives 2×4, side by side, not 4×2 stacked."
+op: tile
+ops: [repeat, broadcast_to, concatenate]
+tags: [shapes, dimensions]
+trap:
+  code: np.tile(np.ones((2, 2)), 2).shape
+  expect: (4, 2)
+  get: (2, 4)
+  highlight: ["(2, 4)"]
+why: |
+  `reps` is matched to the axes **from the right**, like broadcasting. A plain `2` is treated as `(1, 2)` for a 2-D array: once along rows, twice along columns.
+  To stack copies downward, give one count per axis: `(2, 1)` means 2 along rows and 1 along columns.
+steps:
+  - code: np.tile(np.array([1, 2]), 2)
+    out: array([1, 2, 1, 2])
+    note: on 1-D, the only axis
+  - code: np.tile(np.array([1, 2]), (2, 1))
+    out: |-
+      array([[1, 2],
+             [1, 2]])
+    note: one count per axis
+fix:
+  code: np.tile(np.ones((2, 2)), (2, 1)).shape
+  out: (4, 2)
+  note: 2 along rows, 1 along columns
+rule: "A single `reps` in `np.tile` hits the last axis. Give a tuple, one count per axis."
+quiz:
+  question: "What is `np.tile(np.ones((2, 2)), 2).shape`?"
+  choices: ["(4, 2)", "(2, 2, 2)", "(4, 4)", "(2, 4)"]
+  answer: 3
+video:
+  hook:
+    text: "NumPy gotcha. You tile a two by two array of ones, two times. What shape do you get?"
+    caption: Guess the shape
+  trap:
+    text: "You'd expect the copies stacked downward, four by two. You get two by four. The copies went side by side."
+    caption: Side by side, not stacked
+  why:
+    text: "The repeat count lines up with the axes from the right, like broadcasting. A single two means once along rows, twice along columns. On a one D array that's the only axis, so one two, one two, looks fine."
+    caption: Reps line up from the right
+  fix:
+    text: "The fix: give one count per axis. Tile with two comma one gives four by two, stacked downward."
+    caption: Tile with (2, 1)
+  reveal:
+    text: "The answer is D, two by four. Give tile a count for every axis."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.tile(x, 2) goes sideways on 2-D arrays: NumPy gotcha #Shorts"
+    - "Why np.tile gave me (2, 4) instead of (4, 2) #Shorts"
+  tags: [numpy, numpy gotcha, np.tile, np.repeat, array shapes, reps]

@@ -1,0 +1,53 @@
+title: "`np.where(cond)` returns indices, not values"
+summary: "With only a condition, `np.where` doesn't pick values: it returns a *tuple* of index arrays, one per dimension."
+op: where
+ops: [nonzero, argwhere, extract]
+tags: [indexing, masks]
+trap:
+  code: np.where(np.array([0, 3, 0, 5]) > 0)
+  expect: array([3, 5])
+  get: (array([1, 3]),)
+  highlight: ["(", "1, 3"]
+why: |
+  `np.where` has two personalities. With three arguments, `np.where(cond, x, y)`, it picks values elementwise. With **one**, it's just `np.nonzero(cond)`: the positions where the condition is true.
+  Those positions come as a tuple with one index array per dimension, so even a 1-D input gives `(array([...]),)`. That trailing comma trips up `len()` and loops.
+  To get the matching values themselves, index with the mask.
+steps:
+  - code: np.nonzero(np.array([0, 3, 0, 5]) > 0)
+    out: (array([1, 3]),)
+    note: one-argument where is nonzero
+fix:
+  code: |-
+    x = np.array([0, 3, 0, 5])
+    x[x > 0]
+  out: array([3, 5])
+  note: boolean indexing gives the values
+rule: "`np.where(cond)` gives a tuple of indices; for the values use `x[cond]`, for a pick use `np.where(cond, x, y)`."
+quiz:
+  question: "What does `np.where(np.array([0, 3, 0, 5]) > 0)` return?"
+  choices: ["[3, 5]", "[False, True, False, True]", "(array([1, 3]),)", "[0, 3, 0, 5]"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. X is zero, three, zero, five. What does num pie dot where, of x greater than zero, return?"
+    caption: Where with one argument
+  trap:
+    text: "You'd expect the positive values, three and five. Instead you get a tuple holding an array of indices, one and three."
+    caption: A tuple of indices
+  why:
+    text: "Where has two modes. With three arguments it picks values element by element. With only a condition, it's the same as nonzero: it returns the positions that are true, as a tuple with one index array per dimension. That's why there's a trailing comma even for one D input."
+    caption: One argument means nonzero
+  fix:
+    text: "The fix: to get the values, index with the mask. X of x greater than zero gives three and five."
+    caption: Use x[x > 0] for values
+  reveal:
+    text: "The answer is C, a tuple of indices."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.where returns a tuple?! NumPy gotcha #Shorts"
+    - "np.where with one argument gives indices, not values #Shorts"
+  tags: [numpy, np.where, numpy gotcha, indexing, boolean mask, np.nonzero]

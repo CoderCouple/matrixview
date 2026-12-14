@@ -1,0 +1,55 @@
+title: "`np.sqrt(-4)` is `nan`, not `2j`"
+summary: "On real numbers `np.sqrt` stays real: negative inputs give `nan` with only a warning. You get the complex root only if you ask for it."
+op: sqrt
+ops: [power, square, abs]
+tags: [nan, dtype, floating point]
+trap:
+  code: np.sqrt(np.array([-4., 4.]))
+  expect: array([2j, 2.+0j])
+  get: array([nan,  2.])
+  highlight: ["nan"]
+why: |
+  A ufunc picks its output dtype from the input dtype, not from the values. A `float64` input gives a `float64` output, and no real number squares to $-4$.
+  So NumPy writes `nan`, prints a `RuntimeWarning: invalid value`, and carries on. It never upgrades the whole array to complex just because one value is negative.
+  Pass complex input (or use `np.emath.sqrt`) when you actually want $2i$.
+formula: "\\sqrt{-4} = 2i \\notin \\mathbb{R}"
+steps:
+  - code: np.array([-4.]).dtype
+    out: dtype('float64')
+    note: real input → real output
+  - code: np.sqrt(-4 + 0j)
+    out: np.complex128(2j)
+    note: complex input → complex root
+fix:
+  code: np.emath.sqrt(-4)
+  out: np.complex128(2j)
+  note: emath switches to complex when needed
+rule: "`np.sqrt` of a negative float is `nan`: clip to 0 if it's rounding noise, or use `np.emath.sqrt` for complex roots."
+quiz:
+  question: "What does `np.sqrt(np.array([-4., 4.]))` return?"
+  choices: ["[2j, 2]", "[nan, 2.]", "[-2., 2.]", "A ValueError"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. What is num pie dot square root of the array minus four, four?"
+    caption: Square root of minus four?
+  trap:
+    text: "From maths class, the root of minus four is two i. NumPy gives nan for it, and just a warning, no error."
+    caption: nan, not 2i
+  why:
+    text: "NumPy picks the output type from the input type, not the values. A float array gives a float array, and no real number squares to minus four. So it writes nan and moves on. It never switches the whole array to complex because of one negative value."
+    caption: Real in, real out
+  fix:
+    text: "The fix: pass a complex number, or use num pie dot e math dot square root, which switches to complex when needed and returns two j."
+    caption: Use np.emath.sqrt
+  reveal:
+    text: "The answer is B, nan and two."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.sqrt(-4) is NaN, not 2j?! NumPy gotcha #Shorts"
+    - "Complex square roots in NumPy with np.emath #Shorts"
+  tags: [numpy, np.sqrt, numpy gotcha, nan, complex numbers, np.emath]

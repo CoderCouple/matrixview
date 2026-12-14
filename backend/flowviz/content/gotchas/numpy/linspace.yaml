@@ -1,0 +1,57 @@
+title: "`np.linspace(..., dtype=int)` floors, it doesn't round"
+summary: "Asking `linspace` for integers gives `[0, 3, 6, 10]` for four points from 0 to 10, not `[0, 3, 7, 10]`: the floats are cut toward zero, not rounded."
+op: linspace
+ops: [arange, round, floor]
+tags: [dtype, creation]
+trap:
+  code: np.linspace(0, 10, 4, dtype=int)
+  expect: array([ 0,  3,  7, 10])
+  get: array([ 0,  3,  6, 10])
+  highlight: ["6"]
+why: |
+  `linspace` always computes the points in floating point first: here $0, 3.33, 6.67, 10$.
+  Only then does it cast to the `dtype` you asked for, and a float-to-int cast **truncates** toward zero, like `int(6.67)`. So 6.67 becomes 6, not 7.
+  The points are no longer evenly spaced either: the gaps are 3, 3, 4.
+formula: "x_i = start + i \\cdot \\frac{stop - start}{num - 1}"
+steps:
+  - code: np.linspace(0, 10, 4)
+    out: array([ 0.        ,  3.33333333,  6.66666667, 10.        ])
+    note: the float points come first
+  - code: int(6.67)
+    out: "6"
+    note: a cast chops the fraction
+fix:
+  code: |-
+    x = np.linspace(0, 10, 4)
+    x.round().astype(int)
+  out: array([ 0,  3,  7, 10])
+  note: round first, then cast
+rule: "`dtype=int` in `linspace` truncates. Round explicitly before casting to int."
+quiz:
+  question: "What is the third value of `np.linspace(0, 10, 4, dtype=int)`?"
+  choices: ["7", "It raises an error", "6"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. Num pie dot linspace, from zero to ten, four points, with dtype int. What is the third value, six or seven?"
+    caption: Six or seven?
+  trap:
+    text: "The float points are zero, three point three, six point six seven, and ten. You'd expect rounding to give seven. You get six."
+    caption: 6.67 becomes 6
+  why:
+    text: "Linspace always computes the points as floats first. Then it casts them to the dtype you asked for. And casting a float to an int doesn't round. It chops the fraction off, toward zero. So six point six seven becomes six, and your spacing is now three, three, four."
+    caption: The cast truncates, it doesn't round
+  fix:
+    text: "The fix: make floats, call round, then cast with as type int. Now you get zero, three, seven, ten."
+    caption: Round first, then cast
+  reveal:
+    text: "The answer is C, six. A cast to int truncates."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.linspace with dtype=int gives 6, not 7?! NumPy gotcha #Shorts"
+    - "Why NumPy linspace dtype=int floors your values #Shorts"
+  tags: [np.linspace, numpy gotcha, dtype, astype, rounding, truncation]

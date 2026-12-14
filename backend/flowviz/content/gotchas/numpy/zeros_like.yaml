@@ -1,0 +1,66 @@
+title: "`np.zeros_like(img)` keeps `uint8`, so normalized pixels become 0 or 1"
+summary: "`zeros_like` copies the dtype. For a `uint8` image that's a `uint8` buffer, so writing `img / 255` into it truncates every pixel to 0 or 1."
+op: zeros_like
+ops: [zeros, divide, clip]
+tags: [dtype, creation]
+trap:
+  code: |-
+    img = np.array([10, 128, 255], 'uint8')
+    out = np.zeros_like(img)
+    out[:] = img / 255
+    out
+  expect: array([0.04, 0.5 , 1.  ])
+  get: array([0, 0, 1], dtype=uint8)
+  highlight: ["0, 0, 1", "uint8"]
+why: |
+  `zeros_like(img)` copies everything about `img` except the values: shape **and dtype**. Images are usually `uint8` (0 to 255), so `out` is `uint8` too.
+  `img / 255` is a real float division: 0.04, 0.5, 1.0. But `out[:] = ...` writes *into* the existing integer buffer, so each float is cast down and its fraction dropped.
+  Only the pure white pixel survives as 1.
+steps:
+  - code: |-
+      x = np.array([10, 128, 255])
+      (x / 255).round(2)
+    out: array([0.04, 0.5 , 1.  ])
+    note: the division itself is fine
+  - code: |-
+      img = np.array([10], 'uint8')
+      np.zeros_like(img).dtype
+    out: dtype('uint8')
+    note: the buffer copies uint8
+fix:
+  code: |-
+    img = np.array([10, 128, 255], 'uint8')
+    out = np.zeros_like(img, dtype=float)
+    out[:] = img / 255
+    out.round(2)
+  out: array([0.04, 0.5 , 1.  ])
+  note: ask for a float buffer
+rule: "`*_like` copies the dtype. When the result needs a different type, pass `dtype=`."
+quiz:
+  question: "An uint8 image `[10, 128, 255]` is written as `img / 255` into `np.zeros_like(img)`. What's stored?"
+  choices: ["0.04, 0.5, 1", "0, 0, 1", "10, 128, 255"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. You normalize an image by writing image over two fifty five into num pie dot zeros like of the image. What gets stored?"
+    caption: Normalize pixels into zeros_like
+  trap:
+    text: "You'd expect point zero four, point five, and one. You get zero, zero, one. Every pixel is black, except pure white."
+    caption: Pixels collapse to 0 or 1
+  why:
+    text: "Zeros like copies the shape and the dtype. Images are usually u int eight, so the new buffer is u int eight too. The division is fine, but writing floats into an integer buffer chops off the fractions."
+    caption: zeros_like copies uint8
+  fix:
+    text: "The fix: pass dtype float to zeros like. Now the buffer holds the real values, point zero four, point five, and one."
+    caption: Pass dtype=float
+  reveal:
+    text: "The answer is B, zero, zero, one. Like functions copy the dtype."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.zeros_like ruined my image normalization?! NumPy gotcha #Shorts"
+    - "NumPy zeros_like keeps uint8 and truncates floats #Shorts"
+  tags: [np.zeros_like, numpy gotcha, uint8, image normalization, dtype, opencv]

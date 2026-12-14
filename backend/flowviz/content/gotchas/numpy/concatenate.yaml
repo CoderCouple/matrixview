@@ -1,0 +1,59 @@
+title: "`np.concatenate` can't append a 1-D row to a 2-D array"
+summary: "Adding a new row of 2 values to a 2×2 matrix with `np.concatenate` raises: the pieces must have the same number of dimensions, and a 1-D array has only one."
+op: concatenate
+ops: [vstack, stack, expand_dims]
+tags: [dimensions, shapes]
+trap:
+  code: |-
+    a = np.zeros((2, 2))
+    np.concatenate([a, np.ones(2)])
+  expect: "3×2 array with a row of ones"
+  get: "ValueError: all the input arrays must have same number of dimensions"
+  highlight: ["same number of dimensions"]
+  raises: true
+why: |
+  `concatenate` glues arrays along an axis that **already exists** in every input, so all inputs need the same number of dimensions. `a` is 2-D; `np.ones(2)` is 1-D, shape `(2,)`.
+  NumPy won't guess whether that vector is a row or a column. Make it a `(1, 2)` row first, then the shapes line up and the result is `(3, 2)`.
+steps:
+  - code: np.ones(2).ndim
+    out: "1"
+    note: a vector, not a row
+  - code: np.ones(2)[None, :].shape
+    out: (1, 2)
+    note: now it's a 1×2 row
+fix:
+  code: |-
+    a = np.zeros((2, 2))
+    row = np.ones((1, 2))
+    np.concatenate([a, row]).shape
+  out: (3, 2)
+  note: same number of dims
+rule: "`concatenate` needs the same number of dims. Make the new row `(1, n)` first, or use `np.vstack`."
+quiz:
+  question: "`a` is 2×2. What does `np.concatenate([a, np.ones(2)])` do?"
+  choices: ["Makes a 3×2", "Makes a 2×3", "Raises an error", "Makes a 1-D of 6"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. A is a two by two of zeros. You concatenate it with num pie dot ones of two. What do you get?"
+    caption: Add a row?
+  trap:
+    text: "You'd expect a three by two, with a new row of ones at the bottom. Instead you get a value error. All the input arrays must have the same number of dimensions."
+    caption: Dimensions don't match
+  why:
+    text: "Concatenate only glues along an axis that every input already has. A is two D, but ones of two is one D. NumPy won't guess whether that vector is a row or a column, so it refuses."
+    caption: A vector is not a row
+  fix:
+    text: "The fix: make the new piece a real row, shape one by two. Now concatenate gives three by two. Or use vstack."
+    caption: Make it a 1×2 row first
+  reveal:
+    text: "The answer is C, it raises an error. Match the number of dimensions first."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.concatenate: all the input arrays must have same number of dimensions #Shorts"
+    - "Appending a row in NumPy fails? Here's why #Shorts"
+  tags: [numpy, numpy gotcha, np.concatenate, ValueError, dimensions, vstack]

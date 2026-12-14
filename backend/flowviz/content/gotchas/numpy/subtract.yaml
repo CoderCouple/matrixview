@@ -1,0 +1,61 @@
+title: "`np.subtract` refuses boolean arrays"
+summary: "Subtracting two masks looks harmless, but NumPy raises a `TypeError` for boolean `-`, and tells you to use xor instead."
+op: subtract
+ops: [add, where]
+tags: [dtype, masks]
+trap:
+  code: |-
+    a = np.array([True, False])
+    b = np.array([True, True])
+    np.subtract(a, b)
+  expect: array([ 0, -1])
+  get: "TypeError: numpy boolean subtract, the `-` operator, is not supported"
+  highlight: ["not supported"]
+  raises: true
+why: |
+  Booleans *add* fine (they count as 0 and 1, so `True + True` gives `True` in bool and 2 after a sum). But what should `False - True` be in a bool array? `-1` isn't a boolean.
+  Rather than guess, NumPy removed boolean subtraction: it raises and points you to `^` / `logical_xor` (which "subtracts" sets) or asks you to convert to numbers first.
+  It bites when you diff two masks, or subtract predictions from labels stored as bool.
+steps:
+  - code: |-
+      a = np.array([True, False])
+      b = np.array([True, True])
+      np.logical_xor(a, b)
+    out: array([False,  True])
+    note: where the masks differ
+fix:
+  code: |-
+    a = np.array([True, False])
+    b = np.array([True, True])
+    np.subtract(a.astype(int), b)
+  out: array([ 0, -1])
+  note: convert to int to get signed differences
+rule: "Masks don't subtract: use `^` to find where they differ, or `.astype(int)` for signed differences."
+quiz:
+  question: "`a` and `b` are boolean arrays. What does `np.subtract(a, b)` give?"
+  choices: ["0s and -1s", "Booleans", "0s and 1s", "A TypeError"]
+  answer: 3
+video:
+  hook:
+    text: "NumPy gotcha. A and b are boolean masks. What does num pie dot subtract, a, b, give you?"
+    caption: Subtract two masks
+  trap:
+    text: "You'd expect zeros and minus ones. Instead NumPy raises a type error: boolean subtract is not supported."
+    caption: TypeError, not numbers
+  why:
+    text: "Booleans add fine, they count as zero and one. But false minus true would be minus one, and that isn't a boolean. Rather than guess, NumPy refuses, and the error tells you to use the xor operator, which marks where two masks differ."
+    caption: Minus one isn't a boolean
+  fix:
+    text: "The fix: if you want signed differences, convert to int first with as type int. If you want where they differ, use logical xor."
+    caption: Cast to int, or use xor
+  reveal:
+    text: "The answer is D, a type error."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "You can't subtract boolean arrays in NumPy?! NumPy gotcha #Shorts"
+    - "Why np.subtract raises TypeError on masks #Shorts"
+  tags: [numpy, np.subtract, numpy gotcha, boolean mask, TypeError, logical_xor]

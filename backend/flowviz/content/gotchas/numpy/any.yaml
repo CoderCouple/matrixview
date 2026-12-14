@@ -1,0 +1,54 @@
+title: "`np.any` counts `nan` as True"
+summary: "An array of `0` and `nan` has no real non-zero values, yet `np.any` says `True`: `nan` is not zero, so it's truthy. Checking for missing data this way gets it backwards."
+op: any
+ops: [all, where]
+tags: [nan, masks]
+trap:
+  code: np.any(np.array([0, np.nan]))
+  expect: np.False_
+  get: np.True_
+  highlight: ["True"]
+why: |
+  `np.any` asks "is any element **non-zero**?". It converts each value to a boolean, and the only float that converts to `False` is `0.0`.
+  `nan` is not equal to zero (it isn't equal to anything), so `bool(nan)` is `True`. A single missing value makes `np.any` return `True`, and an array of all `nan`s passes `np.all` too.
+  To ask "is anything missing?", test for `nan` explicitly with `np.isnan`.
+steps:
+  - code: bool(np.nan)
+    out: "True"
+    note: nan is truthy
+  - code: np.array([0, np.nan]) != 0
+    out: array([False,  True])
+    note: nan counts as non-zero
+fix:
+  code: np.isnan(np.array([0, np.nan])).any()
+  out: np.True_
+  note: ask the question you mean
+rule: "`np.any` and `np.all` treat `nan` as True. Check for missing data with `np.isnan`."
+quiz:
+  question: "What does `np.any(np.array([0, np.nan]))` return?"
+  choices: ["False", "nan", "True"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. An array holds zero, and not a number. Does num pie dot any return true or false?"
+    caption: Guess before the end
+  trap:
+    text: "There's nothing real there but a zero, so you'd expect false. It says true."
+    caption: nan makes it True
+  why:
+    text: "Any asks whether any element is non zero. Each value is turned into a boolean, and only zero becomes false. Not a number isn't equal to zero, it isn't equal to anything, so it counts as true. One missing value flips the answer."
+    caption: nan is not zero, so it's truthy
+  fix:
+    text: "The fix: if you're checking for missing data, ask that directly. Num pie dot is nan, then dot any."
+    caption: Use np.isnan(x).any()
+  reveal:
+    text: "The answer is C, true. Not a number is truthy."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.any says nan is True! NumPy gotcha #Shorts"
+    - "Checking for missing data in NumPy the right way #Shorts"
+  tags: [numpy any, numpy gotcha, nan, np.isnan, truthiness, missing data]

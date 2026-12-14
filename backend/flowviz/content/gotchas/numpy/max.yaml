@@ -1,0 +1,54 @@
+title: "`np.max(a, 0)` doesn't clip at 0: the 0 is the axis"
+summary: "Coming from Python's `max(x, 0)`, people write `np.max(a, 0)` to clip negatives. The second argument of `np.max` is the **axis**, so you get the biggest element instead."
+op: max
+ops: [maximum, clip]
+tags: [reduction, broadcasting]
+trap:
+  code: np.max(np.array([-3, -1]), 0)
+  expect: array([0, 0])
+  get: np.int64(-1)
+  highlight: ["-1"]
+why: |
+  `np.max` is a **reduction**: it returns the largest element of one array. Its signature is `np.max(a, axis=None, ...)`, so the `0` you passed is `axis=0`.
+  Reducing a 1-D array over axis 0 gives a single number: the biggest of `-3` and `-1`, which is `-1`. No comparison with 0 ever happens.
+  The element-wise "larger of two things" is a different function, `np.maximum`, which broadcasts the 0 against every element.
+steps:
+  - code: np.max(np.array([-3, -1]), axis=0)
+    out: np.int64(-1)
+    note: the 0 is axis=0
+  - code: max(-3, 0)
+    out: "0"
+    note: Python's max compares its arguments
+fix:
+  code: np.maximum(np.array([-3, -1]), 0)
+  out: array([0, 0])
+  note: element-wise, like a ReLU
+rule: "`np.max` reduces one array; `np.maximum` compares two, element by element."
+quiz:
+  question: "What does `np.max(np.array([-3, -1]), 0)` return?"
+  choices: ["array([0, 0])", "-1", "0", "An error"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. You want to clip negatives at zero, so you write num pie dot max, of minus three and minus one, comma zero. What comes back?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect zero, zero, like Python's max of x and zero. You get a single number, minus one."
+    caption: You get -1, not zeros
+  why:
+    text: "Num pie dot max is a reduction. It finds the biggest element of one array, and its second argument is the axis. So that zero means axis zero. It never compares anything with zero. It just returns the largest value, minus one."
+    caption: The 0 is the axis
+  fix:
+    text: "The fix: num pie dot maximum. It compares element by element, and broadcasts the zero, giving zero, zero."
+    caption: Use np.maximum to compare
+  reveal:
+    text: "The answer is B, minus one. Max reduces, maximum compares."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.max(a, 0) is NOT a ReLU! NumPy gotcha #Shorts"
+    - "np.max vs np.maximum in 30 seconds, NumPy #Shorts"
+  tags: [numpy max, numpy gotcha, np.max, np.maximum, numpy axis, relu numpy]

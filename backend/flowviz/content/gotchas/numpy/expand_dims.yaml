@@ -1,0 +1,60 @@
+title: "`expand_dims` on the wrong axis breaks broadcasting"
+summary: "To subtract each row's mean you need the means as a column. `np.expand_dims(m, 0)` makes a row instead, and the subtraction raises."
+op: expand_dims
+ops: [squeeze, broadcast_to, mean]
+tags: [broadcasting, dimensions]
+trap:
+  code: |-
+    x = np.ones((2, 3))
+    m = x.mean(axis=1)
+    (x - np.expand_dims(m, 0)).shape
+  expect: (2, 3)
+  get: "ValueError: operands could not be broadcast together with shapes (2,3) (1,2)"
+  highlight: ["(1,2)"]
+  raises: true
+why: |
+  The `axis` you pass is **where the new 1 goes** in the result. `m` has shape `(2,)`; axis 0 gives `(1, 2)`, a row, and axis 1 gives `(2, 1)`, a column.
+  Broadcasting lines shapes up from the right: `(2, 3)` against `(1, 2)` compares 3 with 2, which don't match. Against `(2, 1)`, the 1 stretches across the 3 columns.
+steps:
+  - code: np.expand_dims(np.ones(2), 0).shape
+    out: (1, 2)
+    note: axis 0, a row
+  - code: np.expand_dims(np.ones(2), 1).shape
+    out: (2, 1)
+    note: axis 1, a column
+fix:
+  code: |-
+    x = np.ones((2, 3))
+    m = x.mean(axis=1)
+    (x - np.expand_dims(m, 1)).shape
+  out: (2, 3)
+  note: one mean per row, as a column
+rule: "Put the new axis where the reduced axis was: `mean(axis=1)` comes back with `expand_dims(m, 1)`."
+quiz:
+  question: "`x` is 2×3, `m = x.mean(axis=1)`. What does `x - np.expand_dims(m, 0)` do?"
+  choices: ["Subtracts row means", "Subtracts column means", "Raises an error"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. X is two by three. M is its mean along axis one. What happens with x minus num pie dot expand dims of m, axis zero?"
+    caption: Subtract the row means?
+  trap:
+    text: "You'd expect each row minus its own mean, a two by three result. Instead you get a value error. Operands could not be broadcast, two by three against one by two."
+    caption: Broadcast error
+  why:
+    text: "The axis is where the new one goes. M has two values. Axis zero makes a one by two row. Axis one makes a two by one column. Broadcasting lines shapes up from the right, and three against two doesn't fit."
+    caption: The axis is where the 1 goes
+  fix:
+    text: "The fix: expand dims of m along axis one. A two by one column stretches across all three columns, and you get two by three."
+    caption: Use axis 1 for a column
+  reveal:
+    text: "The answer is C, it raises an error. Put the new axis back where you reduced."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.expand_dims on the wrong axis: broadcast error #Shorts"
+    - "Subtracting row means in NumPy the right way #Shorts"
+  tags: [numpy, numpy gotcha, np.expand_dims, broadcasting, ValueError, row mean]

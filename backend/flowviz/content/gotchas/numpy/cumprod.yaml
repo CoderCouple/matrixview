@@ -1,0 +1,68 @@
+title: "`np.cumprod` on a matrix flattens it"
+summary: "You want running products along each row of a 2-D array, and get one long 1-D array instead: without `axis`, `np.cumprod` (like `np.cumsum`) flattens first."
+op: cumprod
+ops: [prod, cumsum]
+tags: [shapes, dimensions]
+trap:
+  code: |-
+    x = np.array([[1, 2], [3, 4]])
+    np.cumprod(x)
+  expect: |-
+    array([[ 1,  2],
+           [ 3, 12]])
+  get: array([ 1,  2,  6, 24])
+  highlight: ["6", "24"]
+why: |
+  Reductions like `np.prod` collapse every axis when you leave out `axis`. The cumulative versions do the analogous thing: `axis=None` means **flatten, then accumulate**.
+  So the matrix is read row by row as `[1, 2, 3, 4]` and the running product runs straight through the row boundary: `1, 2, 6, 24`. The shape `(2, 2)` becomes `(4,)`.
+  `axis=1` keeps the shape and restarts the product at each row; `axis=0` runs down the columns.
+steps:
+  - code: |-
+      x = np.array([[1, 2], [3, 4]])
+      np.cumprod(x).shape
+    out: (4,)
+    note: the 2-D shape is gone
+  - code: |-
+      x = np.array([[1, 2], [3, 4]])
+      np.cumprod(x, axis=0)
+    out: |-
+      array([[1, 2],
+             [3, 8]])
+    note: axis=0 runs down columns
+fix:
+  code: |-
+    x = np.array([[1, 2], [3, 4]])
+    np.cumprod(x, axis=1)
+  out: |-
+    array([[ 1,  2],
+           [ 3, 12]])
+  note: restarts on every row
+rule: "On anything 2-D, always pass `axis` to `cumprod` and `cumsum`."
+quiz:
+  question: "x = [[1, 2], [3, 4]]. What shape is `np.cumprod(x)`?"
+  choices: ["(2, 2)", "(4,)", "(2,)"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. X is the matrix one, two, then three, four. What shape does num pie dot cum prod of x return?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect a two by two matrix of running products. You get one flat list: one, two, six, twenty four."
+    caption: The matrix comes back flat
+  why:
+    text: "With no axis, cum prod flattens the array first, row by row, then multiplies straight through. The running product crosses from row one into row two, so you get six and twenty four. The shape two by two becomes just four. Cum sum does exactly the same."
+    caption: No axis means flatten first
+  fix:
+    text: "The fix: pass axis equals one. The shape stays two by two, and each row restarts: one, two, then three, twelve."
+    caption: Pass axis=1
+  reveal:
+    text: "The answer is B, shape four. Always pass an axis on two D data."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.cumprod flattens your matrix! NumPy gotcha #Shorts"
+    - "Always pass axis to np.cumprod and np.cumsum, NumPy #Shorts"
+  tags: [numpy cumprod, numpy gotcha, np.cumsum, numpy axis, array shape, numpy tutorial]

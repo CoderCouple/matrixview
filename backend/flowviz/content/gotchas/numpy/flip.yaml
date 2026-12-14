@@ -1,0 +1,71 @@
+title: "`np.flip` with no axis flips every axis"
+summary: "To mirror a matrix's rows you might call `np.flip(x)`. Without `axis` it reverses **all** axes at once, so rows and columns both flip: a 180° turn."
+op: flip
+ops: [roll, transpose]
+tags: [dimensions]
+trap:
+  code: |-
+    x = np.array([[1, 2], [3, 4]])
+    np.flip(x)
+  expect: |-
+    array([[3, 4],
+           [1, 2]])
+  get: |-
+    array([[4, 3],
+           [2, 1]])
+  highlight: ["4, 3"]
+why: |
+  `axis=None` is the default, and for `flip` it means **every** axis. Reversing the rows and also reversing inside each row turns the matrix by 180°.
+  On a 1-D array that's what you expect, which is why it's easy to miss on 2-D. Name the axis: 0 flips upside down, 1 mirrors left to right.
+steps:
+  - code: |-
+      x = np.array([[1, 2], [3, 4]])
+      np.flip(x, axis=0)
+    out: |-
+      array([[3, 4],
+             [1, 2]])
+    note: axis 0, upside down
+  - code: |-
+      x = np.array([[1, 2], [3, 4]])
+      np.flip(x, axis=1)
+    out: |-
+      array([[2, 1],
+             [4, 3]])
+    note: axis 1, left to right
+fix:
+  code: |-
+    x = np.array([[1, 2], [3, 4]])
+    np.flip(x, axis=0)
+  out: |-
+    array([[3, 4],
+           [1, 2]])
+  note: name the axis you mean
+rule: "Always pass `axis` to `np.flip` on 2-D and up; the default flips them all."
+quiz:
+  question: "`x` is `[[1, 2], [3, 4]]`. What is the first row of `np.flip(x)`?"
+  choices: ["[3, 4]", "[2, 1]", "[4, 3]"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. X is one two, three four. What is the first row of num pie dot flip of x?"
+    caption: Guess the first row
+  trap:
+    text: "You'd expect the rows swapped, so three, four on top. You get four, three. The columns flipped too."
+    caption: Everything flipped
+  why:
+    text: "With no axis, flip reverses every axis at once. The rows swap, and each row is reversed as well. That's a half turn, not a mirror. On a one D array it looks fine, so it's easy to miss."
+    caption: No axis means all axes
+  fix:
+    text: "The fix: name the axis. Flip along axis zero turns it upside down, giving three, four on top. Axis one mirrors left to right."
+    caption: Pass axis 0 or axis 1
+  reveal:
+    text: "The answer is C, four, three. Always tell flip which axis."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.flip rotated my matrix 180 degrees: NumPy gotcha #Shorts"
+    - "np.flip without axis flips everything #Shorts"
+  tags: [numpy, numpy gotcha, np.flip, flipud, fliplr, axis]

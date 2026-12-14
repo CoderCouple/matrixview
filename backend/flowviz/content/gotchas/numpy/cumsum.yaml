@@ -1,0 +1,56 @@
+title: "`np.cumsum` of three 0.1s doesn't end at 0.3"
+summary: "The running total prints `[0.1, 0.2, 0.3]`, yet the last value `== 0.3` is `False`. NumPy's array printing rounds; the stored float is `0.30000000000000004`."
+op: cumsum
+ops: [sum, diff]
+tags: [floating point]
+trap:
+  code: np.cumsum([0.1, 0.1, 0.1])[-1] == 0.3
+  expect: np.True_
+  get: np.False_
+  highlight: ["False"]
+why: |
+  0.1 has no exact binary form; it's stored as a number a hair above 0.1. A running total adds up those tiny errors, so after three steps the sum is `0.30000000000000004`, while the literal `0.3` is stored as a slightly different float.
+  The trap is that NumPy **prints arrays with 8 significant digits** by default, so `np.cumsum` looks like `[0.1, 0.2, 0.3]` and the difference is hidden. Only the scalar shows the full value.
+  Long cumulative sums drift further, so never test them with `==`.
+steps:
+  - code: np.cumsum([0.1, 0.1, 0.1])
+    out: array([0.1, 0.2, 0.3])
+    note: the array print rounds
+  - code: np.cumsum([0.1, 0.1, 0.1])[-1]
+    out: np.float64(0.30000000000000004)
+    note: the real value
+fix:
+  code: |-
+    c = np.cumsum([0.1, 0.1, 0.1])
+    np.isclose(c[-1], 0.3)
+  out: np.True_
+  note: compare with a tolerance
+rule: "Never compare float results with `==`. Use `np.isclose` or `np.allclose`."
+quiz:
+  question: "Is `np.cumsum([0.1, 0.1, 0.1])[-1] == 0.3`?"
+  choices: ["False", "True"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. You take the running total of point one, three times, with num pie dot cum sum. Is the last value equal to point three?"
+    caption: Guess before the end
+  trap:
+    text: "The array even prints point one, point two, point three. So you'd expect true. It says false."
+    caption: It prints 0.3, but isn't 0.3
+  why:
+    text: "Point one isn't exact in binary. Each step adds a tiny error, and after three, the total is point three zero zero zero, zero zero zero, zero zero four. NumPy prints arrays rounded to eight digits, so the error hides. Pull out the last value alone and you see it."
+    caption: Arrays print rounded
+  fix:
+    text: "The fix: compare with a tolerance. Num pie dot is close says true."
+    caption: Use np.isclose, not ==
+  reveal:
+    text: "The answer is A, false. Never compare floats with double equals."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.cumsum prints 0.3 but it is not 0.3! NumPy gotcha #Shorts"
+    - "Why NumPy float == fails #Shorts"
+  tags: [numpy cumsum, numpy gotcha, floating point, np.isclose, 0.1 + 0.2, numpy tutorial]

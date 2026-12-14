@@ -1,0 +1,60 @@
+title: "`np.outer` flattens its inputs"
+summary: "The outer product of a 2×2 array and a 3-vector should be 2×2×3, but `np.outer` gives 4×3: it ravels both inputs to 1-D first."
+op: outer
+ops: [multiply, ravel, einsum]
+tags: [shapes, linear algebra]
+trap:
+  code: |-
+    a, b = np.ones((2, 2)), np.ones(3)
+    np.outer(a, b).shape
+  expect: (2, 2, 3)
+  get: (4, 3)
+  highlight: ["4, 3"]
+why: |
+  `np.outer` is defined for **vectors**: `out[i, j] = a[i] * b[j]`. Anything else is flattened first, so the 2×2 becomes 4 values and the result is always 2-D, `(a.size, b.size)`.
+  The shape you wanted keeps all of `a`'s axes and appends `b`'s. That's the ufunc method `np.multiply.outer`, which works for any number of dimensions.
+formula: "\\text{outer}(a, b)[i, j] = a_{\\text{flat}}[i]\\, b_{\\text{flat}}[j]"
+steps:
+  - code: np.ones((2, 2)).ravel().shape
+    out: (4,)
+    note: what outer sees
+  - code: np.outer([1, 2], [10, 20, 30])
+    out: |-
+      array([[10, 20, 30],
+             [20, 40, 60]])
+    note: fine for real vectors
+fix:
+  code: |-
+    a, b = np.ones((2, 2)), np.ones(3)
+    np.multiply.outer(a, b).shape
+  out: (2, 2, 3)
+  note: keeps every axis
+rule: "`np.outer` is always 2-D. For N-D inputs use `np.multiply.outer`."
+quiz:
+  question: "What shape is `np.outer(np.ones((2, 2)), np.ones(3))`?"
+  choices: ["(2, 2, 3)", "(4, 3)", "(2, 3)", "An error"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. The outer product of a two by two array of ones, and a vector of three ones. What shape comes out?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect two by two by three, every pair of values. You get four by three."
+    caption: 4 by 3, not 2 by 2 by 3
+  why:
+    text: "Num pie dot outer is defined for vectors. Anything else gets flattened first. So the two by two becomes four values, and the result is always two D: the size of a, by the size of b."
+    caption: outer flattens both inputs
+  fix:
+    text: "The fix: num pie dot multiply dot outer. It keeps all of a's axes and adds b's, giving two by two by three."
+    caption: Use np.multiply.outer
+  reveal:
+    text: "The answer is B, four by three. Outer always flattens."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.outer flattened my matrix?! NumPy gotcha #Shorts"
+    - "NumPy outer vs multiply.outer for N-D arrays #Shorts"
+  tags: [numpy, np.outer, numpy gotcha, outer product, multiply.outer, array shapes]

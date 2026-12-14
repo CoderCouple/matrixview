@@ -1,0 +1,63 @@
+title: "`ravel` is a view, `flatten` is a copy"
+summary: "`np.ravel` and `.flatten()` both give a 1-D array, but `ravel` shares memory with the original, so writing to it changes the original array."
+op: ravel
+ops: [reshape]
+tags: [views, shapes]
+trap:
+  code: |-
+    a = np.zeros(4, dtype=int)
+    np.ravel(a)[0] = 7
+    a
+  expect: array([0, 0, 0, 0])
+  get: array([7, 0, 0, 0])
+  highlight: ["7"]
+why: |
+  `ravel` returns a **view** whenever the data is already laid out in order, which is the usual case. No copy is made, so it's fast, and writes go straight into the original buffer.
+  `flatten` always allocates a fresh array. Same values, separate memory. Pick by intent: `ravel` to read cheaply, `flatten` when you plan to modify.
+steps:
+  - code: |-
+      a = np.zeros(4)
+      np.shares_memory(a, np.ravel(a))
+    out: "True"
+    note: ravel shares the buffer
+  - code: |-
+      a = np.zeros(4)
+      np.shares_memory(a, a.flatten())
+    out: "False"
+    note: flatten copies
+fix:
+  code: |-
+    a = np.zeros(4, dtype=int)
+    a.flatten()[0] = 7
+    a
+  out: array([0, 0, 0, 0])
+  note: flatten gives you your own copy
+rule: "`ravel` reads cheaply but shares memory; `flatten` always copies. Modify only a `flatten`."
+quiz:
+  question: "`a` is four zeros. After `np.ravel(a)[0] = 7`, what is `a[0]`?"
+  choices: ["0", "It raises an error", "7"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. A is four zeros. You set num pie dot ravel of a, index zero, to seven. What is a zero now?"
+    caption: Does a change?
+  trap:
+    text: "Ravel gives you a flat array, so you'd expect a to stay all zeros. Instead a starts with seven. You changed the original."
+    caption: The original changed
+  why:
+    text: "Ravel returns a view whenever the data is already in order, which is most of the time. No copy, so it's fast, but writes go straight into the original memory. Flatten always makes a fresh copy. Shares memory is true for ravel and false for flatten."
+    caption: Ravel is a view, flatten copies
+  fix:
+    text: "The fix: use a dot flatten when you plan to modify the result. Now a stays all zeros."
+    caption: Use flatten to modify
+  reveal:
+    text: "The answer is C, seven. Ravel to read, flatten to write."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.ravel vs flatten: one changes your array #Shorts"
+    - "NumPy ravel returns a view, not a copy #Shorts"
+  tags: [numpy, numpy gotcha, np.ravel, flatten, views, copy]

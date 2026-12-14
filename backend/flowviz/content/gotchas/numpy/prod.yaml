@@ -1,0 +1,57 @@
+title: "`np.prod` overflows silently: four 65536s multiply to 0"
+summary: "Python ints never overflow, but NumPy's `int64` does, without a warning. $65536^4 = 2^{64}$, which wraps around to exactly `0`."
+op: prod
+ops: [cumprod, sum]
+tags: [overflow, dtype]
+trap:
+  code: np.prod(np.array([65536] * 4))
+  expect: "18446744073709551616"
+  get: np.int64(0)
+  highlight: ["0"]
+why: |
+  A NumPy integer array has a fixed width, here `int64`: 64 bits, so the largest value is about $9.2 \times 10^{18}$.
+  $65536 = 2^{16}$, so the product is $2^{64}$. That needs 65 bits; the top bit is thrown away and what's left is all zeros. Integer arithmetic in NumPy **wraps around** modulo $2^{64}$, and array operations raise no error and no warning.
+  Products grow fast, so `prod` is where this bites: factorials, counts of combinations, multiplied shapes.
+formula: "2^{64} \\bmod 2^{64} = 0"
+steps:
+  - code: 65536 ** 4
+    out: "18446744073709551616"
+    note: Python ints grow as needed
+  - code: np.iinfo(np.int64).max
+    out: "9223372036854775807"
+    note: int64 stops here
+fix:
+  code: |-
+    x = np.array([65536] * 4)
+    np.prod(x, dtype=float)
+  out: np.float64(1.8446744073709552e+19)
+  note: float doesn't wrap (but rounds)
+rule: "Big products in NumPy: use `dtype=float`, or `dtype=object` for exact Python ints."
+quiz:
+  question: "What is `np.prod(np.array([65536] * 4))`?"
+  choices: ["18446744073709551616", "0", "OverflowError"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. What is the product of four copies of sixty five thousand five hundred thirty six, using num pie dot prod?"
+    caption: Guess before the end
+  trap:
+    text: "That's two to the sixty four, about eighteen quintillion. NumPy says zero. No error, no warning."
+    caption: Four big numbers multiply to 0
+  why:
+    text: "NumPy integers have a fixed width. Int sixty four tops out around nine quintillion. Two to the sixty four needs sixty five bits, so the top bit falls off, and every bit left is zero. Integer math in NumPy wraps around, silently."
+    caption: int64 wraps around silently
+  fix:
+    text: "The fix: pass d type equals float. You get one point eight four times ten to the nineteen. Or use d type object for exact Python integers."
+    caption: Pass dtype=float
+  reveal:
+    text: "The answer is B, zero. NumPy integers overflow without telling you."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.prod returns 0 for big numbers?! NumPy gotcha #Shorts"
+    - "NumPy integer overflow is silent #Shorts"
+  tags: [numpy prod, numpy gotcha, integer overflow, int64, np.prod, numpy dtype]

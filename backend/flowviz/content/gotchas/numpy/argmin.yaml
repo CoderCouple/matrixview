@@ -1,0 +1,61 @@
+title: "`np.argmin` on a 2-D array returns one flat index"
+summary: "Ask where the smallest value of a matrix is, and `np.argmin` answers `2`, not a `(row, col)` pair: without `axis` it flattens the array first."
+op: argmin
+ops: [argmax, min]
+tags: [indexing, shapes, dimensions]
+trap:
+  code: |-
+    x = np.array([[3, 1], [0, 5]])
+    np.argmin(x)
+  expect: (1, 0)
+  get: np.int64(2)
+  highlight: ["2"]
+why: |
+  With no `axis`, `np.argmin` works on the array **flattened** in row-major order, `[3, 1, 0, 5]`. The 0 sits at position **2** of that list, so that's what you get.
+  `x[2]` on the 2-D array would then fail (there is no row 2). To turn the flat index back into coordinates, `np.unravel_index` divides by the row length: `2 // 2 = 1`, `2 % 2 = 0`.
+  With `axis=1` you get something else again: the position of the minimum within each row.
+formula: "(r, c) = (i \\,//\\, \\text{ncols},\\; i \\bmod \\text{ncols})"
+steps:
+  - code: np.array([[3, 1], [0, 5]]).ravel()
+    out: array([3, 1, 0, 5])
+    note: the 0 is at flat position 2
+  - code: |-
+      x = np.array([[3, 1], [0, 5]])
+      np.argmin(x, axis=1)
+    out: array([1, 0])
+    note: per-row positions instead
+fix:
+  code: |-
+    x = np.array([[3, 1], [0, 5]])
+    np.unravel_index(x.argmin(), x.shape)
+  out: (np.int64(1), np.int64(0))
+  note: row 1, column 0
+rule: "`argmin`/`argmax` without `axis` give a flat index. Wrap them in `np.unravel_index` for coordinates."
+quiz:
+  question: "x = [[3, 1], [0, 5]]. What does `np.argmin(x)` return?"
+  choices: ["2", "(1, 0)", "[1, 0]"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. X is the matrix three, one, then zero, five. Where is the smallest value, according to num pie dot arg min?"
+    caption: Guess before the end
+  trap:
+    text: "The zero is in row one, column zero, so you'd expect one, zero. Arg min says just two."
+    caption: It says 2, not (1, 0)
+  why:
+    text: "Without an axis, arg min flattens the matrix first, row by row: three, one, zero, five. The zero is at position two of that flat list. And with axis one you'd get yet another answer, the position of the smallest value inside each row."
+    caption: It flattens the array first
+  fix:
+    text: "The fix: wrap it in num pie dot unravel index, with the shape. Two becomes row one, column zero."
+    caption: Use np.unravel_index
+  reveal:
+    text: "The answer is A, two. A flat index, not coordinates."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.argmin on a matrix returns 2?! NumPy gotcha #Shorts"
+    - "Get row and column from np.argmin, NumPy #Shorts"
+  tags: [numpy argmin, numpy gotcha, np.argmin, unravel_index, flat index, numpy tutorial]

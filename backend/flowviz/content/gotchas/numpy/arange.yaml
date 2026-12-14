@@ -1,0 +1,58 @@
+title: "`np.arange` with a float step can include the end"
+summary: "`stop` is supposed to be excluded, yet `np.arange(0.1, 0.4, 0.1)` ends at 0.4: floating-point rounding makes the length come out one too long."
+op: arange
+ops: [linspace]
+tags: [floating point, creation]
+trap:
+  code: np.arange(0.1, 0.4, 0.1)
+  expect: array([0.1, 0.2, 0.3])
+  get: array([0.1, 0.2, 0.3, 0.4])
+  highlight: ["0.4"]
+why: |
+  `arange` never walks up to `stop`: it first works out how many values to make, $n = \lceil (stop - start) / step \rceil$, then writes `start + i · step` for each one.
+  Most decimals have no exact binary form, so `0.4 - 0.1` is a hair above 0.3 and the division gives `3.0000000000000004`. Rounding *up* turns that into **4** values, and the 4th one is 0.4: the end sneaks in.
+  `linspace` doesn't remove float rounding either; it removes the doubt about the length, because you give it the count.
+formula: "n = \\left\\lceil \\frac{stop - start}{step} \\right\\rceil"
+steps:
+  - code: 0.1 + 0.2
+    out: "0.30000000000000004"
+    note: decimals aren't exact in binary
+  - code: (0.4 - 0.1) / 0.1
+    out: "3.0000000000000004"
+    note: a hair over 3
+  - code: math.ceil((0.4 - 0.1) / 0.1)
+    out: "4"
+    note: rounds up to 4 values
+fix:
+  code: np.linspace(0.1, 0.4, 3, endpoint=False)
+  out: array([0.1, 0.2, 0.3])
+  note: give the count, not the step
+rule: "Integer steps: `arange`. Fractional steps: `linspace`, which takes the count."
+quiz:
+  question: "How many values does `np.arange(0.1, 0.4, 0.1)` return?"
+  choices: ["3", "4", "It raises an error"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. How many values does num pie dot arange, of point one, to point four, step point one, return?"
+    caption: Guess before the end
+  trap:
+    text: "Stop is excluded, so you'd expect point one, point two, point three. You get four values, and the last one is point four. The end snuck in."
+    caption: The stop sneaks in
+  why:
+    text: "Arange doesn't walk to the stop. It first counts the values: stop minus start, over step, rounded up. But decimals aren't exact in binary. Point one plus point two isn't quite point three. And point four minus point one, over point one, is three point zero zero zero something. Rounded up, that's four."
+    caption: Floats make the count round up
+  fix:
+    text: "The fix: give the count, not the step. Linspace of point one, point four, three values, with endpoint false, gives exactly point one, point two, point three."
+    caption: Give the count, not the step
+  reveal:
+    text: "The answer is B, four values. Integer steps, use arange. Fractional steps, use linspace."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.arange(0.1, 0.4, 0.1) has 4 values?! NumPy gotcha #Shorts"
+    - "Why np.arange includes the end with float steps #Shorts"
+  tags: [np.arange, numpy gotcha, floating point, linspace, np.linspace, python float, 0.1 + 0.2]

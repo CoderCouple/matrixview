@@ -1,0 +1,58 @@
+title: "`np.squeeze` on an axis that isn't size 1 raises"
+summary: "PyTorch's `squeeze(dim)` quietly does nothing when that dim isn't 1. NumPy's `np.squeeze(x, axis=...)` raises a `ValueError` instead."
+op: squeeze
+ops: [expand_dims, reshape]
+tags: [shapes, dimensions]
+trap:
+  code: |-
+    x = np.zeros((1, 3))
+    np.squeeze(x, axis=1)
+  expect: array([[0., 0., 0.]])
+  get: "ValueError: cannot select an axis to squeeze out which has size not equal to one"
+  highlight: ["ValueError"]
+  raises: true
+why: |
+  `squeeze` removes axes of length **1**. You can't drop an axis that holds 3 values without throwing data away, so when you *name* such an axis NumPy refuses loudly.
+  PyTorch makes the opposite choice and silently returns the tensor unchanged, which is why code ported from PyTorch can suddenly crash here. Name the axis that really is 1.
+steps:
+  - code: np.zeros((1, 3)).shape
+    out: (1, 3)
+    note: axis 0 is 1, axis 1 is 3
+  - code: np.squeeze(np.zeros((1, 3, 1))).shape
+    out: (3,)
+    note: no axis drops every 1
+fix:
+  code: |-
+    x = np.zeros((1, 3))
+    np.squeeze(x, axis=0).shape
+  out: (3,)
+  note: name the axis that is size 1
+rule: "`np.squeeze(x, axis=k)` needs `x.shape[k] == 1`; unlike PyTorch, it raises otherwise."
+quiz:
+  question: "What does `np.squeeze(np.zeros((1, 3)), axis=1)` do?"
+  choices: ["Returns it unchanged", "Raises an error", "Returns shape (3,)", "Returns shape (1,)"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. You have zeros of shape one by three. What does num pie dot squeeze do along axis one?"
+    caption: What does squeeze do?
+  trap:
+    text: "In PyTorch, squeezing a dim that isn't one just does nothing. So you'd expect the array back unchanged. NumPy raises a value error. Cannot select an axis to squeeze out."
+    caption: NumPy raises
+  why:
+    text: "Squeeze only removes axes of length one. Axis one here holds three values, and dropping it would lose data. When you name such an axis, NumPy refuses loudly. PyTorch chose to stay silent, so ported code can crash."
+    caption: Only size-1 axes can go
+  fix:
+    text: "The fix: name the axis that really is size one. Squeeze along axis zero gives shape three."
+    caption: Squeeze axis 0
+  reveal:
+    text: "The answer is B, it raises an error. Squeeze only the axes of size one."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.squeeze raises where PyTorch stays silent #Shorts"
+    - "cannot select an axis to squeeze out: NumPy gotcha #Shorts"
+  tags: [numpy, numpy gotcha, np.squeeze, pytorch vs numpy, ValueError, shapes]

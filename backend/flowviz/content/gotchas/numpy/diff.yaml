@@ -1,0 +1,57 @@
+title: "`np.diff` on `uint8` data wraps: 3 − 5 is 254"
+summary: "Image pixels and sensor bytes are often `uint8`. Their differences can't go negative, so a drop from 5 to 3 comes out as `254`, a huge jump."
+op: diff
+ops: [subtract, cumsum]
+tags: [dtype, overflow]
+trap:
+  code: np.diff(np.array([5, 3], np.uint8))
+  expect: array([-2])
+  get: array([254], dtype=uint8)
+  highlight: ["254", "uint8"]
+why: |
+  `np.diff` computes `x[1:] - x[:-1]` and keeps the input's **dtype**. `uint8` is an unsigned byte: values 0 to 255, no negatives.
+  `3 - 5 = -2` doesn't fit, so the result wraps around modulo 256: $-2 + 256 = 254$. There's no warning. A small decrease in brightness looks like a giant increase.
+  Note also that `diff` returns one value fewer than its input. Cast to a signed type (or float) before differencing.
+formula: "(3 - 5) \\bmod 256 = 254"
+steps:
+  - code: np.uint8(3) - np.uint8(5)
+    out: np.uint8(254)
+    note: unsigned bytes wrap around
+  - code: np.diff(np.array([1, 4, 9]))
+    out: array([3, 5])
+    note: one value fewer than the input
+fix:
+  code: |-
+    x = np.array([5, 3], np.uint8)
+    np.diff(x.astype(np.int16))
+  out: array([-2], dtype=int16)
+  note: a signed type can go negative
+rule: "Unsigned data? Cast to a signed dtype or float before `np.diff`."
+quiz:
+  question: "What does `np.diff` of uint8 `[5, 3]` return?"
+  choices: ["[-2]", "[2]", "An error", "[254]"]
+  answer: 3
+video:
+  hook:
+    text: "NumPy gotcha. Two pixel values, five then three, stored as u int eight. What does num pie dot diff return?"
+    caption: Guess before the end
+  trap:
+    text: "Three minus five is minus two. NumPy says two hundred fifty four."
+    caption: 3 minus 5 is 254?
+  why:
+    text: "Diff subtracts each value from the next, and keeps the input's d type. U int eight is an unsigned byte, zero to two fifty five, no negatives. Minus two doesn't fit, so it wraps around: minus two plus two fifty six is two fifty four. A small drop becomes a giant jump, with no warning."
+    caption: uint8 can't go negative, it wraps
+  fix:
+    text: "The fix: cast to a signed type first, like int sixteen. Then diff gives minus two."
+    caption: Cast to int16 before diff
+  reveal:
+    text: "The answer is D, two hundred fifty four. Unsigned bytes wrap."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.diff says 3 - 5 = 254! NumPy gotcha #Shorts"
+    - "uint8 underflow in NumPy image data #Shorts"
+  tags: [numpy diff, numpy gotcha, uint8, integer overflow, image processing, numpy dtype]

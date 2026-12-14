@@ -1,0 +1,54 @@
+title: "`np.matmul` refuses a scalar"
+summary: "Scaling a vector with `np.matmul(v, 2)` raises a `ValueError`: matmul is strictly a matrix product and needs at least 1-D on both sides."
+op: matmul
+ops: [multiply, dot]
+tags: [linear algebra, dimensions]
+trap:
+  code: np.matmul(np.array([1, 2]), 2)
+  expect: array([2, 4])
+  get: "ValueError: matmul: Input operand 1 does not have enough dimensions"
+  highlight: ["does not have enough dimensions"]
+  raises: true
+why: |
+  `matmul` (and the `@` operator) is a **matrix product**: it contracts the last axis of the left side with an axis of the right. A scalar has no axis to contract, so there's nothing to multiply against.
+  `np.dot` happily accepts a scalar and falls back to plain multiplication, which is why people expect the same here. Scaling is element-wise: use `*`.
+steps:
+  - code: np.ndim(2)
+    out: "0"
+    note: a scalar has no axes
+  - code: np.dot(np.array([1, 2]), 2)
+    out: array([2, 4])
+    note: dot quietly multiplies
+fix:
+  code: np.array([1, 2]) * 2
+  out: array([2, 4])
+  note: scaling is element-wise
+rule: "`matmul` / `@` need arrays on both sides. To scale, use `*`."
+quiz:
+  question: "What does `np.matmul(np.array([1, 2]), 2)` do?"
+  choices: ["Returns array([2, 4])", "Returns 6", "Raises an error"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. What does num pie dot matmul of the vector one, two, and the number two do?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect two, four, the vector doubled. Instead it raises a value error: input operand one does not have enough dimensions."
+    caption: It raises a ValueError
+  why:
+    text: "Matmul, and the at operator, is a strict matrix product. It pairs up the last axis on the left with an axis on the right. A scalar has zero dimensions, so there's nothing to pair with. Num pie dot dot is looser: it falls back to plain multiplication."
+    caption: A scalar has no axis to contract
+  fix:
+    text: "The fix: scaling is element wise. The vector times two gives two, four."
+    caption: Scale with *, not matmul
+  reveal:
+    text: "The answer is C, it raises an error. Matmul needs arrays on both sides."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.matmul with a scalar raises?! NumPy gotcha #Shorts"
+    - "NumPy matmul vs dot vs multiply #Shorts"
+  tags: [numpy, np.matmul, numpy gotcha, matrix multiplication, np.dot, valueerror]

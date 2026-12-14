@@ -1,0 +1,58 @@
+title: "`np.unique` sorts: your original order is gone"
+summary: "Dropping duplicates from `[3, 1, 3, 2]` doesn't give `[3, 1, 2]`: `np.unique` always returns the values sorted."
+op: unique
+ops: [sort, argsort]
+tags: [indexing]
+trap:
+  code: np.unique(np.array([3, 1, 3, 2]))
+  expect: array([3, 1, 2])
+  get: array([1, 2, 3])
+  highlight: ["1, 2, 3"]
+why: |
+  `np.unique` finds duplicates by **sorting** and comparing neighbours, so its output comes out sorted, always. It also flattens: a 2-D input gives a 1-D answer unless you pass `axis`.
+  To keep first-seen order, ask for `return_index=True`: the position where each value first appears. Sort those positions and index the original.
+steps:
+  - code: |-
+      a = np.array([3, 1, 3, 2])
+      np.unique(a, return_index=True)[1]
+    out: array([1, 3, 0])
+    note: where each sorted value first appears
+  - code: np.unique(np.array([[2, 1], [1, 2]]))
+    out: array([1, 2])
+    note: and it flattens 2-D input
+fix:
+  code: |-
+    a = np.array([3, 1, 3, 2])
+    u, i = np.unique(a, return_index=True)
+    a[np.sort(i)]
+  out: array([3, 1, 2])
+  note: first-seen order
+rule: "`np.unique` returns sorted values. Need the original order? Sort the `return_index` positions."
+quiz:
+  question: "What does `np.unique(np.array([3, 1, 3, 2]))` return?"
+  choices: ["array([1, 2, 3])", "array([3, 1, 2])", "array([1, 2])"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. What does num pie dot unique of three, one, three, two return?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect the duplicates dropped, in order: three, one, two. You get one, two, three. Sorted."
+    caption: Sorted, not in order
+  why:
+    text: "Unique finds duplicates by sorting the values and comparing neighbours. So the result always comes out sorted. It also flattens a two D array unless you give an axis. Return index tells you where each value first appeared."
+    caption: unique sorts to find duplicates
+  fix:
+    text: "The fix: ask for return index, sort those positions, and index the original array. You get three, one, two."
+    caption: Sort return_index, then index
+  reveal:
+    text: "The answer is A, one, two, three. Unique always sorts."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.unique changed my order?! NumPy gotcha #Shorts"
+    - "NumPy unique without sorting: keep first-seen order #Shorts"
+  tags: [numpy, np.unique, numpy gotcha, remove duplicates, return_index, python]

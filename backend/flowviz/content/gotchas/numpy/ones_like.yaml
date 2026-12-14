@@ -1,0 +1,59 @@
+title: "`np.ones_like(m) - m` wraps around to 254 for `uint8`"
+summary: "`ones_like` copies the `uint8` dtype, and unsigned integers can't go negative: `1 - 3` wraps around to `254` instead of giving `-2`."
+op: ones_like
+ops: [ones, subtract, clip]
+tags: [overflow, dtype]
+trap:
+  code: |-
+    m = np.array([0, 1, 3], 'uint8')
+    np.ones_like(m) - m
+  expect: array([ 1,  0, -2])
+  get: array([  1,   0, 254], dtype=uint8)
+  highlight: ["254"]
+why: |
+  `ones_like(m)` copies `m`'s dtype, so you get ones of type `uint8`: unsigned 8-bit, values 0 to 255 only.
+  `uint8 - uint8` stays `uint8`. There is no room for `-2`, so the result wraps around modulo 256: $1 - 3 = -2 \equiv 254$.
+  NumPy arrays don't warn about integer overflow: the wrong number just appears.
+formula: "(1 - 3) \\bmod 256 = 254"
+steps:
+  - code: np.ones_like(np.array([3], 'uint8'))
+    out: array([1], dtype=uint8)
+    note: the ones are uint8 too
+  - code: (1 - 3) % 256
+    out: "254"
+    note: negatives wrap around
+fix:
+  code: |-
+    m = np.array([0, 1, 3], 'uint8')
+    np.ones_like(m, dtype=int) - m
+  out: array([ 1,  0, -2])
+  note: use a signed dtype
+rule: "Unsigned ints wrap silently. Cast to a signed or float dtype before subtracting."
+quiz:
+  question: "With `m` as uint8 `[0, 1, 3]`, what is the last value of `np.ones_like(m) - m`?"
+  choices: ["-2", "0", "It raises an error", "254"]
+  answer: 3
+video:
+  hook:
+    text: "NumPy gotcha. M is a u int eight array, zero, one, three. What is the last value of num pie dot ones like of m, minus m?"
+    caption: What is 1 minus 3?
+  trap:
+    text: "One minus three is minus two. That's what you'd expect. You get two hundred fifty four. No error, no warning."
+    caption: 1 - 3 = 254?!
+  why:
+    text: "Ones like copies the dtype, so the ones are u int eight too. Unsigned eight bit ints only hold zero to two fifty five. There's no room for minus two, so the result wraps around, modulo two fifty six. Minus two becomes two fifty four."
+    caption: uint8 wraps around at 256
+  fix:
+    text: "The fix: ask for a signed dtype. Ones like of m, with dtype int, minus m, gives one, zero, minus two."
+    caption: Use a signed dtype
+  reveal:
+    text: "The answer is D, two fifty four. Unsigned ints wrap silently."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "1 - 3 = 254 in NumPy?! ones_like uint8 gotcha #Shorts"
+    - "NumPy uint8 subtraction wraps around silently #Shorts"
+  tags: [np.ones_like, numpy gotcha, uint8, integer overflow, dtype, image processing]

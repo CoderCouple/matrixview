@@ -1,0 +1,66 @@
+title: "`np.diag` twice doesn't give you the diagonal back"
+summary: "`np.diag` does two opposite jobs: on a matrix it **extracts** the diagonal, on a 1-D array it **builds** a diagonal matrix. Call it twice and you get a matrix again."
+op: diag
+ops: [eye, trace, tril]
+tags: [dimensions, shapes, linear algebra]
+trap:
+  code: |-
+    a = np.array([[1, 2], [3, 4]])
+    np.diag(np.diag(a))
+  expect: array([1, 4])
+  get: |-
+    array([[1, 0],
+           [0, 4]])
+  highlight: ["[[1, 0],", "[0, 4]]"]
+why: |
+  `np.diag` decides what to do from the number of dimensions of its input:
+  - **2-D in**: return the diagonal as a 1-D array.
+  - **1-D in**: return a 2-D matrix with those values on the diagonal.
+
+  So `np.diag(a)` is `[1, 4]`, and `np.diag` of *that* builds a $2 \times 2$ diagonal matrix. The same call flips between extracting and building, so code that's unsure of its input's shape can silently go the wrong way.
+steps:
+  - code: |-
+      a = np.array([[1, 2], [3, 4]])
+      np.diag(a)
+    out: array([1, 4])
+    note: 2-D in, the diagonal out
+  - code: np.diag(np.array([1, 4]))
+    out: |-
+      array([[1, 0],
+             [0, 4]])
+    note: 1-D in, a matrix out
+fix:
+  code: |-
+    a = np.array([[1, 2], [3, 4]])
+    np.diagonal(a)
+  out: array([1, 4])
+  note: "`diagonal` only extracts"
+rule: "`np.diag` extracts from 2-D and builds from 1-D. Use `np.diagonal` when you only ever want to extract."
+quiz:
+  question: "For `a = [[1, 2], [3, 4]]`, what is `np.diag(np.diag(a))`?"
+  choices: ["[1, 4]", "A 2 by 2 matrix", "[[1, 2], [3, 4]]"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. A is the matrix one, two, three, four. What is num pie dot diag, of num pie dot diag of a?"
+    caption: diag of diag?
+  trap:
+    text: "You might expect the diagonal, one and four, or the matrix back. You get a new two by two matrix: one and four on the diagonal, zeros elsewhere."
+    caption: A brand-new diagonal matrix
+  why:
+    text: "Diag does two opposite jobs. Give it a matrix, and it extracts the diagonal as a flat array. Give it a flat array, and it builds a diagonal matrix. So the first call gives one and four, and the second call builds a matrix from them."
+    caption: 2-D in extracts, 1-D in builds
+  fix:
+    text: "The fix: when you only want to extract, call num pie dot diagonal. It never builds."
+    caption: Use np.diagonal to extract
+  reveal:
+    text: "The answer is B, a two by two matrix. Diag flips with the input's dimensions."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.diag(np.diag(a)) is not the diagonal?! NumPy gotcha #Shorts"
+    - "NumPy diag extracts AND builds, depending on dimensions #Shorts"
+  tags: [np.diag, numpy gotcha, diagonal matrix, np.diagonal, numpy dimensions, linear algebra]

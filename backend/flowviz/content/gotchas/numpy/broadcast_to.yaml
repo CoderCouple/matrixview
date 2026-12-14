@@ -1,0 +1,69 @@
+title: "`np.broadcast_to` gives a read-only array"
+summary: "`np.broadcast_to` looks like it builds a bigger array, but it's a view where every row is the same memory. NumPy marks it read-only, so writing raises."
+op: broadcast_to
+ops: [tile, repeat, expand_dims]
+tags: [broadcasting, views]
+trap:
+  code: |-
+    b = np.broadcast_to(np.zeros(3), (2, 3))
+    b[0, 0] = 1
+    b
+  expect: |-
+    array([[1., 0., 0.],
+           [0., 0., 0.]])
+  get: "ValueError: assignment destination is read-only"
+  highlight: ["read-only"]
+  raises: true
+why: |
+  `broadcast_to` copies nothing. It reuses the 3 original numbers for every row by setting the row **stride to 0**: moving to the next row moves 0 bytes.
+  So `b[0, 0]` and `b[1, 0]` are the *same* memory cell. A write would change every row at once, so NumPy makes the view read-only. Call `.copy()` to get real, separate rows.
+steps:
+  - code: |-
+      b = np.broadcast_to(np.zeros(3), (2, 3))
+      b.strides
+    out: (0, 8)
+    note: next row is 0 bytes away
+  - code: |-
+      b = np.broadcast_to(np.zeros(3), (2, 3))
+      b.flags.writeable
+    out: "False"
+    note: marked read-only
+fix:
+  code: |-
+    b = np.broadcast_to(np.zeros(3), (2, 3))
+    b = b.copy()
+    b[0, 0] = 1
+    b
+  out: |-
+    array([[1., 0., 0.],
+           [0., 0., 0.]])
+  note: copy makes real rows
+rule: "`broadcast_to` is a read-only view with stride 0. `.copy()` it before writing."
+quiz:
+  question: "You write into `np.broadcast_to(np.zeros(3), (2, 3))`. What happens?"
+  choices: ["Raises an error", "Only that cell changes", "The whole column changes"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. B is num pie dot broadcast to, of three zeros, shape two by three. You set b zero zero to one. What happens?"
+    caption: What does the write do?
+  trap:
+    text: "You'd expect a one in the corner and zeros elsewhere. Instead you get a value error. Assignment destination is read only."
+    caption: Read-only!
+  why:
+    text: "Broadcast to copies nothing. It reuses the same three numbers for every row, by setting the row stride to zero. B dot strides is zero, eight. So both rows are the same memory, and a write would hit every row at once. NumPy locks it."
+    caption: Stride 0 means shared rows
+  fix:
+    text: "The fix: call dot copy on the result. Now the rows are real and separate, and the write works."
+    caption: Copy before writing
+  reveal:
+    text: "The answer is A, it raises an error. Broadcast to is a read only view."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.broadcast_to: assignment destination is read-only #Shorts"
+    - "Why you can't write into a broadcast NumPy array #Shorts"
+  tags: [numpy, numpy gotcha, np.broadcast_to, read-only, strides, broadcasting]

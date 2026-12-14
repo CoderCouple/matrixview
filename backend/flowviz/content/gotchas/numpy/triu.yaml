@@ -1,0 +1,61 @@
+title: "`np.triu` zeroes the lower triangle, it doesn't extract the upper one"
+summary: "Want the upper-triangle values of a matrix, like the unique pairs in a correlation matrix? `np.triu` keeps the full square and just fills the rest with zeros."
+op: triu
+ops: [tril, extract, nonzero]
+tags: [shapes, indexing, linear algebra]
+trap:
+  code: |-
+    a = np.arange(1, 10).reshape(3, 3)
+    np.triu(a)
+  expect: array([1, 2, 3, 5, 6, 9])
+  get: |-
+    array([[1, 2, 3],
+           [0, 5, 6],
+           [0, 0, 9]])
+  highlight: ["[0, 5, 6],", "[0, 0, 9]"]
+why: |
+  `triu` is a **mask**, not a selector: the output always has the same shape as the input, and the entries below the diagonal are set to 0.
+  If you then sum, average or take the max of it, those zeros count too. And filtering out zeros afterwards also drops real zeros in your data.
+  To *pull out* the upper-triangle values, index with their positions from `np.triu_indices`.
+steps:
+  - code: np.triu(np.ones((3, 3))).shape
+    out: (3, 3)
+    note: same shape as the input
+  - code: np.triu_indices(3)
+    out: (array([0, 0, 0, 1, 1, 2]), array([0, 1, 2, 1, 2, 2]))
+    note: the rows and columns of the upper triangle
+fix:
+  code: |-
+    a = np.arange(1, 10).reshape(3, 3)
+    a[np.triu_indices(3)]
+  out: array([1, 2, 3, 5, 6, 9])
+  note: index to extract the values
+rule: "`triu` zeroes, it never shrinks. To get the values, use `a[np.triu_indices(n)]`."
+quiz:
+  question: "What does `np.triu` return for a 3 by 3 matrix?"
+  choices: ["A 3 by 3 with zeros below", "The 6 upper values", "The 3 diagonal values"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. You want the upper triangle values of a three by three matrix, so you call num pie dot triu. What comes back?"
+    caption: Get the upper triangle?
+  trap:
+    text: "You'd expect the six values one, two, three, five, six, nine. You get the full three by three matrix, with zeros below the diagonal."
+    caption: Same square, zeros below
+  why:
+    text: "Triu is a mask, not a selector. The output always has the input's shape. It only sets the lower entries to zero. If you sum or average it, those zeros count too."
+    caption: triu masks, it doesn't extract
+  fix:
+    text: "The fix: index with num pie dot triu indices of three. It gives the row and column positions of the upper triangle, and a of those positions gives exactly the six values."
+    caption: a[np.triu_indices(3)]
+  reveal:
+    text: "The answer is A, a three by three with zeros below. Triu never shrinks."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.triu does not give you the upper values?! NumPy gotcha #Shorts"
+    - "Extract the upper triangle in NumPy with triu_indices #Shorts"
+  tags: [np.triu, numpy gotcha, upper triangle, triu_indices, correlation matrix, linear algebra]

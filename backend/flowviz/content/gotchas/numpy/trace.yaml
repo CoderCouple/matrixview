@@ -1,0 +1,60 @@
+title: "`np.trace` of a stack of matrices isn't per matrix"
+summary: "For a `(2, 2, 2)` stack you'd expect two traces, one per matrix. `np.trace` takes the diagonal over axes 0 and 1, the first two, so it mixes the matrices up."
+op: trace
+ops: [diag, einsum, sum]
+tags: [linear algebra, dimensions]
+trap:
+  code: |-
+    a = np.arange(8).reshape(2, 2, 2)
+    np.trace(a)
+  expect: array([ 3, 11])
+  get: array([6, 8])
+  highlight: ["6, 8"]
+why: |
+  `np.trace` sums `a[i, i, ...]` with `axis1=0, axis2=1` by default: the **first two axes**. For a stack of matrices shaped `(batch, n, n)` that's the batch axis and the row axis, so it adds `a[0, 0, :]` and `a[1, 1, :]`.
+  The matrices live in the **last two** axes. Tell `trace` so, and it gives one trace per matrix.
+formula: "\\text{trace}(a)[k] = \\sum_i a[i, i, k]"
+steps:
+  - code: |-
+      a = np.arange(8).reshape(2, 2, 2)
+      a[0, 0] + a[1, 1]
+    out: array([6, 8])
+    note: what the default adds up
+  - code: np.trace(np.arange(4).reshape(2, 2))
+    out: np.int64(3)
+    note: the first matrix's real trace
+fix:
+  code: |-
+    a = np.arange(8).reshape(2, 2, 2)
+    np.trace(a, axis1=1, axis2=2)
+  out: array([ 3, 11])
+  note: diagonal of the last two axes
+rule: "On stacks, call `np.trace(a, axis1=-2, axis2=-1)`: the default uses the first two axes."
+quiz:
+  question: "a = np.arange(8).reshape(2, 2, 2). What does `np.trace(a)` return?"
+  choices: ["array([6, 8])", "array([3, 11])", "14", "An error"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. A is a stack of two, two by two matrices, zero to seven. What does num pie dot trace of a return?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect one trace per matrix: three and eleven. You get six and eight."
+    caption: Six and eight, not three and eleven
+  why:
+    text: "Trace takes its diagonal over axis zero and axis one, the first two axes. In a stack, those are the batch axis and the row axis. So it adds row zero of matrix zero to row one of matrix one, and mixes the matrices together."
+    caption: The default uses the first two axes
+  fix:
+    text: "The fix: pass axis one equals one, axis two equals two, the last two axes. Now you get three and eleven."
+    caption: Use axis1=1, axis2=2
+  reveal:
+    text: "The answer is A, six and eight. On a stack, give trace the last two axes."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.trace on a batch of matrices is wrong?! NumPy gotcha #Shorts"
+    - "NumPy trace of a 3D array: axis1 and axis2 #Shorts"
+  tags: [numpy, np.trace, numpy gotcha, batched matrices, linear algebra, diagonal]

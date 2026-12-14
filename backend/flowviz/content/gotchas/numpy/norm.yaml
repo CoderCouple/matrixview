@@ -1,0 +1,63 @@
+title: "`np.linalg.norm` of a matrix is Frobenius, not the 2-norm"
+summary: "For vectors `norm` is the Euclidean length. For a matrix the default is the **Frobenius** norm, not the spectral norm (largest singular value) that linear algebra calls the matrix 2-norm."
+op: norm
+ops: [sqrt, dot]
+tags: [linear algebra]
+trap:
+  code: |-
+    A = np.array([[3, 0], [0, 4]])
+    np.linalg.norm(A)
+  expect: np.float64(4.0)
+  get: np.float64(5.0)
+  highlight: ["5.0"]
+why: |
+  With no `ord`, `np.linalg.norm` treats a 2-D array like a long vector: it squares **every** entry, adds them and takes the root. That's the Frobenius norm, $\sqrt{3^2 + 4^2} = 5$.
+  The matrix **2-norm** (spectral norm) is how much `A` can stretch a vector: its largest singular value. This diagonal matrix stretches by at most 4.
+  Same name, different number. Lipschitz bounds, condition numbers and "spectral normalisation" all need the 2-norm, so pass `ord=2`.
+formula: "\\|A\\|_F = \\sqrt{\\textstyle\\sum_{ij} a_{ij}^2} \\;\\ge\\; \\|A\\|_2 = \\sigma_{\\max}(A)"
+steps:
+  - code: |-
+      A = np.array([[3, 0], [0, 4]])
+      np.sqrt(np.sum(A ** 2))
+    out: np.float64(5.0)
+    note: root of the sum of squares
+  - code: |-
+      A = np.array([[3, 0], [0, 4]])
+      np.linalg.svd(A)[1]
+    out: array([4., 3.])
+    note: largest singular value is 4
+fix:
+  code: |-
+    A = np.array([[3, 0], [0, 4]])
+    np.linalg.norm(A, 2)
+  out: np.float64(4.0)
+  note: ord=2, the spectral norm
+rule: "On a matrix, `norm(A)` is Frobenius. Pass `ord=2` for the spectral norm."
+quiz:
+  question: "A = [[3, 0], [0, 4]]. What is `np.linalg.norm(A)`?"
+  choices: ["4.0", "5.0", "7.0"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. A is the diagonal matrix three, four. What is num pie dot lin alg dot norm of A?"
+    caption: Guess before the end
+  trap:
+    text: "The matrix two norm is its biggest stretch, which here is four. NumPy says five."
+    caption: It says 5, not 4
+  why:
+    text: "With no order, norm treats the matrix like one long vector. It squares every entry, adds them, and takes the root. Three squared plus four squared is twenty five, root is five. That's the Frobenius norm. The two norm is the largest singular value, which is four."
+    caption: The default is Frobenius
+  fix:
+    text: "The fix: pass order two. Now norm returns the spectral norm, four."
+    caption: Pass ord=2
+  reveal:
+    text: "The answer is B, five. Matrices default to Frobenius."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.linalg.norm of a matrix is not the 2-norm! NumPy gotcha #Shorts"
+    - "Frobenius vs spectral norm in NumPy #Shorts"
+  tags: [numpy norm, numpy gotcha, np.linalg.norm, frobenius norm, spectral norm, linear algebra]

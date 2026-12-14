@@ -1,0 +1,59 @@
+title: "`np.var` of float32 data near 1e8 is exactly 0"
+summary: "Three different numbers, variance `0.0`. At `1e8`, float32 can't tell 100000001 from 100000003, so all three values are stored as the same number before `np.var` even starts."
+op: var
+ops: [std, mean]
+tags: [floating point, dtype]
+trap:
+  code: |-
+    x = np.array([1e8+1, 1e8+2, 1e8+3])
+    np.var(x.astype(np.float32))
+  expect: np.float32(0.6666667)
+  get: np.float32(0.0)
+  highlight: ["0.0"]
+why: |
+  float32 keeps about 7 significant digits. Near $10^8$ the gap between neighbouring float32 values is **8**, so 100000001, 100000002 and 100000003 all round to `1e+08`.
+  The data has lost its spread before `np.var` sees it: three equal numbers have variance 0. Large offsets are common: timestamps, IDs, coordinates in metres.
+  float64 keeps about 16 digits, enough here. Or subtract the offset first: variance doesn't change when you shift the data.
+formula: "\\operatorname{Var}(x) = \\operatorname{Var}(x - c)"
+steps:
+  - code: np.float32(1e8 + 1)
+    out: np.float32(1e+08)
+    note: the +1 is gone
+  - code: np.spacing(np.float32(1e8))
+    out: np.float32(8.0)
+    note: float32 steps by 8 here
+fix:
+  code: |-
+    x = np.array([1e8+1, 1e8+2, 1e8+3])
+    np.var(x)
+  out: np.float64(0.6666666666666666)
+  note: float64 keeps the spread
+rule: "Big offset, small spread? Use float64, or subtract the mean or a baseline before `var`."
+quiz:
+  question: "x = 1e8 + [1, 2, 3] stored as float32. What is `np.var(x)`?"
+  choices: ["0.6667", "1.0", "0.0"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. One hundred million plus one, plus two, plus three, stored as float thirty two. What does num pie dot var say?"
+    caption: Guess before the end
+  trap:
+    text: "Three different numbers, so you'd expect two thirds. You get exactly zero."
+    caption: Three numbers, variance 0
+  why:
+    text: "Float thirty two keeps about seven digits. Near a hundred million, the gap between neighbouring floats is eight. So all three numbers round to one hundred million, before var even runs. Three equal numbers have zero variance. Timestamps and IDs hit this all the time."
+    caption: float32 can't see the difference
+  fix:
+    text: "The fix: keep float sixty four, or subtract a baseline first. Shifting data doesn't change the variance. Now you get two thirds."
+    caption: Use float64 or subtract a baseline
+  reveal:
+    text: "The answer is C, zero. The precision was gone before the math."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.var returns 0 for different numbers?! NumPy gotcha #Shorts"
+    - "float32 precision kills your NumPy variance #Shorts"
+  tags: [numpy var, numpy gotcha, float32, floating point, variance, numpy dtype]

@@ -1,0 +1,62 @@
+title: "`np.linalg.inv(A) @ A` isn't exactly the identity"
+summary: "Multiply a matrix by its inverse and compare with `np.eye` using `==`: you get `False`. Float rounding leaves tiny leftovers like `6.7e-16` off the diagonal."
+op: inv
+ops: [det, matmul, eye]
+tags: [floating point, linear algebra]
+trap:
+  code: |-
+    A = np.array([[4., 7.], [2., 6.]])
+    I = np.linalg.inv(A) @ A
+    (I == np.eye(2)).all()
+  expect: np.True_
+  get: np.False_
+  highlight: ["False"]
+why: |
+  The inverse of this matrix is $\frac{1}{10}\begin{pmatrix} 6 & -7 \\ -2 & 4 \end{pmatrix}$, and $0.1$, $0.7$ have **no exact binary form**. Each entry is rounded, and multiplying back adds more rounding.
+  So one off-diagonal entry lands a hair above zero, about $10^{-16}$. Exact `==` on floats fails; compare with a tolerance. And to solve $Ax = b$, `np.linalg.solve` is both faster and more accurate than forming the inverse.
+steps:
+  - code: |-
+      A = np.array([[4., 7.], [2., 6.]])
+      I = np.linalg.inv(A) @ A
+      I[0, 1] == 0
+    out: np.False_
+    note: an off-diagonal leftover
+  - code: 0.1 * 3 == 0.3
+    out: "False"
+    note: decimals aren't exact in binary
+fix:
+  code: |-
+    A = np.array([[4., 7.], [2., 6.]])
+    I = np.linalg.inv(A) @ A
+    np.allclose(I, np.eye(2))
+  out: "True"
+  note: compare with a tolerance
+rule: "Never test float matrices with `==`: use `np.allclose`. And prefer `solve` to `inv`."
+quiz:
+  question: "A is [[4, 7], [2, 6]]. Does `inv(A) @ A == np.eye(2)` hold everywhere?"
+  choices: ["Yes", "No", "It raises an error"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. Take the matrix four seven, two six. Multiply its inverse by it, and compare to the identity with equals equals. Does it match?"
+    caption: Guess before the end
+  trap:
+    text: "A matrix times its inverse is the identity, so you'd expect true. You get false."
+    caption: inv(A) @ A is not exactly I
+  why:
+    text: "The inverse has entries like point six and point seven, and those have no exact binary form. Each one gets rounded, and multiplying back adds more rounding. So one off diagonal entry is a hair above zero, around ten to the minus sixteen. Exact equality on floats fails."
+    caption: Float rounding leaves leftovers
+  fix:
+    text: "The fix: compare with a tolerance. Num pie dot all close of the product and the identity is true."
+    caption: Compare with np.allclose
+  reveal:
+    text: "The answer is B, no. Floats need a tolerance."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "Inverse times matrix is not the identity?! NumPy gotcha #Shorts"
+    - "NumPy linalg.inv and floating point error #Shorts"
+  tags: [numpy, np.linalg.inv, numpy gotcha, matrix inverse, floating point, allclose]

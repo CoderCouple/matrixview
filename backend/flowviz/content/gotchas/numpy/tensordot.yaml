@@ -1,0 +1,66 @@
+title: "`np.tensordot` sums over two axes by default"
+summary: "`np.tensordot(a, a)` on a 2×2 matrix returns one number, 30: the default `axes=2` contracts both axes, not one like a matrix product."
+op: tensordot
+ops: [dot, matmul, einsum]
+tags: [linear algebra, reduction]
+trap:
+  code: |-
+    a = np.array([[1, 2], [3, 4]])
+    np.tensordot(a, a)
+  expect: |-
+    array([[ 7, 10],
+           [15, 22]])
+  get: array(30)
+  highlight: ["array(30)"]
+why: |
+  `axes=N` means "sum over the **last N axes** of `a` and the **first N** of `b`". The default is **2**, so for matrices both axes are summed away and you get the element-wise product, summed: $1+4+9+16 = 30$.
+  The matrix product contracts just **one** axis: `axes=1`. The result is a 0-d array, not even a plain scalar.
+formula: "\\text{tensordot}(a, b) = \\sum_{i,j} a[i,j]\\, b[i,j]"
+steps:
+  - code: |-
+      a = np.array([[1, 2], [3, 4]])
+      (a * a).sum()
+    out: np.int64(30)
+    note: what axes=2 computes
+  - code: |-
+      a = np.ones((2, 2))
+      np.tensordot(a, a).ndim
+    out: "0"
+    note: every axis summed away
+fix:
+  code: |-
+    a = np.array([[1, 2], [3, 4]])
+    np.tensordot(a, a, axes=1)
+  out: |-
+    array([[ 7, 10],
+           [15, 22]])
+  note: one contracted axis = matmul
+rule: "`tensordot` defaults to `axes=2`. For a matrix product say `axes=1`."
+quiz:
+  question: "a = [[1, 2], [3, 4]]. What does `np.tensordot(a, a)` return?"
+  choices: ["a @ a", "array(10)", "array(30)", "An error"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. A is the matrix one two, three four. What does num pie dot tensor dot of a and a return?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect the matrix product: seven, ten, fifteen, twenty two. You get a single number: thirty."
+    caption: One number, not a matrix
+  why:
+    text: "Tensor dot's axes argument says how many axes to sum over, and the default is two. For matrices, that's both of them. So it multiplies a by a element wise and adds everything up: one plus four plus nine plus sixteen, thirty."
+    caption: The default is axes=2
+  fix:
+    text: "The fix: say axes equals one. One contracted axis is the matrix product, seven, ten, fifteen, twenty two."
+    caption: Pass axes=1 for a matrix product
+  reveal:
+    text: "The answer is C, thirty. Tensor dot sums two axes by default."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.tensordot returned one number?! NumPy gotcha #Shorts"
+    - "NumPy tensordot axes=2 default explained #Shorts"
+  tags: [numpy, np.tensordot, numpy gotcha, tensor contraction, linear algebra, axes]

@@ -1,0 +1,61 @@
+title: "`swapaxes(x, 0, 2)` doesn't turn HWC into CHW"
+summary: "To move an image from height, width, channels to channels first, swapping axes 0 and 2 looks right, but it gives channels, width, height: H and W trade places too."
+op: swapaxes
+ops: [transpose, reshape]
+tags: [shapes, dimensions]
+trap:
+  code: |-
+    x = np.zeros((4, 5, 3))
+    np.swapaxes(x, 0, 2).shape
+  expect: (3, 4, 5)
+  get: (3, 5, 4)
+  highlight: ["5, 4"]
+why: |
+  `swapaxes` trades exactly **two** axes and leaves every other axis where it was. Swapping 0 and 2 on `(H, W, C)` puts C first and H last: `(C, W, H)`.
+  Going from HWC to CHW isn't a swap, it's a **rotation** of three axes: C moves to the front and H, W keep their order. That needs `np.transpose` with the full new order.
+steps:
+  - code: |-
+      x = np.zeros((4, 5, 3))
+      np.swapaxes(x, 0, 1).shape
+    out: (5, 4, 3)
+    note: only the two named axes move
+  - code: |-
+      x = np.zeros((4, 5, 3))
+      np.transpose(x).shape
+    out: (3, 5, 4)
+    note: plain transpose reverses them all
+fix:
+  code: |-
+    x = np.zeros((4, 5, 3))
+    np.transpose(x, (2, 0, 1)).shape
+  out: (3, 4, 5)
+  note: spell out the full new order
+rule: "`swapaxes` trades two axes. To reorder three or more, give `np.transpose` the full order."
+quiz:
+  question: "`x` is `(4, 5, 3)`. What is `np.swapaxes(x, 0, 2).shape`?"
+  choices: ["(3, 4, 5)", "(3, 5, 4)", "(5, 4, 3)"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. An image is four by five by three, height, width, channels. What shape does num pie dot swapaxes, zero and two, give?"
+    caption: Channels first?
+  trap:
+    text: "You want channels first, three by four by five. You get three by five by four. Height and width came out swapped."
+    caption: Height and width flipped
+  why:
+    text: "Swapaxes trades exactly two axes and leaves the rest alone. Swap zero and two, and channels goes first, but height goes last. Moving channels to the front while keeping height then width isn't a swap. It's a rotation of three axes."
+    caption: A swap is not a rotation
+  fix:
+    text: "The fix: num pie dot transpose with the full order, two, zero, one. That gives three by four by five."
+    caption: Transpose with order 2, 0, 1
+  reveal:
+    text: "The answer is B, three by five by four. To reorder three axes, spell out the full order."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.swapaxes does NOT convert HWC to CHW: NumPy gotcha #Shorts"
+    - "Your NumPy image is sideways: swapaxes vs transpose #Shorts"
+  tags: [numpy, numpy gotcha, np.swapaxes, np.transpose, HWC to CHW, image arrays]

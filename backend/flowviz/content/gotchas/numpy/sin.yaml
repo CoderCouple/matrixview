@@ -1,0 +1,52 @@
+title: "`np.sin(90)` is 0.89, not 1"
+summary: "NumPy's trig functions take **radians**. 90 radians is about 14 full turns plus a bit, so its sine is 0.89."
+op: sin
+ops: [cos]
+tags: [floating point]
+trap:
+  code: np.sin(90)
+  expect: np.float64(1.0)
+  get: np.float64(0.8939966636005579)
+  highlight: ["0.8939966636005579"]
+why: |
+  A full circle is $2\pi \approx 6.28$ radians, not 360. So `np.sin(90)` means the sine of 90 radians, about 14.3 turns around the circle, which lands at 0.89.
+  Nothing warns you: every number is a valid angle in radians.
+  Convert degrees first with `np.deg2rad` (or multiply by $\pi / 180$).
+formula: "90^\\circ = 90 \\cdot \\frac{\\pi}{180} = \\frac{\\pi}{2}"
+steps:
+  - code: np.deg2rad(90)
+    out: np.float64(1.5707963267948966)
+    note: 90 degrees is pi / 2 radians
+fix:
+  code: np.sin(np.deg2rad(90))
+  out: np.float64(1.0)
+  note: convert degrees to radians first
+rule: "NumPy trig works in radians: wrap degrees in `np.deg2rad` (and convert back with `np.rad2deg`)."
+quiz:
+  question: "What does `np.sin(90)` return?"
+  choices: ["1.0", "0.894", "0.0", "-1.0"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. What does num pie dot sine of ninety return?"
+    caption: Sine of 90 is?
+  trap:
+    text: "Sine of ninety degrees is one. But NumPy prints zero point eight nine three."
+    caption: 0.894, not 1
+  why:
+    text: "NumPy's trig functions take radians, not degrees. A full circle is two pi, about six point two eight, not three sixty. So sine of ninety means ninety radians, about fourteen turns around the circle, and it lands at point eight nine. Nothing warns you, any number is a valid angle."
+    caption: Trig takes radians
+  fix:
+    text: "The fix: convert degrees first. Sine of num pie dot deg to rad of ninety gives exactly one."
+    caption: Wrap degrees in np.deg2rad
+  reveal:
+    text: "The answer is B, zero point eight nine four."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.sin(90) is not 1?! NumPy gotcha #Shorts"
+    - "NumPy trig uses radians, not degrees #Shorts"
+  tags: [numpy, np.sin, numpy gotcha, radians, degrees, deg2rad, trigonometry]

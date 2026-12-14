@@ -1,0 +1,60 @@
+title: "`np.divide` by zero gives `inf` and `nan`, not an error"
+summary: "Python raises `ZeroDivisionError`; NumPy arrays don't. Dividing by zero quietly returns `inf` (or `nan` for 0/0), with only a warning."
+op: divide
+ops: [mod, multiply]
+tags: [inf, nan, floating point]
+trap:
+  code: np.divide(np.array([1, 0]), 0)
+  expect: "ZeroDivisionError: division by zero"
+  get: array([inf, nan])
+  highlight: ["inf", "nan"]
+why: |
+  NumPy follows IEEE 754 floating point, not Python's rules. There, $1/0 = \infty$ and $0/0$ is undefined, so it's `nan` (not a number).
+  Instead of stopping, NumPy prints a `RuntimeWarning` (easy to miss in a notebook or a log) and keeps going.
+  The `inf` and `nan` then spread through every sum and mean that touches them.
+steps:
+  - code: 1 / 0
+    out: "ZeroDivisionError: division by zero"
+    note: plain Python raises
+  - code: |-
+      x = np.divide(np.array([1, 0]), 0)
+      np.isfinite(x)
+    out: array([False, False])
+    note: neither result is a real number
+fix:
+  code: |-
+    a = np.array([1., 0.])
+    b = np.array([0., 0.])
+    out = np.zeros(2)
+    np.divide(a, b, out=out, where=b != 0)
+  out: array([0., 0.])
+  note: only divide where the divisor is non-zero
+rule: "NumPy never raises on division by zero: guard the divisor (`where=b != 0`) or check `np.isfinite` after."
+quiz:
+  question: "What does `np.divide(np.array([1, 0]), 0)` give?"
+  choices: ["[inf, nan]", "ZeroDivisionError", "[0, 0]", "[inf, inf]"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. What does num pie dot divide, of the array one, zero, by zero, give you?"
+    caption: Divide an array by zero
+  trap:
+    text: "In plain Python, one over zero raises zero division error. In NumPy, there's no error. You get infinity and nan, plus a warning that's easy to miss."
+    caption: inf and nan, no error
+  why:
+    text: "NumPy follows the floating point standard, not Python's rules. One over zero is infinity. Zero over zero is undefined, so it's nan, not a number. NumPy just warns and keeps going, and those values spread into every sum and mean."
+    caption: IEEE floats, not Python rules
+  fix:
+    text: "The fix: guard the divisor. Pass where equals b not equal zero, with an out array of zeros, so only safe divisions happen."
+    caption: Divide only where b is not 0
+  reveal:
+    text: "The answer is A, infinity and nan."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "Dividing by zero doesn't crash in NumPy?! NumPy gotcha #Shorts"
+    - "np.divide by zero gives inf and nan #Shorts"
+  tags: [numpy, np.divide, numpy gotcha, divide by zero, nan, inf, floating point]

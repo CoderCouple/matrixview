@@ -1,0 +1,55 @@
+title: "`np.mod(-7, 3)` is 2, not -1"
+summary: "In NumPy (and Python) the remainder takes the sign of the **divisor**, so a negative number mod 3 is never negative. C, Java and JavaScript give -1."
+op: mod
+ops: [divide, floor]
+tags: [negative numbers]
+trap:
+  code: np.mod(np.array([-7, 7]), 3)
+  expect: array([-1,  1])
+  get: array([2, 1])
+  highlight: ["2"]
+why: |
+  `np.mod` pairs with **floor** division: $a = b \cdot \lfloor a/b \rfloor + r$. Since $\lfloor -7/3 \rfloor = -3$, the remainder is $-7 - 3 \cdot (-3) = 2$.
+  C-style languages truncate toward zero instead, giving $-2$ and a remainder of $-1$. NumPy's version is handy for wrapping indices and angles into $[0, b)$, but surprising if you ported code from C.
+  `np.fmod` gives the C behaviour: the result takes the sign of the dividend.
+formula: "r = a - b \\left\\lfloor \\frac{a}{b} \\right\\rfloor"
+steps:
+  - code: -7 // 3
+    out: "-3"
+    note: floor division rounds down
+  - code: -7 - 3 * (-7 // 3)
+    out: "2"
+    note: so the remainder is 2
+fix:
+  code: np.fmod(np.array([-7, 7]), 3)
+  out: array([-1,  1])
+  note: fmod keeps the dividend's sign
+rule: "`np.mod` follows the divisor's sign (always in `[0, b)` for positive `b`); `np.fmod` follows the dividend's, like C."
+quiz:
+  question: "What is `np.mod(-7, 3)` in NumPy?"
+  choices: ["2", "-1", "1", "-2"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. What is num pie dot mod of minus seven and three?"
+    caption: Minus 7 mod 3 is?
+  trap:
+    text: "Seven mod three is one, so minus seven mod three should be minus one, as in C or JavaScript. NumPy says two."
+    caption: It's 2, not -1
+  why:
+    text: "NumPy's mod pairs with floor division. Minus seven over three, rounded down, is minus three. Minus seven minus three times minus three leaves two. So the remainder takes the sign of the divisor, and is always between zero and three. Handy for wrapping indices and angles."
+    caption: Remainder follows the divisor
+  fix:
+    text: "The fix: if you want the C behaviour, use num pie dot f mod. It keeps the sign of the dividend, giving minus one."
+    caption: Use np.fmod for C-style
+  reveal:
+    text: "The answer is A, two."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "-7 mod 3 is 2 in NumPy?! NumPy gotcha #Shorts"
+    - "np.mod vs np.fmod with negative numbers #Shorts"
+  tags: [numpy, np.mod, numpy gotcha, modulo, negative numbers, np.fmod]

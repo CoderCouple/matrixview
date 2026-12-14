@@ -1,0 +1,68 @@
+title: "`np.inner` on matrices isn't the matrix product"
+summary: "`np.inner(a, a)` for a 2×2 `a` gives `[[5, 11], [11, 25]]`, not `a @ a`: it dots **rows with rows**, which is `a @ a.T`."
+op: inner
+ops: [dot, matmul, transpose]
+tags: [linear algebra]
+trap:
+  code: |-
+    a = np.array([[1, 2], [3, 4]])
+    np.inner(a, a)
+  expect: |-
+    array([[ 7, 10],
+           [15, 22]])
+  get: |-
+    array([[ 5, 11],
+           [11, 25]])
+  highlight: ["5", "11", "25"]
+why: |
+  `inner` sums over the **last axis of both** arrays. For matrices that's row `i` of `a` dotted with row `j` of `b`, the same as `a @ b.T`.
+  The matrix product pairs **rows of `a` with columns of `b`**. On vectors the two agree, so the difference only shows up on matrices. Notice `inner(a, a)` is symmetric: a giveaway that it's a Gram matrix.
+formula: "\\text{inner}(a, b)[i, j] = \\sum_k a[i, k]\\, b[j, k]"
+steps:
+  - code: |-
+      a = np.array([[1, 2], [3, 4]])
+      a @ a.T
+    out: |-
+      array([[ 5, 11],
+             [11, 25]])
+    note: inner is a times b transposed
+  - code: np.inner([1, 2], [3, 4])
+    out: np.int64(11)
+    note: on vectors it's the dot product
+fix:
+  code: |-
+    a = np.array([[1, 2], [3, 4]])
+    a @ a
+  out: |-
+    array([[ 7, 10],
+           [15, 22]])
+  note: rows times columns
+rule: "`np.inner(a, b)` is `a @ b.T` for matrices. For the matrix product use `@`."
+quiz:
+  question: "a = [[1, 2], [3, 4]]. Is `np.inner(a, a)` equal to `a @ a`?"
+  choices: ["Yes", "Only for square a", "It raises an error", "No, it's a @ a.T"]
+  answer: 3
+video:
+  hook:
+    text: "NumPy gotcha. A is the matrix one two, three four. Is num pie dot inner of a and a the same as a at a?"
+    caption: Guess before the end
+  trap:
+    text: "A at a is seven, ten, fifteen, twenty two. Inner gives five, eleven, eleven, twenty five. A different matrix."
+    caption: A different matrix
+  why:
+    text: "Inner sums over the last axis of both arrays. For matrices, that's each row of a dotted with each row of b. The matrix product pairs rows with columns. So inner of a and b is really a at b transposed. On vectors they agree, which hides the trap."
+    caption: Rows with rows, not rows with columns
+  fix:
+    text: "The fix: for the matrix product, use the at operator, or matmul. Use inner only when you want rows dotted with rows."
+    caption: Use @ for the matrix product
+  reveal:
+    text: "The answer is D, no, it's a at a transposed."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.inner is not matrix multiplication! NumPy gotcha #Shorts"
+    - "NumPy inner vs matmul on 2D arrays #Shorts"
+  tags: [numpy, np.inner, np.matmul, numpy gotcha, linear algebra, gram matrix]

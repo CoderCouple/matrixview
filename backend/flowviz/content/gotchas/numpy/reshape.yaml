@@ -1,0 +1,66 @@
+title: "`reshape` returns a view: writing to it changes the original"
+summary: "`b = a.reshape(2, 2)` looks like a new array, but it shares `a`'s memory. Set one element of `b` and `a` changes too."
+op: reshape
+ops: [ravel, transpose]
+tags: [views, shapes]
+trap:
+  code: |-
+    a = np.zeros(4, dtype=int)
+    b = a.reshape(2, 2)
+    b[0, 0] = 9
+    a
+  expect: array([0, 0, 0, 0])
+  get: array([9, 0, 0, 0])
+  highlight: ["9"]
+why: |
+  Whenever it can, `reshape` doesn't copy anything. It returns a **view**: a new shape and new strides over the very same buffer.
+  So `b` and `a` are two windows onto one block of memory. Writing through `b[0, 0]` writes the first number of that block, which is also `a[0]`.
+  Call `.copy()` when you need an independent array.
+steps:
+  - code: |-
+      a = np.zeros(4)
+      np.shares_memory(a, a.reshape(2, 2))
+    out: "True"
+    note: same buffer underneath
+  - code: |-
+      a = np.zeros(4)
+      a.reshape(2, 2).base is a
+    out: "True"
+    note: "`base` points back at `a`"
+fix:
+  code: |-
+    a = np.zeros(4, dtype=int)
+    b = a.reshape(2, 2).copy()
+    b[0, 0] = 9
+    a
+  out: array([0, 0, 0, 0])
+  note: copy to get your own memory
+rule: "`reshape` is a view whenever it can be. Add `.copy()` before you write."
+quiz:
+  question: "After `b = a.reshape(2, 2)` and `b[0, 0] = 9`, what is `a[0]`?"
+  choices: ["0", "9", "It raises an error"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. A is four zeros. B is a dot reshape, two by two. You set b zero zero to nine. What is a zero now?"
+    caption: Does a change?
+  trap:
+    text: "B looks like a brand new array, so you'd expect a to stay all zeros. Instead a now starts with nine. The write leaked back."
+    caption: The write leaks back
+  why:
+    text: "Reshape doesn't copy when it doesn't have to. It returns a view, a new shape over the very same memory. Num pie dot shares memory says true, and b dot base is a. Two windows, one buffer."
+    caption: Reshape returns a view
+  fix:
+    text: "The fix: call dot copy after reshape. Now b has its own memory, and a stays all zeros."
+    caption: Add dot copy before writing
+  reveal:
+    text: "The answer is B, nine. Reshape shares memory, so copy before you write."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "NumPy reshape changed my original array?! #Shorts"
+    - "np.reshape returns a view, not a copy: NumPy gotcha #Shorts"
+  tags: [numpy, numpy gotcha, np.reshape, views, copy, shares_memory, python]

@@ -1,0 +1,55 @@
+title: "`np.argsort` doesn't give each value's rank"
+summary: "For `[30, 10, 20]` you might expect ranks `[2, 0, 1]`, but `argsort` returns `[1, 2, 0]`: the positions to read in sorted order. Ranks need `argsort` twice."
+op: argsort
+ops: [sort, take_along_axis]
+tags: [indexing]
+trap:
+  code: np.argsort(np.array([30, 10, 20]))
+  expect: array([2, 0, 1])
+  get: array([1, 2, 0])
+  highlight: ["1, 2, 0"]
+why: |
+  `argsort` answers "**which index comes first, second, third** once sorted?": index 1 (the 10), then index 2 (the 20), then index 0 (the 30). It's the recipe for sorting: `a[np.argsort(a)]` is sorted.
+  A rank answers the opposite question, "where does **each value** land?". That's the inverse permutation, and applying `argsort` to the `argsort` computes it.
+formula: "a[\\text{argsort}(a)] = \\text{sort}(a)"
+steps:
+  - code: |-
+      a = np.array([30, 10, 20])
+      a[np.argsort(a)]
+    out: array([10, 20, 30])
+    note: argsort is the order to read
+fix:
+  code: |-
+    a = np.array([30, 10, 20])
+    np.argsort(np.argsort(a))
+  out: array([2, 0, 1])
+  note: argsort twice gives ranks
+rule: "`argsort` = which index goes first. Ranks = `argsort` of the `argsort`."
+quiz:
+  question: "What does `np.argsort(np.array([30, 10, 20]))` return?"
+  choices: ["array([2, 0, 1])", "array([1, 2, 0])", "array([10, 20, 30])"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. What does num pie dot argsort of thirty, ten, twenty return?"
+    caption: Guess before the end
+  trap:
+    text: "Thirty is the biggest, so you'd expect its rank two first: two, zero, one. You get one, two, zero."
+    caption: Not the ranks
+  why:
+    text: "Argsort tells you which index to read first, second and third. Index one holds ten, index two holds twenty, index zero holds thirty. It's the recipe for sorting, not each value's rank. A rank is the reverse question: where does each value land."
+    caption: The order to read, not the rank
+  fix:
+    text: "The fix: argsort the argsort. That inverts the order, and gives the ranks two, zero, one."
+    caption: argsort twice gives ranks
+  reveal:
+    text: "The answer is B, one, two, zero. Argsort twice for ranks."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.argsort is NOT ranking! NumPy gotcha #Shorts"
+    - "NumPy ranks: why you argsort twice #Shorts"
+  tags: [numpy, np.argsort, numpy gotcha, rank array, sorting, python]

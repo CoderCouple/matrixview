@@ -1,0 +1,54 @@
+title: "`np.cos(np.pi / 2)` isn't exactly 0"
+summary: "`np.pi` is only the closest float to π, so `np.cos(np.pi / 2)` is a tiny `6e-17`, and `== 0` checks fail."
+op: cos
+ops: [sin]
+tags: [floating point]
+trap:
+  code: np.cos(np.pi / 2) == 0
+  expect: np.True_
+  get: np.False_
+  highlight: ["False"]
+why: |
+  π has infinitely many digits; `np.pi` stores the nearest `float64`, which is off by about $10^{-16}$. So `np.pi / 2` isn't *exactly* the angle where cosine is zero.
+  Near that point cosine has slope $-1$, so the tiny error in the angle comes straight out as the result: about $6 \times 10^{-17}$.
+  That's correct to 16 digits, yet not equal to 0. Exact `==` on floats is the real bug.
+steps:
+  - code: np.cos(np.pi / 2)
+    out: np.float64(6.123233995736766e-17)
+    note: tiny, but not zero
+  - code: np.sin(np.pi)
+    out: np.float64(1.2246467991473532e-16)
+    note: same story for sine
+fix:
+  code: np.isclose(np.cos(np.pi / 2), 0)
+  out: np.True_
+  note: compare with a tolerance
+rule: "Never test trig results (or any floats) with `==`; use `np.isclose` or `np.allclose`."
+quiz:
+  question: "What does `np.cos(np.pi / 2) == 0` give?"
+  choices: ["True", "nan", "An error", "False"]
+  answer: 3
+video:
+  hook:
+    text: "NumPy gotcha. Is num pie dot cosine of pi over two equal to zero?"
+    caption: Is cos of pi over 2 zero?
+  trap:
+    text: "Cosine of ninety degrees is zero, so this should be true. NumPy says false. The value is six times ten to the minus seventeen."
+    caption: "False: it's 6e-17"
+  why:
+    text: "Pi has infinitely many digits. Num pie dot pi stores the nearest float, which is off in the sixteenth digit. So pi over two isn't exactly the zero of cosine, and that tiny error comes straight out as the result. Correct to sixteen digits, but not equal to zero."
+    caption: np.pi is not exactly pi
+  fix:
+    text: "The fix: compare floats with a tolerance. Num pie dot is close of the cosine and zero gives true."
+    caption: Use np.isclose
+  reveal:
+    text: "The answer is D, false."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "cos(pi/2) is not 0 in NumPy?! NumPy gotcha #Shorts"
+    - "Why you should never compare floats with == #Shorts"
+  tags: [numpy, np.cos, numpy gotcha, floating point, np.isclose, np.pi]

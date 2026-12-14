@@ -1,0 +1,57 @@
+title: "`np.extract` takes the condition first, the array second"
+summary: "Write `np.extract(a, a > 5)` the way you'd read it and you get booleans back: the first argument is the condition, so you extracted from the mask."
+op: extract
+ops: [where, nonzero]
+tags: [masks, indexing]
+trap:
+  code: |-
+    a = np.array([3, 6, 9])
+    np.extract(a, a > 5)
+  expect: array([6, 9])
+  get: array([False,  True,  True])
+  highlight: ["False", "True"]
+why: |
+  The signature is `np.extract(condition, arr)`: **condition first**. Here `a` became the condition and the mask `a > 5` became the data.
+  Every value of `a` is nonzero, so every value counts as True, and `extract` returns the whole mask. No error, no warning: just the wrong array, with the wrong dtype.
+steps:
+  - code: np.array([3, 6, 9]) > 5
+    out: array([False,  True,  True])
+    note: the mask got used as the data
+  - code: np.array([3, 6, 9]).astype(bool)
+    out: array([ True,  True,  True])
+    note: a as a condition is all True
+fix:
+  code: |-
+    a = np.array([3, 6, 9])
+    np.extract(a > 5, a)
+  out: array([6, 9])
+  note: same as a[a > 5]
+rule: "`np.extract(condition, arr)`: mask first. Or just write `a[a > 5]`."
+quiz:
+  question: "a = [3, 6, 9]. What does `np.extract(a, a > 5)` return?"
+  choices: ["array([False, True, True])", "array([6, 9])", "array([3])"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. A is three, six, nine. What does num pie dot extract of a, then a greater than five, return?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect six and nine. You get false, true, true. Booleans, not numbers."
+    caption: Booleans, not numbers
+  why:
+    text: "Extract takes the condition first and the array second. So a became the condition, and the mask became the data. Every value in a is nonzero, so the whole condition is true, and extract hands back the entire mask. No error, just the wrong array."
+    caption: The condition comes first
+  fix:
+    text: "The fix: swap them. Extract of a greater than five, then a, gives six and nine. Same as a, indexed by the mask."
+    caption: extract(mask, a), or a[mask]
+  reveal:
+    text: "The answer is A, false, true, true. Mask first, array second."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.extract returned booleans?! NumPy gotcha #Shorts"
+    - "NumPy extract argument order trap #Shorts"
+  tags: [numpy, np.extract, numpy gotcha, boolean mask, numpy masks, python]

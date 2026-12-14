@@ -1,0 +1,57 @@
+title: "`np.zeros(2, 3)` raises: the shape must be a tuple"
+summary: "`np.zeros(2, 3)` is not a 2×3 array. The second argument of `zeros` is the **dtype**, so NumPy tries to read `3` as a data type and fails."
+op: zeros
+ops: [ones, full]
+tags: [shapes, dtype, creation]
+trap:
+  code: np.zeros(2, 3)
+  expect: a 2×3 array of zeros
+  get: "TypeError: Cannot interpret '3' as a data type"
+  highlight: ["as a data type"]
+  raises: true
+why: |
+  The signature is `np.zeros(shape, dtype=float)`. Only the **first** argument is the shape; anything after it is read as the dtype.
+  So in `np.zeros(2, 3)` the shape is `2` and the dtype is `3`, which isn't a data type.
+  It's worse when the second argument *is* a valid dtype: `np.zeros(2, int)` happily makes two int zeros, no error at all.
+steps:
+  - code: np.zeros(2, int)
+    out: array([0, 0])
+    note: the 2nd argument is the dtype
+  - code: np.zeros(2).shape
+    out: (2,)
+    note: one number is a 1-D length
+fix:
+  code: np.zeros((2, 3))
+  out: |-
+    array([[0., 0., 0.],
+           [0., 0., 0.]])
+  note: pass the shape as one tuple
+rule: "NumPy creation functions take the shape as **one** tuple: `np.zeros((rows, cols))`."
+quiz:
+  question: "What does `np.zeros(2, 3)` give?"
+  choices: ["An error", "A 2 by 3 array", "A 3 by 2 array"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. Num pie dot zeros of two, three. Do you get a two by three array?"
+    caption: What does zeros(2, 3) build?
+  trap:
+    text: "You'd expect two rows and three columns of zeros. Instead it raises a type error: cannot interpret three as a data type."
+    caption: It raises a TypeError
+  why:
+    text: "In NumPy, zeros takes the shape as its first argument, and the dtype as its second. So the shape is two, and three is read as the dtype, which makes no sense. Worse, num pie dot zeros of two, int, works silently and gives two integer zeros."
+    caption: The 2nd argument is the dtype
+  fix:
+    text: "The fix: pass the shape as one tuple. Num pie dot zeros, with the tuple two, three, in double parentheses."
+    caption: np.zeros((2, 3))
+  reveal:
+    text: "The answer is A, an error. The shape is one tuple."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.zeros(2, 3) raises an error?! NumPy gotcha #Shorts"
+    - "Why NumPy zeros needs double parentheses #Shorts"
+  tags: [np.zeros, numpy gotcha, numpy shape, dtype, TypeError, python]

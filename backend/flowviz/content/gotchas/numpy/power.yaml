@@ -1,0 +1,56 @@
+title: "`np.power(2, -1)` raises instead of giving 0.5"
+summary: "An integer to a negative integer power isn't an integer, and NumPy won't switch to float for you: it raises a `ValueError`."
+op: power
+ops: [square, sqrt, divide]
+tags: [dtype]
+trap:
+  code: np.power(2, -1)
+  expect: "0.5"
+  get: "ValueError: Integers to negative integer powers are not allowed."
+  highlight: ["not allowed"]
+  raises: true
+why: |
+  NumPy picks the result dtype from the inputs, before it looks at the values. Integer to integer power gives an **integer** result.
+  But $2^{-1} = 0.5$ can't be an integer, so NumPy refuses instead of rounding to 0. Python's `2 ** -1` quietly gives a float; NumPy doesn't.
+  It's the same with arrays: `np.power(np.array([2, 4]), -1)` raises too.
+formula: "2^{-1} = \\frac{1}{2} = 0.5"
+steps:
+  - code: np.array([2, 4]).dtype
+    out: dtype('int64')
+    note: integer inputs → integer result
+  - code: np.power(np.array([2, 4]), -1)
+    out: "ValueError: Integers to negative integer powers are not allowed."
+    note: arrays raise too
+fix:
+  code: np.power(np.array([2., 4.]), -1)
+  out: array([0.5 , 0.25])
+  note: make the base float
+rule: "Negative exponents need a float base: write `2.0`, or use `np.float_power`."
+quiz:
+  question: "What does `np.power(2, -1)` return?"
+  choices: ["0.5", "0", "A ValueError", "inf"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. What does num pie dot power, two, minus one, return?"
+    caption: Two to the minus one is?
+  trap:
+    text: "Two to the minus one is one half, point five. But NumPy raises a value error: integers to negative integer powers are not allowed."
+    caption: ValueError, not 0.5
+  why:
+    text: "NumPy picks the result type from the input types, before looking at the values. Integer to an integer power gives an integer. But one half isn't an integer, and instead of rounding it to zero, NumPy refuses. Plain Python would hand you a float, NumPy won't."
+    caption: Int inputs mean an int result
+  fix:
+    text: "The fix: make the base a float. Two point zero to the minus one is point five. Or use float power."
+    caption: Use a float base
+  reveal:
+    text: "The answer is C, a value error."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.power(2, -1) crashes?! NumPy gotcha #Shorts"
+    - "Integers to negative powers are not allowed in NumPy #Shorts"
+  tags: [numpy, np.power, numpy gotcha, ValueError, dtype, negative exponent]

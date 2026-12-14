@@ -1,0 +1,64 @@
+title: "`np.minimum(a, b, c)` ignores `c`"
+summary: "`np.minimum` compares exactly two arrays. A third positional argument isn't a third candidate: it's the `out` array the result is written into."
+op: minimum
+ops: [maximum, min, clip]
+tags: [reduction]
+trap:
+  code: |-
+    a = np.array([3, 1])
+    b = np.array([2, 4])
+    c = np.array([0, 0])
+    np.minimum(a, b, c)
+  expect: array([0, 0])
+  get: array([2, 1])
+  highlight: ["2, 1"]
+why: |
+  Ufuncs like `minimum` are *binary*: two inputs. Their signature is `np.minimum(x1, x2, out=None, ...)`, so the third positional slot is `out`.
+  The result of `minimum(a, b)` is written **into** `c`, overwriting your zeros, and returned. So you lose `c`'s data *and* get the wrong answer.
+  To take the minimum of several arrays, reduce over them.
+steps:
+  - code: |-
+      a = np.array([3, 1])
+      b = np.array([2, 4])
+      c = np.array([0, 0])
+      np.minimum(a, b, c)
+      c
+    out: array([2, 1])
+    note: c was overwritten
+fix:
+  code: |-
+    a = np.array([3, 1])
+    b = np.array([2, 4])
+    c = np.array([0, 0])
+    np.minimum.reduce([a, b, c])
+  out: array([0, 0])
+  note: reduce compares any number of arrays
+rule: "`np.minimum` takes two arrays; for more, use `np.minimum.reduce([a, b, c])` or `np.min(np.stack(...), axis=0)`."
+quiz:
+  question: "`a=[3,1]`, `b=[2,4]`, `c=[0,0]`. What is `np.minimum(a, b, c)`?"
+  choices: ["[2, 1]", "[0, 0]", "A TypeError", "[3, 4]"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. A is three, one. B is two, four. C is zero, zero. What is num pie dot minimum of a, b, and c?"
+    caption: The minimum of three arrays
+  trap:
+    text: "C is all zeros, so the minimum should be zero, zero. You get two, one, as if c wasn't there."
+    caption: c is ignored
+  why:
+    text: "Minimum compares exactly two arrays. The third positional argument is out, the array the result gets written into. So minimum of a and b is stored in c, overwriting your zeros. You lose c's data and get the wrong answer, with no error."
+    caption: The third argument is out
+  fix:
+    text: "The fix: to compare many arrays, use num pie dot minimum dot reduce on a list of them. That gives zero, zero."
+    caption: Use np.minimum.reduce
+  reveal:
+    text: "The answer is A, two and one."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.minimum(a, b, c) ignores c?! NumPy gotcha #Shorts"
+    - "The hidden out argument in NumPy ufuncs #Shorts"
+  tags: [numpy, np.minimum, numpy gotcha, ufunc, out argument, reduce]

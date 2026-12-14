@@ -1,0 +1,54 @@
+title: "`np.repeat` repeats each element, not the whole array"
+summary: "`np.repeat([1, 2], 2)` gives `[1, 1, 2, 2]`, not `[1, 2, 1, 2]`. And PyTorch's `.repeat` does the opposite, so switching libraries flips the result."
+op: repeat
+ops: [tile, broadcast_to]
+tags: [shapes]
+trap:
+  code: np.repeat(np.array([1, 2]), 2)
+  expect: array([1, 2, 1, 2])
+  get: array([1, 1, 2, 2])
+  highlight: ["1, 1, 2, 2"]
+why: |
+  `np.repeat` works **element by element**: each value is written `repeats` times before moving on. You can even give a different count per element.
+  Repeating the whole array end to end is `np.tile`. PyTorch's `tensor.repeat` behaves like `np.tile`, so the same word means opposite things in the two libraries.
+  Without `axis`, `np.repeat` also flattens a 2-D array first.
+steps:
+  - code: np.repeat(np.array([1, 2]), [1, 3])
+    out: array([1, 2, 2, 2])
+    note: a count per element
+  - code: np.repeat(np.array([[1, 2], [3, 4]]), 2)
+    out: array([1, 1, 2, 2, 3, 3, 4, 4])
+    note: no axis, flattened first
+fix:
+  code: np.tile(np.array([1, 2]), 2)
+  out: array([1, 2, 1, 2])
+  note: tile repeats the whole array
+rule: "`np.repeat` repeats each element; `np.tile` repeats the whole. PyTorch's `.repeat` is NumPy's `tile`."
+quiz:
+  question: "What does `np.repeat(np.array([1, 2]), 2)` return?"
+  choices: ["[1, 2, 1, 2]", "[1, 1, 2, 2]", "[2, 4]"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. What does num pie dot repeat of one, two, repeated twice, return?"
+    caption: Guess the result
+  trap:
+    text: "You'd expect the whole array twice. One, two, one, two. You get one, one, two, two. Each element was repeated."
+    caption: Each element, not the whole
+  why:
+    text: "Num pie dot repeat works element by element. Each value is written out before moving on, and you can even give a different count per element. To make it worse, PyTorch's repeat copies the whole tensor, so the same word means opposite things."
+    caption: Repeat goes element by element
+  fix:
+    text: "The fix: use num pie dot tile to repeat the whole array. Tile gives one, two, one, two."
+    caption: Use tile for the whole
+  reveal:
+    text: "The answer is B, one, one, two, two. Repeat for elements, tile for the whole."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.repeat vs np.tile: not the same thing #Shorts"
+    - "NumPy repeat gives [1, 1, 2, 2], not [1, 2, 1, 2] #Shorts"
+  tags: [numpy, numpy gotcha, np.repeat, np.tile, pytorch repeat, arrays]

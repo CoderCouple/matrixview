@@ -1,0 +1,67 @@
+title: "`np.mean` of an empty selection is `nan`, not 0 or an error"
+summary: "Filter with a mask that matches nothing, take the mean, and NumPy quietly hands you `nan` with only a warning. The `nan` then spreads through everything after it."
+op: mean
+ops: [sum, where]
+tags: [nan, masks, reduction]
+trap:
+  code: |-
+    x = np.array([1, 5, 9])
+    np.mean(x[x > 10])
+  expect: "0.0"
+  get: np.float64(nan)
+  highlight: ["nan"]
+why: |
+  The mean is the sum divided by the count. When the mask matches nothing, `x[x > 10]` is an **empty** array: its sum is `0` and its count is `0`.
+  `0 / 0` has no answer, so the result is `nan`. NumPy only emits a `RuntimeWarning: Mean of empty slice`, which is easy to miss in a script or a notebook.
+  Unlike `sum` (empty sum is 0), there is no sensible default for an empty mean, so you have to choose one yourself.
+formula: "\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i,\\quad n = 0 \\Rightarrow \\frac{0}{0}"
+steps:
+  - code: |-
+      x = np.array([1, 5, 9])
+      x[x > 10]
+    out: array([], dtype=int64)
+    note: nothing matches
+  - code: np.array([]).sum()
+    out: np.float64(0.0)
+    note: the empty sum is fine
+  - code: |-
+      x = np.array([1, 5, 9])
+      x[x > 10].size
+    out: "0"
+    note: dividing by a count of zero
+fix:
+  code: |-
+    x = np.array([1, 5, 9])
+    m = x[x > 10]
+    m.mean() if m.size else 0.0
+  out: "0.0"
+  note: decide what an empty mean should be
+rule: "Before averaging a filtered array, check `.size`: an empty mean is `nan`, not 0."
+quiz:
+  question: "x = [1, 5, 9]. What is `np.mean(x[x > 10])`?"
+  choices: ["nan", "0.0", "It raises an error"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. X is one, five, nine. You take the mean of every value above ten. What do you get?"
+    caption: Guess before the end
+  trap:
+    text: "Nothing is above ten, so you'd expect zero, or an error. You get neither. You get not a number, and just a warning."
+    caption: It returns nan, quietly
+  why:
+    text: "The mask matches nothing, so you're averaging an empty array. The mean is the sum over the count. The empty sum is zero, and the count is zero too. Zero over zero has no answer, so NumPy returns not a number, and that nan spreads through every calculation after it."
+    caption: Zero divided by zero
+  fix:
+    text: "The fix: check the size first. If the selection is empty, pick your own default, like zero."
+    caption: Check .size before you average
+  reveal:
+    text: "The answer is A, not a number. An empty mean is nan, never zero."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.mean of an empty array is nan! NumPy gotcha #Shorts"
+    - "Mean of empty slice: why NumPy gives nan #Shorts"
+  tags: [numpy mean, numpy gotcha, np.mean, nan, mean of empty slice, boolean mask]

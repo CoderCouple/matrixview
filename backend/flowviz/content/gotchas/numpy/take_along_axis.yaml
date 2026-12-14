@@ -1,0 +1,65 @@
+title: "`np.take_along_axis` rejects the index `argmax` gives you"
+summary: "The classic pairing, `argmax` then `take_along_axis`, raises: the indices must have as many dimensions as the array, and `argmax` drops one."
+op: take_along_axis
+ops: [argmax, take, expand_dims]
+tags: [indexing, dimensions]
+trap:
+  code: |-
+    a = np.array([[1, 9], [7, 2]])
+    i = np.argmax(a, axis=1)
+    np.take_along_axis(a, i, axis=1)
+  expect: array([9, 7])
+  get: "ValueError: `indices` and `arr` must have the same number of dimensions"
+  highlight: ["same number of dimensions"]
+  raises: true
+why: |
+  `take_along_axis` pairs every index with a position in `a`: `out[r, c] = a[r, i[r, c]]`. For that, `i` must be **2-D like `a`**, and the output takes `i`'s shape.
+  `argmax(axis=1)` reduces the axis away, so `i` is 1-D, shape `(2,)`. Keep the axis with `keepdims=True` and the shapes line up: `(2, 1)`, one column of positions.
+formula: "\\text{out}[r, c] = a[r,\\ i[r, c]]"
+steps:
+  - code: np.argmax([[1, 9], [7, 2]], axis=1)
+    out: array([1, 0])
+    note: 1-D, the axis is gone
+  - code: |-
+      a = np.array([[1, 9], [7, 2]])
+      np.argmax(a, 1, keepdims=True).shape
+    out: (2, 1)
+    note: keepdims keeps it 2-D
+fix:
+  code: |-
+    a = np.array([[1, 9], [7, 2]])
+    i = a.argmax(1, keepdims=True)
+    np.take_along_axis(a, i, axis=1)
+  out: |-
+    array([[9],
+           [7]])
+  note: then .ravel() for a flat result
+rule: "Indices for `take_along_axis` need the array's number of dims: use `keepdims=True` on `argmax`/`argsort`-style reductions."
+quiz:
+  question: "i = np.argmax(a, axis=1) on a 2×2 a. What does `np.take_along_axis(a, i, axis=1)` do?"
+  choices: ["Returns the row maxima", "Returns the column maxima", "Raises an error"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. You take the argmax of each row, then pass it to num pie dot take along axis. What happens?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect each row's maximum, nine and seven. Instead it raises a value error: indices and arr must have the same number of dimensions."
+    caption: It raises a dimension error
+  why:
+    text: "Take along axis pairs every index with a position in the array, so the indices must be two D, like the array. But argmax with an axis removes that axis. Your indices are one D, shape two, not two by one."
+    caption: argmax dropped a dimension
+  fix:
+    text: "The fix: argmax with keep dims equals true. The indices become a column, and take along axis gives nine and seven."
+    caption: Use keepdims=True
+  reveal:
+    text: "The answer is C, it raises an error. Keep the dims, and the indices fit."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.take_along_axis fails with argmax?! NumPy gotcha #Shorts"
+    - "NumPy take_along_axis needs keepdims=True #Shorts"
+  tags: [numpy, np.take_along_axis, np.argmax, keepdims, numpy gotcha, numpy indexing]

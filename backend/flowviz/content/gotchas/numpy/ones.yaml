@@ -1,0 +1,61 @@
+title: "`np.ones(3) + np.ones((3, 1))` is a 3×3, not 3 values"
+summary: "A 1-D array of shape `(3,)` and a column of shape `(3, 1)` look like the same three ones, but adding them broadcasts to a **3×3** grid."
+op: ones
+ops: [ravel, broadcast_to, reshape]
+tags: [broadcasting, shapes, dimensions]
+trap:
+  code: np.ones(3) + np.ones((3, 1))
+  expect: array([2., 2., 2.])
+  get: |-
+    array([[2., 2., 2.],
+           [2., 2., 2.],
+           [2., 2., 2.]])
+  highlight: ["[2., 2., 2.],"]
+why: |
+  `np.ones(3)` has shape `(3,)`: a 1-D row. `np.ones((3, 1))` has shape `(3, 1)`: a column. Same values, different shapes.
+  Broadcasting lines shapes up from the **right**: `(3,)` is treated as `(1, 3)`, and then each size-1 axis is stretched. The column stretches across, the row stretches down, and you get $3 \times 3$.
+  No error, no warning: just 9 values where you wanted 3. This is the classic bug when a column vector meets a 1-D array.
+formula: "(3,) + (3, 1) \\to (1, 3) + (3, 1) \\to (3, 3)"
+steps:
+  - code: np.ones(3).shape
+    out: (3,)
+    note: a 1-D row
+  - code: np.ones((3, 1)).shape
+    out: (3, 1)
+    note: a column
+  - code: (np.ones(3) + np.ones((3, 1))).shape
+    out: (3, 3)
+    note: both get stretched
+fix:
+  code: np.ones(3) + np.ones((3, 1)).ravel()
+  out: array([2., 2., 2.])
+  note: make the shapes match first
+rule: "Check `.shape`, not just the values: `(3,)` and `(3, 1)` broadcast to `(3, 3)`."
+quiz:
+  question: "What shape is `np.ones(3) + np.ones((3, 1))`?"
+  choices: ["(3,)", "(3, 1)", "(3, 3)", "It raises an error"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. Num pie dot ones of three, plus num pie dot ones of three by one. What shape do you get?"
+    caption: Three ones plus three ones
+  trap:
+    text: "Both hold three ones, so you'd expect three twos. You get a three by three grid of twos. Nine values, no error."
+    caption: A 3 by 3 grid appears
+  why:
+    text: "Ones of three is a flat row, shape three. Ones of three by one is a column. Broadcasting lines shapes up from the right, so the row becomes one by three. Then the column stretches across, the row stretches down, and the result is three by three."
+    caption: A row plus a column is a grid
+  fix:
+    text: "The fix: make the shapes match first. Ravel the column into a flat array, and you get three twos."
+    caption: Flatten the column with ravel
+  reveal:
+    text: "The answer is C, three by three. Always check the shape."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.ones(3) + np.ones((3, 1)) is a 3x3?! NumPy gotcha #Shorts"
+    - "NumPy broadcasting: a row plus a column makes a grid #Shorts"
+  tags: [np.ones, numpy gotcha, broadcasting, numpy shape, column vector, ravel]

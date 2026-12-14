@@ -1,0 +1,64 @@
+title: "`np.meshgrid(x, y)` puts `y` on the rows: the shape is flipped"
+summary: "With 3 x-values and 2 y-values, `np.meshgrid(x, y)` gives arrays of shape `(2, 3)`, not `(3, 2)`. The default `indexing='xy'` is image order, rows first."
+op: meshgrid
+ops: [arange, broadcast_to, transpose]
+tags: [shapes, indexing]
+trap:
+  code: |-
+    x = np.arange(3)
+    y = np.arange(2)
+    X, Y = np.meshgrid(x, y)
+    X.shape
+  expect: (3, 2)
+  get: (2, 3)
+  highlight: ["(2, 3)"]
+why: |
+  `meshgrid` defaults to `indexing='xy'`, the plotting convention: **x runs along the columns, y down the rows**, like pixels in an image. So the shape is `(len(y), len(x))`.
+  If you index the result as `X[i, j]` with `i` for x and `j` for y, you're off: shapes and order are swapped.
+  `indexing='ij'` is matrix order: the first input runs along axis 0. PyTorch's `meshgrid` defaults to `'ij'`, so code ported between the two flips silently.
+steps:
+  - code: |-
+      x, y = np.arange(3), np.arange(2)
+      X, Y = np.meshgrid(x, y)
+      X
+    out: |-
+      array([[0, 1, 2],
+             [0, 1, 2]])
+    note: x runs across the columns
+fix:
+  code: |-
+    x = np.arange(3)
+    y = np.arange(2)
+    X, Y = np.meshgrid(x, y, indexing='ij')
+    X.shape
+  out: (3, 2)
+  note: "`'ij'`: first input on axis 0"
+rule: "`meshgrid` default `'xy'` gives shape `(len(y), len(x))`. For matrix order, pass `indexing='ij'`."
+quiz:
+  question: "With 3 x-values and 2 y-values, what shape is `X` from `np.meshgrid(x, y)`?"
+  choices: ["(2, 3)", "(3, 2)", "(3, 3)"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. X has three values, y has two. What shape does num pie dot meshgrid of x, y, give you?"
+    caption: meshgrid of 3 x and 2 y?
+  trap:
+    text: "X comes first, so you'd expect three by two. You get two by three. The shape is flipped."
+    caption: The shape comes out flipped
+  why:
+    text: "Meshgrid defaults to x y indexing, the plotting convention. X runs across the columns, y runs down the rows, like pixels in an image. So the shape is length of y, by length of x. And PyTorch's meshgrid defaults to the other order, so ported code flips silently."
+    caption: Default xy is image order
+  fix:
+    text: "The fix: pass indexing equals i j. Now the first input runs down axis zero, and the shape is three by two."
+    caption: "Pass indexing='ij'"
+  reveal:
+    text: "The answer is A, two by three. Meshgrid puts y on the rows."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.meshgrid flips your shape?! NumPy gotcha #Shorts"
+    - "NumPy meshgrid xy vs ij indexing explained #Shorts"
+  tags: [np.meshgrid, numpy gotcha, meshgrid indexing, xy vs ij, numpy shape, pytorch meshgrid]

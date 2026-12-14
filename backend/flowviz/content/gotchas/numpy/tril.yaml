@@ -1,0 +1,60 @@
+title: "`np.tril` of a 1-D array builds a 3×3 matrix"
+summary: "Give `np.tril` a flat array and it doesn't zero anything out: it treats the array as a row, repeats it, and returns a whole lower-triangular matrix."
+op: tril
+ops: [triu, diag, broadcast_to]
+tags: [shapes, dimensions, linear algebra]
+trap:
+  code: np.tril(np.array([1, 2, 3]))
+  expect: array([1, 2, 3])
+  get: |-
+    array([[1, 0, 0],
+           [1, 2, 0],
+           [1, 2, 3]])
+  highlight: ["[1, 0, 0],", "[1, 2, 0],"]
+why: |
+  `tril` works on the last **two** axes. A 1-D array has only one, so NumPy stretches it into a square: the row `[1, 2, 3]` is repeated 3 times, giving a $3 \times 3$ matrix.
+  Then everything above the diagonal is zeroed. So you get a brand-new 2-D array, one dimension more than you passed in.
+  PyTorch raises here; NumPy quietly builds the matrix.
+steps:
+  - code: np.tril(np.array([1, 2, 3])).shape
+    out: (3, 3)
+    note: 1-D in, 2-D out
+  - code: np.tril(np.array([[1, 2, 3]]))
+    out: array([[1, 0, 0]])
+    note: a real 1×3 row stays 1×3
+fix:
+  code: np.tril(np.ones((3, 3)))
+  out: |-
+    array([[1., 0., 0.],
+           [1., 1., 0.],
+           [1., 1., 1.]])
+  note: pass the 2-D matrix you mean
+rule: "`tril` and `triu` are for matrices. A 1-D input is first broadcast to a square."
+quiz:
+  question: "What shape is `np.tril(np.array([1, 2, 3]))`?"
+  choices: ["(3,)", "It raises an error", "(3, 3)"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. Num pie dot tril of a flat array, one, two, three. What shape do you get?"
+    caption: tril of a flat array?
+  trap:
+    text: "You might expect the same three numbers back, or an error. You get a three by three matrix: one, then one two, then one two three."
+    caption: A 3 by 3 matrix appears
+  why:
+    text: "Tril works on the last two axes, and a flat array has only one. So NumPy stretches it into a square, repeating the row three times. Then it zeros everything above the diagonal. You put in three values and got nine back."
+    caption: The row is repeated into a square
+  fix:
+    text: "The fix: pass the two D matrix you actually mean, like num pie dot ones of three by three."
+    caption: Pass a real 2-D matrix
+  reveal:
+    text: "The answer is C, three by three. Tril and triu are for matrices."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.tril of a 1-D array makes a matrix?! NumPy gotcha #Shorts"
+    - "NumPy tril broadcasts flat arrays to a square #Shorts"
+  tags: [np.tril, numpy gotcha, lower triangular, numpy shape, np.triu, linear algebra]

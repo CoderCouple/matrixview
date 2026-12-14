@@ -1,0 +1,55 @@
+title: "`np.std` divides by n, while pandas divides by n − 1"
+summary: "The same column gives two different standard deviations: `np.std([1, 3])` is 1.0, but pandas' `.std()` says 1.4142. NumPy's default is `ddof=0`, the population formula."
+op: std
+ops: [var, mean]
+tags: [reduction]
+trap:
+  code: np.std([1, 3])
+  expect: np.float64(1.4142135623730951)
+  get: np.float64(1.0)
+  highlight: ["1.0"]
+why: |
+  The standard deviation divides the sum of squared deviations by $n - \text{ddof}$. NumPy's default is `ddof=0`: divide by $n$, the **population** formula.
+  pandas, R, Excel's `STDEV` and PyTorch default to the **sample** estimate, `ddof=1`, dividing by $n - 1$.
+  For `[1, 3]` the squared deviations sum to 2: over $n = 2$ that's 1, so $\sigma = 1$; over $n - 1 = 1$ it's 2, so $\sqrt{2} = 1.4142$. Small samples make the gap large.
+formula: "\\sigma = \\sqrt{\\frac{1}{n - \\text{ddof}} \\sum_i (x_i - \\bar{x})^2}"
+steps:
+  - code: np.mean([1, 3])
+    out: np.float64(2.0)
+    note: each value is 1 away
+  - code: np.sum((np.array([1, 3]) - 2) ** 2)
+    out: np.int64(2)
+    note: sum of squares is 2
+fix:
+  code: np.std([1, 3], ddof=1)
+  out: np.float64(1.4142135623730951)
+  note: the sample estimate, like pandas
+rule: "Sample data? Pass `ddof=1` to `np.std` and `np.var`, or the numbers won't match pandas."
+quiz:
+  question: "What does `np.std([1, 3])` return?"
+  choices: ["1.4142", "1.0", "2.0"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. Pandas says the standard deviation of one and three is one point four one. What does num pie dot std say?"
+    caption: Guess before the end
+  trap:
+    text: "Same data, so you'd expect the same answer. NumPy says one point zero."
+    caption: NumPy says 1.0, pandas 1.41
+  why:
+    text: "Both divide the squared deviations by n minus d dof. NumPy's default d dof is zero, divide by n, the population formula. Pandas, R and Excel default to one, divide by n minus one, the sample estimate. Here the squares sum to two. Over two is one. Over one is two, and root two is one point four one."
+    caption: NumPy defaults to ddof=0
+  fix:
+    text: "The fix: pass d dof equals one, and NumPy matches pandas."
+    caption: Pass ddof=1
+  reveal:
+    text: "The answer is B, one point zero. Know your d dof."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.std and pandas std disagree! NumPy gotcha #Shorts"
+    - "ddof explained: why NumPy std is different #Shorts"
+  tags: [numpy std, numpy gotcha, ddof, pandas std, standard deviation, statistics]

@@ -1,0 +1,63 @@
+title: "`np.roll` without `axis` rolls the flattened array"
+summary: "Rolling a 2-D array by 1 without `axis` doesn't shift each row: NumPy flattens it, shifts the whole sequence, and folds it back, so values jump between rows."
+op: roll
+ops: [flip, ravel]
+tags: [dimensions, shapes]
+trap:
+  code: |-
+    x = np.array([[1, 2], [3, 4]])
+    np.roll(x, 1)
+  expect: |-
+    array([[2, 1],
+           [4, 3]])
+  get: |-
+    array([[4, 1],
+           [2, 3]])
+  highlight: ["4, 1", "2, 3"]
+why: |
+  With `axis=None`, `roll` treats the array as one long line in row-major order: 1, 2, 3, 4. Shifting right by 1 gives 4, 1, 2, 3, then it's reshaped back to 2×2.
+  So the last value wraps to the very front, and the 2 crosses into the second row. Pass `axis=1` to shift within each row.
+steps:
+  - code: np.array([[1, 2], [3, 4]]).ravel()
+    out: array([1, 2, 3, 4])
+    note: the line roll sees
+  - code: np.roll(np.array([1, 2, 3, 4]), 1)
+    out: array([4, 1, 2, 3])
+    note: shifted, then folded back to 2×2
+fix:
+  code: |-
+    x = np.array([[1, 2], [3, 4]])
+    np.roll(x, 1, axis=1)
+  out: |-
+    array([[2, 1],
+           [4, 3]])
+  note: shift inside each row
+rule: "On 2-D and up, always give `np.roll` an `axis`, or values wander between rows."
+quiz:
+  question: "`x` is `[[1, 2], [3, 4]]`. What is the first row of `np.roll(x, 1)`?"
+  choices: ["[4, 1]", "[2, 1]", "[3, 4]"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. X is one two, three four. You roll it by one. What is the first row?"
+    caption: Guess the first row
+  trap:
+    text: "You'd expect each row shifted, so two, one on top. You get four, one. The four jumped up from the other row."
+    caption: Values jump rows
+  why:
+    text: "Without an axis, roll flattens first. It sees one long line, one, two, three, four. Shifting right by one gives four, one, two, three, and then it's folded back into two by two. So the two lands in the second row."
+    caption: No axis means flatten first
+  fix:
+    text: "The fix: pass axis equals one. Now each row shifts on its own, giving two, one and four, three."
+    caption: Pass axis=1
+  reveal:
+    text: "The answer is A, four, one. Always give roll an axis."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.roll moves values between rows?! NumPy gotcha #Shorts"
+    - "np.roll without axis flattens your array #Shorts"
+  tags: [numpy, numpy gotcha, np.roll, axis, shift array, flatten]

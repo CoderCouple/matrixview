@@ -1,0 +1,55 @@
+title: "`np.searchsorted` on an unsorted array returns nonsense"
+summary: "`np.searchsorted([9, 1, 5], 9)` says 3, past the end, though 9 sits at index 0. It binary-searches and trusts the array is sorted; nobody checks."
+op: searchsorted
+ops: [sort, argsort]
+tags: [indexing]
+trap:
+  code: np.searchsorted([9, 1, 5], 9)
+  expect: np.int64(0)
+  get: np.int64(3)
+  highlight: ["3"]
+why: |
+  `searchsorted` is a **binary search**: it compares with the middle and jumps left or right, assuming everything to the left is smaller. On `[9, 1, 5]` that assumption is false, so it lands somewhere meaningless. NumPy doesn't check, for speed.
+  It also isn't a "find": it returns where the value **would be inserted** to keep the order. With `side='left'`, the default, that's before any equal values.
+steps:
+  - code: np.sort([9, 1, 5])
+    out: array([1, 5, 9])
+    note: what it assumes it's searching
+  - code: np.searchsorted([1, 5, 9], 6)
+    out: np.int64(2)
+    note: insert 6 before the 9
+fix:
+  code: |-
+    s = np.sort([9, 1, 5])
+    np.searchsorted(s, 9)
+  out: np.int64(2)
+  note: sort first, then search
+rule: "`searchsorted` needs sorted input and returns an insertion point. Sort first, always."
+quiz:
+  question: "What does `np.searchsorted([9, 1, 5], 9)` return?"
+  choices: ["0", "2", "It raises an error", "3"]
+  answer: 3
+video:
+  hook:
+    text: "NumPy gotcha. The array is nine, one, five. What does num pie dot search sorted for nine return?"
+    caption: Guess before the end
+  trap:
+    text: "Nine is right there at index zero. You get three, past the end of the array."
+    caption: 3, past the end
+  why:
+    text: "Search sorted is a binary search. It checks the middle and jumps left or right, assuming the array is sorted. Here it isn't, so the answer is meaningless, and num pie never checks. Also, it returns an insertion point, not a match."
+    caption: Binary search trusts the order
+  fix:
+    text: "The fix: sort first. On one, five, nine, searching for nine gives two, the right spot."
+    caption: Sort first, then search
+  reveal:
+    text: "The answer is D, three. Search sorted only works on sorted arrays."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.searchsorted gave the wrong index?! NumPy gotcha #Shorts"
+    - "NumPy searchsorted needs a sorted array #Shorts"
+  tags: [numpy, np.searchsorted, numpy gotcha, binary search, sorting, python]

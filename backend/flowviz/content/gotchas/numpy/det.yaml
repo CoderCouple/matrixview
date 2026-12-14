@@ -1,0 +1,62 @@
+title: "`np.linalg.det` of a singular matrix isn't 0"
+summary: "The matrix 1–9 has dependent rows, so its determinant is exactly 0 in math. NumPy returns a tiny float like `-9.5e-16`, and `det(A) == 0` is `False`."
+op: det
+ops: [inv, arange, reshape]
+tags: [floating point, linear algebra]
+trap:
+  code: |-
+    A = np.arange(1., 10).reshape(3, 3)
+    np.linalg.det(A) == 0
+  expect: np.True_
+  get: np.False_
+  highlight: ["False"]
+why: |
+  The rows 1 2 3, 4 5 6, 7 8 9 are dependent (row 2 is the average of rows 1 and 3), so $\det A = 0$ exactly.
+  But NumPy doesn't expand the formula: it runs an **LU factorization** in floating point and multiplies the pivots. Rounding leaves a residue around $10^{-16}$ instead of 0. Testing singularity with `== 0` fails; check the rank, or the condition number, instead.
+formula: "\\det A = \\prod_i U_{ii}\\quad (A = PLU)"
+steps:
+  - code: |-
+      A = np.arange(1., 10).reshape(3, 3)
+      abs(np.linalg.det(A)) < 1e-12
+    out: np.True_
+    note: tiny, but not zero
+  - code: |-
+      A = np.arange(1., 10).reshape(3, 3)
+      np.linalg.matrix_rank(A)
+    out: np.int64(2)
+    note: rank 2 of 3, so singular
+fix:
+  code: |-
+    A = np.arange(1., 10).reshape(3, 3)
+    np.isclose(np.linalg.det(A), 0)
+  out: np.True_
+  note: compare with a tolerance
+rule: "A float `det` is never exactly 0. Test singularity with `matrix_rank` or `np.isclose`."
+quiz:
+  question: "A is the 3×3 matrix 1 to 9. Is `np.linalg.det(A) == 0`?"
+  choices: ["True", "It raises an error", "False"]
+  answer: 2
+video:
+  hook:
+    text: "NumPy gotcha. A is the three by three matrix, one to nine. Its rows are dependent. Is num pie dot lin alg dot det of a equal to zero?"
+    caption: Guess before the end
+  trap:
+    text: "In math, the determinant is exactly zero. You get false. NumPy returns a tiny number, around minus ten to the minus sixteen."
+    caption: Tiny, but not zero
+  why:
+    text: "NumPy doesn't expand the textbook formula. It factors the matrix in floating point, and multiplies the pivots. Each step rounds a little, and the leftovers don't cancel to exactly zero. The rank shows the truth: two, not three."
+    caption: LU in floats leaves a residue
+  fix:
+    text: "The fix: test with a tolerance. Num pie dot is close of the determinant and zero is true. Or check the matrix rank."
+    caption: Use np.isclose or matrix_rank
+  reveal:
+    text: "The answer is C, false. Float determinants are never exactly zero."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "Determinant of a singular matrix is not 0?! NumPy gotcha #Shorts"
+    - "NumPy linalg.det and floating point #Shorts"
+  tags: [numpy, np.linalg.det, numpy gotcha, determinant, singular matrix, floating point]

@@ -1,0 +1,54 @@
+title: "`np.clip` with min > max sets everything to max"
+summary: "Swap the bounds by accident and `np.clip` doesn't complain: every value comes out equal to `a_max`."
+op: clip
+ops: [maximum, minimum]
+tags: [masks]
+trap:
+  code: np.clip(np.array([0, 3, 9]), 5, 1)
+  expect: array([1, 3, 5])
+  get: array([1, 1, 1])
+  highlight: ["[1, 1, 1]"]
+why: |
+  `clip` doesn't check that `a_min <= a_max`. It's simply `minimum(maximum(a, a_min), a_max)`: first raise everything to at least 5, then cut everything down to at most 1.
+  Every value ends up at 1, the second bound. No error, no warning.
+  It's easy to hit when the bounds come from data, such as percentiles computed in the wrong order.
+formula: "\\text{clip}(a) = \\min(\\max(a, a_{min}), a_{max})"
+steps:
+  - code: |-
+      a = np.maximum(np.array([0, 3, 9]), 5)
+      np.minimum(a, 1)
+    out: array([1, 1, 1])
+    note: what clip really computes
+fix:
+  code: np.clip(np.array([0, 3, 9]), 1, 5)
+  out: array([1, 3, 5])
+  note: min first, then max
+rule: "`np.clip(a, low, high)` trusts you: make sure `low <= high`, or every value becomes `high`."
+quiz:
+  question: "What does `np.clip(np.array([0, 3, 9]), 5, 1)` return?"
+  choices: ["[1, 1, 1]", "[1, 3, 5]", "[5, 5, 5]", "A ValueError"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. You clip zero, three, nine, but pass the bounds backwards: min five, max one. What comes out?"
+    caption: Clip with swapped bounds
+  trap:
+    text: "You might expect an error, or the bounds to be swapped for you. Instead every value becomes one."
+    caption: Everything becomes 1
+  why:
+    text: "Clip never checks that min is below max. It's just maximum with five, then minimum with one. First everything is raised to at least five, then cut down to at most one. Every value lands on the second bound, with no warning."
+    caption: max first, then min
+  fix:
+    text: "The fix: pass the low bound first and the high bound second. Clip from one to five gives one, three, five. Check bounds that come from data."
+    caption: Low bound first, high second
+  reveal:
+    text: "The answer is A, all ones."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.clip with swapped bounds gives all 1s?! NumPy gotcha #Shorts"
+    - "np.clip never checks min is below max #Shorts"
+  tags: [numpy, np.clip, numpy gotcha, clipping, python, data cleaning]

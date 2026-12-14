@@ -1,0 +1,60 @@
+title: "`np.add(a, 0.5, out=a)` raises on an int array"
+summary: "Writing a float result back into an integer array isn't allowed: `out=a` (and `a += 0.5`) raise a `UFuncTypeError` instead of quietly converting `a` to float."
+op: add
+ops: [multiply, subtract]
+tags: [dtype]
+trap:
+  code: |-
+    a = np.array([1, 2])
+    np.add(a, 0.5, out=a)
+  expect: array([1.5, 2.5])
+  get: "UFuncTypeError: Cannot cast ufunc 'add' output"
+  highlight: ["Cannot cast"]
+  raises: true
+why: |
+  An array's dtype is fixed when it's created. `np.array([1, 2])` is `int64`, and `1 + 0.5` needs `float64`.
+  With `out=a` (or `a += 0.5`, which is the same call) NumPy must squeeze a float back into int storage. Its default casting rule, `same_kind`, refuses float → int, so it raises rather than silently chopping off the `.5`.
+  A plain `a + 0.5` is fine: it makes a **new** float array.
+steps:
+  - code: np.array([1, 2]).dtype
+    out: dtype('int64')
+    note: the storage is integer
+  - code: np.result_type(np.array([1, 2]), 0.5)
+    out: dtype('float64')
+    note: the result needs float
+fix:
+  code: |-
+    a = np.array([1, 2])
+    a = np.add(a, 0.5)
+    a
+  out: array([1.5, 2.5])
+  note: make a new array instead of writing in place
+rule: "In-place ops (`out=`, `+=`) keep the array's dtype: create the array as float, or assign a new result."
+quiz:
+  question: "`a = np.array([1, 2])`. What does `np.add(a, 0.5, out=a)` do?"
+  choices: ["a becomes [1.5, 2.5]", "It raises an error", "a becomes [1, 2]"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. A is an integer array, one and two. What happens with num pie dot add, a, point five, out equals a?"
+    caption: Add a half, in place
+  trap:
+    text: "You'd expect a to become one point five and two point five. Instead it raises a U func type error: cannot cast the output."
+    caption: It raises instead
+  why:
+    text: "An array's dtype is fixed. A holds integers, but one plus a half needs a float. Writing in place means squeezing that float back into int storage, and NumPy's same kind rule refuses rather than silently chopping the half. Plus equals is the same call, so it raises too."
+    caption: Float result, int storage
+  fix:
+    text: "The fix: don't write in place. Assign the new result, or create a as a float array from the start."
+    caption: Assign a new array instead
+  reveal:
+    text: "The answer is B, it raises an error."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "a += 0.5 crashes on a NumPy array?! NumPy gotcha #Shorts"
+    - "Why np.add with out= raises UFuncTypeError #Shorts"
+  tags: [numpy, np.add, numpy gotcha, dtype, UFuncTypeError, python]

@@ -1,0 +1,59 @@
+title: "`np.stack` adds a new axis instead of joining"
+summary: "Stacking two 2×3 arrays with `np.stack` gives 2×2×3, not 4×3. `stack` always creates a brand new axis; joining along an existing one is `concatenate`."
+op: stack
+ops: [concatenate, vstack, hstack]
+tags: [dimensions, shapes]
+trap:
+  code: |-
+    a = np.zeros((2, 3))
+    np.stack([a, a]).shape
+  expect: (4, 3)
+  get: (2, 2, 3)
+  highlight: ["(2, 2, 3)"]
+why: |
+  `np.stack` puts the inputs into a **new** axis, like pages in a book. Two 2×3 arrays become 2 pages of 2×3: shape `(2, 2, 3)`. The result always has one more dimension than the inputs.
+  To put the rows of one under the other, you want `concatenate` (or `vstack`), which joins along an axis that already exists.
+steps:
+  - code: |-
+      v = np.zeros(3)
+      np.stack([v, v]).shape
+    out: (2, 3)
+    note: 1-D in, 2-D out
+  - code: np.expand_dims(np.ones((2, 3)), 0).shape
+    out: (1, 2, 3)
+    note: each input gets a new front axis
+fix:
+  code: |-
+    a = np.zeros((2, 3))
+    np.concatenate([a, a]).shape
+  out: (4, 3)
+  note: join along the existing axis
+rule: "`stack` adds an axis; `concatenate` joins along one you already have."
+quiz:
+  question: "`a` is 2×3. What is `np.stack([a, a]).shape`?"
+  choices: ["(2, 2, 3)", "(4, 3)", "(2, 6)"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. A is two by three. What shape does num pie dot stack of a and a give?"
+    caption: Guess the shape
+  trap:
+    text: "You'd expect one on top of the other, four by three. You get two by two by three. A whole new dimension appeared."
+    caption: A new axis appeared
+  why:
+    text: "Stack always puts its inputs into a brand new axis, like pages in a book. Two pages, each two by three. The result has one more dimension than the inputs. That's why two vectors stack into a matrix."
+    caption: Stack always adds an axis
+  fix:
+    text: "The fix: use num pie dot concatenate. It joins along the axis that already exists, and gives four by three."
+    caption: Use concatenate to join
+  reveal:
+    text: "The answer is A, two by two by three. Stack adds an axis, concatenate joins."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.stack vs np.concatenate: why I got a 3-D array #Shorts"
+    - "np.stack adds a dimension: NumPy gotcha #Shorts"
+  tags: [numpy, numpy gotcha, np.stack, np.concatenate, array shapes, dimensions]

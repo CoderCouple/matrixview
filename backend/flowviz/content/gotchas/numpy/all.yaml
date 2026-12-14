@@ -1,0 +1,60 @@
+title: "`np.all` of an empty selection is `True`"
+summary: "\"Are all values above 5 also above 100?\" With `[3, 4]`, nothing is above 5, and `np.all` happily says `True`. An empty check always passes."
+op: all
+ops: [any]
+tags: [masks, reduction]
+trap:
+  code: |-
+    x = np.array([3, 4])
+    np.all(x[x > 5] > 100)
+  expect: np.False_
+  get: np.True_
+  highlight: ["True"]
+why: |
+  `np.all` asks "is there **no** False element?". An empty array has no elements at all, so it has no False one: the answer is `True`. Logicians call this *vacuous truth*.
+  It's the same reason the empty sum is 0 and the empty product is 1: `True` is the identity of "and", just as `False` is the identity of "or", which is why `np.any` of an empty array is `False`.
+  Validation code like "all selected rows are valid" silently passes when the selection is empty.
+formula: "\\forall x \\in \\varnothing : P(x) \\;\\text{is true}"
+steps:
+  - code: np.all(np.array([], dtype=bool))
+    out: np.True_
+    note: nothing is False
+  - code: np.any(np.array([], dtype=bool))
+    out: np.False_
+    note: nothing is True either
+fix:
+  code: |-
+    x = np.array([3, 4])
+    m = x[x > 5]
+    m.size > 0 and np.all(m > 100)
+  out: "False"
+  note: require at least one element
+rule: "`np.all` of nothing is `True`. If an empty selection should fail, check `.size` too."
+quiz:
+  question: "x = [3, 4]. What is `np.all(x[x > 5] > 100)`?"
+  choices: ["True", "False", "An error"]
+  answer: 0
+video:
+  hook:
+    text: "NumPy gotcha. X is three and four. Are all the values above five also above a hundred, according to num pie dot all?"
+    caption: Guess before the end
+  trap:
+    text: "None of them is above a hundred, so you'd expect false. It says true."
+    caption: It says True
+  why:
+    text: "Nothing is above five, so the selection is empty. All asks: is there no false element? An empty array has no elements, so no false ones, and the answer is true. That's vacuous truth. Any of an empty array is false, for the same reason. Validation checks pass on empty data."
+    caption: An empty check always passes
+  fix:
+    text: "The fix: also require the selection to be non empty. Check the size first, and you get false."
+    caption: Check .size first
+  reveal:
+    text: "The answer is A, true. All of nothing is true."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.all of an empty array is True! NumPy gotcha #Shorts"
+    - "Vacuous truth in NumPy explained #Shorts"
+  tags: [numpy all, numpy gotcha, np.all, np.any, empty array, vacuous truth]

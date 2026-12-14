@@ -1,0 +1,53 @@
+title: "`np.round` rounds 2.5 down to 2"
+summary: "NumPy rounds halves to the nearest **even** number (banker's rounding), so 0.5 → 0, 1.5 → 2, 2.5 → 2."
+op: round
+ops: [floor]
+tags: [floating point]
+trap:
+  code: np.round(np.array([0.5, 1.5, 2.5]))
+  expect: array([1., 2., 3.])
+  get: array([0., 2., 2.])
+  highlight: ["0.", "2.]"]
+why: |
+  School rounding always sends .5 up. That small upward push adds up: round a million prices and the total drifts high.
+  NumPy (and Python's `round`) use **round half to even** instead: a value exactly halfway goes to the even neighbour. Half the ties go up, half go down, so there's no bias.
+  It only affects exact halves; 2.51 still rounds to 3.
+steps:
+  - code: round(2.5)
+    out: "2"
+    note: Python does the same
+fix:
+  code: |-
+    x = np.array([0.5, 1.5, 2.5])
+    np.floor(x + 0.5)
+  out: array([1., 2., 3.])
+  note: floor(x + 0.5) always rounds halves up
+rule: "`np.round` sends exact halves to the even number; use `np.floor(x + 0.5)` for school rounding."
+quiz:
+  question: "What does `np.round(np.array([0.5, 1.5, 2.5]))` return?"
+  choices: ["[1., 2., 3.]", "[0., 2., 2.]", "[0., 1., 2.]", "[1., 1., 3.]"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. What does num pie dot round give for point five, one point five, and two point five?"
+    caption: Round 0.5, 1.5 and 2.5
+  trap:
+    text: "School rounding sends halves up, so one, two, three. NumPy gives zero, two, two."
+    caption: 0, 2, 2
+  why:
+    text: "NumPy uses banker's rounding: a value exactly halfway goes to the nearest even number. Always rounding up would push totals higher and higher over many values. Going to even sends half the ties up and half down, so there's no bias. It only affects exact halves."
+    caption: Halves go to the even number
+  fix:
+    text: "The fix: if you need school rounding, add a half and take the floor. That gives one, two, three."
+    caption: Use floor(x + 0.5)
+  reveal:
+    text: "The answer is B, zero, two, two."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.round(2.5) is 2?! NumPy gotcha #Shorts"
+    - "Banker's rounding in NumPy explained #Shorts"
+  tags: [numpy, np.round, numpy gotcha, bankers rounding, round half to even, python]

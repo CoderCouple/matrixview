@@ -1,0 +1,59 @@
+title: "`np.vstack` of two vectors makes rows, not one long column"
+summary: "\"Vertical stack\" sounds like putting `b` under `a` in one long vector. For 1-D inputs, `vstack` first turns each into a row, so you get a 2×2 matrix."
+op: vstack
+ops: [hstack, concatenate, stack]
+tags: [dimensions, shapes]
+trap:
+  code: |-
+    a = np.array([1, 2])
+    b = np.array([3, 4])
+    np.vstack([a, b]).shape
+  expect: (4,)
+  get: (2, 2)
+  highlight: ["(2, 2)"]
+why: |
+  `vstack` works on arrays that are at least 2-D. A 1-D input of length n is first promoted to a **row**, shape `(1, n)`, and then the rows are piled along axis 0.
+  So two vectors always become a matrix with one row each. To glue them end to end in a single vector, use `concatenate`.
+steps:
+  - code: np.atleast_2d(np.array([1, 2])).shape
+    out: (1, 2)
+    note: each vector becomes a row
+  - code: np.vstack([np.array([1, 2])]).shape
+    out: (1, 2)
+    note: even a single vector
+fix:
+  code: |-
+    a = np.array([1, 2])
+    b = np.array([3, 4])
+    np.concatenate([a, b]).shape
+  out: (4,)
+  note: end to end, still 1-D
+rule: "`vstack` turns each 1-D input into a row. For one longer vector, use `concatenate`."
+quiz:
+  question: "`a` and `b` have length 2. What is `np.vstack([a, b]).shape`?"
+  choices: ["(4,)", "(2, 2)", "(4, 1)"]
+  answer: 1
+video:
+  hook:
+    text: "NumPy gotcha. A is one, two. B is three, four. What shape does num pie dot vstack of a and b give?"
+    caption: Guess the shape
+  trap:
+    text: "Vertical stack sounds like b goes under a, one long vector of four. You get two by two. A matrix, with one row each."
+    caption: Rows, not one long vector
+  why:
+    text: "Vstack works on two D arrays. Each one D input is first turned into a row, one by two. Then the rows are piled on top of each other. So even a single vector comes back as one by two."
+    caption: Each vector becomes a row
+  fix:
+    text: "The fix: use num pie dot concatenate. It joins them end to end, and the result is still one D, length four."
+    caption: Use concatenate for one vector
+  reveal:
+    text: "The answer is B, two by two. Vstack makes rows."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.vstack of two vectors gives a matrix: NumPy gotcha #Shorts"
+    - "np.vstack vs np.concatenate on 1-D arrays #Shorts"
+  tags: [numpy, numpy gotcha, np.vstack, np.concatenate, 1-D arrays, shapes]

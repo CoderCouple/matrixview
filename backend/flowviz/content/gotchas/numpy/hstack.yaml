@@ -1,0 +1,62 @@
+title: "`np.hstack` of two vectors joins them end to end, not as columns"
+summary: "\"Horizontal stack\" sounds like putting two vectors side by side as columns. For 1-D inputs, `hstack` just glues them into one longer vector."
+op: hstack
+ops: [vstack, stack, concatenate]
+tags: [dimensions, shapes]
+trap:
+  code: |-
+    a = np.array([1, 2])
+    b = np.array([3, 4])
+    np.hstack([a, b])
+  expect: |-
+    array([[1, 3],
+           [2, 4]])
+  get: array([1, 2, 3, 4])
+  highlight: ["[1, 2, 3, 4]"]
+why: |
+  `hstack` joins along the **second** axis, except for 1-D arrays, which only have one axis, so it joins along that. Two vectors of length 2 become one vector of length 4.
+  It never adds a dimension. `vstack` is the odd one: it turns vectors into rows. To get them as **columns**, stack them on a new last axis.
+steps:
+  - code: |-
+      c = np.ones((2, 1))
+      np.hstack([c, c]).shape
+    out: (2, 2)
+    note: real columns do sit side by side
+fix:
+  code: |-
+    a = np.array([1, 2])
+    b = np.array([3, 4])
+    np.stack([a, b], axis=1)
+  out: |-
+    array([[1, 3],
+           [2, 4]])
+  note: a new axis for the columns
+rule: "`hstack` of 1-D arrays is just `concatenate`. For columns, use `np.stack(..., axis=1)`."
+quiz:
+  question: "`a = [1, 2]`, `b = [3, 4]`. What does `np.hstack([a, b])` give?"
+  choices: ["[[1, 3], [2, 4]]", "[[1, 2], [3, 4]]", "An error", "[1, 2, 3, 4]"]
+  answer: 3
+video:
+  hook:
+    text: "NumPy gotcha. A is one, two. B is three, four. What does num pie dot hstack of a and b give?"
+    caption: Side by side?
+  trap:
+    text: "Horizontal stack sounds like two columns side by side, a two by two. You get one, two, three, four. One long vector."
+    caption: One long vector
+  why:
+    text: "Hstack joins along the second axis, but a one D array only has one axis, so it joins along that. It never adds a dimension. Real two by one columns do sit side by side, but plain vectors just get glued end to end."
+    caption: 1-D arrays have one axis
+  fix:
+    text: "The fix: num pie dot stack with axis equals one. That adds a new axis, and a and b become the two columns."
+    caption: Use stack with axis=1
+  reveal:
+    text: "The answer is D, one long vector. For columns, use stack."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "np.hstack doesn't make columns from vectors: NumPy gotcha #Shorts"
+    - "np.hstack vs np.stack axis=1 #Shorts"
+  tags: [numpy, numpy gotcha, np.hstack, np.stack, column_stack, 1-D arrays]
