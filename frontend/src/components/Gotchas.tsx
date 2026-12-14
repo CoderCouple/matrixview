@@ -152,7 +152,12 @@ export function GotchasView({
     api.gotchaVideos().then(setVideos);
   }, []);
   const videoOf = (g: Gotcha) => videos.find((v) => v.backend === g.backend && v.slug === g.slug);
-  const tags = useMemo(() => [...new Set((list ?? []).flatMap((g) => g.tags))].sort(), [list]);
+  // filter chips: themes shared by a few gotchas (dtype, broadcasting, ...), not every one-off tag
+  const tags = useMemo(() => {
+    const n: Record<string, number> = {};
+    for (const g of list ?? []) for (const t of g.tags) n[t] = (n[t] ?? 0) + 1;
+    return Object.keys(n).filter((t) => n[t] >= 3).sort();
+  }, [list]);
 
   if (list === null) return <p className="muted review-empty">Loading gotchas…</p>;
   const open = slug ? list.find((g) => g.slug === slug) : undefined;
