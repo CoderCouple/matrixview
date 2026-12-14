@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.max with dim returns a tuple! PyTorch gotcha #Shorts",
+    "torch.max values and indices explained #Shorts"
+  ],
+  "description": "torch.max(x) gives the max. Add dim=0 and you get a named tuple of values and indices, which breaks any math you do next.\n\nQuiz: What does torch.max(x, dim=0) return?\nA) values and indices  B) One tensor  C) A Python int\n(answer in the video)\n\nThe trap: x = torch.tensor([3, 7, 5])\ntorch.max(x, dim=0)\nYou expect: tensor(7)\nYou get: torch.return_types.max(\nvalues=tensor(7),\nindices=tensor(1))\n\nThe fix: x = torch.tensor([3, 7, 5])\ntorch.max(x, dim=0).values  →  tensor(7)\n\nRule of thumb: max/min with a dim return (values, indices). Take .values, or use amax for just the values.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/max\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.max, pytorch gotcha, return_types, argmax, amax, named tuple, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: What does torch.max(x, dim=0) return? A) values and indices  B) One tensor  C) A Python int Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

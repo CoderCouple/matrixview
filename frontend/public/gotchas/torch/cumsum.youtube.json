@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.cumsum is not np.cumsum! PyTorch gotcha #Shorts",
+    "Why torch.cumsum needs dim #Shorts"
+  ],
+  "description": "np.cumsum(a) flattens and runs over everything. x.cumsum() in PyTorch raises: there's no default axis.\n\nQuiz: What does torch.cumsum(x) do on a 2-D tensor?\nA) Runs down the columns  B) Flattens, like NumPy  C) Raises an error\n(answer in the video)\n\nThe trap: x = torch.tensor([[1, 2], [3, 4]])\ntorch.cumsum(x)\nYou expect: tensor([ 1,  3,  6, 10])\nYou get: TypeError: cumsum() missing 1 required positional arguments: \"dim\"\n\nThe fix: x = torch.tensor([[1, 2], [3, 4]])\nx.flatten().cumsum(0)  →  tensor([ 1,  3,  6, 10])\n\nRule of thumb: torch.cumsum always needs dim. For NumPy's flat total, flatten() first.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/cumsum\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.cumsum, pytorch gotcha, numpy vs pytorch, cumsum, dim argument, cumulative sum, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: What does torch.cumsum(x) do on a 2-D tensor? A) Runs down the columns  B) Flattens, like NumPy  C) Raises an error Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

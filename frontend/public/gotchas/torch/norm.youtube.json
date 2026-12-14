@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.norm of a matrix is NOT the row norms #Shorts",
+    "torch.norm needs dim for a batch of vectors #Shorts"
+  ],
+  "description": "Want the length of each row vector? torch.norm(x) ignores the rows and returns a single norm of every element together.\n\nQuiz: x = [[3, 4], [6, 8]]. What does torch.norm(x) print?\nA) tensor(11.1803)  B) tensor([5., 10.])  C) tensor(15.)\n(answer in the video)\n\nThe trap: x = torch.tensor([[3., 4.], [6., 8.]])\ntorch.norm(x)\nYou expect: tensor([ 5., 10.])\nYou get: tensor(11.1803)\n\nThe fix: x = torch.tensor([[3., 4.], [6., 8.]])\ntorch.norm(x, dim=1)  →  tensor([ 5., 10.])\n\nRule of thumb: Norms of a batch of vectors need dim. No dim means one norm over everything.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/norm\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.norm, pytorch gotcha, vector norm, frobenius norm, linear algebra, dim, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: x = [[3, 4], [6, 8]]. What does torch.norm(x) print? A) tensor(11.1803)  B) tensor([5., 10.])  C) tensor(15.) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

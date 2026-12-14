@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.triu causal mask bug - NaN attention! PyTorch gotcha #Shorts",
+    "Why your causal mask needs diagonal=1 #Shorts"
+  ],
+  "description": "triu(x) keeps the main diagonal. As a \"future positions\" mask it also blocks every token from itself, and the first row ends up fully masked.\n\nQuiz: Does torch.triu(torch.ones(3, 3)) keep the diagonal?\nA) No, only above it  B) Yes, it keeps the diagonal\n(answer in the video)\n\nThe trap: torch.triu(torch.ones(3, 3))\nYou expect: ones strictly above the diagonal\nYou get: tensor([[1., 1., 1.],\n        [0., 1., 1.],\n        [0., 0., 1.]])\n\nThe fix: torch.triu(torch.ones(3, 3), 1)  →  tensor([[0., 1., 1.],\n        [0., 0., 1.],\n        [0., 0., 0.]])\n\nRule of thumb: For a mask of future positions use triu(ones(n, n), diagonal=1); the default keeps the diagonal.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/triu\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.triu, pytorch gotcha, causal mask, attention, transformer, NaN, softmax, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: Does torch.triu(torch.ones(3, 3)) keep the diagonal? A) No, only above it  B) Yes, it keeps the diagonal Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

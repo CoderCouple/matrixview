@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "avg_pool2d makes your edges darker. PyTorch gotcha #Shorts",
+    "count_include_pad explained in 30 seconds #Shorts"
+  ],
+  "description": "With padding, the border windows average in the padded zeros, so an image of all ones comes back darker at the edges.\n\nQuiz: Ones in, F.avg_pool2d(x, 3, 1, padding=1). The corner value?\nA) 0.444  B) 1.0  C) 0.667\n(answer in the video)\n\nThe trap: x = torch.ones(1, 1, 3, 3)\nF.avg_pool2d(x, 3, 1, 1)[0, 0, 0]\nYou expect: tensor([1., 1., 1.])\nYou get: tensor([0.4444, 0.6667, 0.4444])\n\nThe fix: x = torch.ones(1, 1, 3, 3)\ny = F.avg_pool2d(x, 3, 1, 1,\n  count_include_pad=False)\ny[0, 0, 0]  →  tensor([1., 1., 1.])\n\nRule of thumb: Padded avg_pool2d averages in zeros. Set count_include_pad=False to skip them.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/avg_pool2d\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "F.avg_pool2d, nn.AvgPool2d, pytorch gotcha, count_include_pad, padding, pooling, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: Ones in, F.avg_pool2d(x, 3, 1, padding=1). The corner value? A) 0.444  B) 1.0  C) 0.667 Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

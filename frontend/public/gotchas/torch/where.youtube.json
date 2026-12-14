@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.where gives NaN gradients?! PyTorch gotcha #Shorts",
+    "The double-where trick for safe gradients #Shorts"
+  ],
+  "description": "torch.where picks the safe branch in the forward pass, but both branches are computed, and the unsafe one's gradient still turns into nan.\n\nQuiz: y = torch.where(x › 0, x.log(), x) at x = 0. What is x.grad?\nA) 1  B) 0  C) inf  D) nan\n(answer in the video)\n\nThe trap: x = torch.zeros(1, requires_grad=True)\ny = torch.where(x › 0, x.log(), x)\ny.backward()\nx.grad\nYou expect: tensor([1.])\nYou get: tensor([nan])\n\nThe fix: x = torch.zeros(1, requires_grad=True)\nsafe = torch.where(x › 0, x, 1.0)\ny = torch.where(x › 0, safe.log(), x)\ny.backward()\nx.grad  →  tensor([1.])\n\nRule of thumb: where masks values, not gradients: sanitize the input of the risky branch (the double-where trick).\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/where\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.where, pytorch gotcha, NaN gradient, autograd, double where, deep learning, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: y = torch.where(x › 0, x.log(), x) at x = 0. What is x.grad? A) 1  B) 0  C) inf  D) nan Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

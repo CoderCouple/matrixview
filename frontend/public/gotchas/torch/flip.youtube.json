@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.flip(0) flips your image the WRONG way #Shorts",
+    "Horizontal flip in PyTorch is flip(-1), not flip(0) #Shorts"
+  ],
+  "description": "For a 2-D image, dim 0 is the rows (height). img.flip(0) reverses the rows, an upside-down flip. The left-right mirror used for augmentation is flip(-1).\n\nQuiz: img is [[1, 2], [3, 4]]. What's the first row of img.flip(0)?\nA) [2, 1]  B) [4, 3]  C) [3, 4]\n(answer in the video)\n\nThe trap: img = torch.tensor([[1, 2], [3, 4]])\nimg.flip(0)\nYou expect: tensor([[2, 1],\n        [4, 3]])\nYou get: tensor([[3, 4],\n        [1, 2]])\n\nThe fix: img = torch.tensor([[1, 2], [3, 4]])\nimg.flip(-1)  →  tensor([[2, 1],\n        [4, 3]])\n\nRule of thumb: Mirror an image with flip(-1) (width); flip(-2) is upside down. Never flip(0) on a batch.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/flip\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.flip, pytorch gotcha, image augmentation, horizontal flip, tensor dims, computer vision, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: img is [[1, 2], [3, 4]]. What's the first row of img.flip(0)? A) [2, 1]  B) [4, 3]  C) [3, 4] Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

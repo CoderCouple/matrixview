@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "tanh's gradient at x=5 is almost zero #Shorts",
+    "Vanishing gradients in one line of PyTorch #Shorts"
+  ],
+  "description": "tanh(5) is 0.9999, and its gradient there is only 0.0002. Once inputs drift past a few units, tanh saturates and gradients vanish.\n\nQuiz: What is the gradient of torch.tanh at x = 5?\nA) About 1  B) About 0.0002  C) Exactly 0\n(answer in the video)\n\nThe trap: x = torch.tensor(5.).requires_grad_()\ntorch.tanh(x).backward()\nx.grad\nYou expect: tensor(1.)\nYou get: tensor(0.0002)\n\nThe fix: x = torch.tensor(0.5).requires_grad_()\ntorch.tanh(x).backward()\nx.grad  →  tensor(0.7864)\n\nRule of thumb: tanh only learns near 0. Keep its inputs in a small range, or the gradient vanishes.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/tanh\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.tanh, pytorch gotcha, vanishing gradient, autograd, activation functions, deep learning, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: What is the gradient of torch.tanh at x = 5? A) About 1  B) About 0.0002  C) Exactly 0 Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

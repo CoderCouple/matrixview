@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.repeat is NOT np.repeat #Shorts",
+    "PyTorch repeat vs repeat_interleave in 40 seconds #Shorts"
+  ],
+  "description": "torch.tensor([1, 2, 3]).repeat(2) gives 1, 2, 3, 1, 2, 3. NumPy's np.repeat gives 1, 1, 2, 2, 3, 3. Same name, different op.\n\nQuiz: What does torch.tensor([1, 2, 3]).repeat(2) give?\nA) 1, 1, 2, 2, 3, 3  B) 1, 2, 3, 1, 2, 3  C) 2, 4, 6\n(answer in the video)\n\nThe trap: torch.tensor([1, 2, 3]).repeat(2)\nYou expect: tensor([1, 1, 2, 2, 3, 3])\nYou get: tensor([1, 2, 3, 1, 2, 3])\n\nThe fix: x = torch.tensor([1, 2, 3])\nx.repeat_interleave(2)  →  tensor([1, 1, 2, 2, 3, 3])\n\nRule of thumb: torch.repeat = np.tile. np.repeat = torch.repeat_interleave.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/repeat\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.repeat, pytorch gotcha, repeat_interleave, np.repeat, np.tile, numpy to pytorch, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: What does torch.tensor([1, 2, 3]).repeat(2) give? A) 1, 1, 2, 2, 3, 3  B) 1, 2, 3, 1, 2, 3  C) 2, 4, 6 Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

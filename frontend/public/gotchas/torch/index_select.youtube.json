@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "Why your in-place edit after index_select does nothing #Shorts",
+    "torch.index_select copies, slices are views #Shorts"
+  ],
+  "description": "Zeroing the result of x.index_select(0, i) leaves x untouched: index_select always copies, unlike a slice, which is a view.\n\nQuiz: After x.index_select(0, i).zero_(), what is x?\nA) Unchanged  B) Zeroed at i  C) All zeros\n(answer in the video)\n\nThe trap: x = torch.tensor([1, 2, 3])\ni = torch.tensor([0])\nx.index_select(0, i).zero_()\nx\nYou expect: tensor([0, 2, 3])\nYou get: tensor([1, 2, 3])\n\nThe fix: x = torch.tensor([1, 2, 3])\ni = torch.tensor([0])\nx.index_fill_(0, i, 0)  →  tensor([0, 2, 3])\n\nRule of thumb: index_select copies. To write at indices, use index_fill_, index_copy_, or x[i] = ....\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/index_select\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.index_select, pytorch gotcha, view vs copy, in-place operations, index_fill_, tensor indexing, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: After x.index_select(0, i).zero_(), what is x? A) Unchanged  B) Zeroed at i  C) All zeros Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "Your accuracy line crashes?! torch.gt + mean PyTorch gotcha #Shorts",
+    "mean() could not infer output dtype - fixed #Shorts"
+  ],
+  "description": "gt returns a **bool** tensor. sum() counts the Trues fine, but mean() refuses bools, so the classic accuracy line fails.\n\nQuiz: What does torch.gt(x, 1).mean() do?\nA) Raises an error  B) Returns a fraction  C) Returns a count\n(answer in the video)\n\nThe trap: x = torch.tensor([0.5, 2.0, 3.0])\ntorch.gt(x, 1).mean()\nYou expect: tensor(0.6667)\nYou get: NotImplementedError: mean(): could not infer output dtype.\n\nThe fix: x = torch.tensor([0.5, 2.0, 3.0])\ntorch.gt(x, 1).float().mean()  →  tensor(0.6667)\n\nRule of thumb: Comparisons return bools: .sum() counts them, but call .float() before .mean().\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/gt\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.gt, pytorch gotcha, accuracy, bool tensor, mean, dtype, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: What does torch.gt(x, 1).mean() do? A) Raises an error  B) Returns a fraction  C) Returns a count Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

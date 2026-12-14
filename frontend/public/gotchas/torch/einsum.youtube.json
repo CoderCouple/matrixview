@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.einsum('i,i') is not elementwise #Shorts",
+    "einsum without an arrow sums for you. PyTorch gotcha #Shorts"
+  ],
+  "description": "Without an arrow, einsum sums over every index that appears twice, so 'i,i' is a dot product, not an elementwise product.\n\nQuiz: a = tensor([1., 2., 3.]). What is torch.einsum('i,i', a, a)?\nA) tensor(14.)  B) tensor([1., 4., 9.])  C) tensor([2., 4., 6.])\n(answer in the video)\n\nThe trap: a = torch.tensor([1., 2., 3.])\ntorch.einsum('i,i', a, a)\nYou expect: tensor([1., 4., 9.])\nYou get: tensor(14.)\n\nThe fix: a = torch.tensor([1., 2., 3.])\ntorch.einsum('i,i→i', a, a)  →  tensor([1., 4., 9.])\n\nRule of thumb: Always write the → in einsum: it says which indices survive.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/einsum\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.einsum, einsum, pytorch gotcha, einstein summation, dot product, implicit mode, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: a = tensor([1., 2., 3.]). What is torch.einsum('i,i', a, a)? A) tensor(14.)  B) tensor([1., 4., 9.])  C) tensor([2., 4., 6.]) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

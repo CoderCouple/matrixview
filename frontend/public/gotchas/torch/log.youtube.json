@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.log(0) doesn't raise an error?! PyTorch gotcha #Shorts",
+    "Why your cross-entropy loss is inf #Shorts"
+  ],
+  "description": "log doesn't raise at zero: it returns -inf. A single predicted probability of exactly 0 makes a hand-written log loss infinite, and its gradient nan.\n\nQuiz: What does torch.log(torch.tensor([0.0])) return?\nA) A math domain error  B) tensor([0.])  C) tensor([nan])  D) tensor([-inf])\n(answer in the video)\n\nThe trap: torch.log(torch.tensor([0.0, 1.0]))\nYou expect: ValueError: math domain error\nYou get: tensor([-inf, 0.])\n\nThe fix: p = torch.tensor([0.0, 1.0])\ntorch.log(p.clamp(min=1e-7))  →  tensor([-16.1181,   0.0000])\n\nRule of thumb: Never log a value that can be 0: clamp it, or use log_softmax / F.cross_entropy on logits.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/log\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.log, pytorch gotcha, NaN loss, inf, cross entropy, log_softmax, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: What does torch.log(torch.tensor([0.0])) return? A) A math domain error  B) tensor([0.])  C) tensor([nan])  D) tensor([-inf]) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

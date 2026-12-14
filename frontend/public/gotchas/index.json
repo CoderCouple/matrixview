@@ -1,0 +1,532 @@
+{
+  "gotchas": [
+    {
+      "backend": "torch",
+      "slug": "abs",
+      "duration": 55.2,
+      "op": "abs",
+      "title": "torch.abs of -128 in int8 is still -128",
+      "caption": "What is torch.abs of -128 stored as int8?"
+    },
+    {
+      "backend": "torch",
+      "slug": "add",
+      "duration": 56.23,
+      "op": "add",
+      "title": "Adding a (2,) and a (2, 1) tensor gives a 2\u00d72 grid",
+      "caption": "a has shape (2,), b has shape (2, 1). What shape is a + b?"
+    },
+    {
+      "backend": "torch",
+      "slug": "arange",
+      "duration": 69.07,
+      "op": "arange",
+      "title": "torch.arange with a float step can include the end",
+      "caption": "How many values does torch.arange(0.1, 0.4, 0.1) return?"
+    },
+    {
+      "backend": "torch",
+      "slug": "argmax",
+      "duration": 52.67,
+      "op": "argmax",
+      "title": "torch.argmax without dim gives a flat index",
+      "caption": "x = [[1, 9], [8, 2]]. What does torch.argmax(x) print?"
+    },
+    {
+      "backend": "torch",
+      "slug": "avg_pool2d",
+      "duration": 55.1,
+      "op": "avg_pool2d",
+      "title": "F.avg_pool2d counts the padding zeros",
+      "caption": "Ones in, F.avg_pool2d(x, 3, 1, padding=1). The corner value?"
+    },
+    {
+      "backend": "torch",
+      "slug": "bmm",
+      "duration": 61.33,
+      "op": "bmm",
+      "title": "torch.bmm doesn't broadcast",
+      "caption": "torch.bmm(ones(2, 3, 4), ones(4, 5)) gives?"
+    },
+    {
+      "backend": "torch",
+      "slug": "cat",
+      "duration": 61.07,
+      "op": "cat",
+      "title": "torch.cat can't add a new dim: dim=1 on 1-D tensors raises",
+      "caption": "a and b are 1-D, length 3. What does torch.cat([a, b], dim=1) do?"
+    },
+    {
+      "backend": "torch",
+      "slug": "chunk",
+      "duration": 56.93,
+      "op": "chunk",
+      "title": "chunk(4) can return only 3 chunks",
+      "caption": "How many tensors does torch.arange(6).chunk(4) return?"
+    },
+    {
+      "backend": "torch",
+      "slug": "clamp",
+      "duration": 58.23,
+      "op": "clamp",
+      "title": "torch.clamp kills the gradient outside its range",
+      "caption": "x = 2.0. What is the gradient of torch.clamp(x, 0, 1)?"
+    },
+    {
+      "backend": "torch",
+      "slug": "conv1d",
+      "duration": 56.7,
+      "op": "conv1d",
+      "title": "F.conv1d makes the signal shorter",
+      "caption": "Length-5 signal, size-3 kernel, F.conv1d defaults. Output length?"
+    },
+    {
+      "backend": "torch",
+      "slug": "conv2d",
+      "duration": 60.7,
+      "op": "conv2d",
+      "title": "F.conv2d rejects a plain 2-D image",
+      "caption": "img is ones(5, 5), w is ones(1, 1, 3, 3). F.conv2d(img, w) gives?"
+    },
+    {
+      "backend": "torch",
+      "slug": "cumsum",
+      "duration": 61.07,
+      "op": "cumsum",
+      "title": "torch.cumsum needs a dim, unlike NumPy",
+      "caption": "What does torch.cumsum(x) do on a 2-D tensor?"
+    },
+    {
+      "backend": "torch",
+      "slug": "div",
+      "duration": 60.83,
+      "op": "div",
+      "title": "Dividing a tensor by zero doesn't raise",
+      "caption": "Sums [4., 0.] over counts [2., 0.] with torch.div gives?"
+    },
+    {
+      "backend": "torch",
+      "slug": "dot",
+      "duration": 54.23,
+      "op": "dot",
+      "title": "torch.dot won't mix int and float",
+      "caption": "torch.dot(torch.arange(3), torch.ones(3)) gives?"
+    },
+    {
+      "backend": "torch",
+      "slug": "dropout",
+      "duration": 66.33,
+      "op": "dropout",
+      "title": "F.dropout is on by default, and it scales by 2",
+      "caption": "F.dropout(torch.ones(4), p=0.5): what can the outputs be?"
+    },
+    {
+      "backend": "torch",
+      "slug": "einsum",
+      "duration": 56.4,
+      "op": "einsum",
+      "title": "torch.einsum('i,i', a, b) sums instead of multiplying",
+      "caption": "a = tensor([1., 2., 3.]). What is torch.einsum('i,i', a, a)?"
+    },
+    {
+      "backend": "torch",
+      "slug": "exp",
+      "duration": 57.77,
+      "op": "exp",
+      "title": "torch.exp(89.0) is already inf",
+      "caption": "What is torch.exp(torch.tensor([89.0])) in float32?"
+    },
+    {
+      "backend": "torch",
+      "slug": "expand",
+      "duration": 57.67,
+      "op": "expand",
+      "title": "Writing into an expanded tensor writes every row",
+      "caption": "y = torch.zeros(1, 3).expand(2, 3), then y[0, 0] = 5. What's y[1, 0]?"
+    },
+    {
+      "backend": "torch",
+      "slug": "eye",
+      "duration": 50.17,
+      "op": "eye",
+      "title": "torch.eye(3, 1) is a 3\u00d71 matrix, not a shifted diagonal",
+      "caption": "What shape is torch.eye(3, 1)?"
+    },
+    {
+      "backend": "torch",
+      "slug": "flatten",
+      "duration": 59.63,
+      "op": "flatten",
+      "title": "torch.flatten flattens the batch dim too",
+      "caption": "x is 8\u00d73\u00d74\u00d74. What's x.flatten().shape?"
+    },
+    {
+      "backend": "torch",
+      "slug": "flip",
+      "duration": 58.93,
+      "op": "flip",
+      "title": "flip(0) turns an image upside down, not mirror-image",
+      "caption": "img is [[1, 2], [3, 4]]. What's the first row of img.flip(0)?"
+    },
+    {
+      "backend": "torch",
+      "slug": "full",
+      "duration": 57.73,
+      "op": "full",
+      "title": "torch.full(3, 7) raises: the size must be a tuple",
+      "caption": "What does torch.full(3, 7) do?"
+    },
+    {
+      "backend": "torch",
+      "slug": "gather",
+      "duration": 64.23,
+      "op": "gather",
+      "title": "torch.gather needs an index with as many dims as the input",
+      "caption": "x is 2\u00d72, i = tensor([1, 0]). What does torch.gather(x, 1, i) do?"
+    },
+    {
+      "backend": "torch",
+      "slug": "gt",
+      "duration": 54.4,
+      "op": "gt",
+      "title": "torch.gt(x, 1).mean() raises: comparisons give bools",
+      "caption": "What does torch.gt(x, 1).mean() do?"
+    },
+    {
+      "backend": "torch",
+      "slug": "index_select",
+      "duration": 60.23,
+      "op": "index_select",
+      "title": "index_select returns a copy, so writing to it changes nothing",
+      "caption": "After x.index_select(0, i).zero_(), what is x?"
+    },
+    {
+      "backend": "torch",
+      "slug": "layer_norm",
+      "duration": 62.07,
+      "op": "layer_norm",
+      "title": "F.layer_norm uses the biased variance",
+      "caption": "x = [[1., 3.]]. What does F.layer_norm(x, (2,)) give?"
+    },
+    {
+      "backend": "torch",
+      "slug": "linear",
+      "duration": 58.6,
+      "op": "linear",
+      "title": "F.linear wants the weight as (out, in)",
+      "caption": "x is (2, 3), W is (3, 4). What does F.linear(x, W) give?"
+    },
+    {
+      "backend": "torch",
+      "slug": "linspace",
+      "duration": 57.87,
+      "op": "linspace",
+      "title": "torch.linspace(0, 1, 5) steps by 0.25, not 0.2",
+      "caption": "What is the second value of torch.linspace(0, 1, 5)?"
+    },
+    {
+      "backend": "torch",
+      "slug": "log",
+      "duration": 55.57,
+      "op": "log",
+      "title": "torch.log(0) is -inf, and it wrecks your loss",
+      "caption": "What does torch.log(torch.tensor([0.0])) return?"
+    },
+    {
+      "backend": "torch",
+      "slug": "masked_fill",
+      "duration": 59.77,
+      "op": "masked_fill",
+      "title": "masked_fill with -inf turns a fully masked row into NaN",
+      "caption": "Every score in a row is masked to -inf. What does softmax give?"
+    },
+    {
+      "backend": "torch",
+      "slug": "matmul",
+      "duration": 55.93,
+      "op": "matmul",
+      "title": "torch.matmul of two vectors gives a scalar, not a matrix",
+      "caption": "What does torch.ones(3) @ torch.ones(3) return?"
+    },
+    {
+      "backend": "torch",
+      "slug": "max",
+      "duration": 57.8,
+      "op": "max",
+      "title": "torch.max with dim returns two tensors, not one",
+      "caption": "What does torch.max(x, dim=0) return?"
+    },
+    {
+      "backend": "torch",
+      "slug": "max_pool2d",
+      "duration": 57.73,
+      "op": "max_pool2d",
+      "title": "F.max_pool2d drops the odd row and column",
+      "caption": "F.max_pool2d on a 5\u00d75 map with kernel 2. Output size?"
+    },
+    {
+      "backend": "torch",
+      "slug": "mean",
+      "duration": 52.7,
+      "op": "mean",
+      "title": "torch.mean refuses integer tensors",
+      "caption": "What does torch.tensor([1, 2]).mean() give?"
+    },
+    {
+      "backend": "torch",
+      "slug": "mul",
+      "duration": 62.47,
+      "op": "mul",
+      "title": "torch.mul (and *) is not matrix multiplication",
+      "caption": "For a = [[1, 2], [3, 4]], what is entry (0, 0) of torch.mul(a, a)?"
+    },
+    {
+      "backend": "torch",
+      "slug": "narrow",
+      "duration": 61.3,
+      "op": "narrow",
+      "title": "narrow takes a length, not an end index",
+      "caption": "x = torch.arange(6). How many values does x.narrow(0, 2, 4) return?"
+    },
+    {
+      "backend": "torch",
+      "slug": "norm",
+      "duration": 56.97,
+      "op": "norm",
+      "title": "torch.norm of a matrix is one number, not one per row",
+      "caption": "x = [[3, 4], [6, 8]]. What does torch.norm(x) print?"
+    },
+    {
+      "backend": "torch",
+      "slug": "ones",
+      "duration": 59.83,
+      "op": "ones",
+      "title": "torch.ones(1) * 16777217 loses the 7",
+      "caption": "What does torch.ones(1) * 16777217 print?"
+    },
+    {
+      "backend": "torch",
+      "slug": "ones_like",
+      "duration": 56.7,
+      "op": "ones_like",
+      "title": "torch.ones_like(mask) - mask raises for a bool mask",
+      "caption": "m is a bool mask. What does torch.ones_like(m) - m do?"
+    },
+    {
+      "backend": "torch",
+      "slug": "outer",
+      "duration": 59.5,
+      "op": "outer",
+      "title": "torch.outer rejects a column vector",
+      "caption": "a = torch.ones(3, 1). What does torch.outer(a, a) do?"
+    },
+    {
+      "backend": "torch",
+      "slug": "pad",
+      "duration": 58.9,
+      "op": "pad",
+      "title": "F.pad pads the last dim first",
+      "caption": "What is F.pad(torch.ones(2, 3), (1, 1)).shape?"
+    },
+    {
+      "backend": "torch",
+      "slug": "permute",
+      "duration": 64.4,
+      "op": "permute",
+      "title": "permute lists which old dim goes in each slot, not where each dim goes",
+      "caption": "x is 2\u00d73\u00d74. What's x.permute(2, 0, 1).shape?"
+    },
+    {
+      "backend": "torch",
+      "slug": "pow",
+      "duration": 60.47,
+      "op": "pow",
+      "title": "torch.pow(-8.0, 1/3) is nan, not -2",
+      "caption": "What is torch.pow(torch.tensor([-8.0]), 1/3)?"
+    },
+    {
+      "backend": "torch",
+      "slug": "prod",
+      "duration": 57.1,
+      "op": "prod",
+      "title": "torch.prod of small probabilities underflows to 0",
+      "caption": "What does torch.full((50,), 0.1).prod() print?"
+    },
+    {
+      "backend": "torch",
+      "slug": "relu",
+      "duration": 63.7,
+      "op": "relu",
+      "title": "torch.relu has zero gradient at exactly 0",
+      "caption": "What is the gradient of torch.relu at exactly 0?"
+    },
+    {
+      "backend": "torch",
+      "slug": "repeat",
+      "duration": 62.77,
+      "op": "repeat",
+      "title": "torch.repeat tiles, it doesn't repeat each element like NumPy",
+      "caption": "What does torch.tensor([1, 2, 3]).repeat(2) give?"
+    },
+    {
+      "backend": "torch",
+      "slug": "reshape",
+      "duration": 75.77,
+      "op": "reshape",
+      "title": "reshape doesn't transpose: it just re-cuts the same row-major order",
+      "caption": "x is 2\u00d73 holding 0 to 5. What's the first row of x.reshape(3, 2)?"
+    },
+    {
+      "backend": "torch",
+      "slug": "roll",
+      "duration": 61.2,
+      "op": "roll",
+      "title": "roll without dims flattens first",
+      "caption": "x is [[1, 2], [3, 4]]. What's the first row of x.roll(1)?"
+    },
+    {
+      "backend": "torch",
+      "slug": "sigmoid",
+      "duration": 62.9,
+      "op": "sigmoid",
+      "title": "1 - torch.sigmoid(x) rounds to exactly 0",
+      "caption": "What does 1 - torch.sigmoid(torch.tensor(20.)) print?"
+    },
+    {
+      "backend": "torch",
+      "slug": "softmax",
+      "duration": 57.93,
+      "op": "softmax",
+      "title": "torch.softmax over the wrong dim mixes your batch",
+      "caption": "For x = [[1, 1], [3, 3]], what is torch.softmax(x, dim=0)[0, 0]?"
+    },
+    {
+      "backend": "torch",
+      "slug": "sort",
+      "duration": 53.37,
+      "op": "sort",
+      "title": "torch.sort(descending=True) puts NaN first",
+      "caption": "torch.sort([2, nan, 1], descending=True): what comes first?"
+    },
+    {
+      "backend": "torch",
+      "slug": "sqrt",
+      "duration": 56.7,
+      "op": "sqrt",
+      "title": "torch.sqrt at 0 has an infinite gradient",
+      "caption": "What is the gradient of torch.sqrt(x) at x = 0?"
+    },
+    {
+      "backend": "torch",
+      "slug": "squeeze",
+      "duration": 56.5,
+      "op": "squeeze",
+      "title": "squeeze() also drops a batch of size 1",
+      "caption": "x is 1\u00d71\u00d728\u00d728. What's x.squeeze().shape?"
+    },
+    {
+      "backend": "torch",
+      "slug": "stack",
+      "duration": 64.13,
+      "op": "stack",
+      "title": "torch.stack needs every tensor the exact same shape",
+      "caption": "a is 2\u00d73, b is 1\u00d73. What does torch.stack([a, b]) give?"
+    },
+    {
+      "backend": "torch",
+      "slug": "std",
+      "duration": 65.9,
+      "op": "std",
+      "title": "torch.std divides by n \u2212 1, not n",
+      "caption": "What does torch.tensor([1., 3.]).std() print?"
+    },
+    {
+      "backend": "torch",
+      "slug": "sub",
+      "duration": 50.87,
+      "op": "sub",
+      "title": "3 - 5 is 254 for a uint8 tensor",
+      "caption": "For a uint8 tensor holding 3, what does torch.sub(x, 5) give?"
+    },
+    {
+      "backend": "torch",
+      "slug": "sum",
+      "duration": 62.53,
+      "op": "sum",
+      "title": "sum(dim=1) drops the dimension, so dividing by it fails",
+      "caption": "x has shape (2, 3). What does x / x.sum(dim=1) do?"
+    },
+    {
+      "backend": "torch",
+      "slug": "tanh",
+      "duration": 66.27,
+      "op": "tanh",
+      "title": "torch.tanh barely passes a gradient at x = 5",
+      "caption": "What is the gradient of torch.tanh at x = 5?"
+    },
+    {
+      "backend": "torch",
+      "slug": "topk",
+      "duration": 54.1,
+      "op": "topk",
+      "title": "torch.topk on a matrix works per row, not overall",
+      "caption": "x = [[1, 5], [9, 3]]. What shape is torch.topk(x, 2).values?"
+    },
+    {
+      "backend": "torch",
+      "slug": "transpose",
+      "duration": 67.33,
+      "op": "transpose",
+      "title": "view after transpose raises: the transposed tensor isn't contiguous",
+      "caption": "What does x.transpose(0, 1).view(6) do for a 2\u00d73 x?"
+    },
+    {
+      "backend": "torch",
+      "slug": "tril",
+      "duration": 52.6,
+      "op": "tril",
+      "title": "torch.tril(torch.ones(3)) raises: it needs a matrix",
+      "caption": "What does torch.tril(torch.ones(3)) give?"
+    },
+    {
+      "backend": "torch",
+      "slug": "triu",
+      "duration": 52.2,
+      "op": "triu",
+      "title": "torch.triu keeps the diagonal, so your causal mask hides each token from itself",
+      "caption": "Does torch.triu(torch.ones(3, 3)) keep the diagonal?"
+    },
+    {
+      "backend": "torch",
+      "slug": "unsqueeze",
+      "duration": 59.33,
+      "op": "unsqueeze",
+      "title": "An unsqueezed column minus a vector broadcasts to a matrix",
+      "caption": "pred is 4\u00d71, y has shape (4,). What's (pred - y).shape?"
+    },
+    {
+      "backend": "torch",
+      "slug": "where",
+      "duration": 57.83,
+      "op": "where",
+      "title": "torch.where doesn't protect you from NaN gradients",
+      "caption": "y = torch.where(x > 0, x.log(), x) at x = 0. What is x.grad?"
+    },
+    {
+      "backend": "torch",
+      "slug": "zeros",
+      "duration": 59.53,
+      "op": "zeros",
+      "title": "A torch.zeros tensor can't be used as an index",
+      "caption": "x[torch.zeros(2)] with x = torch.tensor([5, 6, 7]) gives?"
+    },
+    {
+      "backend": "torch",
+      "slug": "zeros_like",
+      "duration": 61.37,
+      "op": "zeros_like",
+      "title": "torch.zeros_like copies the dtype, so halves get chopped",
+      "caption": "y = torch.zeros_like(x) for an int x, then y[:] = x / 2. What's in y?"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "F.linear transposes your weight. PyTorch gotcha #Shorts",
+    "Why nn.Linear weight is (out, in) #Shorts"
+  ],
+  "description": "F.linear(x, W) computes x @ W.T, so a weight shaped (in, out) like you'd write on paper fails with a shape error.\n\nQuiz: x is (2, 3), W is (3, 4). What does F.linear(x, W) give?\nA) shape (2, 4)  B) An error  C) shape (2, 3)\n(answer in the video)\n\nThe trap: x = torch.ones(2, 3)\nW = torch.ones(3, 4)\nF.linear(x, W)\nYou expect: torch.Size([2, 4])\nYou get: RuntimeError: mm: mat1 and mat2 shapes cannot be multiplied (2x3 and 4x3)\n\nThe fix: x = torch.ones(2, 3)\nW = torch.ones(4, 3)\nF.linear(x, W).shape  →  torch.Size([2, 4])\n\nRule of thumb: Linear weights are (out, in). F.linear(x, W) is x @ W.T.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/linear\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "F.linear, nn.Linear, pytorch gotcha, weight shape, matrix multiplication, tensor shapes, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: x is (2, 3), W is (3, 4). What does F.linear(x, W) give? A) shape (2, 4)  B) An error  C) shape (2, 3) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

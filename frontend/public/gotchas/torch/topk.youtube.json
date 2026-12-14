@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.topk on a matrix is per row! PyTorch gotcha #Shorts",
+    "How to get the top k of a whole tensor in PyTorch #Shorts"
+  ],
+  "description": "Want the 2 biggest values in a matrix? torch.topk(x, 2) picks the top 2 of **each row** along the last dim, not of the whole tensor.\n\nQuiz: x = [[1, 5], [9, 3]]. What shape is torch.topk(x, 2).values?\nA) (2, 2)  B) (2,)  C) (4,)\n(answer in the video)\n\nThe trap: x = torch.tensor([[1, 5], [9, 3]])\ntorch.topk(x, 2).values\nYou expect: tensor([9, 5])\nYou get: tensor([[5, 1],\n        [9, 3]])\n\nThe fix: x = torch.tensor([[1, 5], [9, 3]])\nx.flatten().topk(2).values  →  tensor([9, 5])\n\nRule of thumb: topk runs along dim=-1. For the top k of the whole tensor, flatten() first.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/topk\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.topk, pytorch gotcha, topk dim, flatten, top k values, tensor reduction, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: x = [[1, 5], [9, 3]]. What shape is torch.topk(x, 2).values? A) (2, 2)  B) (2,)  C) (4,) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

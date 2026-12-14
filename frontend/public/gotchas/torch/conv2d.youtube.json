@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "F.conv2d says Expected 3D or 4D input #Shorts",
+    "Why conv2d needs N, C, H, W. PyTorch gotcha #Shorts"
+  ],
+  "description": "A grayscale image of shape (H, W) has no channel dim, and F.conv2d needs (C, H, W) or (N, C, H, W).\n\nQuiz: img is ones(5, 5), w is ones(1, 1, 3, 3). F.conv2d(img, w) gives?\nA) An error  B) shape (3, 3)  C) shape (5, 5)\n(answer in the video)\n\nThe trap: img = torch.ones(5, 5)\nw = torch.ones(1, 1, 3, 3)\nF.conv2d(img, w)\nYou expect: torch.Size([3, 3])\nYou get: RuntimeError: Expected 3D (unbatched) or 4D (batched) input to conv2d, but got input of size: [5, 5]\n\nThe fix: img = torch.ones(5, 5)[None, None]\nw = torch.ones(1, 1, 3, 3)\nF.conv2d(img, w).shape  →  torch.Size([1, 1, 3, 3])\n\nRule of thumb: conv2d input is (N, C, H, W); a grayscale image still needs its channel dim.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/conv2d\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "F.conv2d, nn.Conv2d, pytorch gotcha, NCHW, tensor shapes, unsqueeze, CNN, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: img is ones(5, 5), w is ones(1, 1, 3, 3). F.conv2d(img, w) gives? A) An error  B) shape (3, 3)  C) shape (5, 5) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

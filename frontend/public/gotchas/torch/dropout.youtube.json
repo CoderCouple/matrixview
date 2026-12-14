@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "F.dropout keeps dropping at test time! PyTorch gotcha #Shorts",
+    "Why dropout outputs 2s, not 1s #Shorts"
+  ],
+  "description": "F.dropout(x, p=0.5) drops values even outside training, because training=True is its default. And the survivors aren't 1: they're doubled.\n\nQuiz: F.dropout(torch.ones(4), p=0.5): what can the outputs be?\nA) Only 1  B) 0 or 1  C) 0 or 0.5  D) 0 or 2\n(answer in the video)\n\nThe trap: torch.manual_seed(3)\nx = torch.ones(4)\nF.dropout(x, p=0.5)\nYou expect: tensor([1., 1., 1., 1.])\nYou get: tensor([2., 2., 0., 2.])\n\nThe fix: x = torch.ones(4)\nF.dropout(x, p=0.5, training=False)  →  tensor([1., 1., 1., 1.])\n\nRule of thumb: Use nn.Dropout, or pass training=self.training to F.dropout. Kept values are scaled by $1/(1-p)$.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/dropout\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch dropout, pytorch gotcha, F.dropout, nn.Dropout, model.eval, inverted dropout, regularization, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: F.dropout(torch.ones(4), p=0.5): what can the outputs be? A) Only 1  B) 0 or 1  C) 0 or 0.5  D) 0 or 2 Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

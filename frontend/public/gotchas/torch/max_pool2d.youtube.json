@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "max_pool2d on 5x5 gives 2x2?! PyTorch gotcha #Shorts",
+    "Why pooling drops your last row. ceil_mode explained #Shorts"
+  ],
+  "description": "Pooling a 5×5 map with a 2×2 window gives 2×2, not 3×3: the last row and column don't fill a window, so they're dropped.\n\nQuiz: F.max_pool2d on a 5×5 map with kernel 2. Output size?\nA) 3×3  B) 2×2  C) 4×4\n(answer in the video)\n\nThe trap: x = torch.ones(1, 1, 5, 5)\nF.max_pool2d(x, 2).shape\nYou expect: torch.Size([1, 1, 3, 3])\nYou get: torch.Size([1, 1, 2, 2])\n\nThe fix: x = torch.ones(1, 1, 5, 5)\nF.max_pool2d(x, 2, ceil_mode=True).shape  →  torch.Size([1, 1, 3, 3])\n\nRule of thumb: Pooling floors: odd sizes lose their last row and column. Use ceil_mode=True to keep them.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/max_pool2d\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "F.max_pool2d, nn.MaxPool2d, pytorch gotcha, ceil_mode, pooling, output size, CNN, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: F.max_pool2d on a 5×5 map with kernel 2. Output size? A) 3×3  B) 2×2  C) 4×4 Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

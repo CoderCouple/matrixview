@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "torch.chunk(4) returned 3 chunks?! #Shorts",
+    "torch.chunk vs tensor_split: the missing chunk #Shorts"
+  ],
+  "description": "Asking torch.arange(6).chunk(4) for 4 pieces gives 3. chunk makes every piece the same size, rounded up, and simply runs out of data.\n\nQuiz: How many tensors does torch.arange(6).chunk(4) return?\nA) 4  B) 2  C) 3  D) 6\n(answer in the video)\n\nThe trap: len(torch.arange(6).chunk(4))\nYou expect: 4\nYou get: 3\n\nThe fix: torch.arange(6).tensor_split(4)  →  (tensor([0, 1]), tensor([2, 3]), tensor([4]), tensor([5]))\n\nRule of thumb: chunk(n) returns *at most* n pieces. Need exactly n? Use tensor_split(n).\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/chunk\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.chunk, pytorch gotcha, tensor_split, splitting tensors, pytorch tips, torch.split, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: How many tensors does torch.arange(6).chunk(4) return? A) 4  B) 2  C) 3  D) 6 Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

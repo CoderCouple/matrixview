@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "The (N, 1) minus (N,) bug that silently breaks your loss #Shorts",
+    "unsqueeze + broadcasting = a 4x4 surprise in PyTorch #Shorts"
+  ],
+  "description": "Predictions of shape (4, 1) minus targets of shape (4,) don't give 4 differences: broadcasting makes a 4×4 table of every pair. A classic silent loss bug.\n\nQuiz: pred is 4×1, y has shape (4,). What's (pred - y).shape?\nA) (4,)  B) (4, 1)  C) (4, 4)\n(answer in the video)\n\nThe trap: pred = torch.zeros(4).unsqueeze(1)\ny = torch.zeros(4)\n(pred - y).shape\nYou expect: torch.Size([4])\nYou get: torch.Size([4, 4])\n\nThe fix: pred = torch.zeros(4, 1)\ny = torch.zeros(4)\n(pred.squeeze(1) - y).shape  →  torch.Size([4])\n\nRule of thumb: Before mixing tensors, make their shapes match exactly: (N, 1) with (N,) broadcasts to (N, N).\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/unsqueeze\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.unsqueeze, pytorch gotcha, broadcasting, mse loss, tensor shapes, squeeze, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: pred is 4×1, y has shape (4,). What's (pred - y).shape? A) (4,)  B) (4, 1)  C) (4, 4) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

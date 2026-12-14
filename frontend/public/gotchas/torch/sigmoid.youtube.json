@@ -1,0 +1,16 @@
+{
+  "lib": "PyTorch",
+  "titles": [
+    "1 - sigmoid(20) is exactly 0 in PyTorch?! #Shorts",
+    "Why 1 - torch.sigmoid(x) breaks your loss #Shorts"
+  ],
+  "description": "At x = 20, sigmoid is so close to 1 that float32 stores exactly 1.0, so 1 - torch.sigmoid(x) is 0, not the tiny number it should be.\n\nQuiz: What does 1 - torch.sigmoid(torch.tensor(20.)) print?\nA) tensor(2.0612e-09)  B) tensor(1.)  C) tensor(0.)\n(answer in the video)\n\nThe trap: x = torch.tensor(20.)\n1 - torch.sigmoid(x)\nYou expect: tensor(2.0612e-09)\nYou get: tensor(0.)\n\nThe fix: x = torch.tensor(20.)\ntorch.sigmoid(-x)  →  tensor(2.0612e-09)\n\nRule of thumb: Never write 1 - torch.sigmoid(x): write torch.sigmoid(-x). For losses, use logsigmoid or BCEWithLogitsLoss.\n\nEvery PyTorch gotcha, op by op: https://matrixview-puce.vercel.app/pytorch/gotchas/sigmoid\n\n#Shorts #PyTorch #MachineLearning #DeepLearning #Python #Gotcha",
+  "tags": "torch.sigmoid, pytorch gotcha, float32, numerical stability, sigmoid, BCEWithLogitsLoss, PyTorch gotcha, PyTorch tips, PyTorch, Python, MatrixView, PyTorch tutorial, coding tips",
+  "pinned": "Quiz time: What does 1 - torch.sigmoid(torch.tensor(20.)) print? A) tensor(2.0612e-09)  B) tensor(1.)  C) tensor(0.) Comment your answer before you watch to the end!",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}
