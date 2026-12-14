@@ -23,6 +23,22 @@ from instagram_post import REELS, TZ, YT_LEDGER, caption, load_json
 NAMES = {"torch": "PyTorch", "numpy": "NumPy", "pandas": "pandas", "mpl": "Matplotlib"}
 
 
+def schedule() -> dict[str, datetime]:
+    """Every reel's YouTube publish time: uploaded ones from the ledger, the rest from the slot the uploader
+    plans for them (the same one its next run gives them)."""
+    from datetime import date, time
+
+    import youtube_upload as Y
+
+    ledger = Y.load_ledger()
+    out = {k: datetime.fromisoformat(v["publish_at"]) for k, v in ledger.items()}
+    tz = Y.local_zone()
+    times = [time(9), time(18)]
+    for key, when in Y.plan(ledger, date(2026, 12, 10), times, tz, datetime.now(tz)):
+        out.setdefault(key, when)
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=str(Path.home() / "Desktop" / "MatrixView Instagram Reels"))
@@ -31,12 +47,12 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     rows = []
-    for key, v in sorted(load_json(YT_LEDGER, {}).items(), key=lambda kv: kv[1]["publish_at"]):
+    for key, when in sorted(schedule().items(), key=lambda kv: kv[1]):
         backend, op = key.split("/")
         src = REELS / backend / f"{op}.mp4"
         if not src.exists():
             continue
-        when = datetime.fromisoformat(v["publish_at"]).astimezone(TZ)
+        when = when.astimezone(TZ)
         name = f"{when:%Y-%m-%d %H%M} {backend} {op}.mp4"
         dst = out / name
         if not dst.exists() or dst.stat().st_size != src.stat().st_size:
