@@ -1,0 +1,61 @@
+title: "`torch.clamp` kills the gradient outside its range"
+summary: "Once `clamp` cuts a value off, that output no longer depends on the input, so its gradient is exactly 0: the clipped values stop learning."
+op: clamp
+ops: [relu, where, sigmoid]
+tags: [autograd, gradients]
+trap:
+  code: |-
+    x = torch.tensor([2.0]).requires_grad_()
+    torch.clamp(x, 0, 1).backward()
+    x.grad
+  expect: tensor([1.])
+  get: tensor([0.])
+  highlight: ["0."]
+why: |
+  Outside $[\min, \max]$, `clamp` outputs a constant. Nudging `x` from 2 to 2.1 still gives 1, so the slope there is **0**.
+  Inside the range it's the identity, slope 1. That's the same "dead" behaviour as `relu` below 0.
+  If you clamp a model's predictions, every out-of-range prediction stops getting a learning signal. A straight-through trick keeps the clamped value but passes the gradient.
+steps:
+  - code: |-
+      x = torch.tensor([0.5]).requires_grad_()
+      torch.clamp(x, 0, 1).backward()
+      x.grad
+    out: tensor([1.])
+    note: inside the range, the slope is 1
+fix:
+  code: |-
+    x = torch.tensor([2.0]).requires_grad_()
+    y = x - (x - x.clamp(0, 1)).detach()
+    y.backward()
+    x.grad
+  out: tensor([1.])
+  note: same value (1.0), gradient passed straight through
+rule: "Values that `clamp` cuts off get zero gradient: clamp for display or inference, not inside the loss path, unless you want them frozen."
+quiz:
+  question: "`x = 2.0`. What is the gradient of `torch.clamp(x, 0, 1)`?"
+  choices: ["0", "1", "nan"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. X is two, and you take torch dot clamp of x between zero and one. What is the gradient?"
+    caption: Gradient through clamp?
+  trap:
+    text: "Clamp just caps the value at one, so you'd expect the gradient to flow through as one. It's zero. X stopped learning."
+    caption: The gradient is 0
+  why:
+    text: "Outside its range, clamp outputs a constant. Moving x from two to two point one still gives one, so the slope is zero. Inside the range it's the identity, slope one. Clamp your predictions in the loss, and every out of range one stops getting a signal."
+    caption: Clipped values are flat, slope 0
+  fix:
+    text: "The fix, if you need it: a straight through trick. Keep the clamped value, but detach the difference, so the gradient passes as one."
+    caption: Straight-through keeps the gradient
+  reveal:
+    text: "The answer is A, zero."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.clamp silently kills your gradients! PyTorch gotcha #Shorts"
+    - "Why clamped values stop learning #Shorts"
+  tags: [torch.clamp, pytorch gotcha, autograd, zero gradient, straight-through estimator, deep learning]

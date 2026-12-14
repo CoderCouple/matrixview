@@ -1,0 +1,62 @@
+title: "`torch.gather` needs an index with as many dims as the input"
+summary: "Picking one value per row with a 1-D index list raises: `gather`'s index must have the same number of dimensions as the input, and its shape *is* the output's shape."
+op: gather
+ops: [index_select, unsqueeze, squeeze]
+tags: [indexing, shapes]
+trap:
+  code: |-
+    x = torch.tensor([[1, 2], [3, 4]])
+    i = torch.tensor([1, 0])
+    torch.gather(x, 1, i)
+  expect: tensor([2, 3])
+  get: "RuntimeError: Index tensor must have the same number of dimensions as input tensor"
+  highlight: ["same number of dimensions"]
+  raises: true
+why: |
+  `gather` builds its output **element by element from the index**: `out[r][c] = x[r][ index[r][c] ]` for `dim=1`. So the index must be 2-D like `x`, and the output takes the index's shape.
+  To pick one value per row, the index needs shape `(rows, 1)`: one column of positions. `unsqueeze(1)` turns `[1, 0]` into `[[1], [0]]`, and `squeeze(1)` flattens the answer back.
+formula: "\\text{out}[r][c] = x[r][\\,\\text{index}[r][c]\\,]"
+steps:
+  - code: torch.tensor([1, 0]).unsqueeze(1)
+    out: |-
+      tensor([[1],
+              [0]])
+    note: one column of positions
+fix:
+  code: |-
+    x = torch.tensor([[1, 2], [3, 4]])
+    i = torch.tensor([1, 0])
+    torch.gather(x, 1, i.unsqueeze(1))
+  out: |-
+    tensor([[2],
+            [3]])
+  note: then .squeeze(1) for a flat result
+rule: "`gather`'s index has the same number of dims as the input, and the output has the index's shape."
+quiz:
+  question: "x is 2×2, i = tensor([1, 0]). What does `torch.gather(x, 1, i)` do?"
+  choices: ["Returns tensor([2, 3])", "Returns tensor([3, 2])", "Raises an error"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. X is one two, three four. I is one, zero. What does torch dot gather of x, dim one, i do?"
+    caption: Guess before the end
+  trap:
+    text: "You want position one from row one, and position zero from row two: two and three. Instead it raises. Index tensor must have the same number of dimensions as input."
+    caption: It raises a dimension error
+  why:
+    text: "Gather builds the output one element at a time from the index. Each output cell reads x at its own row, and the column the index gives. So the index must be two D like x, and the output takes the index's shape."
+    caption: The index shape is the output shape
+  fix:
+    text: "The fix: unsqueeze the index to a column, shape two by one. Gather gives two and three, as a column. Squeeze it if you want it flat."
+    caption: Unsqueeze the index to (rows, 1)
+  reveal:
+    text: "The answer is C, it raises an error. Gather's index needs as many dims as the input."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.gather with a 1D index fails! PyTorch gotcha #Shorts"
+    - "torch.gather explained: the index shape is the output shape #Shorts"
+  tags: [torch.gather, pytorch gotcha, gather index, unsqueeze, tensor indexing, pytorch errors]

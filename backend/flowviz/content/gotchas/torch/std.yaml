@@ -1,0 +1,55 @@
+title: "`torch.std` divides by n − 1, not n"
+summary: "The standard deviation of `[1, 3]` is 1, yet `torch.std` says 1.4142: by default it's the *sample* estimate, which divides by $n - 1$. NumPy's `np.std` divides by $n$."
+op: std
+ops: [mean, layer_norm]
+tags: [statistics, numpy differences, reduction]
+trap:
+  code: torch.tensor([1., 3.]).std()
+  expect: tensor(1.)
+  get: tensor(1.4142)
+  highlight: ["1.4142"]
+why: |
+  `torch.std` applies **Bessel's correction** by default (`correction=1`): it divides the squared deviations by $n - 1$, the unbiased estimate for a sample.
+  Here the deviations are $\pm 1$, so the sum of squares is 2. Over $n = 2$ that's 1; over $n - 1 = 1$ it's 2, and $\sqrt{2} = 1.4142$.
+  NumPy's `np.std` uses $n$, so the same data gives different answers in the two libraries. With one element, $n - 1 = 0$ and you get `nan`.
+formula: "\\sigma = \\sqrt{\\frac{1}{n - c} \\sum_i (x_i - \\bar{x})^2}"
+steps:
+  - code: np.std(np.array([1., 3.]))
+    out: np.float64(1.0)
+    note: NumPy divides by n
+  - code: torch.tensor([1.]).std()
+    out: tensor(nan)
+    note: "one value: n - 1 = 0"
+fix:
+  code: torch.tensor([1., 3.]).std(correction=0)
+  out: tensor(1.)
+  note: divide by n, like NumPy
+rule: "`torch.std` and `torch.var` divide by $n-1$. Pass `correction=0` for the population formula."
+quiz:
+  question: "What does `torch.tensor([1., 3.]).std()` print?"
+  choices: ["tensor(1.)", "tensor(1.4142)", "tensor(2.)"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. What is the standard deviation of one and three, using torch dot std?"
+    caption: Guess before the end
+  trap:
+    text: "The mean is two, each value is one away, so the standard deviation is one. Torch dot std says one point four one four two."
+    caption: It says 1.4142, not 1
+  why:
+    text: "By default, torch dot std divides by n minus one, not n. That's Bessel's correction, the unbiased estimate for a sample. The squared deviations sum to two, divided by one is two, and the square root of two is one point four one. NumPy divides by n, so the two libraries disagree."
+    caption: It divides by n - 1
+  fix:
+    text: "The fix: pass correction equals zero. Now it divides by n, and you get one, just like NumPy."
+    caption: Pass correction=0
+  reveal:
+    text: "The answer is B, one point four one four two. Torch std is the sample estimate by default."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.std and np.std give different answers! #Shorts"
+    - "Why torch.std([1, 3]) is 1.4142, not 1 #Shorts"
+  tags: [torch.std, pytorch gotcha, bessel correction, numpy std, unbiased variance, statistics]

@@ -1,0 +1,65 @@
+title: "`torch.mul` (and `*`) is not matrix multiplication"
+summary: "For two matrices, `*` multiplies matching entries one by one. The matrix product is `@` (or `torch.matmul`)."
+op: mul
+ops: [matmul, dot, outer]
+tags: [linear algebra, elementwise]
+trap:
+  code: |-
+    a = torch.tensor([[1, 2], [3, 4]])
+    torch.mul(a, a)
+  expect: |-
+    tensor([[ 7, 10],
+            [15, 22]])
+  get: |-
+    tensor([[ 1,  4],
+            [ 9, 16]])
+  highlight: ["[ 1,  4]", "[ 9, 16]"]
+why: |
+  `torch.mul` is **elementwise**: entry $(i, j)$ of the result is $a_{ij} \cdot b_{ij}$. Here that just squares every number.
+  The matrix product combines a row with a column: $(AB)_{ij} = \sum_k a_{ik} b_{kj}$. That's `@`.
+  Elementwise multiply also broadcasts, so mismatched shapes can silently "work" instead of raising.
+formula: "(A \\odot B)_{ij} = a_{ij} b_{ij} \\qquad (AB)_{ij} = \\sum_k a_{ik} b_{kj}"
+steps:
+  - code: 1 * 1 + 2 * 3
+    out: "7"
+    note: row 0 · column 0 of the matrix product
+  - code: 1 * 1
+    out: "1"
+    note: what elementwise does at (0, 0)
+fix:
+  code: |-
+    a = torch.tensor([[1, 2], [3, 4]])
+    a @ a
+  out: |-
+    tensor([[ 7, 10],
+            [15, 22]])
+  note: "`@` is the matrix product"
+rule: "`*` / `mul` multiplies entry by entry; `@` / `matmul` is the matrix product."
+quiz:
+  question: "For `a = [[1, 2], [3, 4]]`, what is entry (0, 0) of `torch.mul(a, a)`?"
+  choices: ["7", "1", "4"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. A is the matrix one, two, three, four. What is the top left entry of torch dot mul of a and a?"
+    caption: Is mul a matrix product?
+  trap:
+    text: "From linear algebra, a times a is seven, ten, fifteen, twenty two. But torch dot mul gives one, four, nine, sixteen. It just squared every number."
+    caption: Every entry got squared
+  why:
+    text: "Torch dot mul, and the star operator, are elementwise. Each entry multiplies the entry in the same spot. The matrix product combines a row with a column, one times one plus two times three, which is seven."
+    caption: mul is entry by entry
+  fix:
+    text: "The fix: use the at operator, or torch dot matmul. A at a gives seven, ten, fifteen, twenty two."
+    caption: "Use @ for the matrix product"
+  reveal:
+    text: "The answer is B, one. Star is elementwise, at is the matrix product."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.mul is NOT matrix multiplication! PyTorch gotcha #Shorts"
+    - "Elementwise vs matrix product in PyTorch #Shorts"
+  tags: [torch.mul, pytorch gotcha, matmul, matrix multiplication, elementwise, linear algebra]

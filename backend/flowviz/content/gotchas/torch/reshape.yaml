@@ -1,0 +1,71 @@
+title: "`reshape` doesn't transpose: it just re-cuts the same row-major order"
+summary: "Reshaping a 2×3 tensor to 3×2 looks like it should swap rows and columns, but `reshape` keeps the elements in reading order and only moves the line breaks."
+op: reshape
+ops: [transpose, permute, flatten]
+tags: [shapes, memory layout]
+trap:
+  code: |-
+    x = torch.arange(6).reshape(2, 3)
+    x.reshape(3, 2)
+  expect: |-
+    tensor([[0, 3],
+            [1, 4],
+            [2, 5]])
+  get: |-
+    tensor([[0, 1],
+            [2, 3],
+            [4, 5]])
+  highlight: ["[0, 1]", "[2, 3]", "[4, 5]"]
+why: |
+  `reshape` never moves data around. It reads the elements in row-major order (0, 1, 2, 3, 4, 5) and pours them into the new shape, row by row.
+  So a 2×3 reshaped to 3×2 is the same six numbers with the line breaks in new places. Columns don't become rows.
+  To swap axes you need `transpose` (or `.T`, or `permute`): it changes which axis is which, so element `[i, j]` moves to `[j, i]`.
+steps:
+  - code: |-
+      x = torch.arange(6).reshape(2, 3)
+      x.flatten()
+    out: tensor([0, 1, 2, 3, 4, 5])
+    note: the reading order reshape keeps
+  - code: |-
+      x = torch.arange(6).reshape(2, 3)
+      x.T.flatten()
+    out: tensor([0, 3, 1, 4, 2, 5])
+    note: a real transpose reads in a new order
+fix:
+  code: |-
+    x = torch.arange(6).reshape(2, 3)
+    x.T
+  out: |-
+    tensor([[0, 3],
+            [1, 4],
+            [2, 5]])
+  note: swap axes with `.T` / `transpose`
+rule: "`reshape` changes the shape, never the order. To swap axes, use `transpose` or `permute`."
+quiz:
+  question: "`x` is 2×3 holding 0 to 5. What's the first row of `x.reshape(3, 2)`?"
+  choices: ["[0, 1]", "[0, 3]", "[0, 2]"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. X is a two by three tensor holding zero to five. What is the first row of x dot reshape, three, two?"
+    caption: Guess the first row
+  trap:
+    text: "Three by two looks like the transpose, so you'd expect zero, three. You get zero, one. Then two, three. Then four, five. Nothing got transposed."
+    caption: Reshape is not transpose
+  why:
+    text: "Reshape never moves data. It reads the elements in row order, zero, one, two, three, four, five, and pours them into the new shape, row by row. Same numbers, same order, the line breaks just land in new places. A transpose actually swaps the axes, so it reads zero, three, one, four, two, five."
+    caption: Same order, new line breaks
+  fix:
+    text: "The fix: to swap rows and columns, use x dot T, or transpose. That gives zero, three on the first row."
+    caption: Swap axes with transpose
+  reveal:
+    text: "The answer is A, zero, one. Reshape changes the shape, never the order."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "reshape is NOT transpose in PyTorch #Shorts"
+    - "Why x.reshape(3, 2) doesn't swap rows and columns #Shorts"
+  tags: [torch.reshape, pytorch gotcha, transpose, tensor shapes, row-major, pytorch tips]

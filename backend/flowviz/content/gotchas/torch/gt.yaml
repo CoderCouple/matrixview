@@ -1,0 +1,59 @@
+title: "`torch.gt(x, 1).mean()` raises: comparisons give bools"
+summary: "`gt` returns a **bool** tensor. `sum()` counts the `True`s fine, but `mean()` refuses bools, so the classic accuracy line fails."
+op: gt
+ops: [where, sum, mean]
+tags: [dtype, bool, accuracy]
+trap:
+  code: |-
+    x = torch.tensor([0.5, 2.0, 3.0])
+    torch.gt(x, 1).mean()
+  expect: tensor(0.6667)
+  get: "NotImplementedError: mean(): could not infer output dtype."
+  highlight: ["could not infer output dtype"]
+  raises: true
+why: |
+  Comparisons (`gt`, `>`, `==` …) return `torch.bool`, one `True`/`False` per element.
+  `sum()` promotes bools to `int64` and counts the `True`s, but `mean()` has to divide and needs a float input. It won't guess which float you want, so it raises.
+  Convert first: `.float()` turns `True` into 1.0 and `False` into 0.0.
+steps:
+  - code: torch.gt(torch.tensor([0.5, 2.0]), 1)
+    out: tensor([False,  True])
+    note: one bool per element
+  - code: torch.tensor([False, True, True]).sum()
+    out: tensor(2)
+    note: sum counts the Trues
+fix:
+  code: |-
+    x = torch.tensor([0.5, 2.0, 3.0])
+    torch.gt(x, 1).float().mean()
+  out: tensor(0.6667)
+  note: ".float() before mean()"
+rule: "Comparisons return bools: `.sum()` counts them, but call `.float()` before `.mean()`."
+quiz:
+  question: "What does `torch.gt(x, 1).mean()` do?"
+  choices: ["Raises an error", "Returns a fraction", "Returns a count"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. You compute accuracy as torch dot gt of x and one, dot mean. Do you get an error, a fraction, or a count?"
+    caption: Can you average a comparison?
+  trap:
+    text: "Two of the three values are above one, so you'd expect point six six seven. Instead it raises: mean could not infer output dtype."
+    caption: mean() raises on bools
+  why:
+    text: "Comparisons like gt return a bool tensor, one true or false per element. Sum is happy to count the trues. But mean has to divide, so it needs floats, and it won't guess which float you want."
+    caption: gt returns torch.bool
+  fix:
+    text: "The fix: call dot float before mean. True becomes one, false becomes zero, and the mean is two thirds."
+    caption: .float().mean()
+  reveal:
+    text: "The answer is A, it raises an error."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "Your accuracy line crashes?! torch.gt + mean PyTorch gotcha #Shorts"
+    - "mean() could not infer output dtype - fixed #Shorts"
+  tags: [torch.gt, pytorch gotcha, accuracy, bool tensor, mean, dtype]

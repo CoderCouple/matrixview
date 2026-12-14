@@ -1,0 +1,59 @@
+title: "`torch.flatten` flattens the batch dim too"
+summary: "`x.flatten()` starts at dim 0, so a batch of 8 images becomes one long vector of 384. `nn.Flatten` starts at dim 1, which is why the two disagree."
+op: flatten
+ops: [reshape, squeeze]
+tags: [shapes, batch dimension, nn]
+trap:
+  code: |-
+    x = torch.zeros(8, 3, 4, 4)
+    x.flatten().shape
+  expect: torch.Size([8, 48])
+  get: torch.Size([384])
+  highlight: ["384"]
+why: |
+  `torch.flatten(x, start_dim=0)` merges **every** dimension from `start_dim` on. The default is 0, so the batch of 8 gets folded in with the rest: 8 × 3 × 4 × 4 = 384.
+  The layer `nn.Flatten()` has a different default, `start_dim=1`, so inside a model it keeps the batch. Copy the call out of the model into a function and the batch silently disappears.
+steps:
+  - code: |-
+      x = torch.zeros(8, 3, 4, 4)
+      nn.Flatten()(x).shape
+    out: torch.Size([8, 48])
+    note: the layer starts at dim 1
+  - code: 8 * 3 * 4 * 4
+    out: "384"
+    note: the function folds the batch in too
+fix:
+  code: |-
+    x = torch.zeros(8, 3, 4, 4)
+    x.flatten(1).shape
+  out: torch.Size([8, 48])
+  note: start flattening after the batch
+rule: "On batched data write `x.flatten(1)`; bare `flatten()` eats the batch."
+quiz:
+  question: "`x` is 8×3×4×4. What's `x.flatten().shape`?"
+  choices: ["384", "8×48", "8×3×16", "48"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. X is a batch of eight images, eight by three by four by four. What shape does x dot flatten give?"
+    caption: Guess the shape
+  trap:
+    text: "You'd expect eight by forty eight, one row per image. You get a single vector of three hundred eighty four. The batch is gone."
+    caption: The batch got flattened
+  why:
+    text: "Torch dot flatten starts at dimension zero by default, so it merges everything, batch included. Eight times forty eight is three hundred eighty four. The layer n n dot Flatten starts at dimension one instead, so inside a model it keeps the batch. Same name, different default."
+    caption: Different default start dim
+  fix:
+    text: "The fix: flatten from dimension one. X dot flatten, one, gives eight by forty eight."
+    caption: Use flatten(1)
+  reveal:
+    text: "The answer is A, three hundred eighty four. On batches, always flatten from one."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.flatten() ate my batch dimension #Shorts"
+    - "torch.flatten vs nn.Flatten: different defaults #Shorts"
+  tags: [torch.flatten, pytorch gotcha, nn.Flatten, batch dimension, start_dim, cnn]

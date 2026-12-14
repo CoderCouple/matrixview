@@ -1,0 +1,56 @@
+title: "`torch.log(0)` is `-inf`, and it wrecks your loss"
+summary: "`log` doesn't raise at zero: it returns `-inf`. A single predicted probability of exactly 0 makes a hand-written log loss infinite, and its gradient `nan`."
+op: log
+ops: [exp, clamp, softmax]
+tags: [nan, inf, loss]
+trap:
+  code: torch.log(torch.tensor([0.0, 1.0]))
+  expect: "ValueError: math domain error"
+  get: tensor([-inf, 0.])
+  highlight: ["-inf"]
+why: |
+  Python's `math.log(0)` raises, but tensors follow IEEE 754: $\ln 0 = -\infty$ and $\ln$ of a negative number is `nan`.
+  In a cross-entropy written by hand, $-\ln p$ for $p = 0$ is $+\infty$, and the backward pass multiplies $1/p = \infty$ by 0 somewhere and gets `nan`.
+  Probabilities hit exactly 0 more often than you'd think, because float32 underflows.
+steps:
+  - code: torch.log(torch.tensor([-1.0]))
+    out: tensor([nan])
+    note: a negative input gives nan
+  - code: 0 * -math.inf
+    out: nan
+    note: how -inf turns into nan downstream
+fix:
+  code: |-
+    p = torch.tensor([0.0, 1.0])
+    torch.log(p.clamp(min=1e-7))
+  out: tensor([-16.1181,   0.0000])
+  note: a floor keeps the log finite
+rule: "Never `log` a value that can be 0: clamp it, or use `log_softmax` / `F.cross_entropy` on logits."
+quiz:
+  question: "What does `torch.log(torch.tensor([0.0]))` return?"
+  choices: ["A math domain error", "tensor([0.])", "tensor([nan])", "tensor([-inf])"]
+  answer: 3
+video:
+  hook:
+    text: "PyTorch gotcha. Torch dot log of zero. Does it raise an error, give zero, give nan, or give minus infinity?"
+    caption: What is log of zero?
+  trap:
+    text: "Python's math dot log of zero raises a domain error, so you might expect PyTorch to complain too. It doesn't. It quietly returns minus infinity."
+    caption: log(0) is -inf, no error
+  why:
+    text: "Tensors follow the floating point standard: the log of zero is minus infinity, and the log of a negative number is nan. In a hand written loss, one probability of exactly zero makes the loss infinite, and the gradient becomes nan."
+    caption: One zero makes the loss infinite
+  fix:
+    text: "The fix: clamp the input to a small floor before the log, or better, use log softmax or cross entropy straight from the logits."
+    caption: Clamp first, or use log_softmax
+  reveal:
+    text: "The answer is D, minus infinity."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.log(0) doesn't raise an error?! PyTorch gotcha #Shorts"
+    - "Why your cross-entropy loss is inf #Shorts"
+  tags: [torch.log, pytorch gotcha, NaN loss, inf, cross entropy, log_softmax]

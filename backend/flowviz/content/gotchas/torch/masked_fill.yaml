@@ -1,0 +1,60 @@
+title: "`masked_fill` with `-inf` turns a fully masked row into NaN"
+summary: "Masking attention scores with `-inf` works until a whole row is masked: then softmax returns `nan` everywhere, and it spreads through the model."
+op: masked_fill
+ops: [softmax, where]
+tags: [attention, nan, masking]
+trap:
+  code: |-
+    s = torch.zeros(2)
+    m = torch.tensor([True, True])
+    s = s.masked_fill(m, -math.inf)
+    torch.softmax(s, 0)
+  expect: tensor([0., 0.])
+  get: tensor([nan, nan])
+  highlight: ["nan"]
+why: |
+  Softmax subtracts the row max for stability, then divides by the sum of exponentials. If **every** entry is `-inf`, the max is `-inf` too, and `-inf - (-inf)` is `nan`.
+  Even mathematically it's $0/0$: there's nothing left to normalise over. In attention this happens for padded queries or empty rows, and one `nan` poisons the gradients.
+  A large finite negative like `-1e9` keeps the arithmetic finite: a fully masked row just becomes uniform.
+formula: "\\frac{e^{-\\infty}}{e^{-\\infty} + e^{-\\infty}} = \\frac{0}{0}"
+steps:
+  - code: -math.inf - (-math.inf)
+    out: nan
+    note: what softmax hits inside
+fix:
+  code: |-
+    s = torch.zeros(2)
+    m = torch.tensor([True, True])
+    s = s.masked_fill(m, -1e9)
+    torch.softmax(s, 0)
+  out: tensor([0.5000, 0.5000])
+  note: finite, so no nan
+rule: "Mask with a large finite negative (`-1e9` or `torch.finfo(dtype).min`), not `-inf`, if a row can be fully masked."
+quiz:
+  question: "Every score in a row is masked to -inf. What does softmax give?"
+  choices: ["All zeros", "All NaN", "Uniform"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. You masked fill every score in a row with minus infinity, then take softmax. What comes out?"
+    caption: Guess before the end
+  trap:
+    text: "Masked means zero weight, so you'd expect zeros. You get not a number, everywhere in that row."
+    caption: The whole row is NaN
+  why:
+    text: "Softmax subtracts the row max first. If every entry is minus infinity, so is the max, and minus infinity minus minus infinity is not a number. Even on paper it's zero over zero. In attention, padded rows hit this, and one NaN poisons training."
+    caption: "-inf minus -inf is NaN"
+  fix:
+    text: "The fix: mask with a large finite negative, like minus one e nine. A fully masked row just becomes uniform, point five and point five."
+    caption: Mask with -1e9, not -inf
+  reveal:
+    text: "The answer is B, all NaN. Use a big finite negative for masks."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "masked_fill with -inf gives NaN in attention! #Shorts"
+    - "Why your transformer outputs NaN: fully masked rows #Shorts"
+  tags: [masked_fill, pytorch gotcha, attention mask, softmax nan, transformers, NaN loss]

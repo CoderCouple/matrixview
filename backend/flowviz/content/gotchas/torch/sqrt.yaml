@@ -1,0 +1,64 @@
+title: "`torch.sqrt` at 0 has an infinite gradient"
+summary: "The forward pass of `sqrt(0)` is a harmless 0, but its derivative $1/(2\\sqrt{x})$ is infinite there: distances and norms of identical points turn gradients into `inf` and `nan`."
+op: sqrt
+ops: [pow, norm, clamp]
+tags: [autograd, nan, inf]
+trap:
+  code: |-
+    x = torch.zeros(1, requires_grad=True)
+    torch.sqrt(x).backward()
+    x.grad
+  expect: tensor([0.])
+  get: tensor([inf])
+  highlight: ["inf"]
+why: |
+  The value is fine: $\sqrt 0 = 0$. The slope isn't: the derivative $\frac{1}{2\sqrt x}$ blows up as $x \to 0$.
+  This bites when you write a distance as `sqrt(((a - b) ** 2).sum())` and `a == b`. The chain rule then multiplies `inf` by `0` and the gradient is `nan`.
+  A tiny epsilon inside the root keeps the slope finite.
+formula: "\\frac{d}{dx}\\sqrt{x} = \\frac{1}{2\\sqrt{x}}"
+steps:
+  - code: |-
+      x = torch.zeros(1, requires_grad=True)
+      torch.sqrt(x).backward()
+      x.grad * 0
+    out: tensor([nan])
+    note: inf times a zero upstream is nan
+  - code: 0.5 / math.sqrt(1e-8)
+    out: "5000.0"
+    note: with an epsilon the slope is finite
+fix:
+  code: |-
+    x = torch.zeros(1, requires_grad=True)
+    torch.sqrt(x + 1e-8).backward()
+    x.grad
+  out: tensor([5000.])
+  note: add a tiny epsilon inside the root
+rule: "Anything that can reach 0 inside a `sqrt` (distances, norms, std) needs `+ eps` inside the root."
+quiz:
+  question: "What is the gradient of `torch.sqrt(x)` at `x = 0`?"
+  choices: ["tensor([inf])", "tensor([0.])", "tensor([nan])"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. You call backward on torch dot sqrt of x, with x equal to zero. What is x dot grad?"
+    caption: Gradient of sqrt at zero?
+  trap:
+    text: "The square root of zero is a harmless zero, so you'd expect a harmless gradient. You get infinity."
+    caption: The gradient is inf
+  why:
+    text: "The slope of square root is one over two root x. At zero, that's one over zero, infinity. It bites when you write a distance with sqrt and the two points are equal. The chain rule then multiplies infinity by zero, and your gradients become nan."
+    caption: "Slope 1 / (2 sqrt x) blows up at 0"
+  fix:
+    text: "The fix: add a tiny epsilon inside the root. The square root of x plus ten to the minus eight has a finite slope, five thousand."
+    caption: sqrt(x + eps)
+  reveal:
+    text: "The answer is A, infinity."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.sqrt(0) gives an infinite gradient?! PyTorch gotcha #Shorts"
+    - "Why your distance loss returns NaN gradients #Shorts"
+  tags: [torch.sqrt, pytorch gotcha, autograd, NaN gradient, epsilon, distance loss]

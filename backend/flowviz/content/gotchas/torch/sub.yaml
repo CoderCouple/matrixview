@@ -1,0 +1,59 @@
+title: "`3 - 5` is 254 for a `uint8` tensor"
+summary: "Images often load as `uint8`, which has no negative numbers: subtracting below 0 wraps around to the top, with no error."
+op: sub
+ops: [add, abs, clamp]
+tags: [dtype, overflow, images]
+trap:
+  code: |-
+    x = torch.tensor([3], dtype=torch.uint8)
+    torch.sub(x, 5)
+  expect: tensor([-2])
+  get: tensor([254], dtype=torch.uint8)
+  highlight: ["254"]
+why: |
+  `uint8` stores whole numbers from 0 to 255 in 8 bits. A Python int like `5` doesn't change the tensor's dtype, so the result stays `uint8`.
+  Integer math in a fixed width works **mod 256**: $3 - 5 = -2 \equiv 254$. The value wraps around instead of raising.
+  Pixel differences, image diffs and "brightness minus offset" hit this all the time.
+formula: "3 - 5 \\equiv 254 \\pmod{256}"
+steps:
+  - code: torch.iinfo(torch.uint8)
+    out: iinfo(min=0, max=255, dtype=uint8)
+    note: no room below 0
+  - code: (3 - 5) % 256
+    out: "254"
+    note: the wrap-around
+fix:
+  code: |-
+    x = torch.tensor([3], dtype=torch.uint8)
+    torch.sub(x.int(), 5)
+  out: tensor([-2], dtype=torch.int32)
+  note: widen to a signed dtype first
+rule: "Convert `uint8` data to a signed or float dtype before any subtraction."
+quiz:
+  question: "For a `uint8` tensor holding 3, what does `torch.sub(x, 5)` give?"
+  choices: ["-2", "0", "An overflow error", "254"]
+  answer: 3
+video:
+  hook:
+    text: "PyTorch gotcha. X is a u int eight tensor holding three. What is torch dot sub of x and five?"
+    caption: What is 3 minus 5?
+  trap:
+    text: "Three minus five is minus two. But you get two hundred fifty four. No error, no warning."
+    caption: 3 - 5 = 254
+  why:
+    text: "U int eight holds whole numbers from zero to two fifty five, the format images load in. Subtracting a plain Python number keeps that dtype. There's no room below zero, so the value wraps around to the top: minus two becomes two fifty four."
+    caption: uint8 wraps around at 0
+  fix:
+    text: "The fix: widen the dtype before you subtract. Convert to int or float first, and you get minus two."
+    caption: Convert with .int() or .float() first
+  reveal:
+    text: "The answer is D, two hundred fifty four."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "3 - 5 = 254 in PyTorch?! uint8 gotcha #Shorts"
+    - "Why subtracting image tensors wraps around #Shorts"
+  tags: [torch.sub, pytorch gotcha, uint8, integer overflow, image tensors, dtype]

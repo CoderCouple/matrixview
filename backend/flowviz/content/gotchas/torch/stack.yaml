@@ -1,0 +1,65 @@
+title: "`torch.stack` needs every tensor the exact same shape"
+summary: "`cat` happily joins a 2×3 and a 1×3 into 3×3. `stack` refuses: it puts tensors on a new axis, so they must match in every dim."
+op: stack
+ops: [cat, unsqueeze]
+tags: [joining, shapes, batching]
+trap:
+  code: |-
+    a = torch.zeros(2, 3)
+    b = torch.zeros(1, 3)
+    torch.stack([a, b]).shape
+  expect: torch.Size([3, 3])
+  get: "RuntimeError: stack expects each tensor to be equal size"
+  highlight: ["equal size"]
+  raises: true
+why: |
+  `stack` doesn't extend an existing axis like `cat`; it lays the tensors side by side on a **new** axis. That only makes sense if they're all the same shape, the way pages in a book are.
+  `stack` is `cat` after an `unsqueeze`: N tensors of shape `(2, 3)` become `(N, 2, 3)`. This is also the error you hit when a DataLoader batches samples of different lengths.
+steps:
+  - code: |-
+      a = torch.zeros(2, 3)
+      torch.stack([a, a]).shape
+    out: torch.Size([2, 2, 3])
+    note: same shapes, new axis in front
+  - code: |-
+      a = torch.zeros(2, 3)
+      b = torch.zeros(1, 3)
+      torch.cat([a, b]).shape
+    out: torch.Size([3, 3])
+    note: cat only needs the other dims to match
+fix:
+  code: |-
+    a = torch.zeros(2, 3)
+    b = torch.zeros(1, 3)
+    torch.cat([a, b]).shape
+  out: torch.Size([3, 3])
+  note: to extend an axis, use cat
+rule: "`stack` = same shapes, new axis. `cat` = existing axis, sizes may differ along it."
+quiz:
+  question: "`a` is 2×3, `b` is 1×3. What does `torch.stack([a, b])` give?"
+  choices: ["3×3", "2×2×3", "An error"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. A is two by three, b is one by three. What does torch dot stack of a and b give?"
+    caption: Guess the result
+  trap:
+    text: "Cat would give a three by three, so you'd expect the same here. Instead it raises a runtime error. Stack expects each tensor to be equal size."
+    caption: Stack needs equal sizes
+  why:
+    text: "Stack doesn't extend an axis. It puts the tensors side by side on a brand new axis, like pages in a book, so every page must be the same shape. Two by three and one by three don't match. This is the same error a data loader throws when your samples have different lengths."
+    caption: Stack adds a new axis
+  fix:
+    text: "The fix: to grow an existing axis, use torch dot cat. It only needs the other dims to match, and gives three by three."
+    caption: Use cat to extend an axis
+  reveal:
+    text: "The answer is C, an error. Stack wants equal shapes."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "stack expects each tensor to be equal size, explained #Shorts"
+    - "torch.stack vs torch.cat: why stack fails #Shorts"
+  tags: [torch.stack, pytorch gotcha, torch.cat, equal size error, dataloader, tensor shapes]

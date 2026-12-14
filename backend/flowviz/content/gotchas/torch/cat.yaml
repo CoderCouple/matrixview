@@ -1,0 +1,68 @@
+title: "`torch.cat` can't add a new dim: `dim=1` on 1-D tensors raises"
+summary: "To put two vectors side by side as columns, `torch.cat([a, b], dim=1)` looks right, but 1-D tensors have no dim 1. `cat` only joins along dims that already exist."
+op: cat
+ops: [stack, unsqueeze]
+tags: [joining, dimensions]
+trap:
+  code: |-
+    a = torch.tensor([1, 2, 3])
+    b = torch.tensor([4, 5, 6])
+    torch.cat([a, b], dim=1)
+  expect: |-
+    tensor([[1, 4],
+            [2, 5],
+            [3, 6]])
+  get: "IndexError: Dimension out of range (expected to be in range of [-1, 0], but got 1)"
+  highlight: ["Dimension out of range"]
+  raises: true
+why: |
+  `cat` glues tensors end to end along an **existing** dimension; the result has the same number of dims as the inputs. A 1-D tensor only has dim 0, so `dim=1` is out of range.
+  The only thing `cat` can do with two length-3 vectors is make one length-6 vector. Building a new axis is `stack`'s job.
+steps:
+  - code: torch.tensor([1, 2, 3]).ndim
+    out: "1"
+    note: only dim 0 exists
+  - code: |-
+      a = torch.zeros(3)
+      torch.cat([a, a]).shape
+    out: torch.Size([6])
+    note: cat keeps the number of dims
+fix:
+  code: |-
+    a = torch.tensor([1, 2, 3])
+    b = torch.tensor([4, 5, 6])
+    torch.stack([a, b], dim=1)
+  out: |-
+    tensor([[1, 4],
+            [2, 5],
+            [3, 6]])
+  note: stack creates the new dim
+rule: "`cat` joins along a dim that exists; `stack` adds a new one."
+quiz:
+  question: "`a` and `b` are 1-D, length 3. What does `torch.cat([a, b], dim=1)` do?"
+  choices: ["Makes a 3×2", "Raises an error", "Makes a 2×3", "Makes length 6"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. A and b are vectors of length three. What does torch dot cat of a and b, along dim one, give?"
+    caption: What does cat do here?
+  trap:
+    text: "You'd expect a three by two, a and b side by side as columns. Instead it raises an index error. Dimension out of range."
+    caption: Dimension out of range
+  why:
+    text: "Cat glues tensors along a dimension that already exists. The result has the same number of dims as the inputs. A vector only has dimension zero, so dim one doesn't exist. The only thing cat can make from two vectors is one longer vector, of length six."
+    caption: Cat never adds a dimension
+  fix:
+    text: "The fix: use torch dot stack along dim one. Stack creates the new dimension, and gives the three by two you wanted."
+    caption: Use stack to add a dim
+  reveal:
+    text: "The answer is B, it raises an error. Cat joins, stack adds."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.cat dim=1 on vectors? IndexError #Shorts"
+    - "torch.cat vs torch.stack: one adds a dimension #Shorts"
+  tags: [torch.cat, pytorch gotcha, torch.stack, Dimension out of range, IndexError, tensor shapes]

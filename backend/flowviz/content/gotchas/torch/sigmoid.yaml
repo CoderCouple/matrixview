@@ -1,0 +1,59 @@
+title: "`1 - torch.sigmoid(x)` rounds to exactly 0"
+summary: "At `x = 20`, sigmoid is so close to 1 that float32 stores exactly 1.0, so `1 - torch.sigmoid(x)` is 0, not the tiny number it should be."
+op: sigmoid
+ops: [exp, log]
+tags: [floating point, activation]
+trap:
+  code: |-
+    x = torch.tensor(20.)
+    1 - torch.sigmoid(x)
+  expect: tensor(2.0612e-09)
+  get: tensor(0.)
+  highlight: ["0."]
+why: |
+  $\sigma(20) = 0.999999998$. Float32 keeps only about 7 significant digits, and the nearest float32 to that is **exactly 1.0**.
+  Subtracting from 1 then cancels everything: the 2e-9 is gone, and a `log` of it later gives `-inf`.
+  The identity $1 - \sigma(x) = \sigma(-x)$ computes the small number directly, with no cancellation.
+formula: "1 - \\sigma(x) = \\sigma(-x)"
+steps:
+  - code: torch.sigmoid(torch.tensor(20.))
+    out: tensor(1.)
+    note: rounds to 1.0 in float32
+  - code: torch.sigmoid(torch.tensor(20.)) == 1
+    out: tensor(True)
+    note: exactly 1, not just printed as 1
+fix:
+  code: |-
+    x = torch.tensor(20.)
+    torch.sigmoid(-x)
+  out: tensor(2.0612e-09)
+  note: "1 - sigmoid(x) is sigmoid(-x)"
+rule: "Never write `1 - torch.sigmoid(x)`: write `torch.sigmoid(-x)`. For losses, use `logsigmoid` or `BCEWithLogitsLoss`."
+quiz:
+  question: "What does `1 - torch.sigmoid(torch.tensor(20.))` print?"
+  choices: ["tensor(2.0612e-09)", "tensor(1.)", "tensor(0.)"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. What is one minus torch dot sigmoid of twenty? A tiny number, one, or exactly zero?"
+    caption: Guess before the end
+  trap:
+    text: "Sigmoid of twenty is close to one, but not equal, so you'd expect a tiny number, about two times ten to the minus nine. You get exactly zero."
+    caption: The tiny number vanishes
+  why:
+    text: "Sigmoid of twenty is point nine nine nine nine nine nine nine nine eight. Float thirty two keeps about seven digits, so it stores exactly one point zero. One minus one is zero, and taking the log later gives minus infinity."
+    caption: float32 rounds it to exactly 1
+  fix:
+    text: "The fix: one minus sigmoid of x equals sigmoid of minus x. Compute that directly, and you get the tiny number back."
+    caption: Use sigmoid(-x) instead
+  reveal:
+    text: "The answer is C, exactly zero. Never subtract sigmoid from one. Flip the sign instead."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "1 - sigmoid(20) is exactly 0 in PyTorch?! #Shorts"
+    - "Why 1 - torch.sigmoid(x) breaks your loss #Shorts"
+  tags: [torch.sigmoid, pytorch gotcha, float32, numerical stability, sigmoid, BCEWithLogitsLoss]

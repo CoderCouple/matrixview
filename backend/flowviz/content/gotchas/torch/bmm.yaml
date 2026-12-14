@@ -1,0 +1,63 @@
+title: "`torch.bmm` doesn't broadcast"
+summary: "Batched matmul with a shared weight matrix fails in `torch.bmm`: both inputs must be 3-D with the same batch size. `torch.matmul` broadcasts."
+op: bmm
+ops: [matmul, expand, unsqueeze]
+tags: [shapes, broadcasting, linear algebra]
+trap:
+  code: |-
+    x = torch.ones(2, 3, 4)
+    torch.bmm(x, torch.ones(4, 5))
+  expect: torch.Size([2, 3, 5])
+  get: "RuntimeError: batch2 must be a 3D tensor"
+  highlight: ["must be a 3D tensor"]
+  raises: true
+why: |
+  `bmm` is the strict version of batched matrix multiply: it takes exactly $(b, n, m)$ and $(b, m, p)$ and gives $(b, n, p)$. Same $b$ on both sides, no missing dims.
+  It never broadcasts, so one $(4, 5)$ matrix shared across the batch is rejected.
+  `matmul` (and `@`) broadcast the batch dims, treating the 2-D matrix as if it were repeated for every item in the batch.
+formula: "(b, n, m)\\,(b, m, p) \\to (b, n, p)"
+steps:
+  - code: torch.ones(4, 5).dim()
+    out: "2"
+    note: the weight has no batch dim
+  - code: |-
+      x = torch.ones(2, 3, 4)
+      W = torch.ones(4, 5).expand(2, 4, 5)
+      torch.bmm(x, W).shape
+    out: torch.Size([2, 3, 5])
+    note: bmm works once both are 3-D
+fix:
+  code: |-
+      x = torch.ones(2, 3, 4)
+      (x @ torch.ones(4, 5)).shape
+  out: torch.Size([2, 3, 5])
+  note: matmul broadcasts the batch
+rule: "`bmm` wants two 3-D tensors with equal batch size. For broadcasting, use `@`."
+quiz:
+  question: "`torch.bmm(ones(2, 3, 4), ones(4, 5))` gives?"
+  choices: ["shape (2, 3, 5)", "shape (3, 5)", "An error"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. Torch dot bmm, a batch of two, three by four matrices, times one four by five matrix. What do you get?"
+    caption: A batch times one matrix
+  trap:
+    text: "You'd expect shape two, three, five. Instead it raises: batch two must be a three D tensor."
+    caption: It raises an error
+  why:
+    text: "B m m is strict. Both inputs must be three D, with the same batch size, and it never broadcasts. A single shared matrix has no batch dim, so it's rejected. Expand it to two, four, five, and bmm is happy."
+    caption: bmm never broadcasts
+  fix:
+    text: "The easy fix: use matmul, or the at sign. It broadcasts the batch, so the four by five matrix is reused for every item, and you get two, three, five."
+    caption: Use @, it broadcasts
+  reveal:
+    text: "The answer is C, an error. Bmm wants two three D tensors."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.bmm refuses a 2-D weight matrix #Shorts"
+    - "bmm vs matmul: only one broadcasts. PyTorch gotcha #Shorts"
+  tags: [torch.bmm, torch.matmul, pytorch gotcha, broadcasting, batched matmul, tensor shapes]

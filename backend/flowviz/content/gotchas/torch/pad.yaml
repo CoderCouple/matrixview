@@ -1,0 +1,59 @@
+title: "`F.pad` pads the last dim first"
+summary: "`F.pad(x, (1, 1))` pads the columns, not the rows: the pad tuple starts at the last dimension and works backwards."
+op: pad
+ops: [cat, conv2d]
+tags: [shapes, padding]
+trap:
+  code: F.pad(torch.ones(2, 3), (1, 1)).shape
+  expect: torch.Size([4, 3])
+  get: torch.Size([2, 5])
+  highlight: ["2, 5"]
+why: |
+  The pad tuple is read in pairs, **from the last dim backwards**: `(left, right)` of the last dim, then `(top, bottom)` of the one before, and so on.
+  So `(1, 1)` adds one column on each side: $3 \to 5$. The rows aren't touched.
+  To pad the first dim of a 2-D tensor, give the last dim a `(0, 0)` pair first.
+formula: "(\\underbrace{l, r}_{\\text{dim } -1},\\ \\underbrace{t, b}_{\\text{dim } -2},\\ \\dots)"
+steps:
+  - code: F.pad(torch.ones(1, 2), (1, 1))
+    out: tensor([[0., 1., 1., 0.]])
+    note: zeros left and right
+  - code: F.pad(torch.ones(1, 2), (0, 0, 1, 0))
+    out: |-
+      tensor([[0., 0.],
+              [1., 1.]])
+    note: second pair = rows
+fix:
+  code: |-
+    x = torch.ones(2, 3)
+    F.pad(x, (0, 0, 1, 1)).shape
+  out: torch.Size([4, 3])
+  note: (0, 0) for the last dim first
+rule: "`F.pad` pairs go last dim first: `(left, right, top, bottom, ...)`."
+quiz:
+  question: "What is `F.pad(torch.ones(2, 3), (1, 1)).shape`?"
+  choices: ["(4, 3)", "(4, 5)", "(2, 5)", "(3, 4)"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. A two by three tensor, F dot pad with one, one. What's the new shape?"
+    caption: Pad a 2 by 3 with (1, 1)
+  trap:
+    text: "The first dim comes first, so you'd expect four by three. You get two by five. The columns were padded, not the rows."
+    caption: Two by five, not four by three
+  why:
+    text: "The pad tuple is read in pairs, starting from the last dimension and working backwards. The first pair is left and right of the last dim. The second pair is top and bottom of the dim before it. So one, one adds a column on each side, three becomes five."
+    caption: Pairs start at the last dim
+  fix:
+    text: "The fix: to pad rows, give the last dim zero, zero first. Pad with zero, zero, one, one, and the shape is four by three."
+    caption: "Rows: (0, 0, 1, 1)"
+  reveal:
+    text: "The answer is C, two by five. F dot pad starts at the last dim."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "F.pad pads the wrong dimension?! PyTorch gotcha #Shorts"
+    - "Why F.pad starts from the last dim #Shorts"
+  tags: [F.pad, torch.nn.functional.pad, pytorch gotcha, padding, tensor shapes, pad order]

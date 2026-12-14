@@ -1,0 +1,62 @@
+title: "Adding a `(2,)` and a `(2, 1)` tensor gives a 2×2 grid"
+summary: "Two tensors with 2 values each don't add pairwise if one is a column: broadcasting stretches both into a 2×2 and adds every pair."
+op: add
+ops: [unsqueeze, squeeze, expand]
+tags: [broadcasting, shape]
+trap:
+  code: |-
+    a = torch.tensor([1, 2])
+    b = torch.tensor([[10], [20]])
+    torch.add(a, b)
+  expect: tensor([11, 22])
+  get: |-
+    tensor([[11, 12],
+            [21, 22]])
+  highlight: ["[21, 22]"]
+why: |
+  Broadcasting lines shapes up **from the right**. `a` is `(2,)`, treated as `(1, 2)`: a row. `b` is `(2, 1)`: a column.
+  Where one side has size 1, it's stretched to match the other, so both become `(2, 2)` and every row meets every column. No error, no warning, just a bigger result.
+  This often sneaks in when a model output is `(N, 1)` and the targets are `(N,)`.
+steps:
+  - code: torch.tensor([[10], [20]]).shape
+    out: torch.Size([2, 1])
+    note: b is a column
+  - code: torch.broadcast_shapes((2,), (2, 1))
+    out: torch.Size([2, 2])
+    note: row + column → grid
+fix:
+  code: |-
+    a = torch.tensor([1, 2])
+    b = torch.tensor([[10], [20]])
+    torch.add(a, b.squeeze(1))
+  out: tensor([11, 22])
+  note: make the shapes match first
+rule: "Before adding, check the shapes: `(N,)` + `(N, 1)` is an N×N grid, not N sums."
+quiz:
+  question: "`a` has shape `(2,)`, `b` has shape `(2, 1)`. What shape is `a + b`?"
+  choices: ["(2,)", "(2, 1)", "(2, 2)", "An error"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. A has shape two. B has shape two by one. What shape is a plus b?"
+    caption: Two values plus two values is?
+  trap:
+    text: "Two values plus two values should be two sums, eleven and twenty two. Instead you get a two by two grid: eleven, twelve, twenty one, twenty two."
+    caption: A 2 by 2 grid, not 2 sums
+  why:
+    text: "Broadcasting lines shapes up from the right. A becomes a row, b is a column. Any side of size one is stretched to match, so the row and the column both grow into a two by two, and every pair gets added. No error, no warning."
+    caption: Row plus column broadcasts to a grid
+  fix:
+    text: "The fix: make the shapes match first. Squeeze b's last dimension, and you get the two sums."
+    caption: Squeeze or reshape first
+  reveal:
+    text: "The answer is C, two by two."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "Adding two tensors gave a 2x2 matrix?! PyTorch gotcha #Shorts"
+    - "The broadcasting bug that silently breaks your loss #Shorts"
+  tags: [torch.add, pytorch gotcha, broadcasting, tensor shape, squeeze, python]

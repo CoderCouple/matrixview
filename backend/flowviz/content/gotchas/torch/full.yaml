@@ -1,0 +1,55 @@
+title: "`torch.full(3, 7)` raises: the size must be a tuple"
+summary: "`torch.zeros(3)` and `torch.ones(3)` take the size as loose ints, but `torch.full` needs it as a tuple, because its second argument is the fill value."
+op: full
+ops: [zeros, ones]
+tags: [creation, arguments, shape]
+trap:
+  code: torch.full(3, 7)
+  expect: tensor([7, 7, 7])
+  get: "TypeError: full(): argument 'size' (position 1) must be tuple of ints, not int"
+  highlight: ["must be tuple of ints, not int"]
+  raises: true
+why: |
+  `zeros(*size)` and `ones(*size)` soak up every positional int as a dimension, so `zeros(2, 3)` is a 2×3 tensor.
+  `full(size, fill_value)` can't do that: its second argument is the value to fill with. So the size has to arrive as **one** tuple, even for a single dimension: `(3,)`.
+  The fill value also sets the dtype: an int fill gives `int64`, a float fill gives `float32`.
+steps:
+  - code: torch.full((3,), 7).dtype
+    out: torch.int64
+    note: an int fill gives an int tensor
+  - code: torch.full((3,), 7.0)
+    out: tensor([7., 7., 7.])
+    note: a float fill gives float32
+fix:
+  code: torch.full((3,), 7)
+  out: tensor([7, 7, 7])
+  note: the size is one tuple, trailing comma included
+rule: "`full` takes the shape as a tuple, `(3,)` not `3`, and its fill value decides the dtype."
+quiz:
+  question: "What does `torch.full(3, 7)` do?"
+  choices: ["tensor([7, 7, 7])", "A 3 by 7 tensor", "tensor([3., 3., 3., 3., 3., 3., 3.])", "TypeError"]
+  answer: 3
+video:
+  hook:
+    text: "PyTorch gotcha. Torch dot full of three, seven. Three sevens, a three by seven tensor, seven threes, or an error?"
+    caption: What does full(3, 7) make?
+  trap:
+    text: "Torch dot zeros of three works, so you'd expect three sevens. Instead you get a type error: size must be a tuple of ints, not int."
+    caption: TypeError, not three sevens
+  why:
+    text: "Zeros and ones treat every number you pass as a dimension. Full can't, because its second argument is the value to fill with. So the shape has to come in as one tuple, even when it has a single dimension."
+    caption: The 2nd argument is the fill value
+  fix:
+    text: "The fix: wrap the size in a tuple. Torch dot full of the tuple three comma, and seven, gives three sevens."
+    caption: "full((3,), 7)"
+  reveal:
+    text: "The answer is D, a type error. Full wants the shape as a tuple."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.full(3, 7) throws a TypeError?! PyTorch gotcha #Shorts"
+    - "Why torch.full needs a tuple for its size #Shorts"
+  tags: [torch.full, pytorch gotcha, TypeError, tensor shape, torch.zeros, python]

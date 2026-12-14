@@ -1,0 +1,61 @@
+title: "A `torch.zeros` tensor can't be used as an index"
+summary: "`torch.zeros` makes **float32** by default, and PyTorch refuses float tensors as indices, even when every value is a whole number."
+op: zeros
+ops: [ones, full, index_select]
+tags: [dtype, indexing, creation]
+trap:
+  code: |-
+    x = torch.tensor([5, 6, 7])
+    i = torch.zeros(2)
+    x[i]
+  expect: tensor([5, 5])
+  get: "IndexError: tensors used as indices must be long, int, byte or bool tensors"
+  highlight: ["must be long, int, byte or bool"]
+  raises: true
+why: |
+  Creation functions like `zeros`, `ones` and `full` with a float fill default to `float32`, the dtype models train in.
+  Indexing needs integers (or a bool mask). A float `0.` is still a float, so PyTorch raises instead of guessing.
+  Ask for `dtype=torch.long` when the tensor is meant to hold positions.
+steps:
+  - code: torch.zeros(2).dtype
+    out: torch.float32
+    note: zeros are float by default
+  - code: torch.zeros(2).long()
+    out: tensor([0, 0])
+    note: now they are integers
+fix:
+  code: |-
+    x = torch.tensor([5, 6, 7])
+    i = torch.zeros(2, dtype=torch.long)
+    x[i]
+  out: tensor([5, 5])
+  note: index tensors need an integer dtype
+rule: "Tensors that hold positions need `dtype=torch.long`; `zeros`, `ones` and `empty` give float32 unless you say so."
+quiz:
+  question: "`x[torch.zeros(2)]` with `x = torch.tensor([5, 6, 7])` gives?"
+  choices: ["tensor([5, 5])", "tensor([5])", "An IndexError"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. You index a tensor with torch dot zeros of two. Do you get five, five, just five, or an error?"
+    caption: Can zeros be an index?
+  trap:
+    text: "Zero and zero should pick the first element twice. Instead PyTorch raises an index error: tensors used as indices must be long, int, byte or bool."
+    caption: IndexError, not 5, 5
+  why:
+    text: "Torch dot zeros gives float thirty two by default, the dtype models train in. Those zeros are float zeros. Indexing needs integers, so PyTorch refuses rather than guessing."
+    caption: zeros are float32 by default
+  fix:
+    text: "The fix: pass dtype equals torch dot long. Now the zeros are integers, and indexing gives five, five."
+    caption: dtype=torch.long for indices
+  reveal:
+    text: "The answer is C, an index error. Positions need an integer dtype."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.zeros can't index a tensor?! PyTorch gotcha #Shorts"
+    - "IndexError - tensors used as indices must be long #Shorts"
+  tags: [torch.zeros, pytorch gotcha, IndexError, dtype, float32, indexing]

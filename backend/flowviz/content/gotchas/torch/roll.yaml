@@ -1,0 +1,69 @@
+title: "`roll` without `dims` flattens first"
+summary: "`x.roll(1)` on a 2×2 doesn't shift each row: with no `dims` it flattens, rolls the 4 values, and reshapes back, so a value wraps from one row into the next."
+op: roll
+ops: [flip, flatten]
+tags: [shifting, dimensions]
+trap:
+  code: |-
+    x = torch.tensor([[1, 2], [3, 4]])
+    x.roll(1)
+  expect: |-
+    tensor([[2, 1],
+            [4, 3]])
+  get: |-
+    tensor([[4, 1],
+            [2, 3]])
+  highlight: ["[4, 1]", "[2, 3]"]
+why: |
+  When you leave out `dims`, `roll` treats the tensor as one flat list: 1, 2, 3, 4 becomes 4, 1, 2, 3, then gets cut back into rows.
+  So the last element of the whole tensor wraps to the front, and 2 slides from row 0 into row 1. Neither the rows nor the columns were shifted on their own.
+steps:
+  - code: |-
+      x = torch.tensor([[1, 2], [3, 4]])
+      x.flatten().roll(1)
+    out: tensor([4, 1, 2, 3])
+    note: what roll really shifted
+  - code: |-
+      x = torch.tensor([[1, 2], [3, 4]])
+      x.roll(1, dims=0)
+    out: |-
+      tensor([[3, 4],
+              [1, 2]])
+    note: "`dims=0` shifts whole rows"
+fix:
+  code: |-
+    x = torch.tensor([[1, 2], [3, 4]])
+    x.roll(1, dims=1)
+  out: |-
+    tensor([[2, 1],
+            [4, 3]])
+  note: "`dims=1` shifts within each row"
+rule: "Always pass `dims` to `roll` on anything that isn't 1-D."
+quiz:
+  question: "`x` is `[[1, 2], [3, 4]]`. What's the first row of `x.roll(1)`?"
+  choices: ["[4, 1]", "[2, 1]", "[3, 4]"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. X is one, two on top, three, four below. What is the first row of x dot roll, one?"
+    caption: Guess the first row
+  trap:
+    text: "You'd expect each row to shift, so two, one. You get four, one. And the second row is two, three. Values jumped between rows."
+    caption: Values jump between rows
+  why:
+    text: "With no dims argument, roll flattens the tensor first. One, two, three, four rolls to four, one, two, three, then gets cut back into rows. So the very last value wraps to the front, and two slides into the next row."
+    caption: No dims means flatten first
+  fix:
+    text: "The fix: always pass dims. Roll one, dims equals one, shifts inside each row, giving two, one, and four, three."
+    caption: Always pass dims
+  reveal:
+    text: "The answer is A, four, one. Give roll a dim."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.roll without dims scrambles your rows #Shorts"
+    - "Why x.roll(1) moves values between rows in PyTorch #Shorts"
+  tags: [torch.roll, pytorch gotcha, dims, shifting, tensor ops, pytorch tips]

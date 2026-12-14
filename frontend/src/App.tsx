@@ -18,6 +18,7 @@ import { PrivacyView } from "./components/Privacy";
 const AdminReels = import.meta.env.DEV ? lazy(() => import("./components/AdminReels").then((m) => ({ default: m.AdminReels }))) : null;
 import { TermsView } from "./components/Terms";
 import { ReelsView, useReels } from "./components/Reels";
+import { GotchasView, OpGotchas, useGotchas } from "./components/Gotchas";
 import { FlashcardsView, ReviewView, dueCount, useCardStates } from "./components/Flashcards";
 import { ChallengesList, LearnView, PresetsBar, QuizView, TABS, WatchView, type Tab } from "./components/Lesson";
 import { AnimateView, isBroadcastOp, BroadcastPanel, ParamVariants, StretchedView, broadcastPlan } from "./components/AnimateView";
@@ -132,10 +133,11 @@ export default function App() {
 
   useEffect(() => {
     document.title =
-      route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : route.kind === "review" ? "Review · MatrixView" : route.kind === "reels" ? "Reels · MatrixView" : route.kind === "privacy" ? "Privacy · MatrixView" : route.kind === "terms" ? "Terms · MatrixView" : route.kind === "admin" ? "Reels admin · MatrixView" : `MatrixView — Visual ${TRACK_LABEL[route.track]}`;
+      route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : route.kind === "review" ? "Review · MatrixView" : route.kind === "reels" ? "Reels · MatrixView" : route.kind === "gotchas" ? "Gotchas · MatrixView" : route.kind === "privacy" ? "Privacy · MatrixView" : route.kind === "terms" ? "Terms · MatrixView" : route.kind === "admin" ? "Reels admin · MatrixView" : `MatrixView — Visual ${TRACK_LABEL[route.track]}`;
   }, [route, opName]);
 
   const reels = useReels();
+  const gotchas = useGotchas(backend ?? undefined);
   const hasReel = (name: string) => !!reels?.some((r) => r.backend === backend && r.op === name);
   const [cardStates] = useCardStates();
   const due = backend ? dueCount(cardStates, backend) : 0;
@@ -429,6 +431,19 @@ export default function App() {
             ▶ Reels
           </a>
           )}
+          {gotchas && gotchas.length > 0 && (
+          <a
+            href={`/${route.track}/gotchas`}
+            className={`top-link${route.kind === "gotchas" ? " on" : ""}`}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate(`/${route.track}/gotchas`);
+            }}
+            title="Code that doesn't do what you'd expect"
+          >
+            ⚠ Gotchas
+          </a>
+          )}
           {hasPlayground(route.track) && (
           <button
             className={`top-link split-toggle${splitOn ? " on" : ""}`}
@@ -485,6 +500,9 @@ export default function App() {
         )}
         {route.kind === "reels" && backend && (
           <ReelsView backend={backend} label={TRACK_LABEL[route.track]} start={route.op} onOpenOp={(n) => goOp(n)} />
+        )}
+        {route.kind === "gotchas" && backend && (
+          <GotchasView backend={backend} track={route.track} label={TRACK_LABEL[route.track]} slug={route.slug} ops={ops} onOpenOp={(n) => goOp(n)} />
         )}
         {route.kind === "review" && backend && (
           <ReviewView backend={backend} ops={ops} label={TRACK_LABEL[route.track]} onOpenOp={(n) => goOp(n, "cards")} />
@@ -545,7 +563,7 @@ export default function App() {
             </section>
 
             <nav className="tabs" role="tablist">
-              {TABS.map((t) => (
+              {TABS.filter((t) => t.id !== "gotchas" || gotchas?.some((g) => g.op === op.name || g.ops.includes(op.name))).map((t) => (
                 <button
                   key={t.id}
                   role="tab"
@@ -611,6 +629,9 @@ export default function App() {
                 onTab={changeTab}
                 onSelect={(n) => goOp(n, "watch")}
               />
+            )}
+            {tab === "gotchas" && backend && (
+              <OpGotchas backend={backend} track={route.track} op={op.name} onOpenOp={(n) => goOp(n, "gotchas")} />
             )}
             {tab === "cards" && backend && (
               <FlashcardsView backend={backend} op={op.name} onReview={() => navigate(`/${route.track}/review`)} />

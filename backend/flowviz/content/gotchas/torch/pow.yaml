@@ -1,0 +1,59 @@
+title: "`torch.pow(-8.0, 1/3)` is `nan`, not -2"
+summary: "A fractional power of a negative number has no real answer in general, so `pow` returns `nan` instead of the cube root you expected."
+op: pow
+ops: [abs, sqrt, exp]
+tags: [nan, floating point]
+trap:
+  code: |-
+    x = torch.tensor([-8.0])
+    torch.pow(x, 1/3)
+  expect: tensor([-2.])
+  get: tensor([nan])
+  highlight: ["nan"]
+why: |
+  `1/3` is a float, `0.333…`, not exactly one third. `pow` computes $x^p = e^{p \ln x}$, and $\ln$ of a negative number isn't real.
+  For a non-integer exponent, a negative base has no real result, so float `pow` returns `nan` (plain Python returns a complex number instead).
+  The real cube root $-2$ is the sign times the root of the absolute value.
+formula: "x^{p} = e^{\\,p \\ln x}"
+steps:
+  - code: 1/3
+    out: "0.3333333333333333"
+    note: not exactly one third
+  - code: (-8) ** (1/3)
+    out: (1.0000000000000002+1.7320508075688772j)
+    note: Python goes complex instead
+fix:
+  code: |-
+    x = torch.tensor([-8.0])
+    x.sign() * x.abs().pow(1/3)
+  out: tensor([-2.])
+  note: root of |x|, then put the sign back
+rule: "Fractional powers need a non-negative base: use `sign(x) * abs(x) ** p` for odd roots."
+quiz:
+  question: "What is `torch.pow(torch.tensor([-8.0]), 1/3)`?"
+  choices: ["tensor([nan])", "tensor([-2.])", "tensor([2.])"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. The cube root of minus eight, written as torch dot pow of minus eight, one third. Nan, minus two, or two?"
+    caption: Cube root of -8?
+  trap:
+    text: "Minus two cubed is minus eight, so the answer should be minus two. But PyTorch prints nan, not a number."
+    caption: nan, not -2
+  why:
+    text: "One third as a float is point three three three, not exactly a third. Pow works as e to the p times log x, and the log of a negative number isn't real. So for a fractional exponent, a negative base gives nan. Plain Python even gives a complex number."
+    caption: Negative base, fractional power, nan
+  fix:
+    text: "The fix: take the root of the absolute value, then put the sign back. Sign of x, times abs x to the one third, gives minus two."
+    caption: sign(x) * |x| ** (1/3)
+  reveal:
+    text: "The answer is A, nan."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "Cube root of -8 is NaN in PyTorch?! #Shorts"
+    - "torch.pow returns NaN for negative numbers - PyTorch gotcha #Shorts"
+  tags: [torch.pow, pytorch gotcha, NaN, cube root, negative power, floating point]

@@ -1,0 +1,68 @@
+title: "`view` after `transpose` raises: the transposed tensor isn't contiguous"
+summary: "`transpose` doesn't move any data, it just swaps the strides. The result isn't contiguous in memory, so `.view(6)` can't flatten it and raises."
+op: transpose
+ops: [reshape, permute, flatten]
+tags: [memory layout, strides, contiguous]
+trap:
+  code: |-
+    x = torch.arange(6).reshape(2, 3)
+    x.transpose(0, 1).view(6)
+  expect: tensor([0, 3, 1, 4, 2, 5])
+  get: "RuntimeError: view size is not compatible with input tensor's size and stride"
+  highlight: ["RuntimeError"]
+  raises: true
+why: |
+  `transpose` is free because it copies nothing: it returns a view of the same memory with the two **strides** swapped. Memory still holds 0, 1, 2, 3, 4, 5.
+  Read row by row, the transposed tensor wants 0, 3, 1, 4, 2, 5, which jumps around memory. `view` only re-labels memory, it never copies, so it can't produce that order and refuses.
+  `reshape` (or `.contiguous().view(...)`) copies when it has to.
+steps:
+  - code: |-
+      x = torch.arange(6).reshape(2, 3)
+      x.stride()
+    out: (3, 1)
+    note: next row = 3 steps, next column = 1 step
+  - code: |-
+      x = torch.arange(6).reshape(2, 3)
+      x.t().stride()
+    out: (1, 3)
+    note: transpose just swaps the strides
+  - code: |-
+      x = torch.arange(6).reshape(2, 3)
+      x.t().is_contiguous()
+    out: "False"
+    note: rows no longer sit next to each other
+fix:
+  code: |-
+    x = torch.arange(6).reshape(2, 3)
+    x.transpose(0, 1).reshape(6)
+  out: tensor([0, 3, 1, 4, 2, 5])
+  note: reshape copies when it must
+rule: "After `transpose` or `permute`, use `reshape` (or `.contiguous()` first), not `view`."
+quiz:
+  question: "What does `x.transpose(0, 1).view(6)` do for a 2×3 `x`?"
+  choices: ["Returns 0, 3, 1, 4, 2, 5", "Raises an error", "Returns 0, 1, 2, 3, 4, 5"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. X is a two by three tensor. What happens when you transpose it, then call view, six?"
+    caption: What does view do here?
+  trap:
+    text: "You'd expect the transposed values in a row. Zero, three, one, four, two, five. Instead it raises a runtime error. View size is not compatible."
+    caption: View refuses
+  why:
+    text: "Transpose is free because it copies nothing. It just swaps the strides, so memory still holds zero to five in the original order. Reading the transpose row by row jumps around that memory. View never copies, it only re-labels memory, so it can't build that order. The tensor is not contiguous."
+    caption: Transpose only swaps strides
+  fix:
+    text: "The fix: use reshape instead of view. Reshape copies when it has to, and gives zero, three, one, four, two, five."
+    caption: Use reshape, not view
+  reveal:
+    text: "The answer is B, it raises an error. After transpose, reach for reshape."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "Why .view() fails after transpose in PyTorch #Shorts"
+    - "view size is not compatible... explained in 40 seconds #Shorts"
+  tags: [torch.transpose, pytorch gotcha, view, contiguous, strides, reshape, RuntimeError]

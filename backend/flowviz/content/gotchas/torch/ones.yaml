@@ -1,0 +1,60 @@
+title: "`torch.ones(1) * 16777217` loses the 7"
+summary: "`torch.ones` is **float32**, which only has 24 bits of precision: past $2^{24}$ = 16,777,216, not every whole number exists, so the result silently rounds."
+op: ones
+ops: [zeros, mul, full]
+tags: [dtype, floating point, precision]
+trap:
+  code: torch.ones(1) * 16777217
+  expect: tensor([16777217.])
+  get: tensor([16777216.])
+  highlight: ["16777216."]
+why: |
+  `torch.ones` (like `zeros`) defaults to `float32`, and the product keeps that dtype.
+  A float32 has a 24-bit significand, so it can hold every integer up to $2^{24}$ = 16,777,216, and after that only every second one.
+  16,777,217 doesn't exist in float32, so it rounds to its neighbour. IDs, counts and timestamps hit this all the time.
+formula: "2^{24} = 16\\,777\\,216"
+steps:
+  - code: torch.ones(1).dtype
+    out: torch.float32
+    note: ones are float32
+  - code: 2 ** 24
+    out: "16777216"
+    note: the last integer float32 counts to exactly
+  - code: torch.tensor(16777217.0)
+    out: tensor(16777216.)
+    note: the next integer can't be stored
+fix:
+  code: |-
+    x = torch.ones(1, dtype=torch.long)
+    x * 16777217
+  out: tensor([16777217])
+  note: keep whole numbers in an integer dtype
+rule: "Big whole numbers (IDs, counts) belong in `torch.long`; float32 is only exact up to $2^{24}$."
+quiz:
+  question: "What does `torch.ones(1) * 16777217` print?"
+  choices: ["tensor([16777216.])", "tensor([16777217.])", "tensor([16777217])"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. Torch dot ones of one, times sixteen million, seven hundred seventy seven thousand, two hundred seventeen. What do you get?"
+    caption: One times a number is that number?
+  trap:
+    text: "One times anything is that thing. But the result ends in two one six, not two one seven. The last digit changed."
+    caption: 16777217 became 16777216
+  why:
+    text: "Torch dot ones is float thirty two. Float thirty two only has twenty four bits of precision. It counts every whole number up to two to the twenty four, which is exactly sixteen million, seven hundred seventy seven thousand, two hundred sixteen. The next one simply doesn't exist, so it rounds."
+    caption: float32 is exact only up to 2^24
+  fix:
+    text: "The fix: keep whole numbers in an integer dtype. With dtype long, the answer is exact."
+    caption: Use dtype=torch.long
+  reveal:
+    text: "The answer is A, it rounds down to two one six."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.ones(1) * 16777217 is wrong?! PyTorch gotcha #Shorts"
+    - "float32 can't count past 2^24 #Shorts"
+  tags: [torch.ones, pytorch gotcha, float32, precision, floating point, "16777217"]

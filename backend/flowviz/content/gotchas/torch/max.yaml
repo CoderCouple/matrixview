@@ -1,0 +1,64 @@
+title: "`torch.max` with `dim` returns two tensors, not one"
+summary: "`torch.max(x)` gives the max. Add `dim=0` and you get a named tuple of `values` and `indices`, which breaks any math you do next."
+op: max
+ops: [argmax, topk]
+tags: [reduction, return types]
+trap:
+  code: |-
+    x = torch.tensor([3, 7, 5])
+    torch.max(x, dim=0)
+  expect: tensor(7)
+  get: |-
+    torch.return_types.max(
+    values=tensor(7),
+    indices=tensor(1))
+  highlight: ["values=", "indices=tensor(1)"]
+why: |
+  Without `dim`, `max` reduces everything and returns one tensor. With `dim`, it returns a **named tuple** `(values, indices)`: the max along that axis and where it was.
+  So `torch.max(x, dim=0) + 1` fails with a tuple error. Take `.values` (or unpack `v, i = ...`). If you only want the position, `argmax` is the direct op.
+steps:
+  - code: |-
+      x = torch.tensor([3, 7, 5])
+      torch.max(x)
+    out: tensor(7)
+    note: no dim, one tensor
+  - code: |-
+      x = torch.tensor([3, 7, 5])
+      torch.max(x, dim=0) + 1
+    out: "TypeError: can only concatenate tuple (not \"int\") to tuple"
+    note: math on a tuple fails
+fix:
+  code: |-
+    x = torch.tensor([3, 7, 5])
+    torch.max(x, dim=0).values
+  out: tensor(7)
+  note: or unpack v, i = torch.max(x, 0)
+rule: "`max`/`min` with a `dim` return `(values, indices)`. Take `.values`, or use `amax` for just the values."
+quiz:
+  question: "What does `torch.max(x, dim=0)` return?"
+  choices: ["values and indices", "One tensor", "A Python int"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. What does torch dot max of x, with dim zero, return? Values and indices, one tensor, or a Python int?"
+    caption: Guess before the end
+  trap:
+    text: "Without dim, torch dot max gives you seven. Add dim zero, and you get a return types object: values seven, indices one."
+    caption: You get a pair, not a tensor
+  why:
+    text: "With a dim, max returns a named tuple: the max along that axis, and where it was. So adding one to it fails with a tuple error. Without a dim, you only get the value."
+    caption: dim gives (values, indices)
+  fix:
+    text: "The fix: take dot values, or unpack the two. If you only want the values, amax does that. If you only want the position, use argmax."
+    caption: Take .values
+  reveal:
+    text: "The answer is A, values and indices. Max with a dim always returns a pair."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.max with dim returns a tuple! PyTorch gotcha #Shorts"
+    - "torch.max values and indices explained #Shorts"
+  tags: [torch.max, pytorch gotcha, return_types, argmax, amax, named tuple]

@@ -1,0 +1,66 @@
+title: "`flip(0)` turns an image upside down, not mirror-image"
+summary: "For a 2-D image, dim 0 is the rows (height). `img.flip(0)` reverses the rows, an upside-down flip. The left-right mirror used for augmentation is `flip(-1)`."
+op: flip
+ops: [roll, transpose]
+tags: [images, augmentation, dimensions]
+trap:
+  code: |-
+    img = torch.tensor([[1, 2], [3, 4]])
+    img.flip(0)
+  expect: |-
+    tensor([[2, 1],
+            [4, 3]])
+  get: |-
+    tensor([[3, 4],
+            [1, 2]])
+  highlight: ["[3, 4]", "[1, 2]"]
+why: |
+  `flip(d)` reverses the order *along* dim `d`. Dim 0 of an image indexes the **rows**, so flipping it swaps top and bottom: a vertical flip.
+  A horizontal (mirror) flip reverses each row, which is the **last** dim, the width. With a `(C, H, W)` or `(N, C, H, W)` tensor, `flip(0)` is even worse: it reorders channels or the batch.
+  Also note there's no `img[::-1]` in PyTorch: negative steps raise, so `flip` is the way.
+steps:
+  - code: |-
+      img = torch.tensor([[1, 2], [3, 4]])
+      img.flip(0)[0]
+    out: tensor([3, 4])
+    note: the bottom row moved to the top
+  - code: torch.arange(4)[::-1]
+    out: "ValueError: step must be greater than zero"
+    note: no negative slicing in torch
+fix:
+  code: |-
+    img = torch.tensor([[1, 2], [3, 4]])
+    img.flip(-1)
+  out: |-
+    tensor([[2, 1],
+            [4, 3]])
+  note: mirror = flip the last dim (width)
+rule: "Mirror an image with `flip(-1)` (width); `flip(-2)` is upside down. Never `flip(0)` on a batch."
+quiz:
+  question: "`img` is `[[1, 2], [3, 4]]`. What's the first row of `img.flip(0)`?"
+  choices: ["[2, 1]", "[4, 3]", "[3, 4]"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. An image holds one, two on top and three, four below. What is the first row of image dot flip, zero?"
+    caption: Guess the first row
+  trap:
+    text: "Flip sounds like a mirror, so you'd expect two, one. You get three, four. The image went upside down."
+    caption: Upside down, not mirrored
+  why:
+    text: "Flip reverses the order along one dimension. Dimension zero of an image is the rows, so flipping it swaps top and bottom. A mirror reverses each row, and that's the last dimension, the width. On a batch, flip zero is worse: it just reverses the order of your images."
+    caption: Dim 0 is the rows
+  fix:
+    text: "The fix: for a left right mirror, flip minus one. That gives two, one, and four, three."
+    caption: Mirror with flip(-1)
+  reveal:
+    text: "The answer is C, three, four. Flip the last dim to mirror."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.flip(0) flips your image the WRONG way #Shorts"
+    - "Horizontal flip in PyTorch is flip(-1), not flip(0) #Shorts"
+  tags: [torch.flip, pytorch gotcha, image augmentation, horizontal flip, tensor dims, computer vision]

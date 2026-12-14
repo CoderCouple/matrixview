@@ -1,0 +1,55 @@
+title: "`chunk(4)` can return only 3 chunks"
+summary: "Asking `torch.arange(6).chunk(4)` for 4 pieces gives 3. `chunk` makes every piece the same size, rounded up, and simply runs out of data."
+op: chunk
+ops: [cat, narrow]
+tags: [splitting, sizes]
+trap:
+  code: len(torch.arange(6).chunk(4))
+  expect: "4"
+  get: "3"
+  highlight: ["3"]
+why: |
+  `chunk` first picks one chunk size, $\lceil 6 / 4 \rceil = 2$, then cuts pieces of that size until the data runs out: `[0, 1]`, `[2, 3]`, `[4, 5]`. That's only 3.
+  So the count you pass is a maximum, not a promise. Code that zips the chunks with 4 GPUs or 4 heads quietly drops one.
+  `tensor_split` really returns the number you ask for, with sizes differing by at most one.
+formula: "\\text{size} = \\left\\lceil \\frac{n}{\\text{chunks}} \\right\\rceil"
+steps:
+  - code: math.ceil(6 / 4)
+    out: "2"
+    note: every chunk gets size 2
+  - code: torch.arange(6).chunk(4)
+    out: (tensor([0, 1]), tensor([2, 3]), tensor([4, 5]))
+    note: six values run out after 3 chunks
+fix:
+  code: torch.arange(6).tensor_split(4)
+  out: (tensor([0, 1]), tensor([2, 3]), tensor([4]), tensor([5]))
+  note: exactly 4 pieces
+rule: "`chunk(n)` returns *at most* n pieces. Need exactly n? Use `tensor_split(n)`."
+quiz:
+  question: "How many tensors does `torch.arange(6).chunk(4)` return?"
+  choices: ["4", "2", "3", "6"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. You ask for four chunks of a tensor with six values. How many does torch dot chunk give back?"
+    caption: Guess the count
+  trap:
+    text: "You asked for four, so you'd expect four. You get three."
+    caption: Asked for 4, got 3
+  why:
+    text: "Chunk picks one size for every piece first: six over four, rounded up, is two. Then it cuts pieces of two until the data runs out. Zero one, two three, four five. That's only three. The number you pass is a maximum, not a promise, so code that expects four pieces quietly loses one."
+    caption: Same size each, rounded up
+  fix:
+    text: "The fix: use tensor split of four. It always returns four pieces, two, two, one and one."
+    caption: Use tensor_split for exactly n
+  reveal:
+    text: "The answer is C, three chunks. Chunk gives at most n."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.chunk(4) returned 3 chunks?! #Shorts"
+    - "torch.chunk vs tensor_split: the missing chunk #Shorts"
+  tags: [torch.chunk, pytorch gotcha, tensor_split, splitting tensors, pytorch tips, torch.split]

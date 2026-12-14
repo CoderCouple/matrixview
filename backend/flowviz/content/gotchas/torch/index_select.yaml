@@ -1,0 +1,68 @@
+title: "`index_select` returns a copy, so writing to it changes nothing"
+summary: "Zeroing the result of `x.index_select(0, i)` leaves `x` untouched: `index_select` always copies, unlike a slice, which is a view."
+op: index_select
+ops: [narrow, gather, masked_fill]
+tags: [views, in-place, indexing]
+trap:
+  code: |-
+    x = torch.tensor([1, 2, 3])
+    i = torch.tensor([0])
+    x.index_select(0, i).zero_()
+    x
+  expect: tensor([0, 2, 3])
+  get: tensor([1, 2, 3])
+  highlight: ["1"]
+why: |
+  A **slice** like `x[0:1]` is a view: it shares memory with `x`, so an in-place op on it writes into `x`.
+  `index_select` picks arbitrary positions, which can't be described as a view, so it always allocates **new memory**. The `zero_()` zeroes that copy, and the copy is thrown away.
+  To write into `x` at indices, use the in-place `index_fill_` / `index_copy_`, or assign with `x[i] = 0`.
+steps:
+  - code: |-
+      x = torch.tensor([1, 2, 3])
+      i = torch.tensor([0])
+      y = x.index_select(0, i)
+      y.data_ptr() == x.data_ptr()
+    out: "False"
+    note: different memory
+  - code: |-
+      x = torch.tensor([1, 2, 3])
+      x[0:1].zero_()
+      x
+    out: tensor([0, 2, 3])
+    note: a slice is a view, so x changes
+fix:
+  code: |-
+    x = torch.tensor([1, 2, 3])
+    i = torch.tensor([0])
+    x.index_fill_(0, i, 0)
+  out: tensor([0, 2, 3])
+  note: or x[i] = 0
+rule: "`index_select` copies. To write at indices, use `index_fill_`, `index_copy_`, or `x[i] = ...`."
+quiz:
+  question: "After `x.index_select(0, i).zero_()`, what is x?"
+  choices: ["Unchanged", "Zeroed at i", "All zeros"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. X is one, two, three. You index select position zero, then zero it in place. What is x now?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect zero, two, three. But x is still one, two, three. Nothing changed."
+    caption: x is unchanged
+  why:
+    text: "A slice is a view. It shares memory with x, so writing to it writes into x. Index select picks arbitrary positions, which can't be a view, so it always copies into new memory. You zeroed the copy, and threw it away."
+    caption: index_select always copies
+  fix:
+    text: "The fix: write into x directly. Index fill, with an underscore, at index zero, gives zero, two, three. Or just assign, x of i equals zero."
+    caption: Use index_fill_ or x[i] = 0
+  reveal:
+    text: "The answer is A, unchanged. Index select hands you a copy."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "Why your in-place edit after index_select does nothing #Shorts"
+    - "torch.index_select copies, slices are views #Shorts"
+  tags: [torch.index_select, pytorch gotcha, view vs copy, in-place operations, index_fill_, tensor indexing]

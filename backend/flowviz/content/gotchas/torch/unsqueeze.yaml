@@ -1,0 +1,59 @@
+title: "An `unsqueeze`d column minus a vector broadcasts to a matrix"
+summary: "Predictions of shape `(4, 1)` minus targets of shape `(4,)` don't give 4 differences: broadcasting makes a 4×4 table of every pair. A classic silent loss bug."
+op: unsqueeze
+ops: [squeeze, sub]
+tags: [broadcasting, shapes, loss]
+trap:
+  code: |-
+    pred = torch.zeros(4).unsqueeze(1)
+    y = torch.zeros(4)
+    (pred - y).shape
+  expect: torch.Size([4])
+  get: torch.Size([4, 4])
+  highlight: ["4, 4"]
+why: |
+  `unsqueeze(1)` turns 4 values into a **column**, shape `(4, 1)`. The target `y` is shape `(4,)`, which broadcasting treats as a **row** `(1, 4)`.
+  Column minus row stretches both into a 4×4 grid: every prediction minus every target. No error, and `.mean()` of that still returns one number, so the loss just quietly trains on the wrong thing.
+steps:
+  - code: torch.zeros(4).unsqueeze(1).shape
+    out: torch.Size([4, 1])
+    note: a column
+  - code: torch.zeros(4).shape
+    out: torch.Size([4])
+    note: lines up as a row (1, 4)
+fix:
+  code: |-
+    pred = torch.zeros(4, 1)
+    y = torch.zeros(4)
+    (pred.squeeze(1) - y).shape
+  out: torch.Size([4])
+  note: make the shapes match first
+rule: "Before mixing tensors, make their shapes match exactly: `(N, 1)` with `(N,)` broadcasts to `(N, N)`."
+quiz:
+  question: "`pred` is 4×1, `y` has shape (4,). What's `(pred - y).shape`?"
+  choices: ["(4,)", "(4, 1)", "(4, 4)"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. Predictions have shape four by one, targets have shape four. What shape is predictions minus targets?"
+    caption: Guess the shape
+  trap:
+    text: "Four predictions, four targets, so you'd expect four differences. You get a four by four matrix. And no error."
+    caption: Four by four, silently
+  why:
+    text: "Unsqueeze one turned the predictions into a column. The targets, shape four, line up as a row. A column minus a row broadcasts into a grid: every prediction minus every target. Take the mean and you still get one number, so your loss trains on garbage without complaining."
+    caption: Column minus row makes a grid
+  fix:
+    text: "The fix: match the shapes first. Squeeze the predictions back to shape four, and the difference is four values again."
+    caption: Match shapes before you subtract
+  reveal:
+    text: "The answer is C, four by four. Always check shapes before a loss."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "The (N, 1) minus (N,) bug that silently breaks your loss #Shorts"
+    - "unsqueeze + broadcasting = a 4x4 surprise in PyTorch #Shorts"
+  tags: [torch.unsqueeze, pytorch gotcha, broadcasting, mse loss, tensor shapes, squeeze]

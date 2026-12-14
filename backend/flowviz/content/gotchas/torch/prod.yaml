@@ -1,0 +1,54 @@
+title: "`torch.prod` of small probabilities underflows to 0"
+summary: "Fifty probabilities of 0.1 multiply to $10^{-50}$, which float32 can't represent: `torch.prod` returns exactly 0."
+op: prod
+ops: [log, sum, exp]
+tags: [floating point, probability]
+trap:
+  code: torch.full((50,), 0.1).prod()
+  expect: tensor(1.0000e-50)
+  get: tensor(0.)
+  highlight: ["0."]
+why: |
+  Float32 can't go below about $10^{-45}$ (its smallest subnormal). Anything smaller **underflows** to 0, and $0.1^{50} = 10^{-50}$ is far below that.
+  That's why likelihoods are computed in log space: $\log \prod p_i = \sum \log p_i$. Adding fifty numbers around $-2.3$ is perfectly safe.
+formula: "\\log \\prod_i p_i = \\sum_i \\log p_i"
+steps:
+  - code: torch.tensor(1e-50)
+    out: tensor(0.)
+    note: too small for float32
+  - code: torch.finfo(torch.float32).tiny
+    out: "1.1754943508222875e-38"
+    note: smallest normal float32
+fix:
+  code: torch.full((50,), 0.1).log().sum()
+  out: tensor(-115.1293)
+  note: the log of the product, no underflow
+rule: "Multiplying many probabilities? Sum their logs instead."
+quiz:
+  question: "What does `torch.full((50,), 0.1).prod()` print?"
+  choices: ["tensor(0.)", "tensor(1.0000e-50)", "tensor(nan)"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. Multiply fifty copies of point one with torch dot prod. What do you get?"
+    caption: Guess before the end
+  trap:
+    text: "Point one to the fiftieth is one times ten to the minus fifty. Tiny, but real. PyTorch prints exactly zero."
+    caption: The product is exactly zero
+  why:
+    text: "Float thirty two can't store numbers below about ten to the minus forty five. Anything smaller underflows to zero. That's why likelihoods are computed with logs. The log of a product is the sum of the logs, and adding fifty small negatives is safe."
+    caption: float32 underflows below 1e-45
+  fix:
+    text: "The fix: take the log, then sum. You get minus one hundred fifteen point one three, the log of the product, with nothing lost."
+    caption: Use log().sum() instead
+  reveal:
+    text: "The answer is A, exactly zero. Multiplying many probabilities? Sum their logs."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.prod of probabilities gives 0?! PyTorch gotcha #Shorts"
+    - "Why we use log probabilities: float32 underflow #Shorts"
+  tags: [torch.prod, pytorch gotcha, underflow, float32, log probabilities, likelihood]

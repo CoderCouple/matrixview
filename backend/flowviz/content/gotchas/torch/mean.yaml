@@ -1,0 +1,54 @@
+title: "`torch.mean` refuses integer tensors"
+summary: "`torch.tensor([1, 2]).mean()` doesn't give 1.5: it raises, because the tensor is int64 and `mean` won't guess a float dtype for you."
+op: mean
+ops: [sum, div]
+tags: [dtype, reduction]
+trap:
+  code: torch.tensor([1, 2]).mean()
+  expect: tensor(1.5000)
+  get: "NotImplementedError: mean(): could not infer output dtype"
+  highlight: ["could not infer output dtype"]
+  raises: true
+why: |
+  Python ints make an **int64** tensor. Most ops keep the input's dtype, and an int64 can't hold 1.5, so `mean` refuses to pick a float type on its own.
+  `sum` is fine on ints, and true division `/` always gives a float, so `sum() / n` works. But the clean fix is to make the data float first.
+steps:
+  - code: torch.tensor([1, 2]).dtype
+    out: torch.int64
+    note: Python ints make int64
+  - code: torch.tensor([1, 2]).sum() / 2
+    out: tensor(1.5000)
+    note: true division makes a float
+fix:
+  code: torch.tensor([1, 2]).float().mean()
+  out: tensor(1.5000)
+  note: cast first, or pass dtype=torch.float
+rule: "`mean` needs a float tensor. Cast with `.float()` or pass `dtype=torch.float32`."
+quiz:
+  question: "What does `torch.tensor([1, 2]).mean()` give?"
+  choices: ["tensor(1.5000)", "tensor(1)", "An error"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. What does torch dot tensor of one and two, dot mean, give you? One point five, one, or an error?"
+    caption: Guess before the end
+  trap:
+    text: "The mean of one and two is one point five. Obviously. But PyTorch raises: mean could not infer output dtype."
+    caption: It raises instead of 1.5
+  why:
+    text: "Python ints make an int sixty four tensor. Ops keep their input's dtype, and an integer can't hold one point five. So mean refuses to pick a float type for you. Sum works on ints, and true division gives a float, but that's a workaround."
+    caption: int64 can't hold 1.5
+  fix:
+    text: "The fix: make it float first. Dot float, dot mean, gives one point five."
+    caption: Call .float() first
+  reveal:
+    text: "The answer is C, an error. Mean needs a float tensor."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.mean on integers throws an error?! #Shorts"
+    - "Why torch.tensor([1, 2]).mean() fails #Shorts"
+  tags: [torch.mean, pytorch gotcha, dtype, int64, could not infer output dtype, pytorch errors]

@@ -1,0 +1,63 @@
+title: "`permute` lists which old dim goes in each slot, not where each dim goes"
+summary: "`x.permute(2, 0, 1)` on a 2×3×4 tensor gives shape 4×2×3: each argument says which old dimension to put *here*, not where to send dimension i."
+op: permute
+ops: [transpose, reshape]
+tags: [shapes, dimensions]
+trap:
+  code: |-
+    x = torch.zeros(2, 3, 4)
+    x.permute(2, 0, 1).shape
+  expect: torch.Size([3, 4, 2])
+  get: torch.Size([4, 2, 3])
+  highlight: ["4, 2, 3"]
+why: |
+  It's tempting to read `permute(2, 0, 1)` as "dim 0 goes to slot 2, dim 1 to slot 0, dim 2 to slot 1".
+  It's the other way round: the i-th argument is the **old** dim placed in **new** slot i. Slot 0 gets old dim 2 (size 4), slot 1 gets old dim 0 (size 2), slot 2 gets old dim 1 (size 3).
+  So the new shape is just the old shape read in the order you listed: `new.shape[i] == old.shape[dims[i]]`.
+formula: "\\text{new.shape}[i] = \\text{old.shape}[\\text{dims}[i]]"
+steps:
+  - code: |-
+      x = torch.zeros(2, 3, 4)
+      x.permute(2, 0, 1).shape[0]
+    out: "4"
+    note: "slot 0 holds old dim 2, size 4"
+  - code: |-
+      x = torch.zeros(2, 3, 4)
+      x.movedim(0, 2).shape
+    out: torch.Size([3, 4, 2])
+    note: "`movedim` is the \"send dim 0 to slot 2\" version"
+fix:
+  code: |-
+    x = torch.zeros(2, 3, 4)
+    x.permute(1, 2, 0).shape
+  out: torch.Size([3, 4, 2])
+  note: list the old dims in the order you want them
+rule: "Read `permute(a, b, c)` as \"new shape = old dims a, b, c\". To send one dim somewhere, use `movedim`."
+quiz:
+  question: "`x` is 2×3×4. What's `x.permute(2, 0, 1).shape`?"
+  choices: ["3×4×2", "2×3×4", "4×2×3"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. X has shape two, three, four. What shape does x dot permute, two, zero, one, give?"
+    caption: Guess the shape
+  trap:
+    text: "Most people read it as: dim zero goes to slot two, so they expect three, four, two. You get four, two, three."
+    caption: The dims don't go where you think
+  why:
+    text: "Permute's arguments say which old dim sits in each new slot. Slot zero gets old dim two, size four. Slot one gets old dim zero, size two. Slot two gets old dim one, size three. So the new shape is just the old sizes, read in the order you listed."
+    caption: Each argument fills one slot
+  fix:
+    text: "The fix: list the old dims in the order you want them. Permute one, two, zero gives three, four, two. Or use movedim to send one dim somewhere."
+    caption: List old dims in the new order
+  reveal:
+    text: "The answer is C, four by two by three."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.permute(2, 0, 1) does NOT do what you think #Shorts"
+    - "How to read PyTorch permute arguments #Shorts"
+  tags: [torch.permute, pytorch gotcha, movedim, tensor shapes, dimensions, pytorch tips]

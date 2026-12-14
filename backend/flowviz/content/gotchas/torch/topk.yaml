@@ -1,0 +1,61 @@
+title: "`torch.topk` on a matrix works per row, not overall"
+summary: "Want the 2 biggest values in a matrix? `torch.topk(x, 2)` picks the top 2 of **each row** along the last dim, not of the whole tensor."
+op: topk
+ops: [sort, max, flatten]
+tags: [reduction, dimensions]
+trap:
+  code: |-
+    x = torch.tensor([[1, 5], [9, 3]])
+    torch.topk(x, 2).values
+  expect: tensor([9, 5])
+  get: |-
+    tensor([[5, 1],
+            [9, 3]])
+  highlight: ["[5, 1]", "[9, 3]"]
+why: |
+  `topk` always works along one dimension, and its default is `dim=-1`, the last one. On a 2-D tensor that means **each row separately**.
+  Each row has exactly 2 values, so asking for the top 2 just sorts every row. The global winners, 9 and 5, are spread across rows.
+  For the top values of the whole tensor, flatten it first.
+steps:
+  - code: |-
+      x = torch.tensor([[1, 5], [9, 3]])
+      torch.topk(x, 1).values
+    out: |-
+      tensor([[5],
+              [9]])
+    note: top 1 of each row
+fix:
+  code: |-
+    x = torch.tensor([[1, 5], [9, 3]])
+    x.flatten().topk(2).values
+  out: tensor([9, 5])
+  note: flatten for the overall top k
+rule: "`topk` runs along `dim=-1`. For the top k of the whole tensor, `flatten()` first."
+quiz:
+  question: "x = [[1, 5], [9, 3]]. What shape is `torch.topk(x, 2).values`?"
+  choices: ["(2, 2)", "(2,)", "(4,)"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. X is one five, nine three. You ask torch dot topk for the top two. What shape comes back?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect the two biggest numbers, nine and five. You get a two by two: five one, and nine three."
+    caption: You get a top 2 per row
+  why:
+    text: "Topk works along one dimension, and the default is the last one. On a matrix, that's each row separately. Each row only has two values, so you just sorted every row. The overall winners, nine and five, sit in different rows."
+    caption: Default dim is -1, per row
+  fix:
+    text: "The fix: flatten first, then topk two. Now you get nine and five, the top two of the whole tensor."
+    caption: flatten() first
+  reveal:
+    text: "The answer is A, two by two. Topk is per row unless you flatten."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.topk on a matrix is per row! PyTorch gotcha #Shorts"
+    - "How to get the top k of a whole tensor in PyTorch #Shorts"
+  tags: [torch.topk, pytorch gotcha, topk dim, flatten, top k values, tensor reduction]

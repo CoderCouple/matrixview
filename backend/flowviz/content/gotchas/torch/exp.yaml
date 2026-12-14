@@ -1,0 +1,63 @@
+title: "`torch.exp(89.0)` is already `inf`"
+summary: "float32 tops out near $3.4 \\times 10^{38}$, so `exp` overflows to `inf` for inputs just above 88: tiny by logit standards."
+op: exp
+ops: [softmax, log, sum]
+tags: [overflow, inf, floating point, softmax]
+trap:
+  code: torch.exp(torch.tensor([89.0]))
+  expect: tensor([4.4931e+38])
+  get: tensor([inf])
+  highlight: ["inf"]
+why: |
+  The largest float32 is about $3.4 \times 10^{38}$, and $e^{88.7}$ already reaches it. Anything bigger becomes `inf`.
+  Logits of 100 aren't rare, so a hand-written softmax `exp(x) / exp(x).sum()` turns into $\infty / \infty$ = `nan`.
+  Subtracting the max first changes nothing mathematically, since the factor cancels, but keeps every exponent at 0 or below.
+formula: "\\frac{e^{x_i}}{\\sum_j e^{x_j}} = \\frac{e^{x_i - m}}{\\sum_j e^{x_j - m}}"
+steps:
+  - code: torch.finfo(torch.float32).max
+    out: "3.4028234663852886e+38"
+    note: the ceiling of float32
+  - code: torch.exp(torch.tensor([88.0]))
+    out: tensor([1.6516e+38])
+    note: still fits
+  - code: |-
+      x = torch.tensor([100.0, 101.0])
+      torch.exp(x) / torch.exp(x).sum()
+    out: tensor([nan, nan])
+    note: a naive softmax breaks
+fix:
+  code: |-
+    x = torch.tensor([100.0, 101.0])
+    e = torch.exp(x - x.max())
+    e / e.sum()
+  out: tensor([0.2689, 0.7311])
+  note: subtract the max first (or use softmax)
+rule: "Never `exp` raw logits: subtract the max first, or use `torch.softmax` / `logsumexp`, which do it for you."
+quiz:
+  question: "What is `torch.exp(torch.tensor([89.0]))` in float32?"
+  choices: ["About 4.5e38", "inf", "nan", "An OverflowError"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. Torch dot exp of eighty nine, in float thirty two. A big number, infinity, nan, or an error?"
+    caption: How big can exp go?
+  trap:
+    text: "E to the eighty nine is about four point five times ten to the thirty eight. Big, but finite. PyTorch prints inf."
+    caption: exp(89) is inf
+  why:
+    text: "Float thirty two tops out near three point four times ten to the thirty eight, and e to the eighty eight point seven already hits it. Logits of a hundred aren't rare, so a hand written softmax becomes infinity over infinity, which is nan."
+    caption: float32 overflows just past 88
+  fix:
+    text: "The fix: subtract the max before you exponentiate. It cancels out in the fraction, but keeps every exponent at zero or below. Or just call torch dot softmax."
+    caption: Subtract the max first
+  reveal:
+    text: "The answer is B, infinity."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.exp(89) is infinity?! PyTorch gotcha #Shorts"
+    - "Why your hand-written softmax returns NaN #Shorts"
+  tags: [torch.exp, pytorch gotcha, overflow, softmax, NaN, float32]

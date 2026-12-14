@@ -1,0 +1,61 @@
+title: "`F.conv2d` rejects a plain 2-D image"
+summary: "A grayscale image of shape `(H, W)` has no channel dim, and `F.conv2d` needs `(C, H, W)` or `(N, C, H, W)`."
+op: conv2d
+ops: [unsqueeze, reshape, conv1d]
+tags: [shapes, convolution]
+trap:
+  code: |-
+    img = torch.ones(5, 5)
+    w = torch.ones(1, 1, 3, 3)
+    F.conv2d(img, w)
+  expect: torch.Size([3, 3])
+  get: "RuntimeError: Expected 3D (unbatched) or 4D (batched) input to conv2d, but got input of size: [5, 5]"
+  highlight: ["3D (unbatched) or 4D (batched)", "[5, 5]"]
+  raises: true
+why: |
+  Conv layers always think in **channels**. The input is $(N, C, H, W)$: batch, channels, height, width. Since PyTorch 1.11 the batch can be left out, $(C, H, W)$, but the channel dim cannot.
+  A grayscale image is still one channel, so a $(5, 5)$ tensor has to become $(1, 1, 5, 5)$.
+  The weight follows the same idea: $(C_{out}, C_{in}, k_H, k_W)$.
+steps:
+  - code: torch.ones(5, 5)[None, None].shape
+    out: torch.Size([1, 1, 5, 5])
+    note: add batch and channel dims
+  - code: torch.ones(5, 5).unsqueeze(0).shape
+    out: torch.Size([1, 5, 5])
+    note: (C, H, W) is enough too
+fix:
+  code: |-
+    img = torch.ones(5, 5)[None, None]
+    w = torch.ones(1, 1, 3, 3)
+    F.conv2d(img, w).shape
+  out: torch.Size([1, 1, 3, 3])
+  note: (N, C, H, W) in, (N, C, H, W) out
+rule: "conv2d input is `(N, C, H, W)`; a grayscale image still needs its channel dim."
+quiz:
+  question: "`img` is `ones(5, 5)`, `w` is `ones(1, 1, 3, 3)`. `F.conv2d(img, w)` gives?"
+  choices: ["An error", "shape (3, 3)", "shape (5, 5)"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. A five by five grayscale image, a three by three kernel, F dot conv two d. What happens?"
+    caption: A 5 by 5 image into conv2d
+  trap:
+    text: "You'd expect a three by three output. Instead it raises: expected three D unbatched, or four D batched input, but got size five, five."
+    caption: Expected 3D or 4D input
+  why:
+    text: "Conv layers always think in channels. The input is batch, channels, height, width. You may leave out the batch, but never the channel dim. A grayscale image is still one channel. So five by five must become one, one, five, five."
+    caption: Input is (N, C, H, W)
+  fix:
+    text: "The fix: add the missing dims. Index with none, none, and conv two d returns shape one, one, three, three."
+    caption: "Add dims: img[None, None]"
+  reveal:
+    text: "The answer is A, an error. Conv two d needs a channel dim."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "F.conv2d says Expected 3D or 4D input #Shorts"
+    - "Why conv2d needs N, C, H, W. PyTorch gotcha #Shorts"
+  tags: [F.conv2d, nn.Conv2d, pytorch gotcha, NCHW, tensor shapes, unsqueeze, CNN]

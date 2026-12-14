@@ -1,0 +1,63 @@
+title: "`torch.einsum('i,i', a, b)` sums instead of multiplying"
+summary: "Without an arrow, einsum sums over every index that appears twice, so `'i,i'` is a dot product, not an elementwise product."
+op: einsum
+ops: [dot, mul, sum]
+tags: [einsum, notation]
+trap:
+  code: |-
+    a = torch.tensor([1., 2., 3.])
+    torch.einsum('i,i', a, a)
+  expect: tensor([1., 4., 9.])
+  get: tensor(14.)
+  highlight: ["tensor(14.)"]
+why: |
+  An einsum string without `->` is in **implicit mode**: the output keeps only the indices that appear exactly once, in alphabetical order. Every repeated index is summed away.
+  In `'i,i'` the index `i` appears twice, so the output has no indices at all: $\sum_i a_i b_i = 1 + 4 + 9 = 14$.
+  Writing the arrow, `'i,i->i'`, keeps `i` in the output, so nothing is summed.
+formula: "\\texttt{'i,i'} = \\sum_i a_i b_i \\qquad \\texttt{'i,i->i'} = a_i b_i"
+steps:
+  - code: |-
+      a = torch.tensor([1., 2., 3.])
+      a * a
+    out: tensor([1., 4., 9.])
+    note: the products
+  - code: |-
+      a = torch.tensor([1., 2., 3.])
+      (a * a).sum()
+    out: tensor(14.)
+    note: summed, because i repeats
+fix:
+  code: |-
+    a = torch.tensor([1., 2., 3.])
+    torch.einsum('i,i->i', a, a)
+  out: tensor([1., 4., 9.])
+  note: the arrow says what to keep
+rule: "Always write the `->` in einsum: it says which indices survive."
+quiz:
+  question: "`a = tensor([1., 2., 3.])`. What is `torch.einsum('i,i', a, a)`?"
+  choices: ["tensor(14.)", "tensor([1., 4., 9.])", "tensor([2., 4., 6.])"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. A is one, two, three. What does torch dot einsum, i comma i, of A and A, return?"
+    caption: einsum with no arrow
+  trap:
+    text: "It looks like elementwise: one, four, nine. You get tensor fourteen. One number."
+    caption: It summed everything
+  why:
+    text: "Without an arrow, einsum is in implicit mode. The output keeps only indices that appear once. Any index that repeats is summed over. Here i appears twice, so it's multiplied and then summed: one plus four plus nine, fourteen. A dot product."
+    caption: Repeated index means sum
+  fix:
+    text: "The fix: write the arrow. i comma i, arrow i, keeps i in the output, and you get one, four, nine."
+    caption: "Write the arrow: 'i,i->i'"
+  reveal:
+    text: "The answer is A, fourteen. Always write the arrow in einsum."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.einsum('i,i') is not elementwise #Shorts"
+    - "einsum without an arrow sums for you. PyTorch gotcha #Shorts"
+  tags: [torch.einsum, einsum, pytorch gotcha, einstein summation, dot product, implicit mode]

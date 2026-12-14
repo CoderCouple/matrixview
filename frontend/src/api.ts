@@ -260,6 +260,24 @@ export interface AdminReel {
   publishAt: string | null;
 }
 
+export interface Gotcha {
+  slug: string;
+  backend: string;
+  title: string;
+  summary: string;
+  op: string;
+  ops: string[];
+  tags: string[];
+  setup: string;
+  trap: { code: string; expect: string; get: string; highlight: string[]; raises: boolean };
+  why: string;
+  formula: string;
+  steps: { code: string; out: string; note: string }[];
+  fix: { code: string; out: string; note: string };
+  rule: string;
+  quiz: { question: string; choices: string[]; answer: number };
+}
+
 export const api = {
   /** Local admin only (FLOWVIZ_ADMIN=1 on this machine). */
   adminReels: () => request<{ rows: AdminReel[]; now: string; channel: string }>("/api/admin/reels"),
@@ -281,6 +299,13 @@ export const api = {
   syntax: (backend: string, op: string) => request<SyntaxInfo>(`/api/backends/${backend}/ops/${op}/syntax`),
   allCards: (backend: string) => request<Record<string, Flashcard[]>>(`/api/backends/${backend}/cards`),
   cards: (backend: string, op: string) => request<Flashcard[]>(`/api/backends/${backend}/ops/${op}/cards`),
+  gotchas: (backend: string) => request<Gotcha[]>(`/api/backends/${backend}/gotchas`),
+  /** Gotchas with a voiced Short, from the index videos/gotchas.py writes. */
+  gotchaVideos: () =>
+    fetch("/gotchas/index.json")
+      .then((r) => (r.ok ? r.json() : { gotchas: [] }))
+      .then((m: { gotchas: { backend: string; slug: string; duration: number }[] }) => m.gotchas)
+      .catch(() => [] as { backend: string; slug: string; duration: number }[]),
   lesson: (backend: string, op: string) => request<Lesson>(`/api/backends/${backend}/ops/${op}/lesson`),
   run: (req: RunRequest, signal?: AbortSignal) =>
     request<RunResult>("/api/run", {

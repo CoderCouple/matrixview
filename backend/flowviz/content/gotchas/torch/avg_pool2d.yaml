@@ -1,0 +1,66 @@
+title: "`F.avg_pool2d` counts the padding zeros"
+summary: "With `padding`, the border windows average in the padded zeros, so an image of all ones comes back darker at the edges."
+op: avg_pool2d
+ops: [max_pool2d, pad, mean]
+tags: [padding, pooling]
+trap:
+  code: |-
+    x = torch.ones(1, 1, 3, 3)
+    F.avg_pool2d(x, 3, 1, 1)[0, 0, 0]
+  expect: tensor([1., 1., 1.])
+  get: tensor([0.4444, 0.6667, 0.4444])
+  highlight: ["0.4444", "0.6667"]
+why: |
+  `padding=1` surrounds the input with zeros, and by default (`count_include_pad=True`) those zeros are part of every average.
+  The corner window holds 4 real ones and 5 padded zeros, so its average is $4/9 \approx 0.444$. An edge window has 6 ones: $6/9 \approx 0.667$.
+  `count_include_pad=False` divides by the number of real values instead.
+formula: "\\text{corner} = \\frac{4 \\cdot 1 + 5 \\cdot 0}{9} = 0.444"
+steps:
+  - code: |-
+      x = torch.ones(1, 1, 3, 3)
+      F.pad(x, (1, 1, 1, 1))[0, 0, :3, :3]
+    out: |-
+      tensor([[0., 0., 0.],
+              [0., 1., 1.],
+              [0., 1., 1.]])
+    note: the corner window
+  - code: 4 / 9
+    out: "0.4444444444444444"
+    note: 4 ones, divided by 9
+fix:
+  code: |-
+    x = torch.ones(1, 1, 3, 3)
+    y = F.avg_pool2d(x, 3, 1, 1,
+      count_include_pad=False)
+    y[0, 0, 0]
+  out: tensor([1., 1., 1.])
+  note: divide by real values only
+rule: "Padded `avg_pool2d` averages in zeros. Set `count_include_pad=False` to skip them."
+quiz:
+  question: "Ones in, `F.avg_pool2d(x, 3, 1, padding=1)`. The corner value?"
+  choices: ["0.444", "1.0", "0.667"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. A three by three image of all ones. Average pool, kernel three, stride one, padding one. What's the top left value?"
+    caption: Average of all ones
+  trap:
+    text: "The average of ones should be one. But the top row comes back as point four four, point six seven, point four four."
+    caption: The edges get darker
+  why:
+    text: "Padding surrounds the image with zeros, and by default those zeros count in the average. The corner window holds four real ones and five padded zeros. Four over nine is point four four. An edge window has six ones, six over nine."
+    caption: Padded zeros are averaged in
+  fix:
+    text: "The fix: set count include pad to false. It divides by the real values only, and the ones stay ones."
+    caption: count_include_pad=False
+  reveal:
+    text: "The answer is A, point four four four."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "avg_pool2d makes your edges darker. PyTorch gotcha #Shorts"
+    - "count_include_pad explained in 30 seconds #Shorts"
+  tags: [F.avg_pool2d, nn.AvgPool2d, pytorch gotcha, count_include_pad, padding, pooling]

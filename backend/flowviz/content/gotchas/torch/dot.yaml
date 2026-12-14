@@ -1,0 +1,59 @@
+title: "`torch.dot` won't mix int and float"
+summary: "`torch.arange(3)` is an integer tensor, and `torch.dot` refuses to combine it with a float tensor instead of promoting like `*` does."
+op: dot
+ops: [arange, matmul, mul]
+tags: [dtype, linear algebra]
+trap:
+  code: |-
+    a = torch.arange(3)
+    torch.dot(a, torch.ones(3))
+  expect: tensor(3.)
+  get: "RuntimeError: dot : expected both vectors to have same dtype, but found Long and Float"
+  highlight: ["Long and Float"]
+  raises: true
+why: |
+  `torch.arange(3)` with integer arguments makes an **int64** (Long) tensor, while `torch.ones` makes float32.
+  Elementwise ops like `*` promote both to a common dtype, but `torch.dot` (like `mm` and `bmm`) calls a kernel that needs both inputs to share one dtype, so it raises instead.
+  Make the dtypes match yourself: a float argument such as `arange(3.)`, or `.float()`.
+steps:
+  - code: torch.arange(3).dtype
+    out: torch.int64
+    note: integer arguments make Long
+  - code: (torch.arange(3) * torch.ones(3)).sum()
+    out: tensor(3.)
+    note: "`*` promotes, dot doesn't"
+fix:
+  code: |-
+    a = torch.arange(3.)
+    torch.dot(a, torch.ones(3))
+  out: tensor(3.)
+  note: "`3.` makes a float tensor"
+rule: "`dot`, `mm` and `bmm` need matching dtypes. Use float arguments or `.float()`."
+quiz:
+  question: "`torch.dot(torch.arange(3), torch.ones(3))` gives?"
+  choices: ["tensor(3.)", "tensor(3)", "An error"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. Torch dot dot, of arange three, and three ones. What do you get?"
+    caption: A dot product of two vectors
+  trap:
+    text: "Zero plus one plus two is three, so you'd expect tensor three. Instead it raises: expected both vectors to have the same dtype, but found Long and Float."
+    caption: Long and Float don't mix
+  why:
+    text: "Arange of an integer makes an int sixty four tensor. Ones makes float thirty two. Multiplying with a star promotes them to a common type and works fine. But dot calls a kernel that needs one dtype for both, so it refuses."
+    caption: dot doesn't promote dtypes
+  fix:
+    text: "The fix: make them match. Arange of three point zero is a float tensor, and the dot product is three."
+    caption: Use arange(3.) or .float()
+  reveal:
+    text: "The answer is C, an error. Dot wants matching dtypes."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.dot says found Long and Float #Shorts"
+    - "Why torch.dot fails on torch.arange. PyTorch gotcha #Shorts"
+  tags: [torch.dot, pytorch gotcha, dtype, torch.arange, int64, float32, RuntimeError]

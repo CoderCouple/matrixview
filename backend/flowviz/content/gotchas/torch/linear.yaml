@@ -1,0 +1,65 @@
+title: "`F.linear` wants the weight as (out, in)"
+summary: "`F.linear(x, W)` computes `x @ W.T`, so a weight shaped `(in, out)` like you'd write on paper fails with a shape error."
+op: linear
+ops: [matmul, transpose]
+tags: [shapes, layers]
+trap:
+  code: |-
+    x = torch.ones(2, 3)
+    W = torch.ones(3, 4)
+    F.linear(x, W)
+  expect: torch.Size([2, 4])
+  get: "RuntimeError: mm: mat1 and mat2 shapes cannot be multiplied (2x3 and 4x3)"
+  highlight: ["(2x3 and 4x3)"]
+  raises: true
+why: |
+  `F.linear` follows the layout of `nn.Linear`, which stores its weight as $(out, in)$: one row per output feature. It computes $y = x W^\top + b$.
+  So it transposes whatever you pass. Your $(3, 4)$ becomes $(4, 3)$, and $(2, 3)$ times $(4, 3)$ doesn't fit: the error even shows the transposed `4x3`.
+  Pass the weight as $(out, in)$, or call `x @ W` directly if yours is $(in, out)$.
+formula: "y = x W^\\top + b, \\quad W \\in \\mathbb{R}^{out \\times in}"
+steps:
+  - code: nn.Linear(3, 4).weight.shape
+    out: torch.Size([4, 3])
+    note: (out, in), not (in, out)
+  - code: |-
+      x = torch.ones(2, 3)
+      W = torch.ones(4, 3)
+      (x @ W.T).shape
+    out: torch.Size([2, 4])
+    note: what linear really computes
+fix:
+  code: |-
+    x = torch.ones(2, 3)
+    W = torch.ones(4, 3)
+    F.linear(x, W).shape
+  out: torch.Size([2, 4])
+  note: weight is (out, in)
+rule: "Linear weights are `(out, in)`. `F.linear(x, W)` is `x @ W.T`."
+quiz:
+  question: "`x` is (2, 3), `W` is (3, 4). What does `F.linear(x, W)` give?"
+  choices: ["shape (2, 4)", "An error", "shape (2, 3)"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. X is two by three. W is three by four. What does F dot linear, of X and W, give you?"
+    caption: Two by three, times three by four
+  trap:
+    text: "On paper, that's a two by four result. In PyTorch it raises: shapes cannot be multiplied, two by three and four by three."
+    caption: Shapes cannot be multiplied
+  why:
+    text: "F dot linear computes X times W transposed. It follows nn dot Linear, which stores the weight as out by in, one row per output feature. So your three by four gets transposed to four by three, and the shapes no longer fit."
+    caption: It computes x @ W.T
+  fix:
+    text: "The fix: give the weight as out by in. A four by three weight gives a two by four output."
+    caption: Weight shape is (out, in)
+  reveal:
+    text: "The answer is B, an error. Linear weights are out by in."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "F.linear transposes your weight. PyTorch gotcha #Shorts"
+    - "Why nn.Linear weight is (out, in) #Shorts"
+  tags: [F.linear, nn.Linear, pytorch gotcha, weight shape, matrix multiplication, tensor shapes]

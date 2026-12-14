@@ -1,0 +1,67 @@
+title: "`torch.relu` has zero gradient at exactly 0"
+summary: "ReLU's slope is 1 for positive inputs, but at `x = 0` PyTorch picks the left side: the gradient is 0. A unit sitting at 0 or below gets no learning signal at all."
+op: relu
+ops: [clamp, where]
+tags: [autograd, activation]
+trap:
+  code: |-
+    x = torch.tensor(0.).requires_grad_()
+    torch.relu(x).backward()
+    x.grad
+  expect: tensor(1.)
+  get: tensor(0.)
+  highlight: ["0."]
+why: |
+  ReLU is $\max(0, x)$. It has a kink at 0, so the true derivative there doesn't exist and the library has to pick one: PyTorch uses **0**.
+  For any negative input the gradient is 0 too. So a unit whose input is $\le 0$ for every example never moves again: the classic *dead ReLU*.
+  `leaky_relu` keeps a small slope (0.01) on the left side, so the gradient never fully vanishes.
+formula: "\\frac{d}{dx}\\,\\mathrm{relu}(x) = \\begin{cases} 1 & x > 0 \\\\ 0 & x \\le 0 \\end{cases}"
+steps:
+  - code: |-
+      x = torch.tensor(2.).requires_grad_()
+      torch.relu(x).backward()
+      x.grad
+    out: tensor(1.)
+    note: positive side, slope 1
+  - code: |-
+      x = torch.tensor(-1.).requires_grad_()
+      torch.relu(x).backward()
+      x.grad
+    out: tensor(0.)
+    note: negative side, no gradient
+fix:
+  code: |-
+    x = torch.tensor(-1.).requires_grad_()
+    F.leaky_relu(x).backward()
+    x.grad
+  out: tensor(0.0100)
+  note: leaky_relu keeps a small slope
+rule: "ReLU's gradient is 0 at and below zero. Worried about dead units? Use `leaky_relu`."
+quiz:
+  question: "What is the gradient of `torch.relu` at exactly 0?"
+  choices: ["0", "1", "0.5", "NaN"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. What is the gradient of torch dot relu at exactly zero? Zero, one, a half, or not a number?"
+    caption: Guess before the end
+  trap:
+    text: "Relu passes positive values straight through, so lots of people expect a slope of one. Call backward at zero, and the gradient is zero."
+    caption: The gradient at zero is zero
+  why:
+    text: "Relu is the max of zero and x. It has a sharp corner at zero, so the derivative there isn't defined, and PyTorch picks the left side: zero. Every negative input also gets zero. A unit stuck at zero or below never learns again. That's a dead relu."
+    caption: Left of the kink, nothing flows
+  fix:
+    text: "The fix: leaky relu keeps a small slope on the left. At minus one, the gradient is zero point zero one, not zero."
+    caption: leaky_relu keeps a small slope
+  reveal:
+    text: "The answer is A, zero. Relu's gradient is zero at and below zero."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "The gradient of ReLU at 0 is... 0? PyTorch gotcha #Shorts"
+    - "Dead ReLU explained in 30 seconds #Shorts"
+  tags: [torch.relu, pytorch gotcha, dead relu, autograd, leaky relu, activation functions]

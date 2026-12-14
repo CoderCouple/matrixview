@@ -1,0 +1,58 @@
+title: "`torch.abs` of -128 in `int8` is still -128"
+summary: "`int8` runs from -128 to 127. There is no +128, so the absolute value of -128 wraps right back to -128: a negative result from `abs`."
+op: abs
+ops: [sub, clamp]
+tags: [dtype, overflow, quantization]
+trap:
+  code: |-
+    x = torch.tensor([-128]).to(torch.int8)
+    torch.abs(x)
+  expect: tensor([128], dtype=torch.int8)
+  get: tensor([-128], dtype=torch.int8)
+  highlight: ["-128"]
+why: |
+  Two's-complement integers have one more negative value than positive: `int8` spans $-128 \ldots 127$.
+  $|-128| = 128$ doesn't fit, so it wraps around by 256 and lands back on $-128$. No error, and `abs` hands you a negative number.
+  This shows up in quantized weights and audio samples, which are often stored as `int8` / `int16`.
+steps:
+  - code: torch.iinfo(torch.int8)
+    out: iinfo(min=-128, max=127, dtype=int8)
+    note: no +128
+  - code: 128 - 256
+    out: "-128"
+    note: 128 wraps around to -128
+fix:
+  code: |-
+    x = torch.tensor([-128]).to(torch.int8)
+    torch.abs(x.int())
+  out: tensor([128], dtype=torch.int32)
+  note: widen the dtype first
+rule: "Widen small integer dtypes before `abs` or negation: the most negative value has no positive twin."
+quiz:
+  question: "What is `torch.abs` of -128 stored as `int8`?"
+  choices: ["128", "127", "-128", "An overflow error"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. Torch dot abs of minus one twenty eight, stored as int eight. What do you get?"
+    caption: Can abs return a negative?
+  trap:
+    text: "The absolute value is never negative, so it should be one twenty eight. But PyTorch prints minus one twenty eight. Abs returned a negative number."
+    caption: abs(-128) = -128
+  why:
+    text: "Int eight runs from minus one twenty eight to one twenty seven. There is one more negative number than positive, so plus one twenty eight doesn't exist. The result wraps around by two fifty six, and lands right back on minus one twenty eight. Quantized weights hit this."
+    caption: int8 has no +128
+  fix:
+    text: "The fix: widen the dtype before abs. Convert to int thirty two, and you get one twenty eight."
+    caption: Widen to int32 first
+  reveal:
+    text: "The answer is C, minus one twenty eight."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.abs returns a NEGATIVE number?! PyTorch gotcha #Shorts"
+    - "abs(-128) = -128 in int8 #Shorts"
+  tags: [torch.abs, pytorch gotcha, int8, integer overflow, quantization, two's complement]

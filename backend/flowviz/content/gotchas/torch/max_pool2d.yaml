@@ -1,0 +1,59 @@
+title: "`F.max_pool2d` drops the odd row and column"
+summary: "Pooling a 5×5 map with a 2×2 window gives 2×2, not 3×3: the last row and column don't fill a window, so they're dropped."
+op: max_pool2d
+ops: [avg_pool2d, conv2d, pad]
+tags: [shapes, pooling]
+trap:
+  code: |-
+    x = torch.ones(1, 1, 5, 5)
+    F.max_pool2d(x, 2).shape
+  expect: torch.Size([1, 1, 3, 3])
+  get: torch.Size([1, 1, 2, 2])
+  highlight: ["2, 2]"]
+why: |
+  `stride` defaults to `kernel_size`, so a 2×2 window jumps 2 at a time. On 5 values it fits at positions 0 and 2; at position 4 only one value is left, and an incomplete window is **skipped**.
+  The size formula uses floor: $\lfloor (5 - 2) / 2 \rfloor + 1 = 2$.
+  `ceil_mode=True` rounds up instead and keeps the partial window at the edge.
+formula: "H_{out} = \\left\\lfloor \\frac{H + 2p - k}{s} \\right\\rfloor + 1"
+steps:
+  - code: (5 - 2) // 2 + 1
+    out: "2"
+    note: floor drops the leftover
+  - code: math.ceil((5 - 2) / 2) + 1
+    out: "3"
+    note: ceil keeps it
+fix:
+  code: |-
+    x = torch.ones(1, 1, 5, 5)
+    F.max_pool2d(x, 2, ceil_mode=True).shape
+  out: torch.Size([1, 1, 3, 3])
+  note: keep the partial window
+rule: "Pooling floors: odd sizes lose their last row and column. Use `ceil_mode=True` to keep them."
+quiz:
+  question: "`F.max_pool2d` on a 5×5 map with kernel 2. Output size?"
+  choices: ["3×3", "2×2", "4×4"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. A five by five feature map, F dot max pool two d, kernel size two. What's the output size?"
+    caption: 5 by 5, pooled by 2
+  trap:
+    text: "Five halved, rounded up, is three. So you'd expect three by three. You get two by two."
+    caption: "2 by 2, not 3 by 3"
+  why:
+    text: "The stride defaults to the kernel size, so the window jumps two at a time. It fits at positions zero and two. At position four only one value is left, and an incomplete window is skipped. The formula floors: five minus two, over two, rounded down, plus one, is two."
+    caption: The leftover edge is dropped
+  fix:
+    text: "The fix: set ceil mode to true. It rounds up and keeps the partial window, so you get three by three."
+    caption: ceil_mode=True keeps it
+  reveal:
+    text: "The answer is B, two by two. Pooling floors odd sizes."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "max_pool2d on 5x5 gives 2x2?! PyTorch gotcha #Shorts"
+    - "Why pooling drops your last row. ceil_mode explained #Shorts"
+  tags: [F.max_pool2d, nn.MaxPool2d, pytorch gotcha, ceil_mode, pooling, output size, CNN]

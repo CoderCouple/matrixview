@@ -1,0 +1,57 @@
+title: "`torch.argmax` without `dim` gives a flat index"
+summary: "On a 2-D tensor, `torch.argmax(x)` doesn't give one index per row: it flattens first and returns a single position into the flattened tensor."
+op: argmax
+ops: [max, flatten, topk]
+tags: [indexing, reduction, classification]
+trap:
+  code: |-
+    x = torch.tensor([[1, 9], [8, 2]])
+    torch.argmax(x)
+  expect: tensor([1, 0])
+  get: tensor(1)
+  highlight: ["tensor(1)"]
+why: |
+  With no `dim`, `argmax` treats the tensor as **one long row** and returns a single index into it.
+  Here the flat tensor is `[1, 9, 8, 2]`, so the 9 is at position 1. You lose which row it came from, and the per-row winner of row 2 (the 8) never appears.
+  For predictions over a batch, pass the class axis: `dim=1` (or `dim=-1`).
+steps:
+  - code: |-
+      x = torch.tensor([[1, 9], [8, 2]])
+      x.flatten()
+    out: tensor([1, 9, 8, 2])
+    note: what argmax looks at
+fix:
+  code: |-
+    x = torch.tensor([[1, 9], [8, 2]])
+    torch.argmax(x, dim=1)
+  out: tensor([1, 0])
+  note: one index per row
+rule: "For per-row predictions, always pass `dim`. No `dim` means one index into the flattened tensor."
+quiz:
+  question: "x = [[1, 9], [8, 2]]. What does `torch.argmax(x)` print?"
+  choices: ["tensor([1, 0])", "tensor(1)", "tensor([0, 1])"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. X is one nine, eight two. What does torch dot argmax of x print?"
+    caption: Guess before the end
+  trap:
+    text: "You might expect one index per row: one, then zero. You get a single number, tensor one."
+    caption: One index, not one per row
+  why:
+    text: "Without a dim, argmax flattens the tensor first, into one, nine, eight, two. The biggest value, nine, sits at position one. So you get a flat index, and row two's winner, the eight, is never reported. On a batch of predictions, that's a silent bug."
+    caption: No dim means it flattens first
+  fix:
+    text: "The fix: pass the class axis. Argmax with dim one gives one, zero. One prediction per row."
+    caption: Pass dim=1
+  reveal:
+    text: "The answer is B, tensor one. Always give argmax a dim."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.argmax without dim gives the wrong predictions #Shorts"
+    - "Why argmax returns one number for a whole batch #Shorts"
+  tags: [torch.argmax, pytorch gotcha, argmax dim, predictions, flat index, classification]

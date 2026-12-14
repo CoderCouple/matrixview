@@ -1,0 +1,61 @@
+title: "`torch.sort(descending=True)` puts NaN first"
+summary: "PyTorch treats NaN as bigger than every number when sorting. Ascending, it goes last; descending, it jumps to the top, right where you read your best score."
+op: sort
+ops: [topk, argmax]
+tags: [nan, ordering]
+trap:
+  code: |-
+    x = torch.tensor([2., math.nan, 1.])
+    torch.sort(x, descending=True).values
+  expect: tensor([2., 1., nan])
+  get: tensor([nan, 2., 1.])
+  highlight: ["nan"]
+why: |
+  Comparisons with NaN are all false, so a sort has to choose where NaN goes. PyTorch (like NumPy) orders NaN as **larger than everything**.
+  Ascending, that puts it at the end, which looks harmless. Descending just reverses the order, so NaN lands at index 0, and "take the best one" now takes a NaN.
+  Drop or replace NaNs before sorting when the top matters.
+steps:
+  - code: |-
+      x = torch.tensor([2., math.nan, 1.])
+      torch.sort(x).values
+    out: tensor([1., 2., nan])
+    note: ascending, NaN goes last
+  - code: torch.tensor(math.nan) > 2
+    out: tensor(False)
+    note: yet NaN never compares bigger
+fix:
+  code: |-
+    x = torch.tensor([2., math.nan, 1.])
+    y = x[~x.isnan()]
+    y.sort(descending=True).values
+  out: tensor([2., 1.])
+  note: drop NaNs first
+rule: "Sort treats NaN as the largest value. Descending puts it first: filter NaNs before you take the top."
+quiz:
+  question: "`torch.sort([2, nan, 1], descending=True)`: what comes first?"
+  choices: ["2", "nan", "1"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. You sort two, not a number, and one, descending. What comes first?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect two first, and the NaN pushed to the end. You get NaN first, then two, then one."
+    caption: NaN jumps to the top
+  why:
+    text: "Every comparison with NaN is false, so the sort has to pick a place for it. PyTorch treats NaN as bigger than everything. Ascending, it lands last and looks harmless. Descending flips that, so NaN is first, right where you grab your best score."
+    caption: Sort treats NaN as the largest
+  fix:
+    text: "The fix: drop the NaNs first. Keep only the values that aren't NaN, then sort descending. You get two and one."
+    caption: Filter out NaNs first
+  reveal:
+    text: "The answer is B, NaN. In a descending sort, NaN comes first."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.sort descending puts NaN first! PyTorch gotcha #Shorts"
+    - "NaN breaks your top score: torch.sort explained #Shorts"
+  tags: [torch.sort, pytorch gotcha, NaN, sorting, descending sort, data cleaning]

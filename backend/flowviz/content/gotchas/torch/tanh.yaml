@@ -1,0 +1,61 @@
+title: "`torch.tanh` barely passes a gradient at x = 5"
+summary: "tanh(5) is 0.9999, and its gradient there is only 0.0002. Once inputs drift past a few units, tanh saturates and gradients vanish."
+op: tanh
+ops: [sigmoid, relu]
+tags: [autograd, activation, vanishing gradients]
+trap:
+  code: |-
+    x = torch.tensor(5.).requires_grad_()
+    torch.tanh(x).backward()
+    x.grad
+  expect: tensor(1.)
+  get: tensor(0.0002)
+  highlight: ["0.0002"]
+why: |
+  The slope of tanh is $1 - \tanh^2(x)$. Near 0 that's about 1, but by $x = 5$ tanh is already 0.9999, so the slope is $1 - 0.9999^2 \approx 0.0002$.
+  Chain a few saturated layers and the gradient shrinks by that factor each time: the **vanishing gradient** problem.
+  Keep tanh inputs small, by normalising them (e.g. `layer_norm`) and using a sensible init.
+formula: "\\tanh'(x) = 1 - \\tanh^2(x)"
+steps:
+  - code: torch.tanh(torch.tensor(5.))
+    out: tensor(0.9999)
+    note: already saturated
+  - code: 1 - torch.tanh(torch.tensor(5.))**2
+    out: tensor(0.0002)
+    note: the slope formula
+fix:
+  code: |-
+    x = torch.tensor(0.5).requires_grad_()
+    torch.tanh(x).backward()
+    x.grad
+  out: tensor(0.7864)
+  note: small inputs keep the gradient alive
+rule: "tanh only learns near 0. Keep its inputs in a small range, or the gradient vanishes."
+quiz:
+  question: "What is the gradient of `torch.tanh` at x = 5?"
+  choices: ["About 1", "About 0.0002", "Exactly 0"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. What is the gradient of torch dot tanh at x equals five? About one, about zero point zero zero zero two, or exactly zero?"
+    caption: Guess before the end
+  trap:
+    text: "Five isn't a huge input, so you might expect a healthy gradient. Call backward, and you get zero point zero zero zero two. Almost nothing."
+    caption: The gradient is almost gone
+  why:
+    text: "The slope of tanh is one minus tanh squared. Tanh of five is already point nine nine nine nine, so the slope is about two ten thousandths. Stack a few saturated layers and the gradient vanishes."
+    caption: Saturated tanh, vanishing gradient
+  fix:
+    text: "The fix: keep tanh inputs small, with normalisation and a sensible init. At x equals point five, the gradient is point seven eight."
+    caption: Keep tanh inputs small
+  reveal:
+    text: "The answer is B, about zero point zero zero zero two. Tanh only learns near zero."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "tanh's gradient at x=5 is almost zero #Shorts"
+    - "Vanishing gradients in one line of PyTorch #Shorts"
+  tags: [torch.tanh, pytorch gotcha, vanishing gradient, autograd, activation functions, deep learning]

@@ -1,0 +1,59 @@
+title: "Dividing a tensor by zero doesn't raise"
+summary: "Python raises `ZeroDivisionError` for `1 / 0`, but float tensors follow IEEE 754: an empty group's mean comes out as `nan`, and it spreads silently through everything after."
+op: div
+ops: [mean, where, clamp]
+tags: [nan, inf, floating point]
+trap:
+  code: |-
+    s = torch.tensor([4.0, 0.0])
+    n = torch.tensor([2.0, 0.0])
+    torch.div(s, n)
+  expect: "ZeroDivisionError: division by zero"
+  get: tensor([2., nan])
+  highlight: ["nan"]
+why: |
+  Float tensors follow the IEEE 754 standard, which defines division by zero instead of stopping: $1/0 = \infty$ and $0/0$ is `nan`, not a number.
+  So a per-group mean (sum over count) with an empty group carries on with no error, and that one `nan` turns every sum, mean and gradient it touches into `nan`.
+steps:
+  - code: torch.tensor([1.0]) / 0
+    out: tensor([inf])
+    note: a positive over zero is +inf, no error
+  - code: torch.tensor([2.0, math.nan]).mean()
+    out: tensor(nan)
+    note: one nan poisons the whole mean
+fix:
+  code: |-
+    s = torch.tensor([4.0, 0.0])
+    n = torch.tensor([2.0, 0.0])
+    torch.div(s, n.clamp(min=1))
+  out: tensor([2., 0.])
+  note: an empty group divides by 1, not 0
+rule: "Tensor division by zero gives `inf`/`nan`, not an error: clamp denominators, or check with `torch.isfinite`."
+quiz:
+  question: "Sums `[4., 0.]` over counts `[2., 0.]` with `torch.div` gives?"
+  choices: ["A ZeroDivisionError", "tensor([2., 0.])", "tensor([2., nan])"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. Sums four and zero, divided by counts two and zero, with torch dot div. Do you get an error, two and zero, or two and nan?"
+    caption: Does dividing by zero raise?
+  trap:
+    text: "In plain Python, dividing by zero raises a zero division error. But the tensor quietly returns two, and nan. No error at all."
+    caption: nan, not an error
+  why:
+    text: "Float tensors follow the I E E E standard, which defines division by zero. One over zero is infinity, zero over zero is not a number. Training carries on, and that single nan turns every sum, mean and gradient it touches into nan."
+    caption: One nan poisons everything
+  fix:
+    text: "The fix: keep the denominator away from zero. Clamp the counts to at least one, and the empty group's mean is zero."
+    caption: Clamp the denominator
+  reveal:
+    text: "The answer is C, two and nan, silently."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "Dividing by zero in PyTorch doesn't error?! #Shorts"
+    - "Where your NaN loss really comes from - PyTorch gotcha #Shorts"
+  tags: [torch.div, pytorch gotcha, NaN, inf, division by zero, NaN loss, floating point]

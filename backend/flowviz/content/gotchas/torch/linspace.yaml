@@ -1,0 +1,55 @@
+title: "`torch.linspace(0, 1, 5)` steps by 0.25, not 0.2"
+summary: "The last argument of `linspace` is the number of *points*, and both ends are included, so 5 points make only 4 gaps: the step is `1 / 4`, not `1 / 5`."
+op: linspace
+ops: [arange]
+tags: [creation, endpoints, off by one]
+trap:
+  code: torch.linspace(0, 1, 5)
+  expect: tensor([0.0000, 0.2000, 0.4000, 0.6000, 0.8000])
+  get: tensor([0.0000, 0.2500, 0.5000, 0.7500, 1.0000])
+  highlight: ["0.2500", "1.0000"]
+why: |
+  `linspace(start, end, steps)` always puts the first point on `start` and the last point on `end`. Unlike `arange`, the end is **included**.
+  `steps` counts points, not gaps. 5 fence posts have 4 gaps between them, so each gap is $(1 - 0) / 4 = 0.25$.
+  To get a step of 0.2 from 0 to 1 you need **6** points.
+formula: "\\text{step} = \\frac{end - start}{steps - 1}"
+steps:
+  - code: torch.linspace(0, 1, 5).numel()
+    out: "5"
+    note: 5 points, both ends included
+  - code: (1 - 0) / (5 - 1)
+    out: "0.25"
+    note: 5 points means 4 gaps
+fix:
+  code: torch.linspace(0, 1, 6)
+  out: tensor([0.0000, 0.2000, 0.4000, 0.6000, 0.8000, 1.0000])
+  note: one more point than the number of gaps
+rule: "`linspace` counts points and includes the end: for a step $s$ from $a$ to $b$, ask for $(b - a)/s + 1$ points."
+quiz:
+  question: "What is the second value of `torch.linspace(0, 1, 5)`?"
+  choices: ["0.2", "0.25", "0.1"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. Torch dot linspace from zero to one, with five. What is the second value?"
+    caption: Guess the step
+  trap:
+    text: "Five values between zero and one sounds like steps of point two. But you get zero, point two five, point five, point seven five, and one. The step is a quarter."
+    caption: The step is 0.25, not 0.2
+  why:
+    text: "Linspace counts points, not gaps, and it always includes both ends. Five fence posts only have four gaps between them. So the step is one divided by four, a quarter."
+    caption: 5 points means 4 gaps
+  fix:
+    text: "The fix: ask for one more point. Linspace from zero to one with six points steps by exactly point two, and ends on one."
+    caption: Ask for gaps plus one
+  reveal:
+    text: "The answer is B, point two five. Linspace counts points, and the end is included."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.linspace(0, 1, 5) steps by 0.25?! PyTorch gotcha #Shorts"
+    - "Why linspace gives a step of 0.25, not 0.2 #Shorts"
+  tags: [torch.linspace, pytorch gotcha, linspace, off by one, torch.arange, python]

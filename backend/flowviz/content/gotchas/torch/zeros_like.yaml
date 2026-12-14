@@ -1,0 +1,66 @@
+title: "`torch.zeros_like` copies the dtype, so halves get chopped"
+summary: "`zeros_like(x)` copies `x`'s dtype as well as its shape. For an int `x` that's an int buffer, and writing `0.5` into it silently truncates to `0`."
+op: zeros_like
+ops: [zeros, ones_like, div]
+tags: [dtype, truncation, creation]
+trap:
+  code: |-
+    x = torch.tensor([1, 2, 3])
+    y = torch.zeros_like(x)
+    y[:] = x / 2
+    y
+  expect: tensor([0.5000, 1.0000, 1.5000])
+  get: tensor([0, 1, 1])
+  highlight: ["0, 1, 1"]
+why: |
+  `zeros_like` copies everything about `x` except the values: shape, device, layout and **dtype**. `x` holds ints, so `y` is `int64`.
+  `x / 2` is a proper float division, but assigning into `y[:]` writes *into* the existing int buffer. The floats are cast down and their fractions are dropped, with no warning.
+steps:
+  - code: |-
+      x = torch.tensor([1, 2, 3])
+      torch.zeros_like(x).dtype
+    out: torch.int64
+    note: the buffer copied x's int dtype
+  - code: torch.tensor([1, 2, 3]) / 2
+    out: tensor([0.5000, 1.0000, 1.5000])
+    note: the division itself is fine
+  - code: torch.tensor([0.5, 1.5]).long()
+    out: tensor([0, 1])
+    note: casting to int drops the fraction
+fix:
+  code: |-
+    x = torch.tensor([1, 2, 3])
+    y = torch.zeros_like(x, dtype=float)
+    y[:] = x / 2
+    y
+  out: tensor([0.5000, 1.0000, 1.5000], dtype=torch.float64)
+  note: pick the buffer's dtype yourself
+rule: "`*_like` copies the dtype too: pass `dtype=` when the buffer will hold a different kind of number."
+quiz:
+  question: "`y = torch.zeros_like(x)` for an int `x`, then `y[:] = x / 2`. What's in `y`?"
+  choices: ["Halves: 0.5, 1, 1.5", "Truncated: 0, 1, 1", "A dtype error"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. You make a buffer with torch dot zeros like, then fill it with x over two. Halves, chopped integers, or an error?"
+    caption: What lands in the buffer?
+  trap:
+    text: "X is one, two, three, so you'd expect point five, one, one point five. You get zero, one, one. The halves vanished, with no warning."
+    caption: 0.5 became 0
+  why:
+    text: "Zeros like copies everything about x except the values, and that includes the dtype. X holds integers, so the buffer is an integer buffer. The division is fine, but writing into the buffer casts the floats down and drops the fractions."
+    caption: zeros_like copies the dtype too
+  fix:
+    text: "The fix: choose the dtype yourself. Zeros like x, with dtype float, keeps the halves."
+    caption: Pass dtype= to zeros_like
+  reveal:
+    text: "The answer is B, zero, one, one. Like functions copy the dtype."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.zeros_like silently drops your decimals?! PyTorch gotcha #Shorts"
+    - "Why zeros_like turns 0.5 into 0 #Shorts"
+  tags: [torch.zeros_like, pytorch gotcha, dtype, truncation, integer tensor, python]

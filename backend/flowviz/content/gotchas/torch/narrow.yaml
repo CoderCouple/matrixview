@@ -1,0 +1,62 @@
+title: "`narrow` takes a length, not an end index"
+summary: "`x.narrow(0, 2, 4)` reads like the slice `x[2:4]`, but the last argument is a **length**: you get 4 elements starting at 2."
+op: narrow
+ops: [index_select, chunk]
+tags: [slicing, views]
+trap:
+  code: |-
+    x = torch.arange(6)
+    x.narrow(0, 2, 4)
+  expect: tensor([2, 3])
+  get: tensor([2, 3, 4, 5])
+  highlight: ["4, 5"]
+why: |
+  The signature is `narrow(dim, start, length)`. It returns elements `start` up to `start + length`, so `(2, 4)` means positions 2, 3, 4, 5.
+  Python slices take an end: `x[2:4]` is `narrow(0, 2, 2)`. Mixing the two up silently gives you more data than you meant, or raises when `start + length` runs past the end.
+formula: "\\text{narrow}(d, s, \\ell) = x[\\,s : s + \\ell\\,]"
+steps:
+  - code: |-
+      x = torch.arange(6)
+      x[2:4]
+    out: tensor([2, 3])
+    note: a slice takes an end
+  - code: |-
+      x = torch.arange(6)
+      x.narrow(0, 2, 5)
+    out: "RuntimeError: start (2) + length (5) exceeds dimension size (6)."
+    note: the length can overrun
+fix:
+  code: |-
+    x = torch.arange(6)
+    x.narrow(0, 2, 2)
+  out: tensor([2, 3])
+  note: length = end - start
+rule: "`narrow(dim, start, length)`: the third number is how many, not where to stop."
+quiz:
+  question: "x = torch.arange(6). How many values does `x.narrow(0, 2, 4)` return?"
+  choices: ["2", "3", "4"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. X is arange of six. How many values does x dot narrow of zero, two, four return?"
+    caption: Guess before the end
+  trap:
+    text: "It looks like the slice from two to four, so you'd expect two and three. You get four values: two, three, four, five."
+    caption: Four values, not two
+  why:
+    text: "Narrow's arguments are dim, start, and length. Not start and end. So two, four means start at two and take four. A Python slice takes an end instead. Mix them up and you silently grab extra data, or get an error when it runs past the end."
+    caption: The last number is a length
+  fix:
+    text: "The fix: pass the length, end minus start. Narrow of zero, two, two gives two and three."
+    caption: length = end - start
+  reveal:
+    text: "The answer is C, four values. Narrow takes how many, not where to stop."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.narrow is not a slice! PyTorch gotcha #Shorts"
+    - "narrow(dim, start, length) explained #Shorts"
+  tags: [torch.narrow, pytorch gotcha, tensor slicing, narrow length, pytorch views, indexing]

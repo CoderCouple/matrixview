@@ -1,0 +1,63 @@
+title: "`torch.cumsum` needs a `dim`, unlike NumPy"
+summary: "`np.cumsum(a)` flattens and runs over everything. `x.cumsum()` in PyTorch raises: there's no default axis."
+op: cumsum
+ops: [sum, flatten]
+tags: [numpy differences, dimensions]
+trap:
+  code: |-
+    x = torch.tensor([[1, 2], [3, 4]])
+    torch.cumsum(x)
+  expect: tensor([ 1,  3,  6, 10])
+  get: "TypeError: cumsum() missing 1 required positional arguments: \"dim\""
+  highlight: ["\"dim\""]
+  raises: true
+why: |
+  NumPy's `cumsum` defaults to `axis=None`, which **flattens** the array and gives one running total over every element.
+  PyTorch makes `dim` required: a running total has a direction, and on a 2-D tensor "along rows" and "down columns" are very different.
+  To get NumPy's flat behaviour, flatten first.
+steps:
+  - code: np.cumsum(np.array([[1, 2], [3, 4]]))
+    out: array([ 1,  3,  6, 10])
+    note: NumPy flattens by default
+  - code: |-
+      x = torch.tensor([[1, 2], [3, 4]])
+      torch.cumsum(x, dim=1)
+    out: |-
+      tensor([[1, 3],
+              [3, 7]])
+    note: dim=1 runs along each row
+fix:
+  code: |-
+    x = torch.tensor([[1, 2], [3, 4]])
+    x.flatten().cumsum(0)
+  out: tensor([ 1,  3,  6, 10])
+  note: flatten, then run along dim 0
+rule: "`torch.cumsum` always needs `dim`. For NumPy's flat total, `flatten()` first."
+quiz:
+  question: "What does `torch.cumsum(x)` do on a 2-D tensor?"
+  choices: ["Runs down the columns", "Flattens, like NumPy", "Raises an error"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. You call torch dot cumsum of x, with no dim, on a two by two tensor. What happens?"
+    caption: Guess before the end
+  trap:
+    text: "In NumPy, cumsum with no axis flattens and gives one, three, six, ten. In PyTorch you get a type error: missing required argument, dim."
+    caption: It raises, missing dim
+  why:
+    text: "NumPy's default axis is none, which flattens the array. PyTorch makes dim required, because a running total has a direction. Along the rows and down the columns give very different answers, so it makes you choose."
+    caption: PyTorch has no default dim
+  fix:
+    text: "The fix: say what you mean. Dim equals one runs along each row. For NumPy's flat total, flatten first, then cumsum along dim zero."
+    caption: flatten(), then cumsum(0)
+  reveal:
+    text: "The answer is C, it raises an error. Torch dot cumsum always needs a dim."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.cumsum is not np.cumsum! PyTorch gotcha #Shorts"
+    - "Why torch.cumsum needs dim #Shorts"
+  tags: [torch.cumsum, pytorch gotcha, numpy vs pytorch, cumsum, dim argument, cumulative sum]

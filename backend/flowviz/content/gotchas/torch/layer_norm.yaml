@@ -1,0 +1,64 @@
+title: "`F.layer_norm` uses the biased variance"
+summary: "Standardizing by hand with `x.std()` doesn't match `F.layer_norm`: PyTorch's `std` divides by n − 1, layer norm divides by n."
+op: layer_norm
+ops: [std, mean]
+tags: [normalization, statistics]
+trap:
+  code: |-
+    x = torch.tensor([[1., 3.]])
+    F.layer_norm(x, (2,))
+  expect: tensor([[-0.7071,  0.7071]])
+  get: tensor([[-1.0000,  1.0000]])
+  highlight: ["-1.0000", "1.0000"]
+why: |
+  `torch.std` and `torch.var` default to the **unbiased** estimate, dividing by $n - 1$. With just two values, that's dividing by 1: variance 2, std $\sqrt{2}$.
+  `layer_norm` (like `batch_norm`) uses the **biased** variance, dividing by $n$: variance 1, std 1. Plus a tiny `eps` for safety.
+  So a hand-rolled `(x - mean) / std` is off by $\sqrt{n / (n-1)}$, which is large for small $n$.
+formula: "y = \\frac{x - \\mu}{\\sqrt{\\frac{1}{n}\\sum (x - \\mu)^2 + \\epsilon}}"
+steps:
+  - code: |-
+      x = torch.tensor([[1., 3.]])
+      (x - x.mean()) / x.std()
+    out: tensor([[-0.7071,  0.7071]])
+    note: std divides by n − 1
+  - code: |-
+      x = torch.tensor([[1., 3.]])
+      x.var(), x.var(correction=0)
+    out: (tensor(2.), tensor(1.))
+    note: n − 1 versus n
+fix:
+  code: |-
+    x = torch.tensor([[1., 3.]])
+    s = x.std(correction=0)
+    (x - x.mean()) / s
+  out: tensor([[-1.,  1.]])
+  note: divide by n, like layer_norm
+rule: "Norm layers divide by n; `torch.std` divides by n − 1. Use `correction=0` to match."
+quiz:
+  question: "`x = [[1., 3.]]`. What does `F.layer_norm(x, (2,))` give?"
+  choices: ["[[-0.7071, 0.7071]]", "[[-1., 1.]]", "[[1., 3.]]"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. Layer norm on one and three. Does it match x minus the mean, over x dot std?"
+    caption: layer_norm vs your own formula
+  trap:
+    text: "By hand, you get minus point seven oh seven, and plus point seven oh seven. Layer norm gives minus one and plus one."
+    caption: Minus one, plus one
+  why:
+    text: "Torch dot std divides by n minus one by default. That's the unbiased estimate. With two values, that's dividing by one, so the std is root two. Layer norm uses the biased variance and divides by n. Here the variance is one, so the std is one."
+    caption: std divides by n - 1
+  fix:
+    text: "The fix: to match, use std with correction zero. Then your formula gives minus one and one, just like layer norm."
+    caption: std(correction=0)
+  reveal:
+    text: "The answer is B, minus one and one. Norm layers divide by n."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "layer_norm doesn't match your own formula. PyTorch gotcha #Shorts"
+    - "Biased vs unbiased std in LayerNorm #Shorts"
+  tags: [F.layer_norm, nn.LayerNorm, pytorch gotcha, standard deviation, unbiased variance, normalization]

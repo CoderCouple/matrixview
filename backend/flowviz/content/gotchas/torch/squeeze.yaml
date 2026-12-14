@@ -1,0 +1,59 @@
+title: "`squeeze()` also drops a batch of size 1"
+summary: "Meant to remove the channel dim from a 1×1×28×28 image batch, `x.squeeze()` removes **every** size-1 dim, batch included, leaving a bare 28×28."
+op: squeeze
+ops: [unsqueeze, flatten]
+tags: [shapes, batch dimension]
+trap:
+  code: |-
+    x = torch.zeros(1, 1, 28, 28)
+    x.squeeze().shape
+  expect: torch.Size([1, 28, 28])
+  get: torch.Size([28, 28])
+  highlight: ["[28, 28]"]
+why: |
+  With no argument, `squeeze` removes **all** dimensions of size 1. It can't tell a channel of 1 from a batch of 1.
+  So code that works with a batch of 32 breaks the day you run it on a single example: the batch dim vanishes and the next layer sees the wrong shape.
+steps:
+  - code: |-
+      x = torch.zeros(1, 1, 28, 28)
+      x.shape
+    out: torch.Size([1, 1, 28, 28])
+    note: batch 1, channel 1
+  - code: torch.zeros(4, 1).squeeze().shape
+    out: torch.Size([4])
+    note: with a batch of 4 it looked fine
+fix:
+  code: |-
+    x = torch.zeros(1, 1, 28, 28)
+    x.squeeze(1).shape
+  out: torch.Size([1, 28, 28])
+  note: name the dim to drop
+rule: "Always pass a dim: `squeeze(1)`, never bare `squeeze()` on batched data."
+quiz:
+  question: "`x` is 1×1×28×28. What's `x.squeeze().shape`?"
+  choices: ["1×28×28", "28×28", "1×1×28×28"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. X is one image, shape one by one by twenty eight by twenty eight. What shape does x dot squeeze give?"
+    caption: Guess the shape
+  trap:
+    text: "You wanted to drop the channel, so you expect one by twenty eight by twenty eight. You get just twenty eight by twenty eight. The batch is gone too."
+    caption: The batch dim vanished
+  why:
+    text: "With no argument, squeeze removes every dimension of size one. It can't tell a channel of one from a batch of one. With a batch of thirty two, it looked fine. Run it on a single example and the batch silently disappears."
+    caption: Squeeze drops every size-1 dim
+  fix:
+    text: "The fix: name the dimension. X dot squeeze, one, drops only the channel, and keeps one by twenty eight by twenty eight."
+    caption: Pass the dim to squeeze
+  reveal:
+    text: "The answer is B, twenty eight by twenty eight. Always give squeeze a dim."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "squeeze() deleted my batch dimension #Shorts"
+    - "Why torch.squeeze() breaks with batch size 1 #Shorts"
+  tags: [torch.squeeze, pytorch gotcha, batch size 1, tensor shapes, unsqueeze, pytorch tips]

@@ -1,0 +1,56 @@
+title: "`torch.repeat` tiles, it doesn't repeat each element like NumPy"
+summary: "`torch.tensor([1, 2, 3]).repeat(2)` gives `1, 2, 3, 1, 2, 3`. NumPy's `np.repeat` gives `1, 1, 2, 2, 3, 3`. Same name, different op."
+op: repeat
+ops: [expand, cat]
+tags: [numpy differences, tiling]
+trap:
+  code: torch.tensor([1, 2, 3]).repeat(2)
+  expect: tensor([1, 1, 2, 2, 3, 3])
+  get: tensor([1, 2, 3, 1, 2, 3])
+  highlight: ["1, 2, 3, 1, 2, 3"]
+why: |
+  PyTorch's `repeat` is NumPy's **`np.tile`**: it copies the whole tensor end to end, once per count.
+  NumPy's `np.repeat` repeats **each element** in place. In PyTorch that op is called `repeat_interleave`.
+  Port NumPy code with a name-for-name swap and every element ends up in the wrong spot, with no error.
+steps:
+  - code: np.repeat([1, 2, 3], 2)
+    out: array([1, 1, 2, 2, 3, 3])
+    note: NumPy repeats each element
+  - code: np.tile([1, 2, 3], 2)
+    out: array([1, 2, 3, 1, 2, 3])
+    note: torch's repeat is NumPy's tile
+fix:
+  code: |-
+    x = torch.tensor([1, 2, 3])
+    x.repeat_interleave(2)
+  out: tensor([1, 1, 2, 2, 3, 3])
+  note: element by element
+rule: "`torch.repeat` = `np.tile`. `np.repeat` = `torch.repeat_interleave`."
+quiz:
+  question: "What does `torch.tensor([1, 2, 3]).repeat(2)` give?"
+  choices: ["1, 1, 2, 2, 3, 3", "1, 2, 3, 1, 2, 3", "2, 4, 6"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. What does torch dot tensor one, two, three, dot repeat, two, give?"
+    caption: Guess the output
+  trap:
+    text: "If you come from NumPy, you expect one, one, two, two, three, three. You get one, two, three, one, two, three."
+    caption: Tiled, not repeated
+  why:
+    text: "PyTorch's repeat copies the whole tensor end to end. That's NumPy's tile. NumPy's repeat copies each element in place, and in PyTorch that op is called repeat interleave. Same word, two different ops, and no error to warn you."
+    caption: torch repeat is numpy tile
+  fix:
+    text: "The fix: to repeat each element, use repeat interleave of two. That gives one, one, two, two, three, three."
+    caption: Use repeat_interleave
+  reveal:
+    text: "The answer is B, one, two, three, one, two, three. Torch repeat tiles."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.repeat is NOT np.repeat #Shorts"
+    - "PyTorch repeat vs repeat_interleave in 40 seconds #Shorts"
+  tags: [torch.repeat, pytorch gotcha, repeat_interleave, np.repeat, np.tile, numpy to pytorch]

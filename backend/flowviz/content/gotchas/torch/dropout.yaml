@@ -1,0 +1,64 @@
+title: "`F.dropout` is on by default, and it scales by 2"
+summary: "`F.dropout(x, p=0.5)` drops values even outside training, because `training=True` is its default. And the survivors aren't 1: they're doubled."
+op: dropout
+ops: [mul]
+tags: [training, regularization, randomness]
+trap:
+  code: |-
+    torch.manual_seed(3)
+    x = torch.ones(4)
+    F.dropout(x, p=0.5)
+  expect: tensor([1., 1., 1., 1.])
+  get: tensor([2., 2., 0., 2.])
+  highlight: ["2.", "0."]
+why: |
+  The functional `F.dropout` doesn't know about `model.eval()`: its `training` argument defaults to **True**, so it keeps dropping at test time unless you pass it in.
+  The values it keeps are divided by $1 - p$, here doubled, so the *expected* value stays the same as the input. That's "inverted dropout": nothing needs rescaling at test time.
+  `nn.Dropout` reads `self.training` for you, which is why it behaves after `model.eval()`.
+formula: "y_i = \\frac{m_i \\, x_i}{1 - p}, \\quad m_i \\sim \\mathrm{Bernoulli}(1 - p)"
+steps:
+  - code: |-
+      torch.manual_seed(0)
+      F.dropout(torch.ones(4), 0.5).mean()
+    out: tensor(0.5000)
+    note: one run is noisy; on average it's 1
+  - code: |-
+      d = nn.Dropout(0.5).eval()
+      d(torch.ones(4))
+    out: tensor([1., 1., 1., 1.])
+    note: the module listens to eval()
+fix:
+  code: |-
+    x = torch.ones(4)
+    F.dropout(x, p=0.5, training=False)
+  out: tensor([1., 1., 1., 1.])
+  note: "in a module: training=self.training"
+rule: "Use `nn.Dropout`, or pass `training=self.training` to `F.dropout`. Kept values are scaled by $1/(1-p)$."
+quiz:
+  question: "`F.dropout(torch.ones(4), p=0.5)`: what can the outputs be?"
+  choices: ["Only 1", "0 or 1", "0 or 0.5", "0 or 2"]
+  answer: 3
+video:
+  hook:
+    text: "PyTorch gotcha. F dot dropout of four ones, with p point five. Which values can come out? One, zero or one, zero or a half, or zero or two?"
+    caption: Guess before the end
+  trap:
+    text: "You might expect ones, or some ones knocked out to zero. You get two, two, zero, two. And it happens even when you're not training."
+    caption: Twos, and it's always on
+  why:
+    text: "Dropout divides the kept values by one minus p, here doubling them, so the average stays the same. And functional dropout has training set to true by default. It ignores model dot eval, so it keeps dropping at test time."
+    caption: Scaled by 1/(1-p), training=True by default
+  fix:
+    text: "The fix: use the n n dot Dropout module, or pass training equals self dot training. With training false, you get your ones back."
+    caption: Pass training=self.training
+  reveal:
+    text: "The answer is D, zero or two. Kept values are scaled up, and functional dropout is always on."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "F.dropout keeps dropping at test time! PyTorch gotcha #Shorts"
+    - "Why dropout outputs 2s, not 1s #Shorts"
+  tags: [torch dropout, pytorch gotcha, F.dropout, nn.Dropout, model.eval, inverted dropout, regularization]

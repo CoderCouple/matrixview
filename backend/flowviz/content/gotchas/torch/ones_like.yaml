@@ -1,0 +1,61 @@
+title: "`torch.ones_like(mask) - mask` raises for a bool mask"
+summary: "`ones_like` of a bool mask is a bool tensor of `True`s, and PyTorch refuses `-` between bools. Flip a mask with `~` instead."
+op: ones_like
+ops: [ones, zeros_like, sub, gt]
+tags: [dtype, bool, masks]
+trap:
+  code: |-
+    m = torch.tensor([True, False])
+    torch.ones_like(m) - m
+  expect: tensor([False, True])
+  get: "NotImplementedError: Subtraction, the `-` operator, with two bool tensors is not supported."
+  highlight: ["with two bool tensors is not supported"]
+  raises: true
+why: |
+  `ones_like` copies the dtype of its input. For a bool mask, "one" means `True`, so you get a bool tensor, not the float `1.` you had in mind.
+  `1 - mask` is the old way to invert a 0/1 mask, but bools aren't numbers to PyTorch, and subtracting them is ambiguous, so it raises.
+  For bools there's a dedicated operator: `~` (logical not).
+steps:
+  - code: torch.ones_like(torch.tensor([True]))
+    out: tensor([True])
+    note: ones of a bool tensor are True
+  - code: |-
+      m = torch.tensor([True, False])
+      1 - m.int()
+    out: tensor([0, 1], dtype=torch.int32)
+    note: subtracting works once it's a number
+fix:
+  code: |-
+    m = torch.tensor([True, False])
+    ~m
+  out: tensor([False,  True])
+  note: "`~` flips a bool mask"
+rule: "`ones_like` keeps the dtype: on a bool mask you get `True`s. Invert masks with `~`, not `1 - mask`."
+quiz:
+  question: "`m` is a bool mask. What does `torch.ones_like(m) - m` do?"
+  choices: ["Inverts the mask", "Returns all zeros", "Raises an error"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. M is a bool mask. Does torch dot ones like m, minus m, invert the mask, give zeros, or raise an error?"
+    caption: One minus a mask?
+  trap:
+    text: "One minus a mask is the classic way to flip zeros and ones. But here PyTorch raises: subtraction with two bool tensors is not supported."
+    caption: Bool minus bool raises
+  why:
+    text: "Ones like copies the dtype of its input. For a bool mask, one means true, so you get a tensor of trues, not float ones. And PyTorch won't subtract bools, because true minus true isn't a bool."
+    caption: ones_like of a bool mask is all True
+  fix:
+    text: "The fix: use the tilde operator, logical not. Tilde m flips true and false directly."
+    caption: Flip a bool mask with ~
+  reveal:
+    text: "The answer is C, it raises an error. Like functions keep the dtype."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.ones_like(mask) - mask crashes?! PyTorch gotcha #Shorts"
+    - "How to invert a bool mask in PyTorch #Shorts"
+  tags: [torch.ones_like, pytorch gotcha, bool mask, dtype, NotImplementedError, python]

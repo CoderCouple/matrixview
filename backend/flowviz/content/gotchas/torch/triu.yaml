@@ -1,0 +1,62 @@
+title: "`torch.triu` keeps the diagonal, so your causal mask hides each token from itself"
+summary: "`triu(x)` keeps the main diagonal. As a \"future positions\" mask it also blocks every token from itself, and the first row ends up fully masked."
+op: triu
+ops: [tril, softmax, masked_fill]
+tags: [masks, attention, off by one]
+trap:
+  code: torch.triu(torch.ones(3, 3))
+  expect: ones strictly above the diagonal
+  get: |-
+    tensor([[1., 1., 1.],
+            [0., 1., 1.],
+            [0., 0., 1.]])
+  highlight: ["[1., 1., 1.]"]
+why: |
+  `triu(x, diagonal=0)` keeps everything **on and above** the main diagonal. The diagonal is position $i$ looking at itself.
+  As a mask of future positions, that blocks the present too. Row 0 is then all ones: the first token can see nothing, and a softmax over only $-\infty$ is `nan`.
+  `diagonal=1` starts one step above, keeping only the true future.
+steps:
+  - code: torch.triu(torch.ones(3, 3)).diag()
+    out: tensor([1., 1., 1.])
+    note: the diagonal is kept
+  - code: |-
+      x = torch.tensor([-math.inf] * 2)
+      torch.softmax(x, dim=0)
+    out: tensor([nan, nan])
+    note: a fully masked row becomes NaN
+fix:
+  code: torch.triu(torch.ones(3, 3), 1)
+  out: |-
+    tensor([[0., 1., 1.],
+            [0., 0., 1.],
+            [0., 0., 0.]])
+  note: "`diagonal=1`: only the future"
+rule: "For a mask of future positions use `triu(ones(n, n), diagonal=1)`; the default keeps the diagonal."
+quiz:
+  question: "Does `torch.triu(torch.ones(3, 3))` keep the diagonal?"
+  choices: ["No, only above it", "Yes, it keeps the diagonal"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. You mask future tokens with torch dot triu of ones, three by three. Does it keep the diagonal or not?"
+    caption: Is the diagonal in?
+  trap:
+    text: "Future positions are strictly above the diagonal. But triu's first row is all ones. The diagonal is in, so every token is also hidden from itself."
+    caption: The diagonal is masked too
+  why:
+    text: "Triu keeps everything on and above the main diagonal. The diagonal is each token looking at itself. So the first token can see nothing at all, and a softmax over only minus infinity gives not a number."
+    caption: A fully masked row turns into NaN
+  fix:
+    text: "The fix: pass a diagonal of one. Triu then starts one step above, and masks only the true future."
+    caption: triu(ones(n, n), diagonal=1)
+  reveal:
+    text: "The answer is B, it keeps the diagonal."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.triu causal mask bug - NaN attention! PyTorch gotcha #Shorts"
+    - "Why your causal mask needs diagonal=1 #Shorts"
+  tags: [torch.triu, pytorch gotcha, causal mask, attention, transformer, NaN, softmax]

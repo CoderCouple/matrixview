@@ -1,0 +1,63 @@
+title: "`torch.where` doesn't protect you from NaN gradients"
+summary: "`torch.where` picks the safe branch in the forward pass, but both branches are computed, and the unsafe one's gradient still turns into `nan`."
+op: where
+ops: [log, sqrt, masked_fill]
+tags: [autograd, nan, gradients]
+trap:
+  code: |-
+    x = torch.zeros(1, requires_grad=True)
+    y = torch.where(x > 0, x.log(), x)
+    y.backward()
+    x.grad
+  expect: tensor([1.])
+  get: tensor([nan])
+  highlight: ["nan"]
+why: |
+  Both branches are full tensors computed *before* `where` runs, so `x.log()` is evaluated at 0 and gives `-inf`. The forward value is fine because `where` picks `x`.
+  Backward sends a gradient of 0 into the unused branch, but that branch's local slope is $1/x = \infty$, and $0 \cdot \infty$ is `nan`.
+  The fix is to make the input to the unsafe branch safe too, not just its output.
+steps:
+  - code: torch.zeros(1).log()
+    out: tensor([-inf])
+    note: the unused branch is still computed
+  - code: 0 * math.inf
+    out: nan
+    note: "0 × ∞ = nan in the chain rule"
+fix:
+  code: |-
+    x = torch.zeros(1, requires_grad=True)
+    safe = torch.where(x > 0, x, 1.0)
+    y = torch.where(x > 0, safe.log(), x)
+    y.backward()
+    x.grad
+  out: tensor([1.])
+  note: feed the risky op a safe input
+rule: "`where` masks values, not gradients: sanitize the input of the risky branch (the double-`where` trick)."
+quiz:
+  question: "`y = torch.where(x > 0, x.log(), x)` at `x = 0`. What is `x.grad`?"
+  choices: ["1", "0", "inf", "nan"]
+  answer: 3
+video:
+  hook:
+    text: "PyTorch gotcha. Y is torch dot where x is positive, log x, otherwise x. At x equals zero, what is the gradient?"
+    caption: Does where guard the log?
+  trap:
+    text: "At zero, where picks plain x, so the gradient should be one. Instead x dot grad is nan."
+    caption: The gradient is nan
+  why:
+    text: "Both branches are computed before where runs, so log of zero is still evaluated, minus infinity. Backward sends a zero into the unused branch, but its slope is one over x, infinity. Zero times infinity is nan, and it lands in x dot grad."
+    caption: 0 times inf is nan
+  fix:
+    text: "The fix: the double where trick. First swap unsafe inputs for a safe value like one, then take the log, then pick with where again."
+    caption: Make the risky input safe first
+  reveal:
+    text: "The answer is D, nan."
+    caption: "Answer: D"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.where gives NaN gradients?! PyTorch gotcha #Shorts"
+    - "The double-where trick for safe gradients #Shorts"
+  tags: [torch.where, pytorch gotcha, NaN gradient, autograd, double where, deep learning]

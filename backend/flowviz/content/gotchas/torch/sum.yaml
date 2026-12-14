@@ -1,0 +1,67 @@
+title: "`sum(dim=1)` drops the dimension, so dividing by it fails"
+summary: "Normalising rows with `x / x.sum(dim=1)` raises: the sum has shape `(2,)`, not `(2, 1)`, so it broadcasts against the columns instead of the rows."
+op: sum
+ops: [div, unsqueeze, mean]
+tags: [broadcasting, reduction, shapes]
+trap:
+  code: |-
+    x = torch.ones(2, 3)
+    x / x.sum(dim=1)
+  expect: |-
+    tensor([[0.3333, 0.3333, 0.3333],
+            [0.3333, 0.3333, 0.3333]])
+  get: "RuntimeError: The size of tensor a (3) must match the size of tensor b (2)"
+  highlight: ["(3)", "(2)"]
+  raises: true
+why: |
+  Reducing over a `dim` **removes** it: `(2, 3)` summed over `dim=1` is `(2,)`.
+  Broadcasting lines shapes up from the right, so `(2,)` is matched against the 3 columns, not the 2 rows. 2 ≠ 3, so it raises. With a square matrix it wouldn't raise: it would silently divide by the wrong sums.
+  `keepdim=True` keeps the axis as size 1, `(2, 1)`, which broadcasts across each row.
+steps:
+  - code: |-
+      x = torch.ones(2, 3)
+      x.sum(dim=1).shape
+    out: torch.Size([2])
+    note: the summed axis is gone
+  - code: |-
+      x = torch.ones(2, 3)
+      x.sum(dim=1, keepdim=True).shape
+    out: torch.Size([2, 1])
+    note: keepdim leaves a size-1 axis
+fix:
+  code: |-
+    x = torch.ones(2, 3)
+    x / x.sum(dim=1, keepdim=True)
+  out: |-
+    tensor([[0.3333, 0.3333, 0.3333],
+            [0.3333, 0.3333, 0.3333]])
+  note: each row divided by its own sum
+rule: "Reducing, then combining with the original? Pass `keepdim=True`."
+quiz:
+  question: "x has shape (2, 3). What does `x / x.sum(dim=1)` do?"
+  choices: ["Normalises each row", "Raises an error", "Normalises each column"]
+  answer: 1
+video:
+  hook:
+    text: "PyTorch gotcha. X is a two by three tensor. What does x divided by x dot sum of dim one do?"
+    caption: Guess before the end
+  trap:
+    text: "You'd expect each row divided by its row total. Instead it raises: the size of tensor a, three, must match the size of tensor b, two."
+    caption: It raises a size mismatch
+  why:
+    text: "Sum over dim one removes that dim. Two by three becomes just two. Broadcasting lines shapes up from the right, so that two is matched against the three columns. And with a square matrix it wouldn't even raise. It would quietly divide by the wrong sums."
+    caption: The summed axis disappears
+  fix:
+    text: "The fix: keep dim equals true. The sum stays two by one, and each row is divided by its own total."
+    caption: Pass keepdim=True
+  reveal:
+    text: "The answer is B, it raises an error. Reduce then combine? Keep the dim."
+    caption: "Answer: B"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "x / x.sum(dim=1) fails in PyTorch. Here's why #Shorts"
+    - "keepdim=True explained in 30 seconds #Shorts"
+  tags: [torch.sum, pytorch gotcha, keepdim, broadcasting, tensor shapes, normalize rows]

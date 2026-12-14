@@ -1,0 +1,56 @@
+title: "`torch.norm` of a matrix is one number, not one per row"
+summary: "Want the length of each row vector? `torch.norm(x)` ignores the rows and returns a single norm of every element together."
+op: norm
+ops: [sqrt, sum, pow]
+tags: [linear algebra, reduction, dimensions]
+trap:
+  code: |-
+    x = torch.tensor([[3., 4.], [6., 8.]])
+    torch.norm(x)
+  expect: tensor([ 5., 10.])
+  get: tensor(11.1803)
+  highlight: ["11.1803"]
+why: |
+  With no `dim`, `torch.norm` squares **every** element, sums them all, and takes one square root: the Frobenius norm of the whole matrix.
+  Here that's $\sqrt{9 + 16 + 36 + 64} = \sqrt{125} = 11.18$. The row lengths, 5 and 10, never show up.
+  Pass `dim=1` to get one norm per row (one per vector in a batch).
+formula: "\\|x\\|_F = \\sqrt{\\textstyle\\sum_{i,j} x_{ij}^2}"
+steps:
+  - code: math.sqrt(9 + 16 + 36 + 64)
+    out: "11.180339887498949"
+    note: every element in one sum
+fix:
+  code: |-
+    x = torch.tensor([[3., 4.], [6., 8.]])
+    torch.norm(x, dim=1)
+  out: tensor([ 5., 10.])
+  note: one length per row
+rule: "Norms of a batch of vectors need `dim`. No `dim` means one norm over everything."
+quiz:
+  question: "x = [[3, 4], [6, 8]]. What does `torch.norm(x)` print?"
+  choices: ["tensor(11.1803)", "tensor([5., 10.])", "tensor(15.)"]
+  answer: 0
+video:
+  hook:
+    text: "PyTorch gotcha. X has two rows, three four, and six eight. What does torch dot norm of x print?"
+    caption: Guess before the end
+  trap:
+    text: "Three four has length five, six eight has length ten. So you'd expect five and ten. You get one number: eleven point one eight."
+    caption: One number, not one per row
+  why:
+    text: "Without a dim, norm squares every element, adds them all up, and takes a single square root. Nine plus sixteen plus thirty six plus sixty four is one hundred twenty five, and its root is eleven point one eight. The row lengths never appear."
+    caption: No dim means the whole matrix
+  fix:
+    text: "The fix: pass dim equals one. Now you get five and ten, one length per row."
+    caption: Pass dim=1
+  reveal:
+    text: "The answer is A, eleven point one eight. Give norm a dim for a batch of vectors."
+    caption: "Answer: A"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.norm of a matrix is NOT the row norms #Shorts"
+    - "torch.norm needs dim for a batch of vectors #Shorts"
+  tags: [torch.norm, pytorch gotcha, vector norm, frobenius norm, linear algebra, dim]

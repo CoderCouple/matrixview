@@ -1,0 +1,58 @@
+title: "`torch.tril(torch.ones(3))` raises: it needs a matrix"
+summary: "`tril` keeps the lower triangle *of a matrix you give it*. Passing a length-3 vector, hoping for a 3×3 mask, raises an error."
+op: tril
+ops: [triu, ones, eye]
+tags: [shape, masks, attention]
+trap:
+  code: torch.tril(torch.ones(3))
+  expect: a 3×3 lower-triangular mask
+  get: "RuntimeError: tril: input tensor must have at least 2 dimensions"
+  highlight: ["must have at least 2 dimensions"]
+  raises: true
+why: |
+  `tril` doesn't build anything: it zeroes the entries above the diagonal of an existing matrix (or of the last two dims of a batch).
+  `torch.ones(3)` is a 1-D vector of 3 values, with no rows or columns to cut a triangle from.
+  Build the square first with `ones(3, 3)`, then take its lower triangle.
+steps:
+  - code: torch.ones(3).shape
+    out: torch.Size([3])
+    note: one dimension, not a matrix
+  - code: torch.ones(3, 3).shape
+    out: torch.Size([3, 3])
+    note: a square to cut
+fix:
+  code: torch.tril(torch.ones(3, 3))
+  out: |-
+    tensor([[1., 0., 0.],
+            [1., 1., 0.],
+            [1., 1., 1.]])
+  note: the causal mask for 3 positions
+rule: "`tril` and `triu` cut a triangle out of a matrix: pass `ones(n, n)`, not `ones(n)`."
+quiz:
+  question: "What does `torch.tril(torch.ones(3))` give?"
+  choices: ["A 3 by 3 lower triangle", "tensor([1., 0., 0.])", "A RuntimeError"]
+  answer: 2
+video:
+  hook:
+    text: "PyTorch gotcha. You want a three by three causal mask, so you write torch dot tril of torch dot ones of three. What happens?"
+    caption: Does tril(ones(3)) make a mask?
+  trap:
+    text: "You'd hope for the lower triangle of ones. Instead you get a runtime error: tril, input tensor must have at least two dimensions."
+    caption: RuntimeError, not a mask
+  why:
+    text: "Tril doesn't build a matrix. It takes a matrix you already have and zeroes everything above the diagonal. Ones of three is a vector of three values. There are no rows and columns to cut a triangle from."
+    caption: tril cuts, it doesn't build
+  fix:
+    text: "The fix: build the square first. Tril of ones three by three gives the lower triangle, the causal mask."
+    caption: tril(ones(3, 3))
+  reveal:
+    text: "The answer is C, a runtime error. Give tril a matrix."
+    caption: "Answer: C"
+  outro:
+    text: "More gotchas on MatrixView."
+    caption: More gotchas on MatrixView
+youtube:
+  titles:
+    - "torch.tril(torch.ones(3)) crashes?! PyTorch gotcha #Shorts"
+    - "How to build a causal mask with torch.tril #Shorts"
+  tags: [torch.tril, pytorch gotcha, causal mask, attention mask, RuntimeError, transformer]
