@@ -41,6 +41,15 @@ for _bin in ("/opt/homebrew/bin", "/usr/local/bin"):
     if _bin not in os.environ.get("PATH", "").split(os.pathsep):
         os.environ["PATH"] = os.environ.get("PATH", "") + os.pathsep + _bin
 
+# Trust the OS certificate store too: behind a TLS-inspecting agent (Netskope, Zscaler, ...) the agent's root
+# certificate lives in the macOS keychain, and launchd jobs don't get the shell's SSL_CERT_FILE pointing at it
+try:
+    import truststore
+
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
+
 HERE = Path(__file__).resolve().parent
 YT_DIR = HERE / "reels" / "youtube"
 LEDGER = YT_DIR / "schedule.json"
@@ -217,7 +226,8 @@ def youtube_client(interactive: bool = True, scopes: list[str] = SCOPES):
     if creds and creds.expired and creds.refresh_token:
         try:
             creds.refresh(Request())
-        except Exception:  # noqa: BLE001 — refresh token expired or revoked: sign in again
+        except Exception as e:  # noqa: BLE001 — refresh token expired or revoked: sign in again
+            print(f"  token refresh failed: {str(e)[:200]}", flush=True)  # a network/TLS error isn't an expired sign-in
             creds = None
     if not creds or not creds.valid:
         if not interactive:
