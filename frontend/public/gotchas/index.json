@@ -1,6 +1,414 @@
 {
   "gotchas": [
     {
+      "backend": "numpy",
+      "slug": "abs",
+      "duration": 55.2,
+      "op": "abs",
+      "title": "np.abs(a - b) on uint8 gives 254, not 2",
+      "caption": "a and b are uint8, 3 and 5. What is np.abs(a - b)?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "add",
+      "duration": 56.9,
+      "op": "add",
+      "title": "np.add(a, 0.5, out=a) raises on an int array",
+      "caption": "a = np.array([1, 2]). What does np.add(a, 0.5, out=a) do?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "all",
+      "duration": 54.1,
+      "op": "all",
+      "title": "np.all of an empty selection is True",
+      "caption": "x = [3, 4]. What is np.all(x[x > 5] > 100)?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "any",
+      "duration": 50.5,
+      "op": "any",
+      "title": "np.any counts nan as True",
+      "caption": "What does np.any(np.array([0, np.nan])) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "arange",
+      "duration": 71.53,
+      "op": "arange",
+      "title": "np.arange with a float step can include the end",
+      "caption": "How many values does np.arange(0.1, 0.4, 0.1) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "argmax",
+      "duration": 62.4,
+      "op": "argmax",
+      "title": "np.argmax(mask) returns 0 when nothing matches",
+      "caption": "x = [1, 2, 3]. What does np.argmax(x > 5) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "argmin",
+      "duration": 58.87,
+      "op": "argmin",
+      "title": "np.argmin on a 2-D array returns one flat index",
+      "caption": "x = [[3, 1], [0, 5]]. What does np.argmin(x) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "clip",
+      "duration": 54.4,
+      "op": "clip",
+      "title": "np.clip with min > max sets everything to max",
+      "caption": "What does np.clip(np.array([0, 3, 9]), 5, 1) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "cos",
+      "duration": 54.53,
+      "op": "cos",
+      "title": "np.cos(np.pi / 2) isn't exactly 0",
+      "caption": "What does np.cos(np.pi / 2) == 0 give?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "cumprod",
+      "duration": 62.67,
+      "op": "cumprod",
+      "title": "np.cumprod on a matrix flattens it",
+      "caption": "x = [[1, 2], [3, 4]]. What shape is np.cumprod(x)?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "cumsum",
+      "duration": 56.17,
+      "op": "cumsum",
+      "title": "np.cumsum of three 0.1s doesn't end at 0.3",
+      "caption": "Is np.cumsum([0.1, 0.1, 0.1])[-1] == 0.3?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "diag",
+      "duration": 59.83,
+      "op": "diag",
+      "title": "np.diag twice doesn't give you the diagonal back",
+      "caption": "For a = [[1, 2], [3, 4]], what is np.diag(np.diag(a))?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "diff",
+      "duration": 57.57,
+      "op": "diff",
+      "title": "np.diff on uint8 data wraps: 3 \u2212 5 is 254",
+      "caption": "What does np.diff of uint8 [5, 3] return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "divide",
+      "duration": 59.37,
+      "op": "divide",
+      "title": "np.divide by zero gives inf and nan, not an error",
+      "caption": "What does np.divide(np.array([1, 0]), 0) give?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "exp",
+      "duration": 57.57,
+      "op": "exp",
+      "title": "Naive softmax with np.exp gives [nan, nan]",
+      "caption": "x = [1000., 1001.]. What does np.exp(x) / np.exp(x).sum() give?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "eye",
+      "duration": 61.6,
+      "op": "eye",
+      "title": "np.eye(3) is floats, so it can't pick out the diagonal",
+      "caption": "What does a[np.eye(3)] do for a 3 by 3 array a?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "floor",
+      "duration": 50.87,
+      "op": "floor",
+      "title": "np.floor returns floats, so you can't index with it",
+      "caption": "idx = np.floor([1.7]). What does np.array([5, 6, 7])[idx] do?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "full",
+      "duration": 55.37,
+      "op": "full",
+      "title": "np.full(3, 0) is an int array, so 0.5 becomes 0",
+      "caption": "After x = np.full(3, 0) and x[:] = 0.5, what is x?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "full_like",
+      "duration": 54.0,
+      "op": "full_like",
+      "title": "np.full_like(np.arange(3), 0.5) is all zeros",
+      "caption": "What does np.full_like(np.arange(3), 0.5) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "greater",
+      "duration": 53.13,
+      "op": "greater",
+      "title": "np.greater on strings: '10' is less than '5'",
+      "caption": "a = np.array(['10', '9']). What is np.greater(a, '5')?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "linspace",
+      "duration": 61.5,
+      "op": "linspace",
+      "title": "np.linspace(..., dtype=int) floors, it doesn't round",
+      "caption": "What is the third value of np.linspace(0, 10, 4, dtype=int)?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "log",
+      "duration": 54.93,
+      "op": "log",
+      "title": "np.log(100) is 4.6, not 2",
+      "caption": "What does np.log(100) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "max",
+      "duration": 58.83,
+      "op": "max",
+      "title": "np.max(a, 0) doesn't clip at 0: the 0 is the axis",
+      "caption": "What does np.max(np.array([-3, -1]), 0) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "maximum",
+      "duration": 51.13,
+      "op": "maximum",
+      "title": "np.maximum lets nan win",
+      "caption": "What does np.maximum(np.array([1, np.nan]), 2) give?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "mean",
+      "duration": 57.97,
+      "op": "mean",
+      "title": "np.mean of an empty selection is nan, not 0 or an error",
+      "caption": "x = [1, 5, 9]. What is np.mean(x[x > 10])?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "median",
+      "duration": 58.2,
+      "op": "median",
+      "title": "np.median of an even-length array isn't one of the values",
+      "caption": "What is np.median(np.array([4, 1, 3, 2]))?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "meshgrid",
+      "duration": 59.53,
+      "op": "meshgrid",
+      "title": "np.meshgrid(x, y) puts y on the rows: the shape is flipped",
+      "caption": "With 3 x-values and 2 y-values, what shape is X from np.meshgrid(x, y)?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "min",
+      "duration": 51.73,
+      "op": "min",
+      "title": "One nan makes np.min return nan",
+      "caption": "What is np.min(np.array([3, np.nan, 1]))?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "minimum",
+      "duration": 59.53,
+      "op": "minimum",
+      "title": "np.minimum(a, b, c) ignores c",
+      "caption": "a=[3,1], b=[2,4], c=[0,0]. What is np.minimum(a, b, c)?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "mod",
+      "duration": 53.8,
+      "op": "mod",
+      "title": "np.mod(-7, 3) is 2, not -1",
+      "caption": "What is np.mod(-7, 3) in NumPy?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "multiply",
+      "duration": 58.07,
+      "op": "multiply",
+      "title": "np.multiply on uint8 wraps around: 200 \u00d7 2 is 144",
+      "caption": "a is uint8 holding 200. What is np.multiply(a, 2)?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "norm",
+      "duration": 54.5,
+      "op": "norm",
+      "title": "np.linalg.norm of a matrix is Frobenius, not the 2-norm",
+      "caption": "A = [[3, 0], [0, 4]]. What is np.linalg.norm(A)?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "ones",
+      "duration": 51.9,
+      "op": "ones",
+      "title": "np.ones(3) + np.ones((3, 1)) is a 3\u00d73, not 3 values",
+      "caption": "What shape is np.ones(3) + np.ones((3, 1))?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "ones_like",
+      "duration": 63.27,
+      "op": "ones_like",
+      "title": "np.ones_like(m) - m wraps around to 254 for uint8",
+      "caption": "With m as uint8 [0, 1, 3], what is the last value of np.ones_like(m) - m?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "power",
+      "duration": 54.47,
+      "op": "power",
+      "title": "np.power(2, -1) raises instead of giving 0.5",
+      "caption": "What does np.power(2, -1) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "prod",
+      "duration": 58.73,
+      "op": "prod",
+      "title": "np.prod overflows silently: four 65536s multiply to 0",
+      "caption": "What is np.prod(np.array([65536] * 4))?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "reshape",
+      "duration": 58.9,
+      "op": "reshape",
+      "title": "reshape returns a view: writing to it changes the original",
+      "caption": "After b = a.reshape(2, 2) and b[0, 0] = 9, what is a[0]?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "round",
+      "duration": 53.13,
+      "op": "round",
+      "title": "np.round rounds 2.5 down to 2",
+      "caption": "What does np.round(np.array([0.5, 1.5, 2.5])) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "sign",
+      "duration": 58.43,
+      "op": "sign",
+      "title": "np.sign(0) is 0, not +1",
+      "caption": "What does np.sign(np.array([-3., 0., 2.])) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "sin",
+      "duration": 48.83,
+      "op": "sin",
+      "title": "np.sin(90) is 0.89, not 1",
+      "caption": "What does np.sin(90) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "sqrt",
+      "duration": 55.67,
+      "op": "sqrt",
+      "title": "np.sqrt(-4) is nan, not 2j",
+      "caption": "What does np.sqrt(np.array([-4., 4.])) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "square",
+      "duration": 48.87,
+      "op": "square",
+      "title": "np.square of a uint8 200 is 64",
+      "caption": "What is np.square of a uint8 array holding 200?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "std",
+      "duration": 57.1,
+      "op": "std",
+      "title": "np.std divides by n, while pandas divides by n \u2212 1",
+      "caption": "What does np.std([1, 3]) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "subtract",
+      "duration": 53.57,
+      "op": "subtract",
+      "title": "np.subtract refuses boolean arrays",
+      "caption": "a and b are boolean arrays. What does np.subtract(a, b) give?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "sum",
+      "duration": 60.1,
+      "op": "sum",
+      "title": "Python's sum on a 2-D array adds rows, not everything",
+      "caption": "What does built-in sum(np.ones((2, 3))) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "tril",
+      "duration": 53.47,
+      "op": "tril",
+      "title": "np.tril of a 1-D array builds a 3\u00d73 matrix",
+      "caption": "What shape is np.tril(np.array([1, 2, 3]))?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "triu",
+      "duration": 60.07,
+      "op": "triu",
+      "title": "np.triu zeroes the lower triangle, it doesn't extract the upper one",
+      "caption": "What does np.triu return for a 3 by 3 matrix?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "var",
+      "duration": 59.33,
+      "op": "var",
+      "title": "np.var of float32 data near 1e8 is exactly 0",
+      "caption": "x = 1e8 + [1, 2, 3] stored as float32. What is np.var(x)?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "where",
+      "duration": 58.17,
+      "op": "where",
+      "title": "np.where(cond) returns indices, not values",
+      "caption": "What does np.where(np.array([0, 3, 0, 5]) > 0) return?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "zeros",
+      "duration": 59.0,
+      "op": "zeros",
+      "title": "np.zeros(2, 3) raises: the shape must be a tuple",
+      "caption": "What does np.zeros(2, 3) give?"
+    },
+    {
+      "backend": "numpy",
+      "slug": "zeros_like",
+      "duration": 58.87,
+      "op": "zeros_like",
+      "title": "np.zeros_like(img) keeps uint8, so normalized pixels become 0 or 1",
+      "caption": "An uint8 image [10, 128, 255] is written as img / 255 into np.zeros_like(img). What's stored?"
+    },
+    {
       "backend": "torch",
       "slug": "abs",
       "duration": 55.2,

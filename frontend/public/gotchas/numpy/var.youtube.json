@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.var returns 0 for different numbers?! NumPy gotcha #Shorts",
+    "float32 precision kills your NumPy variance #Shorts"
+  ],
+  "description": "Three different numbers, variance 0.0. At 1e8, float32 can't tell 100000001 from 100000003, so all three values are stored as the same number before np.var even starts.\n\nQuiz: x = 1e8 + [1, 2, 3] stored as float32. What is np.var(x)?\nA) 0.6667  B) 1.0  C) 0.0\n(answer in the video)\n\nThe trap: x = np.array([1e8+1, 1e8+2, 1e8+3])\nnp.var(x.astype(np.float32))\nYou expect: np.float32(0.6666667)\nYou get: np.float32(0.0)\n\nThe fix: x = np.array([1e8+1, 1e8+2, 1e8+3])\nnp.var(x)  →  np.float64(0.6666666666666666)\n\nRule of thumb: Big offset, small spread? Use float64, or subtract the mean or a baseline before var.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/var\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy var, numpy gotcha, float32, floating point, variance, numpy dtype, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: x = 1e8 + [1, 2, 3] stored as float32. What is np.var(x)? A) 0.6667  B) 1.0  C) 0.0 Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

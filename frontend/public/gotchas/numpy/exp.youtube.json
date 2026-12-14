@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "Your NumPy softmax returns NaN?! NumPy gotcha #Shorts",
+    "np.exp overflow and the subtract-the-max trick #Shorts"
+  ],
+  "description": "np.exp(1000) overflows to inf, and inf / inf is nan, so a textbook softmax on large scores returns nothing but NaNs.\n\nQuiz: x = [1000., 1001.]. What does np.exp(x) / np.exp(x).sum() give?\nA) [0.27, 0.73]  B) [nan, nan]  C) [0., 1.]  D) An OverflowError\n(answer in the video)\n\nThe trap: x = np.array([1000., 1001.])\nnp.exp(x) / np.exp(x).sum()\nYou expect: array([0.26894142, 0.73105858])\nYou get: array([nan, nan])\n\nThe fix: x = np.array([1000., 1001.])\ne = np.exp(x - x.max())\ne / e.sum()  →  array([0.26894142, 0.73105858])\n\nRule of thumb: Never exp raw scores: subtract the max first (the log-sum-exp trick).\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/exp\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.exp, numpy gotcha, softmax, overflow, nan, log-sum-exp, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: x = [1000., 1001.]. What does np.exp(x) / np.exp(x).sum() give? A) [0.27, 0.73]  B) [nan, nan]  C) [0., 1.]  D) An OverflowError Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.linalg.norm of a matrix is not the 2-norm! NumPy gotcha #Shorts",
+    "Frobenius vs spectral norm in NumPy #Shorts"
+  ],
+  "description": "For vectors norm is the Euclidean length. For a matrix the default is the **Frobenius** norm, not the spectral norm (largest singular value) that linear algebra calls the matrix 2-norm.\n\nQuiz: A = [[3, 0], [0, 4]]. What is np.linalg.norm(A)?\nA) 4.0  B) 5.0  C) 7.0\n(answer in the video)\n\nThe trap: A = np.array([[3, 0], [0, 4]])\nnp.linalg.norm(A)\nYou expect: np.float64(4.0)\nYou get: np.float64(5.0)\n\nThe fix: A = np.array([[3, 0], [0, 4]])\nnp.linalg.norm(A, 2)  →  np.float64(4.0)\n\nRule of thumb: On a matrix, norm(A) is Frobenius. Pass ord=2 for the spectral norm.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/norm\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy norm, numpy gotcha, np.linalg.norm, frobenius norm, spectral norm, linear algebra, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: A = [[3, 0], [0, 4]]. What is np.linalg.norm(A)? A) 4.0  B) 5.0  C) 7.0 Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

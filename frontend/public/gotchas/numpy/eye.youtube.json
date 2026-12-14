@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "Indexing with np.eye raises an error?! NumPy gotcha #Shorts",
+    "NumPy masks must be boolean, not np.eye floats #Shorts"
+  ],
+  "description": "np.eye looks like a perfect diagonal mask, but it's float64. Indexing with it raises; a mask has to be boolean.\n\nQuiz: What does a[np.eye(3)] do for a 3 by 3 array a?\nA) Returns the diagonal  B) Raises an error  C) Returns a zeroed copy\n(answer in the video)\n\nThe trap: a = np.arange(9).reshape(3, 3)\na[np.eye(3)]\nYou expect: array([0, 4, 8])\nYou get: IndexError: arrays used as indices must be of integer (or boolean) type\n\nThe fix: a = np.arange(9).reshape(3, 3)\na[np.eye(3, dtype=bool)]  →  array([0, 4, 8])\n\nRule of thumb: A mask must be boolean: np.eye(n, dtype=bool), or just use np.diag(a).\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/eye\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "np.eye, numpy gotcha, boolean mask, indexing, identity matrix, np.diag, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does a[np.eye(3)] do for a 3 by 3 array a? A) Returns the diagonal  B) Raises an error  C) Returns a zeroed copy Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

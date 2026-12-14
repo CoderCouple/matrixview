@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.zeros_like ruined my image normalization?! NumPy gotcha #Shorts",
+    "NumPy zeros_like keeps uint8 and truncates floats #Shorts"
+  ],
+  "description": "zeros_like copies the dtype. For a uint8 image that's a uint8 buffer, so writing img / 255 into it truncates every pixel to 0 or 1.\n\nQuiz: An uint8 image [10, 128, 255] is written as img / 255 into np.zeros_like(img). What's stored?\nA) 0.04, 0.5, 1  B) 0, 0, 1  C) 10, 128, 255\n(answer in the video)\n\nThe trap: img = np.array([10, 128, 255], 'uint8')\nout = np.zeros_like(img)\nout[:] = img / 255\nout\nYou expect: array([0.04, 0.5 , 1.  ])\nYou get: array([0, 0, 1], dtype=uint8)\n\nThe fix: img = np.array([10, 128, 255], 'uint8')\nout = np.zeros_like(img, dtype=float)\nout[:] = img / 255\nout.round(2)  →  array([0.04, 0.5 , 1.  ])\n\nRule of thumb: *_like copies the dtype. When the result needs a different type, pass dtype=.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/zeros_like\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "np.zeros_like, numpy gotcha, uint8, image normalization, dtype, opencv, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: An uint8 image [10, 128, 255] is written as img / 255 into np.zeros_like(img). What's stored? A) 0.04, 0.5, 1  B) 0, 0, 1  C) 10, 128, 255 Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

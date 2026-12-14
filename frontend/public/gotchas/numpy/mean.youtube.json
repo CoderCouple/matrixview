@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.mean of an empty array is nan! NumPy gotcha #Shorts",
+    "Mean of empty slice: why NumPy gives nan #Shorts"
+  ],
+  "description": "Filter with a mask that matches nothing, take the mean, and NumPy quietly hands you nan with only a warning. The nan then spreads through everything after it.\n\nQuiz: x = [1, 5, 9]. What is np.mean(x[x › 10])?\nA) nan  B) 0.0  C) It raises an error\n(answer in the video)\n\nThe trap: x = np.array([1, 5, 9])\nnp.mean(x[x › 10])\nYou expect: 0.0\nYou get: np.float64(nan)\n\nThe fix: x = np.array([1, 5, 9])\nm = x[x › 10]\nm.mean() if m.size else 0.0  →  0.0\n\nRule of thumb: Before averaging a filtered array, check .size: an empty mean is nan, not 0.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/mean\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy mean, numpy gotcha, np.mean, nan, mean of empty slice, boolean mask, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: x = [1, 5, 9]. What is np.mean(x[x › 10])? A) nan  B) 0.0  C) It raises an error Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

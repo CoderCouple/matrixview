@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.meshgrid flips your shape?! NumPy gotcha #Shorts",
+    "NumPy meshgrid xy vs ij indexing explained #Shorts"
+  ],
+  "description": "With 3 x-values and 2 y-values, np.meshgrid(x, y) gives arrays of shape (2, 3), not (3, 2). The default indexing='xy' is image order, rows first.\n\nQuiz: With 3 x-values and 2 y-values, what shape is X from np.meshgrid(x, y)?\nA) (2, 3)  B) (3, 2)  C) (3, 3)\n(answer in the video)\n\nThe trap: x = np.arange(3)\ny = np.arange(2)\nX, Y = np.meshgrid(x, y)\nX.shape\nYou expect: (3, 2)\nYou get: (2, 3)\n\nThe fix: x = np.arange(3)\ny = np.arange(2)\nX, Y = np.meshgrid(x, y, indexing='ij')\nX.shape  →  (3, 2)\n\nRule of thumb: meshgrid default 'xy' gives shape (len(y), len(x)). For matrix order, pass indexing='ij'.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/meshgrid\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "np.meshgrid, numpy gotcha, meshgrid indexing, xy vs ij, numpy shape, pytorch meshgrid, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: With 3 x-values and 2 y-values, what shape is X from np.meshgrid(x, y)? A) (2, 3)  B) (3, 2)  C) (3, 3) Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

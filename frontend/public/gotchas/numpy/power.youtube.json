@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.power(2, -1) crashes?! NumPy gotcha #Shorts",
+    "Integers to negative powers are not allowed in NumPy #Shorts"
+  ],
+  "description": "An integer to a negative integer power isn't an integer, and NumPy won't switch to float for you: it raises a ValueError.\n\nQuiz: What does np.power(2, -1) return?\nA) 0.5  B) 0  C) A ValueError  D) inf\n(answer in the video)\n\nThe trap: np.power(2, -1)\nYou expect: 0.5\nYou get: ValueError: Integers to negative integer powers are not allowed.\n\nThe fix: np.power(np.array([2., 4.]), -1)  →  array([0.5 , 0.25])\n\nRule of thumb: Negative exponents need a float base: write 2.0, or use np.float_power.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/power\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.power, numpy gotcha, ValueError, dtype, negative exponent, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.power(2, -1) return? A) 0.5  B) 0  C) A ValueError  D) inf Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

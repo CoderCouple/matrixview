@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.argmin on a matrix returns 2?! NumPy gotcha #Shorts",
+    "Get row and column from np.argmin, NumPy #Shorts"
+  ],
+  "description": "Ask where the smallest value of a matrix is, and np.argmin answers 2, not a (row, col) pair: without axis it flattens the array first.\n\nQuiz: x = [[3, 1], [0, 5]]. What does np.argmin(x) return?\nA) 2  B) (1, 0)  C) [1, 0]\n(answer in the video)\n\nThe trap: x = np.array([[3, 1], [0, 5]])\nnp.argmin(x)\nYou expect: (1, 0)\nYou get: np.int64(2)\n\nThe fix: x = np.array([[3, 1], [0, 5]])\nnp.unravel_index(x.argmin(), x.shape)  →  (np.int64(1), np.int64(0))\n\nRule of thumb: argmin/argmax without axis give a flat index. Wrap them in np.unravel_index for coordinates.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/argmin\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy argmin, numpy gotcha, np.argmin, unravel_index, flat index, numpy tutorial, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: x = [[3, 1], [0, 5]]. What does np.argmin(x) return? A) 2  B) (1, 0)  C) [1, 0] Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

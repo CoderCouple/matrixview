@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.any says nan is True! NumPy gotcha #Shorts",
+    "Checking for missing data in NumPy the right way #Shorts"
+  ],
+  "description": "An array of 0 and nan has no real non-zero values, yet np.any says True: nan is not zero, so it's truthy. Checking for missing data this way gets it backwards.\n\nQuiz: What does np.any(np.array([0, np.nan])) return?\nA) False  B) nan  C) True\n(answer in the video)\n\nThe trap: np.any(np.array([0, np.nan]))\nYou expect: np.False_\nYou get: np.True_\n\nThe fix: np.isnan(np.array([0, np.nan])).any()  →  np.True_\n\nRule of thumb: np.any and np.all treat nan as True. Check for missing data with np.isnan.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/any\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy any, numpy gotcha, nan, np.isnan, truthiness, missing data, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.any(np.array([0, np.nan])) return? A) False  B) nan  C) True Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

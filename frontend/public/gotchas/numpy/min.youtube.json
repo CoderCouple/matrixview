@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.min returns nan?! NumPy gotcha #Shorts",
+    "np.min vs np.nanmin with missing data, NumPy #Shorts"
+  ],
+  "description": "A single missing value hides every real number: np.min([3, nan, 1]) is nan, not 1. NumPy's reductions propagate nan; the nan-aware versions skip it.\n\nQuiz: What is np.min(np.array([3, np.nan, 1]))?\nA) 1.0  B) 3.0  C) An error  D) nan\n(answer in the video)\n\nThe trap: np.min(np.array([3, np.nan, 1]))\nYou expect: np.float64(1.0)\nYou get: np.float64(nan)\n\nThe fix: np.nanmin(np.array([3, np.nan, 1]))  →  np.float64(1.0)\n\nRule of thumb: Data may have gaps? Use np.nanmin, np.nanmax, np.nanmean, or clean the nans first.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/min\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy min, numpy gotcha, np.nanmin, nan, missing data, numpy tutorial, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What is np.min(np.array([3, np.nan, 1]))? A) 1.0  B) 3.0  C) An error  D) nan Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

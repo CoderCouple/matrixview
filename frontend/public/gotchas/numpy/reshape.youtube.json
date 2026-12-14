@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "NumPy reshape changed my original array?! #Shorts",
+    "np.reshape returns a view, not a copy: NumPy gotcha #Shorts"
+  ],
+  "description": "b = a.reshape(2, 2) looks like a new array, but it shares a's memory. Set one element of b and a changes too.\n\nQuiz: After b = a.reshape(2, 2) and b[0, 0] = 9, what is a[0]?\nA) 0  B) 9  C) It raises an error\n(answer in the video)\n\nThe trap: a = np.zeros(4, dtype=int)\nb = a.reshape(2, 2)\nb[0, 0] = 9\na\nYou expect: array([0, 0, 0, 0])\nYou get: array([9, 0, 0, 0])\n\nThe fix: a = np.zeros(4, dtype=int)\nb = a.reshape(2, 2).copy()\nb[0, 0] = 9\na  →  array([0, 0, 0, 0])\n\nRule of thumb: reshape is a view whenever it can be. Add .copy() before you write.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/reshape\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, numpy gotcha, np.reshape, views, copy, shares_memory, python, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: After b = a.reshape(2, 2) and b[0, 0] = 9, what is a[0]? A) 0  B) 9  C) It raises an error Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

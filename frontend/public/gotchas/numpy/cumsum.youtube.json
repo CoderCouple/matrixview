@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.cumsum prints 0.3 but it is not 0.3! NumPy gotcha #Shorts",
+    "Why NumPy float == fails #Shorts"
+  ],
+  "description": "The running total prints [0.1, 0.2, 0.3], yet the last value == 0.3 is False. NumPy's array printing rounds; the stored float is 0.30000000000000004.\n\nQuiz: Is np.cumsum([0.1, 0.1, 0.1])[-1] == 0.3?\nA) False  B) True\n(answer in the video)\n\nThe trap: np.cumsum([0.1, 0.1, 0.1])[-1] == 0.3\nYou expect: np.True_\nYou get: np.False_\n\nThe fix: c = np.cumsum([0.1, 0.1, 0.1])\nnp.isclose(c[-1], 0.3)  →  np.True_\n\nRule of thumb: Never compare float results with ==. Use np.isclose or np.allclose.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/cumsum\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy cumsum, numpy gotcha, floating point, np.isclose, 0.1 + 0.2, numpy tutorial, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: Is np.cumsum([0.1, 0.1, 0.1])[-1] == 0.3? A) False  B) True Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

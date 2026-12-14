@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.maximum(nan, 2) is nan?! NumPy gotcha #Shorts",
+    "np.maximum vs np.fmax with missing values #Shorts"
+  ],
+  "description": "np.maximum compares elementwise, but a nan on either side always comes out as nan, never the other number.\n\nQuiz: What does np.maximum(np.array([1, np.nan]), 2) give?\nA) [2., 2.]  B) [2., nan]  C) [1., 2.]  D) A ValueError\n(answer in the video)\n\nThe trap: np.maximum(np.array([1, np.nan]), 2)\nYou expect: array([2., 2.])\nYou get: array([ 2., nan])\n\nThe fix: np.fmax(np.array([1, np.nan]), 2)  →  array([2., 2.])\n\nRule of thumb: maximum/minimum propagate nan; use fmax/fmin to skip it (and nanmax for reductions).\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/maximum\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.maximum, numpy gotcha, nan, np.fmax, missing values, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.maximum(np.array([1, np.nan]), 2) give? A) [2., 2.]  B) [2., nan]  C) [1., 2.]  D) A ValueError Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

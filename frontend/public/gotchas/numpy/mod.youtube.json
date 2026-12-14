@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "-7 mod 3 is 2 in NumPy?! NumPy gotcha #Shorts",
+    "np.mod vs np.fmod with negative numbers #Shorts"
+  ],
+  "description": "In NumPy (and Python) the remainder takes the sign of the **divisor**, so a negative number mod 3 is never negative. C, Java and JavaScript give -1.\n\nQuiz: What is np.mod(-7, 3) in NumPy?\nA) 2  B) -1  C) 1  D) -2\n(answer in the video)\n\nThe trap: np.mod(np.array([-7, 7]), 3)\nYou expect: array([-1,  1])\nYou get: array([2, 1])\n\nThe fix: np.fmod(np.array([-7, 7]), 3)  →  array([-1,  1])\n\nRule of thumb: np.mod follows the divisor's sign (always in [0, b) for positive b); np.fmod follows the dividend's, like C.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/mod\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.mod, numpy gotcha, modulo, negative numbers, np.fmod, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What is np.mod(-7, 3) in NumPy? A) 2  B) -1  C) 1  D) -2 Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

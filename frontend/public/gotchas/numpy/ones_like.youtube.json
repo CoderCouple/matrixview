@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "1 - 3 = 254 in NumPy?! ones_like uint8 gotcha #Shorts",
+    "NumPy uint8 subtraction wraps around silently #Shorts"
+  ],
+  "description": "ones_like copies the uint8 dtype, and unsigned integers can't go negative: 1 - 3 wraps around to 254 instead of giving -2.\n\nQuiz: With m as uint8 [0, 1, 3], what is the last value of np.ones_like(m) - m?\nA) -2  B) 0  C) It raises an error  D) 254\n(answer in the video)\n\nThe trap: m = np.array([0, 1, 3], 'uint8')\nnp.ones_like(m) - m\nYou expect: array([ 1,  0, -2])\nYou get: array([  1,   0, 254], dtype=uint8)\n\nThe fix: m = np.array([0, 1, 3], 'uint8')\nnp.ones_like(m, dtype=int) - m  →  array([ 1,  0, -2])\n\nRule of thumb: Unsigned ints wrap silently. Cast to a signed or float dtype before subtracting.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/ones_like\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "np.ones_like, numpy gotcha, uint8, integer overflow, dtype, image processing, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: With m as uint8 [0, 1, 3], what is the last value of np.ones_like(m) - m? A) -2  B) 0  C) It raises an error  D) 254 Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

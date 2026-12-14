@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.max(a, 0) is NOT a ReLU! NumPy gotcha #Shorts",
+    "np.max vs np.maximum in 30 seconds, NumPy #Shorts"
+  ],
+  "description": "Coming from Python's max(x, 0), people write np.max(a, 0) to clip negatives. The second argument of np.max is the **axis**, so you get the biggest element instead.\n\nQuiz: What does np.max(np.array([-3, -1]), 0) return?\nA) array([0, 0])  B) -1  C) 0  D) An error\n(answer in the video)\n\nThe trap: np.max(np.array([-3, -1]), 0)\nYou expect: array([0, 0])\nYou get: np.int64(-1)\n\nThe fix: np.maximum(np.array([-3, -1]), 0)  →  array([0, 0])\n\nRule of thumb: np.max reduces one array; np.maximum compares two, element by element.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/max\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy max, numpy gotcha, np.max, np.maximum, numpy axis, relu numpy, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.max(np.array([-3, -1]), 0) return? A) array([0, 0])  B) -1  C) 0  D) An error Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

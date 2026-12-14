@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "Dividing by zero doesn't crash in NumPy?! NumPy gotcha #Shorts",
+    "np.divide by zero gives inf and nan #Shorts"
+  ],
+  "description": "Python raises ZeroDivisionError; NumPy arrays don't. Dividing by zero quietly returns inf (or nan for 0/0), with only a warning.\n\nQuiz: What does np.divide(np.array([1, 0]), 0) give?\nA) [inf, nan]  B) ZeroDivisionError  C) [0, 0]  D) [inf, inf]\n(answer in the video)\n\nThe trap: np.divide(np.array([1, 0]), 0)\nYou expect: ZeroDivisionError: division by zero\nYou get: array([inf, nan])\n\nThe fix: a = np.array([1., 0.])\nb = np.array([0., 0.])\nout = np.zeros(2)\nnp.divide(a, b, out=out, where=b != 0)  →  array([0., 0.])\n\nRule of thumb: NumPy never raises on division by zero: guard the divisor (where=b != 0) or check np.isfinite after.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/divide\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.divide, numpy gotcha, divide by zero, nan, inf, floating point, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.divide(np.array([1, 0]), 0) give? A) [inf, nan]  B) ZeroDivisionError  C) [0, 0]  D) [inf, inf] Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

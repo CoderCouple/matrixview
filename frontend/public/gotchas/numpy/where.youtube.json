@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.where returns a tuple?! NumPy gotcha #Shorts",
+    "np.where with one argument gives indices, not values #Shorts"
+  ],
+  "description": "With only a condition, np.where doesn't pick values: it returns a *tuple* of index arrays, one per dimension.\n\nQuiz: What does np.where(np.array([0, 3, 0, 5]) › 0) return?\nA) [3, 5]  B) [False, True, False, True]  C) (array([1, 3]),)  D) [0, 3, 0, 5]\n(answer in the video)\n\nThe trap: np.where(np.array([0, 3, 0, 5]) › 0)\nYou expect: array([3, 5])\nYou get: (array([1, 3]),)\n\nThe fix: x = np.array([0, 3, 0, 5])\nx[x › 0]  →  array([3, 5])\n\nRule of thumb: np.where(cond) gives a tuple of indices; for the values use x[cond], for a pick use np.where(cond, x, y).\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/where\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.where, numpy gotcha, indexing, boolean mask, np.nonzero, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.where(np.array([0, 3, 0, 5]) › 0) return? A) [3, 5]  B) [False, True, False, True]  C) (array([1, 3]),)  D) [0, 3, 0, 5] Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

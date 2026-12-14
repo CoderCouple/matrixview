@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.sqrt(-4) is NaN, not 2j?! NumPy gotcha #Shorts",
+    "Complex square roots in NumPy with np.emath #Shorts"
+  ],
+  "description": "On real numbers np.sqrt stays real: negative inputs give nan with only a warning. You get the complex root only if you ask for it.\n\nQuiz: What does np.sqrt(np.array([-4., 4.])) return?\nA) [2j, 2]  B) [nan, 2.]  C) [-2., 2.]  D) A ValueError\n(answer in the video)\n\nThe trap: np.sqrt(np.array([-4., 4.]))\nYou expect: array([2j, 2.+0j])\nYou get: array([nan,  2.])\n\nThe fix: np.emath.sqrt(-4)  →  np.complex128(2j)\n\nRule of thumb: np.sqrt of a negative float is nan: clip to 0 if it's rounding noise, or use np.emath.sqrt for complex roots.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/sqrt\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.sqrt, numpy gotcha, nan, complex numbers, np.emath, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.sqrt(np.array([-4., 4.])) return? A) [2j, 2]  B) [nan, 2.]  C) [-2., 2.]  D) A ValueError Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

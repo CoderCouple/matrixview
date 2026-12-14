@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.full(3, 0) eats your 0.5?! NumPy gotcha #Shorts",
+    "NumPy full takes its dtype from the fill value #Shorts"
+  ],
+  "description": "np.full takes its dtype from the fill value. Fill with 0 and you get ints, so writing 0.5 in later is silently truncated.\n\nQuiz: After x = np.full(3, 0) and x[:] = 0.5, what is x?\nA) All zeros  B) All point fives  C) It raises an error\n(answer in the video)\n\nThe trap: x = np.full(3, 0)\nx[:] = 0.5\nx\nYou expect: array([0.5, 0.5, 0.5])\nYou get: array([0, 0, 0])\n\nThe fix: x = np.full(3, 0.0)\nx[:] = 0.5\nx  →  array([0.5, 0.5, 0.5])\n\nRule of thumb: np.full copies the fill value's type: write 0.0, or pass dtype=float.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/full\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "np.full, numpy gotcha, dtype, int truncation, np.zeros, python, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: After x = np.full(3, 0) and x[:] = 0.5, what is x? A) All zeros  B) All point fives  C) It raises an error Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

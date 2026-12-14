@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.log(100) is not 2?! NumPy gotcha #Shorts",
+    "np.log vs np.log10 in NumPy #Shorts"
+  ],
+  "description": "np.log is the natural logarithm (base *e*). If you wanted base 10, that's np.log10.\n\nQuiz: What does np.log(100) return?\nA) 4.605  B) 2.0  C) 10.0  D) 6.644\n(answer in the video)\n\nThe trap: np.log(100)\nYou expect: np.float64(2.0)\nYou get: np.float64(4.605170185988092)\n\nThe fix: np.log10(100)  →  np.float64(2.0)\n\nRule of thumb: np.log is ln. For base 10 use np.log10, for base 2 np.log2.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/log\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.log, numpy gotcha, natural log, log10, python math, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.log(100) return? A) 4.605  B) 2.0  C) 10.0  D) 6.644 Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.round(2.5) is 2?! NumPy gotcha #Shorts",
+    "Banker's rounding in NumPy explained #Shorts"
+  ],
+  "description": "NumPy rounds halves to the nearest **even** number (banker's rounding), so 0.5 → 0, 1.5 → 2, 2.5 → 2.\n\nQuiz: What does np.round(np.array([0.5, 1.5, 2.5])) return?\nA) [1., 2., 3.]  B) [0., 2., 2.]  C) [0., 1., 2.]  D) [1., 1., 3.]\n(answer in the video)\n\nThe trap: np.round(np.array([0.5, 1.5, 2.5]))\nYou expect: array([1., 2., 3.])\nYou get: array([0., 2., 2.])\n\nThe fix: x = np.array([0.5, 1.5, 2.5])\nnp.floor(x + 0.5)  →  array([1., 2., 3.])\n\nRule of thumb: np.round sends exact halves to the even number; use np.floor(x + 0.5) for school rounding.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/round\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.round, numpy gotcha, bankers rounding, round half to even, python, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.round(np.array([0.5, 1.5, 2.5])) return? A) [1., 2., 3.]  B) [0., 2., 2.]  C) [0., 1., 2.]  D) [1., 1., 3.] Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

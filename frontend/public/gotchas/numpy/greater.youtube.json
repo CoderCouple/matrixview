@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "NumPy says 10 is not greater than 5?! NumPy gotcha #Shorts",
+    "String arrays compare alphabetically in NumPy #Shorts"
+  ],
+  "description": "Numbers read from a CSV as text compare **alphabetically**, character by character, so '10' › '5' is False.\n\nQuiz: a = np.array(['10', '9']). What is np.greater(a, '5')?\nA) [True, True]  B) [False, True]  C) A TypeError  D) [True, False]\n(answer in the video)\n\nThe trap: a = np.array(['10', '9'])\nnp.greater(a, '5')\nYou expect: array([ True,  True])\nYou get: array([False,  True])\n\nThe fix: a = np.array(['10', '9'])\nnp.greater(a.astype(int), 5)  →  array([ True,  True])\n\nRule of thumb: Check .dtype before comparing: string arrays compare alphabetically; astype(int) or astype(float) first.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/greater\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.greater, numpy gotcha, string comparison, dtype, csv, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: a = np.array(['10', '9']). What is np.greater(a, '5')? A) [True, True]  B) [False, True]  C) A TypeError  D) [True, False] Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

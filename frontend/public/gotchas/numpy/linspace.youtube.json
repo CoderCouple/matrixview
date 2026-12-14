@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.linspace with dtype=int gives 6, not 7?! NumPy gotcha #Shorts",
+    "Why NumPy linspace dtype=int floors your values #Shorts"
+  ],
+  "description": "Asking linspace for integers gives [0, 3, 6, 10] for four points from 0 to 10, not [0, 3, 7, 10]: the floats are cut toward zero, not rounded.\n\nQuiz: What is the third value of np.linspace(0, 10, 4, dtype=int)?\nA) 7  B) It raises an error  C) 6\n(answer in the video)\n\nThe trap: np.linspace(0, 10, 4, dtype=int)\nYou expect: array([ 0,  3,  7, 10])\nYou get: array([ 0,  3,  6, 10])\n\nThe fix: x = np.linspace(0, 10, 4)\nx.round().astype(int)  →  array([ 0,  3,  7, 10])\n\nRule of thumb: dtype=int in linspace truncates. Round explicitly before casting to int.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/linspace\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "np.linspace, numpy gotcha, dtype, astype, rounding, truncation, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What is the third value of np.linspace(0, 10, 4, dtype=int)? A) 7  B) It raises an error  C) 6 Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

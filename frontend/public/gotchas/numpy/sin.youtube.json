@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.sin(90) is not 1?! NumPy gotcha #Shorts",
+    "NumPy trig uses radians, not degrees #Shorts"
+  ],
+  "description": "NumPy's trig functions take **radians**. 90 radians is about 14 full turns plus a bit, so its sine is 0.89.\n\nQuiz: What does np.sin(90) return?\nA) 1.0  B) 0.894  C) 0.0  D) -1.0\n(answer in the video)\n\nThe trap: np.sin(90)\nYou expect: np.float64(1.0)\nYou get: np.float64(0.8939966636005579)\n\nThe fix: np.sin(np.deg2rad(90))  →  np.float64(1.0)\n\nRule of thumb: NumPy trig works in radians: wrap degrees in np.deg2rad (and convert back with np.rad2deg).\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/sin\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.sin, numpy gotcha, radians, degrees, deg2rad, trigonometry, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.sin(90) return? A) 1.0  B) 0.894  C) 0.0  D) -1.0 Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

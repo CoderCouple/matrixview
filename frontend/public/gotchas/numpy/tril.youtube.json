@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.tril of a 1-D array makes a matrix?! NumPy gotcha #Shorts",
+    "NumPy tril broadcasts flat arrays to a square #Shorts"
+  ],
+  "description": "Give np.tril a flat array and it doesn't zero anything out: it treats the array as a row, repeats it, and returns a whole lower-triangular matrix.\n\nQuiz: What shape is np.tril(np.array([1, 2, 3]))?\nA) (3,)  B) It raises an error  C) (3, 3)\n(answer in the video)\n\nThe trap: np.tril(np.array([1, 2, 3]))\nYou expect: array([1, 2, 3])\nYou get: array([[1, 0, 0],\n       [1, 2, 0],\n       [1, 2, 3]])\n\nThe fix: np.tril(np.ones((3, 3)))  →  array([[1., 0., 0.],\n       [1., 1., 0.],\n       [1., 1., 1.]])\n\nRule of thumb: tril and triu are for matrices. A 1-D input is first broadcast to a square.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/tril\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "np.tril, numpy gotcha, lower triangular, numpy shape, np.triu, linear algebra, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What shape is np.tril(np.array([1, 2, 3]))? A) (3,)  B) It raises an error  C) (3, 3) Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

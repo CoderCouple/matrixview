@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.floor breaks your indexing?! NumPy gotcha #Shorts",
+    "Why np.floor returns a float in NumPy #Shorts"
+  ],
+  "description": "np.floor(1.7) is 1.0, not 1: the result keeps a float dtype, and NumPy refuses float arrays as indices.\n\nQuiz: idx = np.floor([1.7]). What does np.array([5, 6, 7])[idx] do?\nA) Returns [6]  B) Returns [5]  C) Returns [7]  D) Raises an IndexError\n(answer in the video)\n\nThe trap: idx = np.floor(np.array([1.7]))\nnp.array([5, 6, 7])[idx]\nYou expect: array([6])\nYou get: IndexError: arrays used as indices must be of integer (or boolean) type\n\nThe fix: idx = np.floor(np.array([1.7]))\nidx = idx.astype(int)\nnp.array([5, 6, 7])[idx]  →  array([6])\n\nRule of thumb: np.floor, np.ceil and np.round keep floats; add .astype(int) before using the result as an index.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/floor\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.floor, numpy gotcha, IndexError, dtype, indexing, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: idx = np.floor([1.7]). What does np.array([5, 6, 7])[idx] do? A) Returns [6]  B) Returns [5]  C) Returns [7]  D) Raises an IndexError Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

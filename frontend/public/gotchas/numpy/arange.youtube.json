@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.arange(0.1, 0.4, 0.1) has 4 values?! NumPy gotcha #Shorts",
+    "Why np.arange includes the end with float steps #Shorts"
+  ],
+  "description": "stop is supposed to be excluded, yet np.arange(0.1, 0.4, 0.1) ends at 0.4: floating-point rounding makes the length come out one too long.\n\nQuiz: How many values does np.arange(0.1, 0.4, 0.1) return?\nA) 3  B) 4  C) It raises an error\n(answer in the video)\n\nThe trap: np.arange(0.1, 0.4, 0.1)\nYou expect: array([0.1, 0.2, 0.3])\nYou get: array([0.1, 0.2, 0.3, 0.4])\n\nThe fix: np.linspace(0.1, 0.4, 3, endpoint=False)  →  array([0.1, 0.2, 0.3])\n\nRule of thumb: Integer steps: arange. Fractional steps: linspace, which takes the count.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/arange\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "np.arange, numpy gotcha, floating point, linspace, np.linspace, python float, 0.1 + 0.2, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: How many values does np.arange(0.1, 0.4, 0.1) return? A) 3  B) 4  C) It raises an error Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

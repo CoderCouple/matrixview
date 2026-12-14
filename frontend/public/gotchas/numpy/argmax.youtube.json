@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.argmax returns 0 when nothing matches! NumPy gotcha #Shorts",
+    "The first-True trick in NumPy has a trap #Shorts"
+  ],
+  "description": "A popular trick finds the first True with np.argmax(mask). But when no element matches, it still answers 0, which looks exactly like \"the first element matched\".\n\nQuiz: x = [1, 2, 3]. What does np.argmax(x › 5) return?\nA) -1  B) An error  C) 0\n(answer in the video)\n\nThe trap: x = np.array([1, 2, 3])\nnp.argmax(x › 5)\nYou expect: -1 or an error\nYou get: np.int64(0)\n\nThe fix: x = np.array([1, 2, 3])\nnp.flatnonzero(x › 5)  →  array([], dtype=int64)\n\nRule of thumb: Using argmax to find the first True? Check mask.any() first, or use np.flatnonzero.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/argmax\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy argmax, numpy gotcha, np.argmax, boolean mask, flatnonzero, numpy tutorial, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: x = [1, 2, 3]. What does np.argmax(x › 5) return? A) -1  B) An error  C) 0 Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

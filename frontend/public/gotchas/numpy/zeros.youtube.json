@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.zeros(2, 3) raises an error?! NumPy gotcha #Shorts",
+    "Why NumPy zeros needs double parentheses #Shorts"
+  ],
+  "description": "np.zeros(2, 3) is not a 2×3 array. The second argument of zeros is the **dtype**, so NumPy tries to read 3 as a data type and fails.\n\nQuiz: What does np.zeros(2, 3) give?\nA) An error  B) A 2 by 3 array  C) A 3 by 2 array\n(answer in the video)\n\nThe trap: np.zeros(2, 3)\nYou expect: a 2×3 array of zeros\nYou get: TypeError: Cannot interpret '3' as a data type\n\nThe fix: np.zeros((2, 3))  →  array([[0., 0., 0.],\n       [0., 0., 0.]])\n\nRule of thumb: NumPy creation functions take the shape as **one** tuple: np.zeros((rows, cols)).\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/zeros\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "np.zeros, numpy gotcha, numpy shape, dtype, TypeError, python, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.zeros(2, 3) give? A) An error  B) A 2 by 3 array  C) A 3 by 2 array Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

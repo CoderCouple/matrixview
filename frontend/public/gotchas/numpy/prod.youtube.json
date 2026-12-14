@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.prod returns 0 for big numbers?! NumPy gotcha #Shorts",
+    "NumPy integer overflow is silent #Shorts"
+  ],
+  "description": "Python ints never overflow, but NumPy's int64 does, without a warning. $65536^4 = 2^{64}$, which wraps around to exactly 0.\n\nQuiz: What is np.prod(np.array([65536] * 4))?\nA) 18446744073709551616  B) 0  C) OverflowError\n(answer in the video)\n\nThe trap: np.prod(np.array([65536] * 4))\nYou expect: 18446744073709551616\nYou get: np.int64(0)\n\nThe fix: x = np.array([65536] * 4)\nnp.prod(x, dtype=float)  →  np.float64(1.8446744073709552e+19)\n\nRule of thumb: Big products in NumPy: use dtype=float, or dtype=object for exact Python ints.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/prod\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy prod, numpy gotcha, integer overflow, int64, np.prod, numpy dtype, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What is np.prod(np.array([65536] * 4))? A) 18446744073709551616  B) 0  C) OverflowError Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

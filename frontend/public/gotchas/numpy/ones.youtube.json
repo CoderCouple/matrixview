@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.ones(3) + np.ones((3, 1)) is a 3x3?! NumPy gotcha #Shorts",
+    "NumPy broadcasting: a row plus a column makes a grid #Shorts"
+  ],
+  "description": "A 1-D array of shape (3,) and a column of shape (3, 1) look like the same three ones, but adding them broadcasts to a **3×3** grid.\n\nQuiz: What shape is np.ones(3) + np.ones((3, 1))?\nA) (3,)  B) (3, 1)  C) (3, 3)  D) It raises an error\n(answer in the video)\n\nThe trap: np.ones(3) + np.ones((3, 1))\nYou expect: array([2., 2., 2.])\nYou get: array([[2., 2., 2.],\n       [2., 2., 2.],\n       [2., 2., 2.]])\n\nThe fix: np.ones(3) + np.ones((3, 1)).ravel()  →  array([2., 2., 2.])\n\nRule of thumb: Check .shape, not just the values: (3,) and (3, 1) broadcast to (3, 3).\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/ones\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "np.ones, numpy gotcha, broadcasting, numpy shape, column vector, ravel, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What shape is np.ones(3) + np.ones((3, 1))? A) (3,)  B) (3, 1)  C) (3, 3)  D) It raises an error Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

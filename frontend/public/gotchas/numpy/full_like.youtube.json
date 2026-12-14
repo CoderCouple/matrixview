@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.full_like(x, 0.5) gives zeros?! NumPy gotcha #Shorts",
+    "NumPy full_like keeps the int dtype #Shorts"
+  ],
+  "description": "full_like copies the dtype of the array you pass, not of the fill value. An int array plus a fill of 0.5 gives [0, 0, 0].\n\nQuiz: What does np.full_like(np.arange(3), 0.5) return?\nA) [0, 0, 0]  B) [0.5, 0.5, 0.5]  C) [1, 1, 1]\n(answer in the video)\n\nThe trap: np.full_like(np.arange(3), 0.5)\nYou expect: array([0.5, 0.5, 0.5])\nYou get: array([0, 0, 0])\n\nThe fix: x = np.arange(3)\nnp.full_like(x, 0.5, dtype=float)  →  array([0.5, 0.5, 0.5])\n\nRule of thumb: full_like keeps the template's dtype, not the fill value's. Pass dtype= to change it.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/full_like\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "np.full_like, numpy gotcha, dtype, int truncation, np.full, python, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.full_like(np.arange(3), 0.5) return? A) [0, 0, 0]  B) [0.5, 0.5, 0.5]  C) [1, 1, 1] Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

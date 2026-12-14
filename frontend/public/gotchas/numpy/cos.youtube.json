@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "cos(pi/2) is not 0 in NumPy?! NumPy gotcha #Shorts",
+    "Why you should never compare floats with == #Shorts"
+  ],
+  "description": "np.pi is only the closest float to π, so np.cos(np.pi / 2) is a tiny 6e-17, and == 0 checks fail.\n\nQuiz: What does np.cos(np.pi / 2) == 0 give?\nA) True  B) nan  C) An error  D) False\n(answer in the video)\n\nThe trap: np.cos(np.pi / 2) == 0\nYou expect: np.True_\nYou get: np.False_\n\nThe fix: np.isclose(np.cos(np.pi / 2), 0)  →  np.True_\n\nRule of thumb: Never test trig results (or any floats) with ==; use np.isclose or np.allclose.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/cos\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.cos, numpy gotcha, floating point, np.isclose, np.pi, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.cos(np.pi / 2) == 0 give? A) True  B) nan  C) An error  D) False Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

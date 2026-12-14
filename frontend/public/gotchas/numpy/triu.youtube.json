@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.triu does not give you the upper values?! NumPy gotcha #Shorts",
+    "Extract the upper triangle in NumPy with triu_indices #Shorts"
+  ],
+  "description": "Want the upper-triangle values of a matrix, like the unique pairs in a correlation matrix? np.triu keeps the full square and just fills the rest with zeros.\n\nQuiz: What does np.triu return for a 3 by 3 matrix?\nA) A 3 by 3 with zeros below  B) The 6 upper values  C) The 3 diagonal values\n(answer in the video)\n\nThe trap: a = np.arange(1, 10).reshape(3, 3)\nnp.triu(a)\nYou expect: array([1, 2, 3, 5, 6, 9])\nYou get: array([[1, 2, 3],\n       [0, 5, 6],\n       [0, 0, 9]])\n\nThe fix: a = np.arange(1, 10).reshape(3, 3)\na[np.triu_indices(3)]  →  array([1, 2, 3, 5, 6, 9])\n\nRule of thumb: triu zeroes, it never shrinks. To get the values, use a[np.triu_indices(n)].\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/triu\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "np.triu, numpy gotcha, upper triangle, triu_indices, correlation matrix, linear algebra, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.triu return for a 3 by 3 matrix? A) A 3 by 3 with zeros below  B) The 6 upper values  C) The 3 diagonal values Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

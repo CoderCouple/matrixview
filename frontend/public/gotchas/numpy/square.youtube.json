@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "200 squared = 64 in NumPy?! NumPy gotcha #Shorts",
+    "np.square overflows on uint8 images #Shorts"
+  ],
+  "description": "Squaring keeps the input's dtype. For uint8 pixels, anything above 15 squared overflows and wraps around silently.\n\nQuiz: What is np.square of a uint8 array holding 200?\nA) 40000  B) 255  C) 64  D) An overflow error\n(answer in the video)\n\nThe trap: a = np.array([200], dtype=np.uint8)\nnp.square(a)\nYou expect: array([40000])\nYou get: array([64], dtype=uint8)\n\nThe fix: a = np.array([200], dtype=np.uint8)\nnp.square(a.astype(int))  →  array([40000])\n\nRule of thumb: Square (or multiply) small integer types only after astype(int) or astype(float).\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/square\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.square, numpy gotcha, uint8, overflow, dtype, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What is np.square of a uint8 array holding 200? A) 40000  B) 255  C) 64  D) An overflow error Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.cumprod flattens your matrix! NumPy gotcha #Shorts",
+    "Always pass axis to np.cumprod and np.cumsum, NumPy #Shorts"
+  ],
+  "description": "You want running products along each row of a 2-D array, and get one long 1-D array instead: without axis, np.cumprod (like np.cumsum) flattens first.\n\nQuiz: x = [[1, 2], [3, 4]]. What shape is np.cumprod(x)?\nA) (2, 2)  B) (4,)  C) (2,)\n(answer in the video)\n\nThe trap: x = np.array([[1, 2], [3, 4]])\nnp.cumprod(x)\nYou expect: array([[ 1,  2],\n       [ 3, 12]])\nYou get: array([ 1,  2,  6, 24])\n\nThe fix: x = np.array([[1, 2], [3, 4]])\nnp.cumprod(x, axis=1)  →  array([[ 1,  2],\n       [ 3, 12]])\n\nRule of thumb: On anything 2-D, always pass axis to cumprod and cumsum.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/cumprod\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy cumprod, numpy gotcha, np.cumsum, numpy axis, array shape, numpy tutorial, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: x = [[1, 2], [3, 4]]. What shape is np.cumprod(x)? A) (2, 2)  B) (4,)  C) (2,) Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

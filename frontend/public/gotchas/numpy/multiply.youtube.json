@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "200 x 2 = 144 in NumPy?! NumPy gotcha #Shorts",
+    "The uint8 overflow that ruins your images #Shorts"
+  ],
+  "description": "Image pixels are usually uint8. Multiply them and anything past 255 silently wraps around, with no warning and no upgrade to a bigger type.\n\nQuiz: a is uint8 holding 200. What is np.multiply(a, 2)?\nA) 400  B) 255  C) 144  D) An overflow error\n(answer in the video)\n\nThe trap: a = np.array([200], dtype=np.uint8)\nnp.multiply(a, 2)\nYou expect: array([400])\nYou get: array([144], dtype=uint8)\n\nThe fix: a = np.array([200], dtype=np.uint8)\nnp.multiply(a.astype(np.int64), 2)  →  array([400])\n\nRule of thumb: Before doing math on uint8 pixels, convert to a wider type (int64 or float), then clip back to 0–255.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/multiply\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.multiply, numpy gotcha, uint8, integer overflow, image processing, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: a is uint8 holding 200. What is np.multiply(a, 2)? A) 400  B) 255  C) 144  D) An overflow error Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

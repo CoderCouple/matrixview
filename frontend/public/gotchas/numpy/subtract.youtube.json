@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "You can't subtract boolean arrays in NumPy?! NumPy gotcha #Shorts",
+    "Why np.subtract raises TypeError on masks #Shorts"
+  ],
+  "description": "Subtracting two masks looks harmless, but NumPy raises a TypeError for boolean -, and tells you to use xor instead.\n\nQuiz: a and b are boolean arrays. What does np.subtract(a, b) give?\nA) 0s and -1s  B) Booleans  C) 0s and 1s  D) A TypeError\n(answer in the video)\n\nThe trap: a = np.array([True, False])\nb = np.array([True, True])\nnp.subtract(a, b)\nYou expect: array([ 0, -1])\nYou get: TypeError: numpy boolean subtract, the `-` operator, is not supported\n\nThe fix: a = np.array([True, False])\nb = np.array([True, True])\nnp.subtract(a.astype(int), b)  →  array([ 0, -1])\n\nRule of thumb: Masks don't subtract: use ^ to find where they differ, or .astype(int) for signed differences.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/subtract\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.subtract, numpy gotcha, boolean mask, TypeError, logical_xor, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: a and b are boolean arrays. What does np.subtract(a, b) give? A) 0s and -1s  B) Booleans  C) 0s and 1s  D) A TypeError Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

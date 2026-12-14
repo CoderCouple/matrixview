@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.diff says 3 - 5 = 254! NumPy gotcha #Shorts",
+    "uint8 underflow in NumPy image data #Shorts"
+  ],
+  "description": "Image pixels and sensor bytes are often uint8. Their differences can't go negative, so a drop from 5 to 3 comes out as 254, a huge jump.\n\nQuiz: What does np.diff of uint8 [5, 3] return?\nA) [-2]  B) [2]  C) An error  D) [254]\n(answer in the video)\n\nThe trap: np.diff(np.array([5, 3], np.uint8))\nYou expect: array([-2])\nYou get: array([254], dtype=uint8)\n\nThe fix: x = np.array([5, 3], np.uint8)\nnp.diff(x.astype(np.int16))  →  array([-2], dtype=int16)\n\nRule of thumb: Unsigned data? Cast to a signed dtype or float before np.diff.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/diff\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy diff, numpy gotcha, uint8, integer overflow, image processing, numpy dtype, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.diff of uint8 [5, 3] return? A) [-2]  B) [2]  C) An error  D) [254] Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

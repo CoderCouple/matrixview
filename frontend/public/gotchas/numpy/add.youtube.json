@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "a += 0.5 crashes on a NumPy array?! NumPy gotcha #Shorts",
+    "Why np.add with out= raises UFuncTypeError #Shorts"
+  ],
+  "description": "Writing a float result back into an integer array isn't allowed: out=a (and a += 0.5) raise a UFuncTypeError instead of quietly converting a to float.\n\nQuiz: a = np.array([1, 2]). What does np.add(a, 0.5, out=a) do?\nA) a becomes [1.5, 2.5]  B) It raises an error  C) a becomes [1, 2]\n(answer in the video)\n\nThe trap: a = np.array([1, 2])\nnp.add(a, 0.5, out=a)\nYou expect: array([1.5, 2.5])\nYou get: UFuncTypeError: Cannot cast ufunc 'add' output\n\nThe fix: a = np.array([1, 2])\na = np.add(a, 0.5)\na  →  array([1.5, 2.5])\n\nRule of thumb: In-place ops (out=, +=) keep the array's dtype: create the array as float, or assign a new result.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/add\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.add, numpy gotcha, dtype, UFuncTypeError, python, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: a = np.array([1, 2]). What does np.add(a, 0.5, out=a) do? A) a becomes [1.5, 2.5]  B) It raises an error  C) a becomes [1, 2] Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

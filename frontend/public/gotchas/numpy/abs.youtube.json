@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "abs(3 - 5) = 254 in NumPy?! NumPy gotcha #Shorts",
+    "The uint8 image difference bug #Shorts"
+  ],
+  "description": "Taking the distance between two image pixels with np.abs(a - b) is wrong for uint8: the subtraction already wrapped around before abs runs.\n\nQuiz: a and b are uint8, 3 and 5. What is np.abs(a - b)?\nA) 2  B) -2  C) 0  D) 254\n(answer in the video)\n\nThe trap: a = np.array([3], dtype=np.uint8)\nb = np.array([5], dtype=np.uint8)\nnp.abs(a - b)\nYou expect: array([2], dtype=uint8)\nYou get: array([254], dtype=uint8)\n\nThe fix: a = np.array([3], dtype=np.uint8)\nb = np.array([5], dtype=np.uint8)\nnp.abs(a.astype(int) - b)  →  array([2])\n\nRule of thumb: Cast uint8 to a signed type before subtracting; abs can't undo a wraparound.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/abs\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.abs, numpy gotcha, uint8, image difference, overflow, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: a and b are uint8, 3 and 5. What is np.abs(a - b)? A) 2  B) -2  C) 0  D) 254 Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

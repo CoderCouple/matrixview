@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.all of an empty array is True! NumPy gotcha #Shorts",
+    "Vacuous truth in NumPy explained #Shorts"
+  ],
+  "description": "\"Are all values above 5 also above 100?\" With [3, 4], nothing is above 5, and np.all happily says True. An empty check always passes.\n\nQuiz: x = [3, 4]. What is np.all(x[x › 5] › 100)?\nA) True  B) False  C) An error\n(answer in the video)\n\nThe trap: x = np.array([3, 4])\nnp.all(x[x › 5] › 100)\nYou expect: np.False_\nYou get: np.True_\n\nThe fix: x = np.array([3, 4])\nm = x[x › 5]\nm.size › 0 and np.all(m › 100)  →  False\n\nRule of thumb: np.all of nothing is True. If an empty selection should fail, check .size too.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/all\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy all, numpy gotcha, np.all, np.any, empty array, vacuous truth, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: x = [3, 4]. What is np.all(x[x › 5] › 100)? A) True  B) False  C) An error Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

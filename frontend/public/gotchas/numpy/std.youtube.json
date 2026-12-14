@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.std and pandas std disagree! NumPy gotcha #Shorts",
+    "ddof explained: why NumPy std is different #Shorts"
+  ],
+  "description": "The same column gives two different standard deviations: np.std([1, 3]) is 1.0, but pandas' .std() says 1.4142. NumPy's default is ddof=0, the population formula.\n\nQuiz: What does np.std([1, 3]) return?\nA) 1.4142  B) 1.0  C) 2.0\n(answer in the video)\n\nThe trap: np.std([1, 3])\nYou expect: np.float64(1.4142135623730951)\nYou get: np.float64(1.0)\n\nThe fix: np.std([1, 3], ddof=1)  →  np.float64(1.4142135623730951)\n\nRule of thumb: Sample data? Pass ddof=1 to np.std and np.var, or the numbers won't match pandas.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/std\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy std, numpy gotcha, ddof, pandas std, standard deviation, statistics, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does np.std([1, 3]) return? A) 1.4142  B) 1.0  C) 2.0 Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.diag(np.diag(a)) is not the diagonal?! NumPy gotcha #Shorts",
+    "NumPy diag extracts AND builds, depending on dimensions #Shorts"
+  ],
+  "description": "np.diag does two opposite jobs: on a matrix it **extracts** the diagonal, on a 1-D array it **builds** a diagonal matrix. Call it twice and you get a matrix again.\n\nQuiz: For a = [[1, 2], [3, 4]], what is np.diag(np.diag(a))?\nA) [1, 4]  B) A 2 by 2 matrix  C) [[1, 2], [3, 4]]\n(answer in the video)\n\nThe trap: a = np.array([[1, 2], [3, 4]])\nnp.diag(np.diag(a))\nYou expect: array([1, 4])\nYou get: array([[1, 0],\n       [0, 4]])\n\nThe fix: a = np.array([[1, 2], [3, 4]])\nnp.diagonal(a)  →  array([1, 4])\n\nRule of thumb: np.diag extracts from 2-D and builds from 1-D. Use np.diagonal when you only ever want to extract.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/diag\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "np.diag, numpy gotcha, diagonal matrix, np.diagonal, numpy dimensions, linear algebra, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: For a = [[1, 2], [3, 4]], what is np.diag(np.diag(a))? A) [1, 4]  B) A 2 by 2 matrix  C) [[1, 2], [3, 4]] Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

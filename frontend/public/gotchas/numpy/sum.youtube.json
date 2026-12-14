@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "sum() vs np.sum() on a 2-D array: not the same! NumPy gotcha #Shorts",
+    "Why Python's sum gives the wrong NumPy total #Shorts"
+  ],
+  "description": "sum(a) and np.sum(a) look interchangeable, but on a 2-D array the built-in sum loops over the rows and adds them up: you get a row of column totals, not one number.\n\nQuiz: What does built-in sum(np.ones((2, 3))) return?\nA) 6.0  B) An error  C) array([2., 2., 2.])  D) array([3., 3.])\n(answer in the video)\n\nThe trap: sum(np.ones((2, 3)))\nYou expect: np.float64(6.0)\nYou get: array([2., 2., 2.])\n\nThe fix: np.sum(np.ones((2, 3)))  →  np.float64(6.0)\n\nRule of thumb: Never use built-in sum on arrays. Use np.sum or a.sum(), and pass axis when you mean one.\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/sum\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy sum, numpy gotcha, np.sum, python sum, numpy axis, numpy tutorial, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: What does built-in sum(np.ones((2, 3))) return? A) 6.0  B) An error  C) array([2., 2., 2.])  D) array([3., 3.]) Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}

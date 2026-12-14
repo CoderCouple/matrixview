@@ -1,0 +1,16 @@
+{
+  "lib": "NumPy",
+  "titles": [
+    "np.minimum(a, b, c) ignores c?! NumPy gotcha #Shorts",
+    "The hidden out argument in NumPy ufuncs #Shorts"
+  ],
+  "description": "np.minimum compares exactly two arrays. A third positional argument isn't a third candidate: it's the out array the result is written into.\n\nQuiz: a=[3,1], b=[2,4], c=[0,0]. What is np.minimum(a, b, c)?\nA) [2, 1]  B) [0, 0]  C) A TypeError  D) [3, 4]\n(answer in the video)\n\nThe trap: a = np.array([3, 1])\nb = np.array([2, 4])\nc = np.array([0, 0])\nnp.minimum(a, b, c)\nYou expect: array([0, 0])\nYou get: array([2, 1])\n\nThe fix: a = np.array([3, 1])\nb = np.array([2, 4])\nc = np.array([0, 0])\nnp.minimum.reduce([a, b, c])  →  array([0, 0])\n\nRule of thumb: np.minimum takes two arrays; for more, use np.minimum.reduce([a, b, c]) or np.min(np.stack(...), axis=0).\n\nEvery NumPy gotcha, op by op: https://matrixview-puce.vercel.app/numpy/gotchas/minimum\n\n⭐ MatrixView is open source: star or fork it on GitHub → https://github.com/CoderCouple/matrixview\n\n#Shorts #NumPy #Python #DataScience #MachineLearning #Gotcha",
+  "tags": "numpy, np.minimum, numpy gotcha, ufunc, out argument, reduce, NumPy gotcha, NumPy tips, NumPy, Python, MatrixView, NumPy tutorial, coding tips",
+  "pinned": "Quiz time: a=[3,1], b=[2,4], c=[0,0]. What is np.minimum(a, b, c)? A) [2, 1]  B) [0, 0]  C) A TypeError  D) [3, 4] Comment your answer before you watch to the end! Know another NumPy gotcha? Add it: https://github.com/CoderCouple/matrixview",
+  "settings": [
+    "Category: Education",
+    "Made for kids: No",
+    "Language: English",
+    "Altered or synthetic content: Yes (AI voiceover, ElevenLabs)"
+  ]
+}
