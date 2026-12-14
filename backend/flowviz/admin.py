@@ -28,7 +28,7 @@ VIDEOS = BACKEND_DIR / "videos"
 REELS = BACKEND_DIR.parent / "frontend" / "public" / "reels"
 SCRIPTS = VIDEOS / "reels" / "scripts"
 LEDGER = VIDEOS / "reels" / "youtube" / "schedule.json"
-TRACKS = ("torch", "numpy", "pandas")
+TRACKS = ("torch", "numpy", "pandas", "mpl")
 
 router = APIRouter(prefix="/api/admin")
 _probe_cache: dict[tuple[str, float], dict] = {}
