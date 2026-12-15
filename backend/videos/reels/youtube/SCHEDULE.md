@@ -250,19 +250,19 @@ Channel: **ContextZeroAI** · started Thu 10 Dec 2026. Reels not yet uploaded ke
 | 218 | Wed 19 May, 18:00 | pandas · `rename_columns` | pandas rename columns in 60 seconds: where does it go? #Shorts | [uploaded](https://youtu.be/VGS55mb-tig) |
 | 219 | Thu 20 May, 09:00 | pandas · `replace` | pandas replace in 60 seconds: how many cells change? #Shorts | [uploaded](https://youtu.be/ivN79t7OL-w) |
 | 220 | Thu 20 May, 18:00 | pandas · `resample` | pandas resample in 60 seconds: daily to 2-day averages #Shorts | [uploaded](https://youtu.be/w30UemyQVeg) |
-| 221 | Fri 21 May, 09:00 | pandas · `round` | pandas round in 60 seconds: why 0.125 becomes 0.12 #Shorts | — |
-| 222 | Fri 21 May, 18:00 | pandas · `sample` | pandas sample in 60 seconds: random rows, same shape #Shorts | — |
+| 221 | Fri 21 May, 09:00 | pandas · `round` | pandas round in 60 seconds: why 0.125 becomes 0.12 #Shorts | [uploaded](https://youtu.be/vlWhAcNLzmo) |
+| 222 | Fri 21 May, 18:00 | pandas · `sample` | pandas sample in 60 seconds: random rows, same shape #Shorts | [uploaded](https://youtu.be/Fwi7K3PxHgA) |
 | | **Week of 24 May 2027** | | | |
-| 223 | Mon 24 May, 09:00 | pandas · `select_columns` | pandas select columns in 60 seconds: why double brackets #Shorts | — |
-| 224 | Mon 24 May, 18:00 | pandas · `sort_index` | pandas sort_index in 60 seconds: sort by labels #Shorts | — |
-| 225 | Tue 25 May, 09:00 | pandas · `stack` | pandas stack in 60 seconds: wide to tall #Shorts | — |
-| 226 | Tue 25 May, 18:00 | pandas · `str_contains` | pandas str.contains in 60 seconds: it's a regex #Shorts | — |
-| 227 | Wed 26 May, 09:00 | pandas · `str_upper` | pandas str.upper in 60 seconds: the .str accessor #Shorts | — |
-| 228 | Wed 26 May, 18:00 | pandas · `sum` | pandas sum in 60 seconds: which way does axis go? #Shorts | — |
-| 229 | Thu 27 May, 09:00 | pandas · `swaplevel` | pandas swaplevel in 60 seconds: flip a MultiIndex #Shorts | — |
-| 230 | Thu 27 May, 18:00 | pandas · `tail` | pandas tail in 60 seconds: which rows come back? #Shorts | — |
-| 231 | Fri 28 May, 09:00 | pandas · `transpose` | pandas transpose in 60 seconds: rows become columns #Shorts | — |
-| 232 | Fri 28 May, 18:00 | pandas · `unique` | pandas unique in 60 seconds: what order comes back? #Shorts | — |
+| 223 | Mon 24 May, 09:00 | pandas · `select_columns` | pandas select columns in 60 seconds: why double brackets #Shorts | [uploaded](https://youtu.be/Jm7MnXz5H40) |
+| 224 | Mon 24 May, 18:00 | pandas · `sort_index` | pandas sort_index in 60 seconds: sort by labels #Shorts | [uploaded](https://youtu.be/nUJZ0-fOqrA) |
+| 225 | Tue 25 May, 09:00 | pandas · `stack` | pandas stack in 60 seconds: wide to tall #Shorts | [uploaded](https://youtu.be/Eu3wtyhh5kE) |
+| 226 | Tue 25 May, 18:00 | pandas · `str_contains` | pandas str.contains in 60 seconds: it's a regex #Shorts | [uploaded](https://youtu.be/M95EEj2QYlI) |
+| 227 | Wed 26 May, 09:00 | pandas · `str_upper` | pandas str.upper in 60 seconds: the .str accessor #Shorts | [uploaded](https://youtu.be/idgK4A3Dv9Y) |
+| 228 | Wed 26 May, 18:00 | pandas · `sum` | pandas sum in 60 seconds: which way does axis go? #Shorts | [uploaded](https://youtu.be/FPcTKY5DH3I) |
+| 229 | Thu 27 May, 09:00 | pandas · `swaplevel` | pandas swaplevel in 60 seconds: flip a MultiIndex #Shorts | [uploaded](https://youtu.be/3gTadD7MzyI) |
+| 230 | Thu 27 May, 18:00 | pandas · `tail` | pandas tail in 60 seconds: which rows come back? #Shorts | [uploaded](https://youtu.be/cenwmPum8m4) |
+| 231 | Fri 28 May, 09:00 | pandas · `transpose` | pandas transpose in 60 seconds: rows become columns #Shorts | [uploaded](https://youtu.be/4WEI8NAmxZ4) |
+| 232 | Fri 28 May, 18:00 | pandas · `unique` | pandas unique in 60 seconds: what order comes back? #Shorts | [uploaded](https://youtu.be/g5jquvaoJMM) |
 | | **Week of 31 May 2027** | | | |
-| 233 | Tue 01 Jun, 09:00 | pandas · `unstack` | pandas unstack in 60 seconds: tall to wide #Shorts | — |
-| 234 | Tue 01 Jun, 18:00 | pandas · `where` | pandas where in 60 seconds: keep what's True #Shorts | — |
+| 233 | Tue 01 Jun, 09:00 | pandas · `unstack` | pandas unstack in 60 seconds: tall to wide #Shorts | [uploaded](https://youtu.be/Q2ZaNI2-Irg) |
+| 234 | Tue 01 Jun, 18:00 | pandas · `where` | pandas where in 60 seconds: keep what's True #Shorts | [uploaded](https://youtu.be/PBa9dCDS2y0) |
