@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import os
+import threading
+from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
@@ -16,7 +18,14 @@ from .lessons import load_lessons
 from .runner import Rejected, execute
 from .syntax import syntax
 
-app = FastAPI(title="MatrixView")
+@asynccontextmanager
+async def lifespan(_app):
+    # build the cheat sheets in the background, so the first visitor doesn't wait for ~400 renders
+    threading.Thread(target=lambda: [render_sheet(b) for b in ("torch", "numpy", "pandas", "mpl")], daemon=True).start()
+    yield
+
+
+app = FastAPI(title="MatrixView", lifespan=lifespan)
 # Comma-separated origins allowed to call the API, e.g. the Vercel frontend:
 # FLOWVIZ_CORS_ORIGINS=https://flowviz.vercel.app,https://flowviz-git-main-me.vercel.app
 CORS_ORIGINS = os.environ.get("FLOWVIZ_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
