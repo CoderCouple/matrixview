@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from .backends import get_backends
 from .core import Backend, OpError
 from .flashcards import flashcards
+from .cheatsheets import render_sheet
 from .gotchas import load_gotchas
 from .lessons import load_lessons
 from .runner import Rejected, execute
@@ -122,6 +123,15 @@ def get_lesson(name: str, op: str) -> dict:
 def get_gotchas(name: str) -> list[dict]:
     backend_or_404(name)
     return [g.public() for g in load_gotchas(name).values()]
+
+
+@app.get("/api/backends/{name}/cheatsheet")
+def get_cheatsheet(name: str) -> dict:
+    backend_or_404(name)
+    sheet = render_sheet(name)
+    if sheet is None:
+        raise HTTPException(404, f"No cheat sheet for {name} yet.")
+    return sheet
 
 
 # Plain `def` (not async): ops are CPU-bound, so FastAPI runs them in a threadpool.

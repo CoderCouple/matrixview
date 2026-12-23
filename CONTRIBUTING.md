@@ -48,6 +48,8 @@ Every op has one page of them (`/pytorch/gotchas`, `/numpy/gotchas`, …) and a 
 
 ## Other contributions
 
+- **Cheat sheet lines** live in `backend/flowviz/content/cheatsheets/<track>.yaml` (fields documented in
+  `backend/flowviz/cheatsheets.py`) and are run by `tests/test_cheatsheets.py`.
 - **Lessons** live in `backend/flowviz/content/<track>/<op>.yaml` and are checked by `tests/test_lessons.py`.
 - **Bugs and ideas**: open an issue with the op, what you did, what you expected and what you saw.
 - **Frontend**: `frontend/src` (React + TypeScript). Run `npm run typecheck` before you push.

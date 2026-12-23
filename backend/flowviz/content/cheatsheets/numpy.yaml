@@ -1,0 +1,568 @@
+title: NumPy cheat sheet
+intro: The NumPy you use every day, one line each, drawn from what it really returns, shape and all.
+setup: ""
+sections:
+  - title: Imports
+    entries:
+      - code: import numpy as np
+        desc: The standard alias; every snippet below assumes it.
+        run: false
+        badge: import
+      - code: from numpy.random import default_rng
+        desc: The modern random generator factory, imported on its own.
+        run: false
+        badge: import
+
+  - title: Creating arrays
+    blurb: Start from a list, a fill value, or a range.
+    entries:
+      - code: np.array([[1, 2, 3], [4, 5, 6]])
+        desc: A 2×3 array from nested lists; the dtype is inferred (int64 here).
+      - code: np.zeros((2, 4))
+        desc: A 2×4 array of float zeros; the shape is one tuple.
+        op: zeros
+      - code: np.full((2, 3), 7)
+        desc: A 2×3 array where every value is 7.
+        op: full
+      - code: np.arange(2, 14, 3)
+        desc: Start, stop (excluded), step, like `range` but returning an array.
+        op: arange
+      - code: np.linspace(0, 1, 5)
+        desc: 5 evenly spaced values from 0 to 1, both ends included.
+        op: linspace
+      - code: np.eye(3)
+        desc: The 3×3 identity matrix, with ones on the diagonal and zeros elsewhere.
+        op: eye
+      - code: np.identity(2)
+        desc: Same as `np.eye(n)`, but always square and with no offset.
+      - code: np.zeros_like(a)
+        desc: Zeros with the same shape and dtype as `a`.
+        op: zeros_like
+        setup: a = np.arange(6).reshape(2, 3)
+        show: [a]
+      - code: np.empty((2, 2)).shape
+        desc: Allocates without filling; the values are garbage, only the shape is set.
+
+  - title: Random
+    blurb: Use a seeded Generator so results repeat.
+    entries:
+      - code: |-
+          rng = np.random.default_rng(42)
+          rng.random((2, 3)).round(2)
+        desc: Uniform floats in [0, 1) from a seeded Generator; same seed, same numbers.
+      - code: |-
+          rng = np.random.default_rng(0)
+          rng.normal(0, 1, size=(2, 4)).round(2)
+        desc: Normal (Gaussian) samples with mean 0 and standard deviation 1.
+      - code: |-
+          rng = np.random.default_rng(1)
+          rng.integers(0, 10, size=(3, 3))
+        desc: Random ints from 0 up to 10 (excluded).
+      - code: |-
+          rng = np.random.default_rng(3)
+          rng.choice([10, 20, 30], size=6)
+        desc: Draw 6 picks from the list, with replacement by default.
+      - code: |-
+          rng = np.random.default_rng(5)
+          rng.permutation(6)
+        desc: 0…5 in a random order; pass an array to get it shuffled instead.
+
+  - title: Inspecting
+    entries:
+      - code: a.shape
+        desc: The size of each axis, as a tuple.
+        setup: a = np.zeros((2, 3, 4))
+      - code: a.ndim
+        desc: The number of axes (3 here).
+        setup: a = np.zeros((2, 3, 4))
+      - code: a.size
+        desc: The total number of values, the product of the shape.
+        setup: a = np.zeros((2, 3, 4))
+      - code: a.dtype
+        desc: The element type every value shares.
+        setup: a = np.arange(6, dtype=np.float32)
+        show: [a]
+      - code: a.itemsize
+        desc: Bytes per value (4 for float32, 8 for float64).
+        setup: a = np.arange(6, dtype=np.float32)
+      - code: a.nbytes
+        desc: Total bytes of data, `size * itemsize`.
+        setup: a = np.arange(6, dtype=np.float32)
+
+  - title: Reshaping
+    blurb: Same values, different layout.
+    entries:
+      - code: a.reshape(2, -1)
+        desc: "`-1` lets NumPy work out that axis: 12 values / 2 rows = 6 columns."
+        setup: a = np.arange(12)
+        show: [a]
+      - code: a.ravel()
+        desc: Flattens to 1-D, returning a view when it can.
+        op: ravel
+        setup: a = np.arange(6).reshape(2, 3)
+        show: [a]
+      - code: a.flatten()
+        desc: Flattens to 1-D, always as a fresh copy.
+        setup: a = np.arange(6).reshape(3, 2)
+        show: [a]
+      - code: a.T
+        desc: The transpose; rows become columns.
+        op: transpose
+        setup: a = np.arange(6).reshape(2, 3)
+        show: [a]
+      - code: np.swapaxes(a, 0, 2).shape
+        desc: Swap two axes; (2, 3, 4) becomes (4, 3, 2).
+        op: swapaxes
+        setup: a = np.zeros((2, 3, 4))
+      - code: np.expand_dims(a, 0)
+        desc: Add a length-1 axis at position 0, turning shape (3,) into (1, 3).
+        op: expand_dims
+        setup: a = np.array([1, 2, 3])
+        show: [a]
+      - code: a[:, np.newaxis]
+        desc: "`np.newaxis` (or `None`) inserts an axis: (3,) becomes a (3, 1) column."
+        setup: a = np.array([1, 2, 3])
+        show: [a]
+      - code: np.squeeze(a)
+        desc: Drop every length-1 axis; (1, 3, 1) becomes (3,).
+        op: squeeze
+        setup: a = np.array([[[4], [5], [6]]])
+        show: [a]
+
+  - title: Indexing & slicing
+    blurb: Slices give views; masks and index arrays give copies.
+    entries:
+      - code: a[1, 2]
+        desc: One value at row 1, column 2 (counting from 0).
+        setup: a = np.arange(12).reshape(3, 4)
+        show: [a]
+      - code: a[:2, 1:3]
+        desc: "Rows 0–1, columns 1–2: a 2×2 block (a view)."
+        setup: a = np.arange(12).reshape(3, 4)
+        show: [a]
+      - code: a[::2]
+        desc: Every second value, starting at 0.
+        setup: a = np.arange(10)
+        show: [a]
+      - code: a[a > 4]
+        desc: A boolean mask keeps the values where it is True, flattened to 1-D.
+        setup: a = np.array([[3, 8, 1], [6, 2, 9]])
+        show: [a]
+      - code: a[(a > 2) & (a < 8)]
+        desc: Combine masks with `&` and `|` (not `and`/`or`), each in parentheses.
+        setup: a = np.arange(10)
+        show: [a]
+      - code: a[[0, 2, 2]]
+        desc: Fancy indexing with a list picks rows, repeats allowed.
+        op: take
+        setup: a = np.arange(9).reshape(3, 3)
+        show: [a]
+      - code: np.where(a > 0, a, 0)
+        desc: Pick from `a` where the condition holds, else 0.
+        op: where
+        setup: a = np.array([[-2, 3], [4, -1]])
+        show: [a]
+      - code: np.take_along_axis(a, idx, axis=1)
+        desc: Gather one value per row using the column indices in `idx`.
+        op: take_along_axis
+        setup: |-
+          a = np.array([[5, 1, 9], [7, 3, 2]])
+          idx = np.array([[2], [0]])
+        show: [a, idx]
+      - code: np.nonzero(a)
+        desc: The row indices and column indices of nonzero values, as a tuple.
+        op: nonzero
+        setup: a = np.array([[0, 3], [5, 0]])
+        show: [a]
+
+  - title: Combining & splitting
+    entries:
+      - code: np.concatenate([a, b])
+        desc: Join along an existing axis (axis 0 by default), so the rows stack.
+        op: concatenate
+        setup: |-
+          a = np.array([[1, 2], [3, 4]])
+          b = np.array([[5, 6]])
+        show: [a, b]
+      - code: np.stack([a, b])
+        desc: Stack along a NEW axis; two (3,) arrays become (2, 3).
+        op: stack
+        setup: |-
+          a = np.array([1, 2, 3])
+          b = np.array([4, 5, 6])
+        show: [a, b]
+      - code: np.vstack([a, b])
+        desc: Stack vertically, as rows; 1-D inputs are treated as rows.
+        op: vstack
+        setup: |-
+          a = np.array([1, 2])
+          b = np.array([3, 4])
+        show: [a, b]
+      - code: np.hstack([a, b])
+        desc: Stack horizontally; for 1-D inputs this just joins them end to end.
+        op: hstack
+        setup: |-
+          a = np.array([1, 2])
+          b = np.array([3, 4, 5])
+        show: [a, b]
+      - code: np.split(a, 3)
+        desc: Cut into 3 equal pieces; the length must divide evenly.
+        op: split
+        setup: a = np.arange(9)
+        show: [a]
+      - code: np.tile(a, (2, 2))
+        desc: Repeat the whole block 2 times down and 2 times across.
+        op: tile
+        setup: a = np.array([[1, 2]])
+        show: [a]
+      - code: np.repeat(a, 2)
+        desc: Repeat each value in place, so 1 2 3 becomes 1 1 2 2 3 3.
+        op: repeat
+        setup: a = np.array([1, 2, 3])
+        show: [a]
+
+  - title: Elementwise math & ufuncs
+    blurb: Operators and ufuncs act value by value.
+    entries:
+      - code: a * b
+        desc: "`+ - * / **` all work value by value; `*` is not the matrix product (that is `@`)."
+        op: multiply
+        setup: |-
+          a = np.array([[1, 2], [3, 4]])
+          b = np.array([[5, 6], [7, 8]])
+        show: [a, b]
+      - code: a // 3
+        desc: Floor division rounds down, also for negatives (-7 // 3 is -3).
+        setup: a = np.array([-7, -1, 4, 7])
+        show: [a]
+      - code: a % 3
+        desc: The remainder takes the sign of the divisor, so -7 % 3 is 2.
+        op: mod
+        setup: a = np.array([-7, -1, 4, 7])
+        show: [a]
+      - code: np.exp(a).round(2)
+        desc: e raised to each value.
+        op: exp
+        setup: a = np.array([0, 1, 2])
+        show: [a]
+      - code: np.log(a).round(2)
+        desc: Natural log; use `np.log10` or `np.log2` for other bases.
+        op: log
+        setup: a = np.array([1, np.e, 10])
+        show: [a]
+      - code: np.round(a, 1)
+        desc: Round to 1 decimal; halves go to the nearest even digit.
+        op: round
+        setup: a = np.array([1.24, 2.35, 0.05, 3.71])
+        show: [a]
+      - code: np.floor(a)
+        desc: Round down to the next whole number; `np.ceil` rounds up.
+        op: floor
+        setup: a = np.array([-1.5, 0.2, 2.7])
+        show: [a]
+      - code: np.clip(a, 0, 5)
+        desc: Limit values to the range [0, 5]; anything outside is set to the edge.
+        op: clip
+        setup: a = np.array([-3, 1, 4, 8])
+        show: [a]
+      - code: np.abs(a)
+        desc: The absolute value of each value.
+        op: abs
+        setup: a = np.array([-2, 0, 3, -5])
+        show: [a]
+      - code: np.maximum(a, b)
+        desc: The larger of each pair; not the same as `np.max`, which reduces.
+        op: maximum
+        setup: |-
+          a = np.array([1, 5, 3])
+          b = np.array([4, 2, 6])
+        show: [a, b]
+
+  - title: Broadcasting
+    blurb: Shapes are matched from the right; a length-1 axis stretches to fit.
+    entries:
+      - code: a + row
+        desc: A (3,) row is added to every row of a (2, 3) array.
+        setup: |-
+          a = np.zeros((2, 3), dtype=int)
+          row = np.array([1, 2, 3])
+        show: [a, row]
+      - code: a + col
+        desc: A (2, 1) column is added to every column of a (2, 3) array.
+        setup: |-
+          a = np.zeros((2, 3), dtype=int)
+          col = np.array([[10], [20]])
+        show: [a, col]
+      - code: col + row
+        desc: (3, 1) + (3,) gives (3, 3), an outer sum of the two.
+        setup: |-
+          col = np.array([[0], [10], [20]])
+          row = np.array([1, 2, 3])
+        show: [col, row]
+      - code: a - a.mean(axis=0)
+        desc: Center each column by subtracting its mean, broadcast across rows.
+        setup: a = np.array([[1., 4.], [3., 8.]])
+        show: [a]
+      - code: np.broadcast_to(a, (3, 4))
+        desc: The (4,) row as a read-only (3, 4) view, without copying.
+        op: broadcast_to
+        setup: a = np.array([1, 2, 3, 4])
+        show: [a]
+
+  - title: Reductions
+    blurb: "`axis` is the axis that disappears."
+    entries:
+      - code: a.sum()
+        desc: Sum of every value, a single number.
+        op: sum
+        setup: a = np.arange(6).reshape(2, 3)
+        show: [a]
+      - code: a.sum(axis=0)
+        desc: Sum down the rows, one total per column; shape (2, 3) becomes (3,).
+        setup: a = np.arange(6).reshape(2, 3)
+        show: [a]
+      - code: a.sum(axis=1, keepdims=True)
+        desc: "One total per row, kept as a (2, 1) column so it broadcasts back."
+        setup: a = np.arange(6).reshape(2, 3)
+        show: [a]
+      - code: a.mean(axis=1)
+        desc: The mean of each row.
+        op: mean
+        setup: a = np.array([[1, 2, 6], [4, 4, 7]])
+        show: [a]
+      - code: a.min(), a.max()
+        desc: The smallest and largest value of the whole array.
+        op: max
+        setup: a = np.array([[4, 9, 2], [7, 1, 5]])
+        show: [a]
+      - code: a.argmax()
+        desc: The flat index of the largest value; use `axis=` for one per row.
+        op: argmax
+        setup: a = np.array([[4, 9, 2], [7, 1, 5]])
+        show: [a]
+      - code: np.cumsum(a)
+        desc: Running total; the last value equals the sum.
+        op: cumsum
+        setup: a = np.array([1, 2, 3, 4])
+        show: [a]
+      - code: a.std().round(3), a.var()
+        desc: Standard deviation and variance (population, ddof=0, by default).
+        op: std
+        setup: a = np.array([2., 4., 4., 6.])
+        show: [a]
+      - code: np.median(a)
+        desc: The middle value once sorted; the mean of the two middles for even sizes.
+        op: median
+        setup: a = np.array([7, 1, 3, 10])
+        show: [a]
+      - code: (a > 0).any(axis=1)
+        desc: True for each row that has at least one positive value.
+        op: any
+        setup: a = np.array([[-1, 2], [-3, -4]])
+        show: [a]
+      - code: np.unique(a, return_counts=True)
+        desc: The distinct values, sorted, plus how many times each appears.
+        op: unique
+        setup: a = np.array([3, 1, 3, 2, 3, 1])
+        show: [a]
+
+  - title: Sorting & searching
+    entries:
+      - code: np.sort(a)
+        desc: A sorted copy, ascending; `a.sort()` sorts in place instead.
+        op: sort
+        setup: a = np.array([3, 1, 4, 1, 5, 9])
+        show: [a]
+      - code: np.sort(a)[::-1]
+        desc: Descending order, by reversing an ascending sort.
+        setup: a = np.array([3, 1, 4, 1, 5])
+        show: [a]
+      - code: np.argsort(a)
+        desc: The indices that would sort `a`; `a[np.argsort(a)]` is sorted.
+        op: argsort
+        setup: a = np.array([30, 10, 20])
+        show: [a]
+      - code: np.searchsorted(a, [3, 6])
+        desc: Where each value would be inserted to keep the sorted `a` sorted.
+        op: searchsorted
+        setup: a = np.array([1, 3, 5, 7])
+        show: [a]
+      - code: np.partition(a, 2)
+        desc: The 3rd smallest lands at index 2, smaller ones before it (unordered).
+        setup: a = np.array([9, 4, 7, 1, 8, 2])
+        show: [a]
+
+  - title: Linear algebra
+    entries:
+      - code: A @ B
+        desc: Matrix product; (2, 3) @ (3, 2) gives (2, 2).
+        op: matmul
+        setup: |-
+          A = np.arange(6).reshape(2, 3)
+          B = np.arange(6).reshape(3, 2)
+        show: [A, B]
+      - code: np.dot(u, v)
+        desc: The dot product of two vectors, a single number.
+        op: dot
+        setup: |-
+          u = np.array([1, 2, 3])
+          v = np.array([4, 5, 6])
+        show: [u, v]
+      - code: np.outer(u, v)
+        desc: Every product u[i] * v[j], as a len(u) × len(v) matrix.
+        op: outer
+        setup: |-
+          u = np.array([1, 2, 3])
+          v = np.array([1, 10])
+        show: [u, v]
+      - code: np.inner(A, B)
+        desc: Dot products over the last axis of both, so it equals `A @ B.T`.
+        op: inner
+        setup: |-
+          A = np.array([[1, 2], [3, 4]])
+          B = np.array([[1, 0], [0, 1], [1, 1]])
+        show: [A, B]
+      - code: np.linalg.inv(A)
+        desc: The inverse matrix, so `A @ inv(A)` is the identity.
+        op: inv
+        setup: A = np.array([[2., 1.], [1., 1.]])
+        show: [A]
+      - code: np.linalg.det(A).round(6)
+        desc: The determinant; 0 means the matrix has no inverse.
+        op: det
+        setup: A = np.array([[3., 1.], [2., 4.]])
+        show: [A]
+      - code: np.linalg.norm(v)
+        desc: Euclidean length of a vector (Frobenius norm for a matrix).
+        op: norm
+        setup: v = np.array([3., 4.])
+        show: [v]
+      - code: np.linalg.solve(A, b)
+        desc: Solve `A @ x = b` for `x`; faster and more accurate than `inv(A) @ b`.
+        setup: |-
+          A = np.array([[2., 1.], [1., 3.]])
+          b = np.array([4., 7.])
+        show: [A, b]
+      - code: |-
+          vals, vecs = np.linalg.eig(A)
+          vals.real
+        desc: Eigenvalues (complex dtype, so `.real` here); the columns of `vecs` are the eigenvectors.
+        setup: A = np.array([[2., 1.], [1., 2.]])
+        show: [A]
+      - code: np.trace(A)
+        desc: The sum of the diagonal.
+        op: trace
+        setup: A = np.arange(9).reshape(3, 3)
+        show: [A]
+      - code: np.einsum("ij,jk->ik", A, B)
+        desc: Einstein summation; this spelling is the matrix product.
+        op: einsum
+        setup: |-
+          A = np.array([[1, 2], [3, 4]])
+          B = np.array([[0, 1], [1, 0]])
+        show: [A, B]
+
+  - title: dtypes & conversion
+    entries:
+      - code: a.astype(int)
+        desc: Convert to another dtype; float to int truncates toward zero.
+        setup: a = np.array([1.7, -1.7, 2.5])
+        show: [a]
+      - code: a.astype(np.uint8)
+        desc: Out-of-range ints wrap around silently; 300 becomes 44.
+        setup: a = np.array([100, 255, 300])
+        show: [a]
+      - code: a + np.int8(1)
+        desc: Fixed-size ints overflow without an error; int8 127 + 1 is -128.
+        setup: a = np.array([126, 127], dtype=np.int8)
+        show: [a]
+      - code: np.float32(0.1) == 0.1
+        desc: float32 holds about 7 digits, float64 about 16, so they rarely compare equal.
+      - code: a.tolist()
+        desc: A nested Python list with plain Python numbers.
+        setup: a = np.arange(4).reshape(2, 2)
+        show: [a]
+      - code: a.sum().item()
+        desc: "`.item()` turns a one-value array or NumPy scalar into a Python number."
+        setup: a = np.array([1, 2, 3])
+        show: [a]
+
+  - title: Copies & views
+    blurb: Slices share memory; changing a view changes the original.
+    entries:
+      - code: |-
+          v = a[:2]
+          v[0] = 99
+        desc: A slice is a view, so writing to `v` also changes `a`.
+        setup: a = np.arange(4)
+        show: [a.copy()]
+        result: a
+      - code: |-
+          c = a[:2].copy()
+          c[0] = 99
+        desc: "`.copy()` makes independent data, so `a` is untouched."
+        setup: a = np.arange(4)
+        show: [a.copy()]
+        result: a
+      - code: np.shares_memory(a, a[::2])
+        desc: True when the two arrays use the same memory.
+        setup: a = np.arange(6)
+      - code: np.shares_memory(a, a[[0, 2]])
+        desc: Fancy indexing copies, so this is False.
+        setup: a = np.arange(6)
+      - code: a += 10
+        desc: In-place ops reuse `a`'s memory instead of allocating a new array.
+        setup: a = np.array([1, 2, 3])
+        show: [a.copy()]
+        result: a
+
+  - title: NaN & special values
+    entries:
+      - code: np.nan == np.nan
+        desc: NaN is not equal to anything, itself included; use `np.isnan`.
+      - code: np.isnan(a)
+        desc: A mask that is True where the value is NaN.
+        setup: a = np.array([1., np.nan, 3., np.nan])
+        show: [a]
+      - code: a.mean()
+        desc: A single NaN poisons ordinary reductions like `mean` and `sum`.
+        setup: a = np.array([1., np.nan, 3.])
+        show: [a]
+      - code: np.nansum(a)
+        desc: Sums while skipping NaN values.
+        setup: a = np.array([1., np.nan, 3.])
+        show: [a]
+      - code: np.nanmean(a)
+        desc: The mean of the values that are not NaN.
+        setup: a = np.array([2., np.nan, 4.])
+        show: [a]
+      - code: np.array([1., -1., 0.]) / 0
+        desc: Dividing by zero gives inf, -inf or NaN (with a warning), not an error.
+
+  - title: Saving & loading
+    blurb: Shown, not run here, since they touch files.
+    entries:
+      - code: np.save("data.npy", a)
+        desc: Write one array in NumPy's binary format, keeping dtype and shape.
+        run: false
+        setup: a = np.arange(6).reshape(2, 3)
+        show: [a]
+        badge: writes data.npy
+      - code: a = np.load("data.npy")
+        desc: Read the array back exactly as saved.
+        run: false
+        setup: a = np.arange(6).reshape(2, 3)
+        draw: a
+        badge: reads data.npy
+      - code: np.savetxt("data.csv", a, delimiter=",")
+        desc: Write a 1-D or 2-D array as human-readable text.
+        run: false
+        setup: a = np.array([[1.5, 2.], [3., 4.]])
+        show: [a]
+        badge: writes data.csv
+      - code: np.loadtxt("data.csv", delimiter=",")
+        desc: Read a text file of numbers back into a float array.
+        run: false
+        setup: a = np.array([[1.5, 2.], [3., 4.]])
+        draw: a
+        badge: reads data.csv

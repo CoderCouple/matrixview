@@ -1,0 +1,460 @@
+title: pandas cheat sheet
+intro: >-
+  The pandas you use every day, one line each, run on a tiny sales table so you can see
+  exactly what comes back: a table, a column, or a single value.
+setup: |-
+  df = pd.DataFrame({
+      "city": ["Paris", "Tokyo", "Paris", "Lima", "Tokyo", "Lima"],
+      "year": [2024, 2024, 2025, 2024, 2025, 2025],
+      "sales": [120.0, 95.5, 140.0, 60.0, 110.0, 75.5],
+      "units": [12, 9, 15, 6, 11, 8],
+  })
+  people = pd.DataFrame({
+      "city": ["Paris", "Tokyo", "Rome"],
+      "country": ["France", "Japan", "Italy"],
+  })
+  na = pd.DataFrame({
+      "city": ["Paris", "Tokyo", "Lima", "Rome"],
+      "temp": [21.0, None, 18.5, None],
+      "rain": [None, 3.0, 1.0, None],
+  })
+  temp = pd.Series([3.0, 5.0, 4.0, 8.0, 6.0, 9.0],
+                   index=pd.date_range("2026-01-01", periods=6, freq="D"),
+                   name="temp")
+  names = pd.Series(["ana lima", "Ben Ito", "chen wu", "Dev Rao"], name="name")
+sections:
+  - title: Imports
+    blurb: The two lines at the top of almost every notebook.
+    entries:
+      - code: import pandas as pd
+        desc: pandas, under the name everyone uses.
+        run: false
+        badge: import
+      - code: import numpy as np
+        desc: NumPy too; pandas columns are NumPy (or Arrow) arrays underneath.
+        run: false
+        badge: import
+
+  - title: Creating
+    blurb: Build a DataFrame from Python data, or read one from a file.
+    entries:
+      - code: 'pd.DataFrame({"a": [1, 2], "b": ["x", "y"]})'
+        desc: A dict of lists becomes columns; the keys are the column names.
+        op: from_dict
+      - code: 'pd.DataFrame([{"a": 1, "b": 2}, {"a": 3}])'
+        desc: A list of dicts becomes rows; a key a row lacks becomes `NaN`.
+      - code: 'pd.Series([10, 20, 30], index=["x", "y", "z"])'
+        desc: One labelled column of values.
+        op: Series
+      - code: |-
+          pd.DataFrame(np.arange(6).reshape(2, 3),
+                       columns=["a", "b", "c"])
+        desc: A 2-D NumPy array becomes a table; you name the columns.
+      - code: 'pd.DataFrame.from_records(rows, columns=["n", "ch"])'
+        desc: Rows given as tuples, with the column names passed separately.
+        setup: 'rows = [(1, "a"), (2, "b"), (3, "c")]'
+        show: [rows]
+      - code: 'pd.date_range("2026-01-01", periods=4, freq="W")'
+        desc: 4 dates one week apart (weeks end on Sunday by default).
+      - code: pd.read_csv(io.StringIO(text))
+        desc: Parse CSV text; with a path instead, `read_csv` reads the file.
+        setup: |-
+          import io
+          text = "name,score\nAna,90\nBen,72"
+        show: [text]
+      - code: 'pd.read_csv("sales.csv", parse_dates=["date"])'
+        desc: Read a CSV file, turning the `date` column into real datetimes.
+        run: false
+        badge: reads a file
+
+  - title: Inspecting
+    blurb: First look at a table, its shape and summary numbers.
+    entries:
+      - code: df.head(3)
+        desc: The first 3 rows (5 if you don't say).
+        op: head
+        show: [df]
+      - code: df.tail(2)
+        desc: The last 2 rows.
+        op: tail
+      - code: df.shape
+        desc: (rows, columns) as a tuple.
+      - code: df.dtypes
+        desc: The type of each column.
+        op: dtypes
+      - code: df.info()
+        desc: Prints columns, non-null counts, dtypes and memory use.
+      - code: df.describe()
+        desc: Count, mean, std, min, quartiles and max of every numeric column.
+        op: describe
+      - code: df.columns
+        desc: The column labels, as an Index.
+      - code: df["city"].value_counts()
+        desc: How often each value appears, most common first.
+        op: value_counts
+      - code: df.nunique()
+        desc: The number of distinct values in each column.
+        op: nunique
+      - code: df["year"].unique()
+        desc: The distinct values as a NumPy array, in order of first appearance.
+        op: unique
+      - code: df[["sales", "units"]].sum()
+        desc: The total of each column.
+        op: sum
+      - code: df["sales"].mean()
+        desc: The average of one column, a single number.
+        op: mean
+      - code: df.corr(numeric_only=True)
+        desc: Pairwise correlations of the numeric columns.
+        op: corr
+
+  - title: Selecting
+    blurb: Columns by name, rows by label (`loc`) or position (`iloc`), or by a condition.
+    entries:
+      - code: df["sales"]
+        desc: One column, as a Series.
+        op: select_columns
+      - code: df[["city", "sales"]]
+        desc: A list of names gives a DataFrame with just those columns.
+        op: select_columns
+      - code: df.loc[2]
+        desc: The row labelled 2, as a Series indexed by column name.
+        op: loc
+      - code: df.loc[1:3, "city":"sales"]
+        desc: Label slices include both ends, rows 1–3 and `city`…`sales`.
+        op: loc
+      - code: df.iloc[1:3, :2]
+        desc: Rows at positions 1, 2 and the first 2 columns (end excluded).
+        op: iloc
+      - code: df.at[0, "city"]
+        desc: One cell, by row label and column name; fast for single values.
+        op: at
+      - code: df[df["sales"] > 100]
+        desc: Only the rows where the condition is True.
+        op: filter_rows
+      - code: df[(df["year"] == 2025) & (df["units"] > 9)]
+        desc: Combine conditions with `&` / `|`, each in parentheses.
+        op: filter_rows
+      - code: 'df.loc[df["year"] == 2025, ["city", "sales"]]'
+        desc: Filter rows and pick columns in one `loc`.
+        op: loc
+      - code: df.query("sales > 100 and city != 'Lima'")
+        desc: The same kind of filter, written as a string expression.
+        op: query
+      - code: df[df["city"].isin(["Paris", "Lima"])]
+        desc: Rows whose value is in a list.
+        op: isin
+      - code: df[df["units"].between(8, 12)]
+        desc: Rows with 8 ≤ units ≤ 12 (both ends included).
+        op: between
+      - code: df.drop(columns=["year", "units"])
+        desc: A copy without those columns.
+        op: drop_columns
+
+  - title: Adding & changing columns
+    blurb: New columns, renamed columns and values transformed one by one.
+    entries:
+      - code: df.assign(price=df["sales"] / df["units"])
+        desc: A new table with an extra column; `df` itself is unchanged.
+        op: assign
+      - code: df["bonus"] = df["sales"] * 0.1
+        desc: Assign to a new name to add a column in place.
+        result: df
+      - code: 'df.rename(columns={"sales": "revenue"})'
+        desc: Rename columns with an old → new dict.
+        op: rename_columns
+      - code: 'df.astype({"units": "float64", "year": "str"})'
+        desc: Change column types; here units become floats and year text.
+        op: astype
+      - code: 'df["sales"].apply(lambda v: v // 50)'
+        desc: Run a function on every value of a column.
+        op: apply
+      - code: 'df.apply(lambda r: f"{r.city}-{r.year}", axis=1)'
+        desc: With `axis=1` it calls the function once per row.
+        op: apply
+      - code: |-
+          codes = {"Paris": "FR", "Tokyo": "JP"}
+          df["city"].map(codes)
+        desc: Look each value up in a dict; values not in it become `NaN`.
+        op: map
+      - code: df["sales"].where(df["sales"] > 100)
+        desc: Keep values where the condition holds, `NaN` elsewhere.
+        op: where
+      - code: |-
+          big = df["units"] > 10
+          df.assign(size=np.where(big, "big", "small"))
+        desc: '`np.where` picks one of two values per row, an if/else column.'
+      - code: |-
+          pd.cut(df["units"], bins=[0, 8, 12, 20],
+                 labels=["low", "mid", "high"])
+        desc: Bin numbers into labelled ranges; bins are (0, 8], (8, 12], (12, 20].
+        op: cut
+      - code: df["sales"].clip(70, 130)
+        desc: Values below 70 become 70, above 130 become 130.
+        op: clip
+      - code: df["city"].replace("Tokyo", "Kyoto")
+        desc: Swap one value for another wherever it appears.
+        op: replace
+
+  - title: Missing data & duplicates
+    blurb: Find the gaps (`NaN`), drop them or fill them in; drop repeated rows.
+    entries:
+      - code: na.isna()
+        desc: True where a value is missing.
+        op: isna
+        show: [na]
+      - code: na.isna().sum()
+        desc: How many values each column is missing.
+        op: isna
+      - code: na.dropna()
+        desc: Drop every row with any missing value.
+        op: dropna
+        show: [na]
+      - code: na.fillna(0)
+        desc: Replace every missing value with 0.
+        op: fillna
+      - code: 'na.fillna({"temp": na["temp"].mean(), "rain": 0})'
+        desc: A different fill per column, here the mean temp and 0 rain.
+        op: fillna
+        show: [na]
+      - code: na.ffill()
+        desc: Fill each gap with the last value above it.
+        op: ffill
+        show: [na]
+      - code: na["temp"].interpolate()
+        desc: Fill gaps on a straight line between the neighbours; a trailing gap copies the last value.
+        op: interpolate
+        show: ['na["temp"]']
+      - code: df.drop_duplicates(subset="city")
+        desc: Keep the first row for each city.
+        op: drop_duplicates
+      - code: df.duplicated(subset="city")
+        desc: True for rows whose city appeared on an earlier row.
+        op: duplicated
+
+  - title: Sorting & ranking
+    entries:
+      - code: df.sort_values("sales", ascending=False)
+        desc: Rows ordered by sales, biggest first; the index labels move with them.
+        op: sort_values
+      - code: |-
+          df.sort_values(["city", "sales"],
+                         ascending=[True, False])
+        desc: Sort by city A→Z, then by sales high→low within each city.
+        op: sort_values
+      - code: df.sort_index(ascending=False)
+        desc: Order the rows by their index labels.
+        op: sort_index
+      - code: df.nlargest(2, "sales")
+        desc: The 2 rows with the highest sales.
+        op: nlargest
+      - code: df.nsmallest(2, "units")
+        desc: The 2 rows with the fewest units.
+        op: nsmallest
+      - code: df["sales"].rank(ascending=False)
+        desc: Each value's place, 1 = the largest.
+        op: rank
+
+  - title: Grouping
+    blurb: Split rows into groups by a key, compute per group, combine the results.
+    entries:
+      - code: df.groupby("city")["sales"].sum()
+        desc: Total sales per city; the cities become the index.
+        op: groupby_agg
+        show: [df]
+      - code: df.groupby(["city", "year"])["sales"].sum()
+        desc: Group by two keys, one row per (city, year) pair.
+        op: groupby_multi
+      - code: df.groupby("city")["sales"].agg(["sum", "max"])
+        desc: Several statistics at once, one column each.
+        op: agg
+      - code: |-
+          df.groupby("city").agg(
+              total=("sales", "sum"),
+              avg_units=("units", "mean"))
+        desc: Named aggregation, `new_name=(column, function)`.
+        op: groupby_agg
+      - code: df.groupby("city")["sales"].transform("mean")
+        desc: The group's mean on every row, so it lines up with `df`.
+        op: groupby_transform
+      - code: |-
+          total = df.groupby("city")["sales"].transform("sum")
+          df["sales"] / total
+        desc: Each row's share of its city's total, a common use of `transform`.
+        op: groupby_transform
+      - code: df.groupby("city").size()
+        desc: The number of rows in each group.
+        op: groupby_size
+      - code: |-
+          keep = lambda g: g["sales"].sum() > 200
+          df.groupby("city").filter(keep)
+        desc: Keep the groups that pass a test; Lima (135.5) is dropped.
+      - code: df.groupby("city")["units"].cumsum()
+        desc: A running total that restarts in each group.
+        op: cumsum
+
+  - title: Reshaping
+    blurb: Long ↔ wide, columns ↔ index.
+    entries:
+      - code: |-
+          df.pivot(index="city", columns="year",
+                   values="sales")
+        desc: Long to wide; each (city, year) pair must appear only once.
+        op: pivot
+      - code: |-
+          df.pivot_table(index="city", values="units",
+                         columns="year", aggfunc="sum",
+                         margins=True)
+        desc: Like `pivot` but aggregates repeats; `margins` adds All totals.
+        op: pivot_table
+      - code: |-
+          wide.melt(id_vars="city", var_name="year",
+                    value_name="sales")
+        desc: Wide to long, one row per (city, year) column pair.
+        op: melt
+        setup: 'wide = pd.DataFrame({"city": ["Paris", "Lima"], "2024": [120, 60], "2025": [140, 75]})'
+        show: [wide]
+      - code: df.set_index("city")
+        desc: Make a column the index (the row labels).
+        op: set_index
+      - code: g.reset_index()
+        desc: Turn the index back into a column, with a fresh 0…n-1 index.
+        op: reset_index
+        setup: g = df.groupby("city")["sales"].sum()
+        show: [g]
+      - code: wide.set_index("city").stack()
+        desc: Columns move into the index, giving a long Series.
+        op: stack
+        setup: 'wide = pd.DataFrame({"city": ["Paris", "Lima"], "2024": [120, 60], "2025": [140, 75]})'
+        show: [wide]
+      - code: s.unstack()
+        desc: The inner index level becomes the columns.
+        op: unstack
+        setup: s = df.set_index(["city", "year"])["sales"]
+        show: [s]
+      - code: df.T
+        desc: Transpose, rows become columns.
+        op: transpose
+      - code: tags.explode("tags")
+        desc: One row per list item; the other columns repeat.
+        op: explode
+        setup: 'tags = pd.DataFrame({"post": ["a", "b"], "tags": [["py", "df"], ["np"]]})'
+        show: [tags]
+      - code: pd.get_dummies(df["city"])
+        desc: One True/False column per distinct value (one-hot encoding).
+        op: get_dummies
+      - code: pd.crosstab(df["city"], df["units"] > 9)
+        desc: Count rows for each combination of two keys.
+        op: crosstab
+
+  - title: Combining
+    blurb: Join tables on a key, or stack them.
+    entries:
+      - code: df.merge(people, on="city")
+        desc: Inner join, only cities in both tables (Lima has no match).
+        op: merge
+        show: [people]
+      - code: df.merge(people, on="city", how="left")
+        desc: Keep every row of `df`; Lima gets `NaN` for country.
+        op: merge
+      - code: df.merge(people, on="city", how="outer")
+        desc: Keep rows from both sides; Rome appears with no sales.
+        op: merge
+      - code: |-
+          df.merge(codes, left_on="city",
+                   right_on="name")
+        desc: Join on differently named key columns.
+        op: merge_left_right_on
+        setup: 'codes = pd.DataFrame({"name": ["Paris", "Lima"], "code": ["FR", "PE"]})'
+        show: [codes]
+      - code: df.join(people.set_index("city"), on="city")
+        desc: '`join` matches a column of `df` to the other table''s index (a left join).'
+        op: join
+      - code: pd.concat([df.head(2), df.tail(2)])
+        desc: Stack tables on top of each other; the index labels are kept.
+        op: concat_rows
+      - code: pd.concat([df["city"], df["sales"] * 2], axis=1)
+        desc: Put Series side by side as columns, aligned on the index.
+        op: concat_columns
+      - code: new.combine_first(old)
+        desc: Use `new`, filling its gaps from `old` at the same labels.
+        op: combine_first
+        setup: |-
+          old = pd.Series([1.0, 2.0, 3.0])
+          new = pd.Series([None, 20.0, None])
+        show: [new, old]
+
+  - title: Time series
+    blurb: Dates as values (the `.dt` accessor) or as the index (resample, rolling).
+    entries:
+      - code: pd.to_datetime(s, format="%d/%m/%Y")
+        desc: Parse text into datetimes, with the format spelled out.
+        setup: 's = pd.Series(["05/01/2026", "10/03/2026"])'
+        show: [s]
+      - code: d.dt.day_name()
+        desc: The weekday name of each date.
+        op: dt_day_name
+        setup: 'd = pd.Series(pd.date_range("2026-01-01", periods=4, freq="10D"))'
+        show: [d]
+      - code: d.dt.month
+        desc: '`.dt` gives date parts as numbers: `.year`, `.month`, `.day`, `.hour`…'
+        setup: 'd = pd.Series(pd.date_range("2026-01-01", periods=4, freq="20D"))'
+        show: [d]
+      - code: temp.resample("3D").mean()
+        desc: Bucket the rows into 3-day bins and average each.
+        op: resample
+        show: [temp]
+      - code: temp.rolling(3).mean()
+        desc: The mean of each value and the 2 before it; the first 2 are `NaN`.
+        op: rolling_mean
+        show: [temp]
+      - code: temp.shift(1)
+        desc: Every value moves down one row, leaving `NaN` at the top.
+        op: shift
+        show: [temp]
+      - code: temp.diff()
+        desc: Each value minus the previous one.
+        op: diff
+      - code: temp.pct_change()
+        desc: The change from the previous value as a fraction (0.5 = +50%).
+        op: pct_change
+      - code: temp["2026-01-02":"2026-01-04"]
+        desc: Slice a date index with date strings; both ends are included.
+
+  - title: Strings
+    blurb: The `.str` accessor runs a string method on every value.
+    entries:
+      - code: names.str.upper()
+        desc: Every value in capitals.
+        op: str_upper
+        show: [names]
+      - code: names.str.contains("an")
+        desc: True where the text contains "an" (case-sensitive).
+        op: str_contains
+      - code: names.str.split(" ", expand=True)
+        desc: Split on spaces; `expand=True` gives one column per part.
+      - code: names.str.replace(" ", "_")
+        desc: Replace text inside every value.
+      - code: names.str.len()
+        desc: The length of each string.
+      - code: names.str[0]
+        desc: The first character of each value; slices like `.str[:3]` work too.
+
+  - title: Output
+    blurb: Write a table out, or turn it into plain Python / NumPy.
+    entries:
+      - code: df.to_csv("sales.csv", index=False)
+        desc: Write a CSV file; `index=False` leaves out the 0…n-1 labels.
+        run: false
+        badge: writes a file
+        show: [df]
+      - code: df.head(2).to_csv(index=False)
+        desc: With no path, `to_csv` returns the CSV text instead.
+      - code: df.head(2).to_dict("records")
+        desc: A list of dicts, one per row.
+      - code: df[["sales", "units"]].to_numpy()
+        desc: The values as a NumPy array (floats, since one column is).
+      - code: df.to_parquet("sales.parquet")
+        desc: A compact, typed file format (needs `pyarrow`).
+        run: false
+        badge: writes a file

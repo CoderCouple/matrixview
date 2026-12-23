@@ -6,6 +6,7 @@
 //   /pytorch/review                     flash-card review across ops
 //   /pytorch/reels[?op=sum]             vertical 60-second explainer feed
 //   /pytorch/gotchas[/<slug>]           the gotchas series: traps, why, fix, Short
+//   /pytorch/cheatsheet                 the cheat sheet: one line per idiom, each with its real output
 //   /pytorch/<category>/<op>[?tab=...]  op page
 //   /numpy/...                          same pages for the NumPy track
 //   /admin/reels                        reel status + YouTube upload (dev server only)
@@ -29,6 +30,7 @@ export type Route = { track: Track } & (
   | { kind: "review" }
   | { kind: "reels"; op: string | null }
   | { kind: "gotchas"; slug: string | null }
+  | { kind: "cheatsheet" }
   | { kind: "op"; op: string; tab: Tab | null }
 );
 
@@ -46,6 +48,7 @@ export function parseRoute(path = location.pathname, search = location.search): 
   if (!TRACKS.includes(parts[0] as Track)) return { track, kind: "home" };
   if (parts[1] === "playground") return { track, kind: "playground" };
   if (parts[1] === "review") return { track, kind: "review" };
+  if (parts[1] === "cheatsheet") return { track, kind: "cheatsheet" };
   if (parts[1] === "gotchas") return { track, kind: "gotchas", slug: parts[2] ?? null };
   if (parts[1] === "reels") return { track, kind: "reels", op: new URLSearchParams(search).get("op") };
   if (parts.length >= 3) {

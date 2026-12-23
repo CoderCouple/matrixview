@@ -46,6 +46,13 @@ library on small inputs, then shows you:
 - **a voiced 60-second Short**, a lesson, a 5-question quiz, challenges and flash cards;
 - **a gotcha**: the trap most people fall into with that op, why it happens and the fix, with its own Short.
 
+Plus a **cheat sheet** per library, about 100 everyday idioms each, every line with its syntax, a one-line
+description and a drawing of what it really returns:
+[PyTorch](https://matrixview-puce.vercel.app/pytorch/cheatsheet) ·
+[NumPy](https://matrixview-puce.vercel.app/numpy/cheatsheet) ·
+[pandas](https://matrixview-puce.vercel.app/pandas/cheatsheet) ·
+[Matplotlib](https://matrixview-puce.vercel.app/matplotlib/cheatsheet).
+
 Nothing is hand-drawn or hard-coded: every visual, trace and quiz answer comes from actually calling the library,
 and the test suite re-checks the lesson content against it.
 

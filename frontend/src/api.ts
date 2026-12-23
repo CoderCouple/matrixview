@@ -1,5 +1,5 @@
 import { track } from "./analytics";
-import type { RunResult } from "./tensor";
+import type { RunResult, TensorData } from "./tensor";
 
 export interface BackendInfo {
   name: string;
@@ -261,6 +261,33 @@ export interface AdminReel {
   publishAt: string | null;
 }
 
+/** A cheat-sheet visual: an array / table / figure (TensorData), or a chip for anything else. */
+export type CheatVisual =
+  | TensorData
+  | { kind: "value"; name: string; repr: string; type: string }
+  | { kind: "shape"; name: string; shape: number[]; type: string }
+  | { kind: "module"; name: string; repr: string; type: string; params: { name: string; shape: number[] }[] }
+  | { kind: "list"; name: string; type: string; items: CheatVisual[]; more: number };
+
+export interface CheatEntry {
+  code: string;
+  desc: string;
+  op: string | null;
+  run: boolean;
+  badge: string | null;
+  inputs: CheatVisual[];
+  output: CheatVisual | null;
+  printed: string | null;
+  try: string | null; // a runnable snippet for the playground
+  error?: string;
+}
+
+export interface CheatSheet {
+  title: string;
+  intro: string;
+  sections: { title: string; blurb: string; entries: CheatEntry[] }[];
+}
+
 export interface Gotcha {
   slug: string;
   backend: string;
@@ -301,6 +328,7 @@ export const api = {
   allCards: (backend: string) => request<Record<string, Flashcard[]>>(`/api/backends/${backend}/cards`),
   cards: (backend: string, op: string) => request<Flashcard[]>(`/api/backends/${backend}/ops/${op}/cards`),
   gotchas: (backend: string) => request<Gotcha[]>(`/api/backends/${backend}/gotchas`),
+  cheatsheet: (backend: string) => request<CheatSheet>(`/api/backends/${backend}/cheatsheet`),
   /** Gotchas with a voiced Short, from the index videos/gotchas.py writes. */
   gotchaVideos: () =>
     fetch("/gotchas/index.json")

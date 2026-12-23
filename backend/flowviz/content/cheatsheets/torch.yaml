@@ -1,0 +1,620 @@
+title: PyTorch cheat sheet
+intro: The PyTorch you reach for every day, one line each, with what it really gives back.
+setup: ""
+sections:
+  - title: Imports
+    blurb: The handful of imports almost every PyTorch file starts with.
+    entries:
+      - code: import torch
+        desc: The core library — tensors, math, autograd and devices.
+        run: false
+        badge: import
+      - code: import torch.nn as nn
+        desc: Layers, containers and loss classes, as `nn.Linear`, `nn.MSELoss` and friends.
+        run: false
+        badge: import
+      - code: import torch.nn.functional as F
+        desc: The same operations as plain functions with no state, e.g. `F.relu`, `F.cross_entropy`.
+        run: false
+        badge: import
+      - code: from torch.utils.data import DataLoader
+        desc: Batching, shuffling and loading data for training loops.
+        run: false
+        badge: import
+
+  - title: Creating tensors
+    entries:
+      - code: torch.tensor([[1, 2], [3, 4]])
+        desc: Build a tensor from nested Python lists; integers give int64.
+      - code: torch.zeros(2, 3)
+        desc: A 2×3 tensor of zeros (float32).
+        op: zeros
+      - code: torch.ones(4)
+        desc: Four ones in a 1-D tensor.
+        op: ones
+      - code: torch.full((2, 3), 7)
+        desc: A 2×3 tensor where every cell is 7.
+        op: full
+      - code: torch.arange(6).reshape(2, 3)
+        desc: 0…5, laid out as 2 rows of 3.
+        op: arange
+      - code: torch.linspace(0, 1, 5)
+        desc: Five evenly spaced points from 0 to 1, both ends included.
+        op: linspace
+      - code: torch.eye(3)
+        desc: The 3×3 identity matrix.
+        op: eye
+      - code: torch.zeros_like(x)
+        desc: Zeros with the same shape and dtype as `x`.
+        op: zeros_like
+        setup: x = torch.arange(6).reshape(2, 3)
+        show: [x]
+
+  - title: Shape & dimensions
+    entries:
+      - code: x.shape
+        desc: The size of every dimension, as a `torch.Size` (a tuple).
+        setup: x = torch.arange(24).reshape(2, 3, 4)
+        show: [x]
+      - code: x.ndim
+        desc: How many dimensions `x` has.
+        setup: x = torch.arange(24).reshape(2, 3, 4)
+        show: [x]
+      - code: x.numel()
+        desc: The total number of values (the product of the shape).
+        setup: x = torch.arange(24).reshape(2, 3, 4)
+        show: [x]
+      - code: x.view(3, 2)
+        desc: Same 6 values, new shape; shares memory with `x`.
+        op: reshape
+        setup: x = torch.arange(6).reshape(2, 3)
+        show: [x]
+      - code: x.reshape(-1, 2)
+        desc: '`-1` means "work this size out": 8 values in rows of 2 gives 4 rows.'
+        op: reshape
+        setup: x = torch.arange(8)
+        show: [x]
+      - code: x.unsqueeze(0)
+        desc: Add a size-1 dimension at position 0, turning (3,) into (1, 3).
+        op: unsqueeze
+        setup: x = torch.arange(3)
+        show: [x]
+      - code: x.squeeze()
+        desc: Drop every size-1 dimension, turning (1, 3, 1) into (3,).
+        op: squeeze
+        setup: x = torch.arange(3).reshape(1, 3, 1)
+        show: [x]
+      - code: x.permute(2, 0, 1)
+        desc: Reorder the dimensions; (2, 3, 4) becomes (4, 2, 3).
+        op: permute
+        setup: x = torch.arange(24).reshape(2, 3, 4)
+        show: [x]
+      - code: x.transpose(0, 1)
+        desc: Swap two dimensions; for a matrix this is the transpose.
+        op: transpose
+        setup: x = torch.arange(6).reshape(2, 3)
+        show: [x]
+      - code: x.flatten(start_dim=1)
+        desc: Keep the batch dim, flatten the rest; (2, 3, 4) becomes (2, 12).
+        op: flatten
+        setup: x = torch.arange(24).reshape(2, 3, 4)
+        show: [x]
+      - code: x.expand(3, 4)
+        desc: Repeat a row 3 times without copying memory (only size-1 dims can grow).
+        op: expand
+        setup: x = torch.arange(4).reshape(1, 4)
+        show: [x]
+
+  - title: Indexing & slicing
+    entries:
+      - code: x[1]
+        desc: The second row.
+        setup: x = torch.arange(12).reshape(3, 4)
+        show: [x]
+      - code: x[:, 1]
+        desc: The second column, as a 1-D tensor.
+        setup: x = torch.arange(12).reshape(3, 4)
+        show: [x]
+      - code: x[1:, ::2]
+        desc: Rows from 1 on, every other column.
+        setup: x = torch.arange(12).reshape(3, 4)
+        show: [x]
+      - code: x[x > 5]
+        desc: A boolean mask picks the matching values, flattened into 1-D.
+        setup: x = torch.arange(12).reshape(3, 4)
+        show: [x]
+      - code: x[[0, 2]]
+        desc: A list of indices picks those rows (a copy, not a view).
+        op: index_select
+        setup: x = torch.arange(12).reshape(3, 4)
+        show: [x]
+      - code: x.gather(1, idx)
+        desc: For each row, pick the column named in `idx`.
+        op: gather
+        setup: |-
+          x = torch.arange(12).reshape(3, 4)
+          idx = torch.tensor([[3], [0], [2]])
+        show: [x, idx]
+      - code: x.masked_fill(x > 5, -1)
+        desc: Replace the values where the mask is True; a new tensor comes back.
+        op: masked_fill
+        setup: x = torch.arange(12).reshape(3, 4)
+        show: [x]
+      - code: torch.where(x % 2 == 0, x, 0)
+        desc: Keep `x` where the condition holds, 0 elsewhere.
+        op: where
+        setup: x = torch.arange(12).reshape(3, 4)
+        show: [x]
+
+  - title: Combining & splitting
+    entries:
+      - code: torch.cat([a, b], dim=0)
+        desc: Join along an existing dim; (2, 3) and (2, 3) give (4, 3).
+        op: cat
+        setup: |-
+          a = torch.zeros(2, 3)
+          b = torch.ones(2, 3)
+        show: [a, b]
+      - code: torch.cat([a, b], dim=1)
+        desc: Join side by side; (2, 3) and (2, 3) give (2, 6).
+        op: cat
+        setup: |-
+          a = torch.zeros(2, 3)
+          b = torch.ones(2, 3)
+        show: [a, b]
+      - code: torch.stack([a, b])
+        desc: Join along a new dim 0; two (2, 3) tensors give (2, 2, 3).
+        op: stack
+        setup: |-
+          a = torch.arange(6).reshape(2, 3)
+          b = torch.arange(6, 12).reshape(2, 3)
+        show: [a, b]
+      - code: x.chunk(2, dim=1)
+        desc: Split into 2 pieces along the columns.
+        op: chunk
+        setup: x = torch.arange(8).reshape(2, 4)
+        show: [x]
+      - code: x.split([1, 3], dim=1)
+        desc: Split into pieces of the sizes you list (1 column, then 3).
+        op: chunk
+        setup: x = torch.arange(8).reshape(2, 4)
+        show: [x]
+
+  - title: Math & elementwise
+    entries:
+      - code: a + b
+        desc: Elementwise addition; also `-`, `*`, `/` and `**`.
+        op: add
+        setup: |-
+          a = torch.arange(6).reshape(2, 3)
+          b = torch.full((2, 3), 10)
+        show: [a, b]
+      - code: a * b
+        desc: 'Broadcasting: a (2, 1) column times a (3,) row gives (2, 3).'
+        op: mul
+        setup: |-
+          a = torch.tensor([[1], [2]])
+          b = torch.tensor([10, 20, 30])
+        show: [a, b]
+      - code: torch.exp(x)
+        desc: e to the power of every value.
+        op: exp
+        setup: x = torch.tensor([0., 1., 2.])
+        show: [x]
+      - code: x.log()
+        desc: Natural log of every value (−inf at 0).
+        op: log
+        setup: x = torch.tensor([1., 2.7183, 10.])
+        show: [x]
+      - code: x.clamp(min=0, max=3)
+        desc: Clip values into the range [0, 3].
+        op: clamp
+        setup: x = torch.arange(-3, 6)
+        show: [x]
+      - code: x.add_(100)
+        desc: A trailing `_` means in place; `x` itself changes.
+        op: add
+        setup: x = torch.arange(4)
+        show: [x.clone()]
+        result: x
+
+  - title: Reductions
+    entries:
+      - code: x.sum()
+        desc: Add up every value; a 0-d tensor comes back.
+        op: sum
+        setup: x = torch.arange(6).reshape(2, 3)
+        show: [x]
+      - code: x.sum(dim=0)
+        desc: Sum down the rows, one total per column.
+        op: sum
+        setup: x = torch.arange(6).reshape(2, 3)
+        show: [x]
+      - code: x.mean(dim=1, keepdim=True)
+        desc: Mean of each row; `keepdim` leaves a (2, 1) column that broadcasts back.
+        op: mean
+        setup: x = torch.arange(6.).reshape(2, 3)
+        show: [x]
+      - code: x.max(dim=1)
+        desc: With a dim, `max` returns two tensors, `values` and `indices`.
+        op: max
+        setup: x = torch.tensor([[3, 9, 1], [7, 2, 8]])
+        show: [x]
+      - code: x.argmax(dim=1)
+        desc: Just the position of the largest value in each row.
+        op: argmax
+        setup: x = torch.tensor([[3, 9, 1], [7, 2, 8]])
+        show: [x]
+      - code: x.cumsum(dim=1)
+        desc: Running total along each row.
+        op: cumsum
+        setup: x = torch.arange(1, 7).reshape(2, 3)
+        show: [x]
+      - code: x.std()
+        desc: Standard deviation, with Bessel's correction (divides by n − 1).
+        op: std
+        setup: x = torch.tensor([2., 4., 4., 4., 5., 5., 7., 9.])
+        show: [x]
+      - code: x.topk(2)
+        desc: The 2 largest values and where they are, largest first.
+        op: topk
+        setup: x = torch.tensor([3, 9, 1, 7, 2])
+        show: [x]
+
+  - title: Linear algebra
+    entries:
+      - code: A @ B
+        desc: Matrix multiply; (2, 3) @ (3, 2) gives (2, 2).
+        op: matmul
+        setup: |-
+          A = torch.arange(6.).reshape(2, 3)
+          B = torch.arange(6.).reshape(3, 2)
+        show: [A, B]
+      - code: torch.matmul(A, v)
+        desc: Matrix times vector; `matmul` also broadcasts over batch dims.
+        op: matmul
+        setup: |-
+          A = torch.arange(6.).reshape(2, 3)
+          v = torch.tensor([1., 0., -1.])
+        show: [A, v]
+      - code: torch.bmm(a, b)
+        desc: 'A batch of matrix multiplies: (2, 2, 3) bmm (2, 3, 2) gives (2, 2, 2).'
+        op: bmm
+        setup: |-
+          a = torch.arange(12.).reshape(2, 2, 3)
+          b = torch.ones(2, 3, 2)
+        show: [a, b]
+      - code: torch.einsum("ij,jk->ik", A, B)
+        desc: Name the dims and say what to keep; this one is a matrix multiply.
+        op: einsum
+        setup: |-
+          A = torch.arange(6.).reshape(2, 3)
+          B = torch.arange(6.).reshape(3, 2)
+        show: [A, B]
+      - code: A.T
+        desc: The transpose of a 2-D tensor (for batches use `A.mT`).
+        op: transpose
+        setup: A = torch.arange(6).reshape(2, 3)
+        show: [A]
+      - code: torch.linalg.norm(v)
+        desc: The Euclidean length of a vector, √(3² + 4²) = 5.
+        op: norm
+        setup: v = torch.tensor([3., 4.])
+        show: [v]
+      - code: torch.linalg.inv(A)
+        desc: The matrix inverse, so `A @ inv(A)` is the identity.
+        setup: A = torch.tensor([[2., 0.], [1., 1.]])
+        show: [A]
+
+  - title: dtypes & conversion
+    entries:
+      - code: x.dtype
+        desc: What kind of numbers the tensor holds.
+        setup: x = torch.arange(4)
+        show: [x]
+      - code: x.float()
+        desc: Convert to float32, the default dtype for model inputs and weights.
+        setup: x = torch.arange(4)
+        show: [x]
+      - code: x.long()
+        desc: Convert to int64 (truncates toward zero), as class labels need.
+        setup: x = torch.tensor([0.9, 1.5, 2.2, -1.7])
+        show: [x]
+      - code: x.to(torch.float16)
+        desc: '`to(dtype)` converts to any dtype; float16 keeps only about 3 significant digits.'
+        setup: x = torch.tensor([0.1, 1.0, 3.14159])
+        show: [x]
+      - code: x.numpy()
+        desc: A NumPy array sharing the same memory (CPU tensors only).
+        setup: x = torch.arange(6).reshape(2, 3)
+        show: [x]
+      - code: torch.from_numpy(a)
+        desc: A tensor sharing memory with the NumPy array `a`.
+        setup: a = np.arange(6).reshape(2, 3)
+        show: [a]
+      - code: x.sum().item()
+        desc: '`item()` turns a one-value tensor into a plain Python number.'
+        setup: x = torch.arange(6).reshape(2, 3)
+        show: [x]
+      - code: x.tolist()
+        desc: Nested Python lists of plain numbers.
+        setup: x = torch.arange(6).reshape(2, 3)
+        show: [x]
+
+  - title: Random
+    entries:
+      - code: |-
+          torch.manual_seed(42)
+          torch.rand(3)
+        desc: Seeding makes every random call after it repeat exactly.
+      - code: torch.randn(2, 3).round(decimals=2)
+        desc: Standard normal samples (mean 0, std 1), rounded for reading.
+      - code: torch.randint(0, 10, (2, 4))
+        desc: Random integers from 0 up to (not including) 10, in shape (2, 4).
+      - code: torch.randperm(6)
+        desc: A random ordering of 0…5, handy for shuffling indices.
+
+  - title: GPU & device
+    entries:
+      - code: torch.cuda.is_available()
+        desc: True when PyTorch can see a CUDA GPU.
+      - code: |-
+          use_gpu = torch.cuda.is_available()
+          device = torch.device("cuda" if use_gpu else "cpu")
+        desc: Pick the GPU when there is one, else the CPU; pass `device` around.
+        result: device
+      - code: torch.backends.mps.is_available()
+        desc: True on Apple-silicon Macs, where `"mps"` is the GPU device.
+      - code: x = x.to("cuda")
+        desc: Move a tensor to the GPU (same values, new device).
+        run: false
+        setup: x = torch.arange(4.)
+        show: [x]
+        draw: x
+        badge: on cuda:0
+      - code: y = x.cuda()
+        desc: Shorthand for `.to("cuda")`; `.cpu()` brings it back.
+        run: false
+        setup: x = torch.arange(4.)
+        show: [x]
+        draw: x
+        badge: on cuda:0
+      - code: model = model.to("mps")
+        desc: '`.to` on a module moves all its parameters in place.'
+        run: false
+        setup: model = nn.Linear(3, 2)
+        draw: model
+        badge: on mps
+      - code: x.device
+        desc: Where a tensor lives; inputs and model must share a device.
+        setup: x = torch.arange(4.)
+        show: [x]
+
+  - title: Autograd
+    entries:
+      - code: x = torch.tensor([1., 2., 3.], requires_grad=True)
+        desc: Ask PyTorch to track every operation on `x` so it can take gradients.
+        result: x.requires_grad
+      - code: |-
+          y = (x ** 2).sum()
+          y.backward()
+          x.grad
+        desc: '`backward()` fills `x.grad` with dy/dx, here 2x.'
+        setup: x = torch.tensor([1., 2., 3.], requires_grad=True)
+        show: [x]
+      - code: |-
+          for _ in range(2):
+              (x * 3).sum().backward()
+          x.grad
+        desc: Gradients add up across `backward()` calls, which is why loops reset them.
+        setup: x = torch.tensor([1., 2.], requires_grad=True)
+        show: [x]
+      - code: |-
+          with torch.no_grad():
+              y = x * 2
+        desc: Nothing inside `no_grad` is tracked; use it for inference and weight updates.
+        setup: x = torch.tensor([1., 2.], requires_grad=True)
+        result: y.requires_grad
+      - code: x.detach()
+        desc: Same values, cut off from the graph (shares memory).
+        setup: x = torch.tensor([1., 2.], requires_grad=True)
+        show: [x]
+      - code: model.zero_grad()
+        desc: Clear every parameter's `.grad` (set to None) before the next backward.
+        setup: |-
+          model = nn.Linear(2, 1)
+          model(torch.ones(1, 2)).sum().backward()
+        show: [model.weight.grad.clone()]
+        result: model.weight.grad
+
+  - title: nn layers
+    entries:
+      - code: nn.Linear(4, 2)
+        desc: A layer computing `x @ W.T + b`, with W of shape (2, 4).
+        op: linear
+      - code: nn.Conv2d(1, 4, kernel_size=3)
+        desc: 4 filters of size 3×3 over 1 input channel; weight is (4, 1, 3, 3).
+        op: conv2d
+      - code: nn.ReLU()
+        desc: An activation as a layer, so it can sit inside `nn.Sequential`.
+        op: relu
+      - code: drop(x)
+        desc: In training mode, zeroes each value with prob p and scales the rest by 1/(1−p).
+        op: dropout
+        setup: |-
+          drop = nn.Dropout(p=0.5)
+          x = torch.ones(2, 4)
+        show: [x]
+      - code: nn.BatchNorm1d(3)
+        desc: Normalizes each of 3 features over the batch, with learnable scale and shift.
+      - code: ln(x)
+        desc: LayerNorm normalizes each row to mean 0, std 1.
+        op: layer_norm
+        setup: |-
+          ln = nn.LayerNorm(4)
+          x = torch.arange(8.).reshape(2, 4)
+        show: [x]
+      - code: emb(torch.tensor([1, 3]))
+        desc: An Embedding is a lookup table; each id picks its row of the (10, 3) weight.
+        setup: |-
+          emb = nn.Embedding(10, 3)
+          emb.weight.data = emb.weight.data.round(decimals=2)
+      - code: |-
+          model = nn.Sequential(
+              nn.Linear(3, 4), nn.ReLU(),
+              nn.Linear(4, 1))
+        desc: Chain layers; the output of each feeds the next.
+        result: model
+      - code: layer(x)
+        desc: 'A forward pass: a batch of 2 rows with 3 features in, 2 features out.'
+        op: linear
+        setup: |-
+          layer = nn.Linear(3, 2)
+          x = torch.arange(6.).reshape(2, 3)
+        show: [x]
+      - code: |-
+          class Net(nn.Module):
+              def __init__(self):
+                  super().__init__()
+                  self.fc = nn.Linear(3, 1)
+        desc: Your own model; layers set as attributes are registered (then add `forward`).
+        result: Net()
+
+  - title: Losses
+    entries:
+      - code: nn.MSELoss()(pred, target)
+        desc: Mean of squared differences, for regression.
+        setup: |-
+          pred = torch.tensor([2., 4., 6.])
+          target = torch.tensor([1., 4., 8.])
+        show: [pred, target]
+      - code: nn.CrossEntropyLoss()(logits, labels)
+        desc: Takes raw scores (N, classes) and class ids (N,); softmax is built in.
+        setup: |-
+          logits = torch.tensor([[2., 0., 1.], [0., 3., 0.]])
+          labels = torch.tensor([0, 1])
+        show: [logits, labels]
+      - code: nn.BCEWithLogitsLoss()(logits, y)
+        desc: Binary loss on raw scores (sigmoid built in); targets are 0./1. floats.
+        setup: |-
+          logits = torch.tensor([2., -1., 0.5])
+          y = torch.tensor([1., 0., 0.])
+        show: [logits, y]
+      - code: F.l1_loss(pred, target, reduction="none")
+        desc: '`reduction="none"` keeps one loss per element instead of the mean.'
+        setup: |-
+          pred = torch.tensor([2., 4., 6.])
+          target = torch.tensor([1., 4., 8.])
+        show: [pred, target]
+
+  - title: Activations
+    entries:
+      - code: torch.relu(x)
+        desc: Negatives become 0, positives pass through.
+        op: relu
+        setup: x = torch.arange(-3., 4.)
+        show: [x]
+      - code: torch.sigmoid(x)
+        desc: Squashes every value into (0, 1).
+        op: sigmoid
+        setup: x = torch.arange(-3., 4.)
+        show: [x]
+      - code: x.softmax(dim=1)
+        desc: Each row becomes probabilities that sum to 1; always say which dim.
+        op: softmax
+        setup: x = torch.tensor([[1., 2., 3.], [1., 1., 1.]])
+        show: [x]
+      - code: F.gelu(x)
+        desc: The smooth ReLU used in transformers; slightly negative just below 0.
+        setup: x = torch.arange(-3., 4.)
+        show: [x]
+
+  - title: Optimizers & LR schedules
+    entries:
+      - code: |-
+          loss = (w * 2).sum()
+          loss.backward()
+          opt.step()
+        desc: One SGD step moves `w` against its gradient.
+        setup: |-
+          w = torch.ones(3, requires_grad=True)
+          opt = torch.optim.SGD([w], lr=0.1)
+        show: [w.detach().clone()]
+        result: w.detach()
+      - code: opt = torch.optim.Adam(model.parameters())
+        desc: Adam with the default lr=0.001; hand it the parameters to update.
+        setup: model = nn.Linear(3, 1)
+        result: opt
+      - code: |-
+          opt.zero_grad()
+          loss_fn(model(x), y).backward()
+          opt.step()
+        desc: 'The training step: clear grads, backprop the loss, update the weights.'
+        setup: |-
+          model = nn.Linear(2, 1)
+          model.weight.data = torch.tensor([[0.5, -0.5]])
+          opt = torch.optim.Adam(model.parameters(), lr=0.1)
+          loss_fn = nn.MSELoss()
+          x, y = torch.ones(4, 2), torch.ones(4, 1)
+        show: [model.weight.detach().clone()]
+        result: model.weight.detach()
+      - code: |-
+          sched = StepLR(opt, step_size=2, gamma=0.5)
+          for _ in range(4):
+              opt.step(); sched.step()
+          sched.get_last_lr()
+        desc: StepLR halves the learning rate every 2 epochs, so 1.0 becomes 0.25 after 4.
+        setup: |-
+          from torch.optim.lr_scheduler import StepLR
+          opt = torch.optim.SGD([torch.zeros(1, requires_grad=True)], lr=1.0)
+
+  - title: Data
+    entries:
+      - code: |-
+          ds = TensorDataset(X, y)
+          ds[0]
+        desc: Pairs up tensors by row; item 0 is `(X[0], y[0])`.
+        setup: |-
+          from torch.utils.data import TensorDataset
+          X = torch.arange(12.).reshape(6, 2)
+          y = torch.arange(6)
+        show: [X, y]
+      - code: |-
+          loader = DataLoader(ds, batch_size=4)
+          xb, yb = next(iter(loader))
+        desc: A DataLoader hands out batches; the first `xb` stacks 4 rows of `X`.
+        setup: |-
+          from torch.utils.data import DataLoader, TensorDataset
+          X = torch.arange(12.).reshape(6, 2)
+          ds = TensorDataset(X, torch.arange(6))
+        show: [X]
+        result: xb
+      - code: |-
+          dl = DataLoader(ds, batch_size=4, shuffle=True)
+          [len(yb) for _, yb in dl]
+        desc: Shuffled each epoch; the last batch holds what's left (6 = 4 + 2).
+        setup: |-
+          from torch.utils.data import DataLoader, TensorDataset
+          ds = TensorDataset(torch.zeros(6, 2), torch.arange(6))
+
+  - title: Save & load
+    entries:
+      - code: list(model.state_dict().keys())
+        desc: A state_dict maps each parameter name to its tensor.
+        setup: model = nn.Sequential(nn.Linear(3, 4), nn.ReLU(), nn.Linear(4, 1))
+      - code: torch.save(model.state_dict(), "model.pt")
+        desc: Save just the weights, the usual way to checkpoint a model.
+        run: false
+        badge: writes model.pt
+      - code: model.load_state_dict(torch.load("model.pt"))
+        desc: Rebuild the model class first, then pour the saved weights in.
+        run: false
+        badge: reads model.pt
+      - code: |-
+          buf = io.BytesIO()
+          torch.save(x, buf); buf.seek(0)
+          torch.load(buf)
+        desc: '`save`/`load` work on any file-like object; a tensor comes back intact.'
+        setup: |-
+          import io
+          x = torch.arange(6).reshape(2, 3)

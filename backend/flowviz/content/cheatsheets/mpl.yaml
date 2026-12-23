@@ -1,0 +1,585 @@
+title: Matplotlib cheat sheet
+intro: "The plotting calls you use most, each one drawn from the code next to it. The same small data is used everywhere: `x`, `y = sin(x)`, `y2 = cos(x)`, four categories and their values."
+setup: |-
+  x = np.linspace(0, 6, 30)
+  y = np.sin(x)
+  y2 = np.cos(x)
+  cats = ["A", "B", "C", "D"]
+  vals = [3, 7, 5, 2]
+  vals2 = [2, 3, 4, 3]
+  n = np.arange(6)
+  k = np.array([1, 3, 2, 5, 4, 6])
+  data = np.random.randn(200)
+  px, py = np.random.randn(2, 150)
+  Z = np.random.rand(5, 6)
+  g = np.linspace(-2, 2, 30)
+  GX, GY = np.meshgrid(g, g)
+  R = np.exp(-(GX**2 + GY**2)) - 0.5 * np.exp(-((GX - 1)**2 + GY**2))
+sections:
+  - title: Imports
+    blurb: The usual aliases. Everything below assumes them.
+    entries:
+      - code: |-
+          import matplotlib.pyplot as plt
+        desc: "The plotting interface: figures, axes and every plot function."
+        run: false
+        badge: import
+      - code: |-
+          import numpy as np
+        desc: NumPy for the data you plot.
+        run: false
+        badge: import
+      - code: |-
+          import matplotlib as mpl
+        desc: The package itself, for `mpl.rcParams`, colormaps and version checks.
+        run: false
+        badge: import
+
+  - title: Figure & axes
+    blurb: A figure is the canvas; each axes is one plot on it. Make them first, then draw on the axes.
+    entries:
+      - code: |-
+          fig, ax = plt.subplots()
+          ax.plot(n, k)
+        desc: One figure with one axes, the starting point of almost every plot.
+        op: subplots
+      - code: |-
+          fig, axs = plt.subplots(1, 2)
+          axs[0].plot(x, y)
+          axs[1].plot(x, y2)
+        desc: A row of two axes; `axs` is an array you index like a list.
+        op: subplots
+      - code: |-
+          fig, axs = plt.subplots(2, 2)
+          axs[0, 0].plot(x, y)
+          axs[1, 1].bar(cats, vals)
+        desc: A 2×2 grid; `axs[row, col]` picks one axes.
+        op: subplots
+      - code: |-
+          fig, ax = plt.subplots(figsize=(4, 1.4))
+          ax.plot(x, y2)
+        desc: "`figsize` is (width, height) in inches; here a wide, short strip."
+        op: figsize
+      - code: |-
+          fig, (a, b) = plt.subplots(2, 1, sharex=True)
+          a.plot(x, y)
+          b.plot(x, 3 * y2)
+        desc: Stacked axes sharing one x axis, so zooming and limits stay in sync.
+        op: sharex
+      - code: |-
+          fig, axd = plt.subplot_mosaic("AB;AC")
+          axd["A"].plot(x, y)
+          axd["B"].bar(cats, vals)
+          axd["C"].scatter(x, y2, s=4)
+        desc: Lay out axes with a picture string; "A" spans both rows on the left.
+        op: subplot_mosaic
+      - code: |-
+          ax.plot(x, y, "b")
+          ax2 = ax.twinx()
+          ax2.plot(x, 10 * y2, "r")
+        desc: A second y axis on the right for a series with a different scale.
+        op: twinx
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          plt.plot(x, y)
+          plt.title("pyplot style")
+        desc: The quick `plt.*` style draws on the current axes, creating it if needed.
+
+  - title: Line plots
+    blurb: "`ax.plot` joins points with lines; a short format string sets colour, marker and line style."
+    entries:
+      - code: |-
+          ax.plot(x, y)
+        desc: A line through the points (x[i], y[i]).
+        op: plot
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.plot(x, y, "o--")
+        desc: "Format string: `o` circle markers, `--` dashed line."
+        op: plot
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.plot(x, y, "r^:", markersize=4)
+        desc: Red triangles joined by a dotted line, markers 4 points wide.
+        op: plot
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.plot(x, y, color="tab:green", lw=3, ls="-.")
+        desc: The same settings as keywords; `lw` is line width, `ls` line style.
+        op: plot
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.plot(x, y, x, y2)
+        desc: Several x, y pairs in one call give several lines; colours cycle C0, C1, ...
+        op: plot
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.plot(x, np.c_[y, y2, y + y2])
+        desc: A 2-D `y` draws one line per column.
+        op: plot
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.step(n, k, where="mid")
+        desc: A staircase; `where` puts each step before, after or centred on its x.
+        op: step
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.stem(n, k)
+        desc: A stick from the baseline up to each value, with a marker on top.
+        op: stem
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.fill_between(x, y - 0.3, y + 0.3, alpha=0.3)
+          ax.plot(x, y, "k")
+        desc: Shade the band between two curves, here a ±0.3 envelope around the line.
+        op: fill_between
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.fill_between(x, y, where=y > 0, color="g")
+          ax.fill_between(x, y, where=y < 0, color="r")
+        desc: "`where=` fills only where the condition holds: green above zero, red below."
+        op: fill_between
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.errorbar(n, k, yerr=0.6, fmt="o", capsize=3)
+        desc: Points with ±0.6 error bars; `capsize` adds the little caps.
+        op: errorbar
+        setup: fig, ax = plt.subplots()
+
+  - title: Scatter
+    blurb: One marker per point, and every marker can have its own colour and size.
+    entries:
+      - code: |-
+          ax.scatter(px, py)
+        desc: A marker at each (px[i], py[i]); no lines between them.
+        op: scatter
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.scatter(x, y, c=y, cmap="viridis")
+        desc: "`c=` gives each point a number, which the colormap turns into a colour."
+        op: scatter_c
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          sc = ax.scatter(x, y, c=x, cmap="plasma")
+          fig.colorbar(sc, ax=ax)
+        desc: Add a colorbar so readers can decode the colours.
+        op: colorbar
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.scatter(x, y, s=120 * np.abs(y))
+        desc: "`s=` is marker area in points², one per point, for a bubble chart."
+        op: scatter
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.scatter(px, py, alpha=0.3)
+        desc: Transparent markers, so overlapping points show up darker.
+        op: alpha
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.scatter(x, y, marker="x", color="k")
+        desc: "`marker` picks the shape: x, +, s (square), D (diamond), ^ and more."
+        op: scatter
+        setup: fig, ax = plt.subplots()
+  - title: Bars
+    blurb: A bar for each category; `bar` stands them up, `barh` lays them down.
+    entries:
+      - code: |-
+          ax.bar(cats, vals)
+        desc: One vertical bar per category, as tall as its value.
+        op: bar
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.barh(cats, vals)
+        desc: Horizontal bars, easier to read with long category names.
+        op: barh
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.bar(cats, vals, label="2023")
+          ax.bar(cats, vals2, bottom=vals, label="2024")
+          ax.legend(title="year")
+        desc: Stacked bars; `bottom=` starts the second series on top of the first.
+        op: bar
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          i = np.arange(len(cats))
+          ax.bar(i - 0.2, vals, 0.4)
+          ax.bar(i + 0.2, vals2, 0.4)
+          ax.set_xticks(i, cats)
+        desc: Grouped bars side by side by shifting each series half a bar width.
+        op: bar
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          bars = ax.bar(cats, vals)
+          ax.bar_label(bars)
+        desc: Write each bar's value at its end.
+        op: bar_label
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          b = ax.barh(cats, vals2)
+          ax.bar_label(b, fmt="%.1f", padding=3)
+        desc: Format the labels and push them a few points away from the bars.
+        op: bar_label
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.bar(cats, vals, yerr=[1, .5, 1, .4], capsize=4)
+        desc: Bars with an error bar on each.
+        op: bar
+        setup: fig, ax = plt.subplots()
+
+  - title: Distributions
+    blurb: How values spread out; `data` is 200 draws from a standard normal.
+    entries:
+      - code: |-
+          ax.hist(data)
+        desc: Count values into 10 equal-width bins and draw a bar per bin.
+        op: hist
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.hist(data, bins=15, density=True)
+          t = np.linspace(-3, 3, 50)
+          ax.plot(t, np.exp(-t**2 / 2) / np.sqrt(2 * np.pi))
+        desc: "`density=True` scales bars so their area is 1, comparable with a pdf curve."
+        op: hist
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.hist([data, data / 2 + 1], bins=12, stacked=True)
+        desc: Pass a list of arrays to compare samples; `stacked` piles their bars up.
+        op: hist
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.boxplot([data, 2 * data, data + 1])
+        desc: "Box from Q1 to Q3, line at the median, whiskers to 1.5 IQR, dots for outliers."
+        op: boxplot
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.violinplot([data, 2 * data], showmedians=True)
+        desc: The full shape of each distribution as a mirrored density.
+        op: violinplot
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.ecdf(data)
+        desc: The fraction of values ≤ each x, a step curve from 0 to 1 with no bins to pick.
+        op: ecdf
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.hist2d(px, py, bins=8, cmap="Blues")
+        desc: A 2-D histogram; each cell's colour counts the points in it.
+        op: hist2d
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.hexbin(px, py, gridsize=8)
+        desc: Like `hist2d` but with hexagonal cells.
+        op: hexbin
+        setup: fig, ax = plt.subplots()
+
+  - title: Images & grids
+    blurb: "Draw 2-D arrays as colour; `Z` is a 5×6 grid of random numbers in [0, 1)."
+    entries:
+      - code: |-
+          ax.imshow(Z)
+        desc: One coloured cell per value; row 0 is at the top, like a matrix.
+        op: imshow
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.imshow(Z, origin="lower")
+        desc: Put row 0 at the bottom, like a graph instead of a matrix.
+        op: imshow
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          im = ax.imshow(Z, cmap="magma", vmin=0, vmax=1)
+          fig.colorbar(im, ax=ax)
+        desc: Pick a colormap, fix its range with `vmin`/`vmax`, and add a colorbar key.
+        op: colorbar
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          from matplotlib.colors import LogNorm
+          ax.imshow(E, norm=LogNorm())
+        desc: A log colour scale for values spanning many orders of magnitude.
+        op: lognorm
+        setup: |-
+          fig, ax = plt.subplots()
+          E = 10.0 ** np.arange(12).reshape(3, 4)
+      - code: |-
+          ax.pcolormesh(Z, edgecolors="w", linewidth=0.5)
+        desc: A grid of cells like `imshow`, but row 0 at the bottom and cell edges you can set.
+        op: pcolormesh
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.matshow(Z, cmap="cividis")
+        desc: "`imshow` for matrices: integer ticks, x labels on top."
+        op: matshow
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.contour(GX, GY, R, levels=6)
+        desc: Lines of equal value over a surface given on a meshgrid.
+        op: contour
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.contourf(GX, GY, R, levels=8, cmap="coolwarm")
+        desc: Filled contours, with a colour band between each pair of levels.
+        op: contourf
+        setup: fig, ax = plt.subplots()
+
+  - title: Pies & areas
+    blurb: Parts of a whole, at one moment (pie) or over time (stackplot).
+    entries:
+      - code: |-
+          ax.pie(vals, labels=cats)
+        desc: Each value becomes a wedge sized by its share of the total.
+        op: pie
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.pie(vals, labels=cats, autopct="%1.0f%%")
+        desc: "`autopct` writes each wedge's percentage inside it."
+        op: pie
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.pie(vals, explode=[0.15, 0, 0, 0], startangle=90)
+        desc: Pull one wedge out, and start the first wedge at 12 o'clock.
+        op: pie
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.pie(vals, wedgeprops={"width": 0.4})
+        desc: A donut chart, made of wedges only 0.4 of the radius thick.
+        op: pie
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.stackplot(n, k, k[::-1], labels=["a", "b"])
+          ax.legend(loc="upper left")
+        desc: Stacked areas; each series sits on top of the ones before it.
+        op: stackplot
+        setup: fig, ax = plt.subplots()
+
+  - title: Labels & text
+    blurb: Titles, axis labels, legends and notes, all on an axes that already has a sine curve.
+    entries:
+      - code: |-
+          ax.set_title("Sine wave")
+        desc: A title above the axes.
+        op: set_labels
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+      - code: |-
+          ax.set_xlabel("time (s)")
+          ax.set_ylabel("amplitude")
+        desc: Name the axes, units included.
+        op: set_labels
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+      - code: |-
+          ax.set(title="sin", xlabel="x", ylabel="y")
+        desc: "`ax.set` sets several properties in one call."
+        op: set_labels
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+      - code: |-
+          ax.plot(x, y, label="sin")
+          ax.plot(x, y2, label="cos")
+          ax.legend()
+        desc: "`legend()` lists every artist that has a `label`, placed where it fits best."
+        op: legend
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.legend(loc="lower left", ncol=2, frameon=False)
+        desc: Choose the legend's corner, lay entries in columns, drop the box.
+        op: legend
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y, label="sin")
+          ax.plot(x, y2, label="cos")
+      - code: |-
+          ax.text(3.5, 0.6, "falling", color="r")
+        desc: Text placed at a data position (x=3.5, y=0.6).
+        op: text
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+      - code: |-
+          ax.text(0.05, 0.9, "corner", transform=ax.transAxes)
+        desc: "`transform=ax.transAxes` uses axes coordinates: (0, 0) bottom left, (1, 1) top right."
+        op: text
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+      - code: |-
+          ax.annotate("peak", xy=(np.pi / 2, 1),
+                      xytext=(3, 0.5),
+                      arrowprops={"arrowstyle": "->"})
+        desc: A label at `xytext` with an arrow pointing to the point `xy`.
+        op: annotate
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+      - code: |-
+          ax.set_title(r"$y = \sin(x)$")
+        desc: Text between `$...$` is rendered as math (mathtext, no LaTeX needed).
+        op: set_labels
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+
+  - title: Axes & ticks
+    blurb: The range, scale and tick marks of each axis, plus reference lines and spans.
+    entries:
+      - code: |-
+          ax.set_xlim(0, 3)
+          ax.set_ylim(-0.2, 1.2)
+        desc: Zoom to a range on each axis; data outside is clipped.
+        op: set_xlim
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+      - code: |-
+          ax.set_ylim(bottom=0)
+        desc: Pin one end (here y starts at 0) and leave the other automatic.
+        op: set_ylim
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(n, k + 5, "o-")
+      - code: |-
+          ax.set_yscale("log")
+        desc: A log y axis, where exponential growth becomes a straight line.
+        op: set_yscale
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(n, 10.0 ** n, "o-")
+      - code: |-
+          ax.set_xticks([0, 3, 6])
+        desc: Choose exactly where the ticks go.
+        op: set_xticks
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+      - code: |-
+          ticks = [0, np.pi, 2 * np.pi]
+          ax.set_xticks(ticks, ["0", "π", "2π"])
+        desc: Tick positions plus the text to show at each.
+        op: set_xticks
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+      - code: |-
+          ax.tick_params(axis="x", rotation=45, labelsize=6)
+        desc: Rotate and shrink tick labels so long names don't collide.
+        op: set_xticks
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.bar(["north", "south", "east", "west"], vals)
+      - code: |-
+          ax.invert_yaxis()
+        desc: Flip the y axis, so the first category of a `barh` sits at the top.
+        op: invert_yaxis
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.barh(cats, vals)
+      - code: |-
+          ax.set_aspect("equal")
+        desc: One unit on x is as long as one unit on y, so circles look round.
+        op: set_aspect
+        setup: |-
+          fig, ax = plt.subplots()
+          t = np.linspace(0, 2 * np.pi, 40)
+          ax.plot(np.cos(t), np.sin(t))
+      - code: |-
+          ax.grid(True)
+        desc: Grid lines at every major tick.
+        op: grid
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+      - code: |-
+          ax.grid(axis="y", linestyle="--", alpha=0.5)
+        desc: Faint dashed grid lines across the y ticks only.
+        op: grid
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.bar(cats, vals)
+      - code: |-
+          ax.axhline(0, color="k", lw=0.8)
+          ax.axvline(np.pi, color="r", ls="--")
+        desc: Lines across the whole axes at y=0 and at x=π, whatever the limits.
+        op: axhline
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+      - code: |-
+          ax.axvspan(2, 4, color="y", alpha=0.3)
+        desc: Shade a vertical band from x=2 to x=4 to mark a region.
+        op: axvspan
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+      - code: |-
+          ax.spines[["top", "right"]].set_visible(False)
+        desc: Hide the top and right frame lines for a cleaner look.
+        setup: |-
+          fig, ax = plt.subplots()
+          ax.plot(x, y)
+
+  - title: Styles & colors
+    blurb: Colours by name, hex or cycle position, colormaps, and whole-figure styles.
+    entries:
+      - code: |-
+          with plt.style.context("ggplot"):
+              plt.hist(data)
+        desc: Apply a style sheet to the figures made inside the `with` block only.
+        op: style
+      - code: |-
+          with plt.style.context("dark_background"):
+              plt.plot(x, y2, "c")
+        desc: Light lines on black; `plt.style.available` lists every built-in style.
+        op: style
+      - code: |-
+          ax.plot(x, y, color="tomato")
+          ax.plot(x, y2, color="#2a9d8f")
+        desc: Colours by CSS name or by hex code.
+        op: plot
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          for i in range(4):
+              ax.plot(x, y + i, color=f"C{i}")
+        desc: "`C0`, `C1`, ... are the colours of the default cycle, in order."
+        op: plot
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          cmap = plt.colormaps["Blues"]
+          ax.bar(cats, vals, color=cmap([0.4, 0.6, 0.8, 1]))
+        desc: A colormap is a function from 0–1 to colours; call it to get a palette.
+        op: bar
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          ax.imshow(Z, cmap="viridis_r")
+        desc: Add `_r` to any colormap name to reverse it.
+        op: imshow
+        setup: fig, ax = plt.subplots()
+      - code: |-
+          plt.rcParams["axes.grid"] = True
+          plt.plot(x, y2)
+        desc: "`rcParams` change the defaults for every figure made afterwards."
+
+  - title: Saving
+    blurb: Write the figure to a file; the extension picks the format.
+    entries:
+      - code: |-
+          fig.savefig("plot.png", dpi=200)
+        desc: Save a PNG at 200 dots per inch; higher dpi means a sharper, larger image.
+        run: false
+        badge: writes plot.png
+      - code: |-
+          fig.savefig("plot.png", bbox_inches="tight")
+        desc: Trim the empty margins so labels aren't cut off and nothing extra is saved.
+        run: false
+        badge: writes plot.png
+      - code: |-
+          fig.savefig("plot.svg", transparent=True)
+        desc: Vector output (SVG or PDF) scales without blur; `transparent` drops the background.
+        run: false
+        badge: writes plot.svg
+      - code: |-
+          plt.show()
+        desc: Open the figure in a window (scripts) or display it (notebooks).
+        run: false
+        badge: opens a window

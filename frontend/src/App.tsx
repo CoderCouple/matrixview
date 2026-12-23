@@ -18,6 +18,7 @@ import { PrivacyView } from "./components/Privacy";
 const AdminReels = import.meta.env.DEV ? lazy(() => import("./components/AdminReels").then((m) => ({ default: m.AdminReels }))) : null;
 import { TermsView } from "./components/Terms";
 import { ReelsView, useReels } from "./components/Reels";
+import { CheatSheetView } from "./components/CheatSheet";
 import { GotchasView, OpGotchas, useGotchas } from "./components/Gotchas";
 import { GitHubStar } from "./components/GitHubStar";
 import { track } from "./analytics";
@@ -135,7 +136,7 @@ export default function App() {
 
   useEffect(() => {
     document.title =
-      route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : route.kind === "review" ? "Review · MatrixView" : route.kind === "reels" ? "Reels · MatrixView" : route.kind === "gotchas" ? "Gotchas · MatrixView" : route.kind === "privacy" ? "Privacy · MatrixView" : route.kind === "terms" ? "Terms · MatrixView" : route.kind === "admin" ? "Reels admin · MatrixView" : `MatrixView — Visual ${TRACK_LABEL[route.track]}`;
+      route.kind === "op" && opName ? `${opName} · MatrixView` : route.kind === "playground" ? "Playground · MatrixView" : route.kind === "review" ? "Review · MatrixView" : route.kind === "reels" ? "Reels · MatrixView" : route.kind === "gotchas" ? "Gotchas · MatrixView" : route.kind === "cheatsheet" ? `${TRACK_LABEL[route.track]} cheat sheet · MatrixView` : route.kind === "privacy" ? "Privacy · MatrixView" : route.kind === "terms" ? "Terms · MatrixView" : route.kind === "admin" ? "Reels admin · MatrixView" : `MatrixView — Visual ${TRACK_LABEL[route.track]}`;
   }, [route, opName]);
 
   useEffect(() => {
@@ -449,6 +450,17 @@ export default function App() {
             ⚠ Gotchas
           </a>
           )}
+          <a
+            href={`/${route.track}/cheatsheet`}
+            className={`top-link${route.kind === "cheatsheet" ? " on" : ""}`}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate(`/${route.track}/cheatsheet`);
+            }}
+            title="Every everyday idiom on one page, with what it gives back"
+          >
+            ☰ Cheat sheet
+          </a>
           {hasPlayground(route.track) && (
           <button
             className={`top-link split-toggle${splitOn ? " on" : ""}`}
@@ -509,6 +521,9 @@ export default function App() {
         )}
         {route.kind === "gotchas" && backend && (
           <GotchasView backend={backend} track={route.track} label={TRACK_LABEL[route.track]} slug={route.slug} ops={ops} onOpenOp={(n) => goOp(n)} />
+        )}
+        {route.kind === "cheatsheet" && backend && (
+          <CheatSheetView backend={backend} track={route.track} ops={ops} onOpenOp={(n) => goOp(n)} />
         )}
         {route.kind === "review" && backend && (
           <ReviewView backend={backend} ops={ops} label={TRACK_LABEL[route.track]} onOpenOp={(n) => goOp(n, "cards")} />
