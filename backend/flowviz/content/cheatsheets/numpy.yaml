@@ -40,6 +40,17 @@ sections:
         op: zeros_like
         setup: a = np.arange(6).reshape(2, 3)
         show: [a]
+      - code: np.ones_like(a)
+        desc: Ones with the same shape and dtype as `a`.
+        op: ones_like
+        setup: a = np.arange(6).reshape(2, 3)
+        show: [a]
+      - code: np.empty_like(a).shape
+        desc: An unfilled array shaped like `a`; fast, but fill it before you read it.
+        setup: a = np.arange(6).reshape(2, 3)
+        show: [a]
+      - code: np.diagflat([1, 2, 3])
+        desc: A square matrix with the values on its diagonal and zeros elsewhere.
       - code: np.empty((2, 2)).shape
         desc: Allocates without filling; the values are garbage, only the shape is set.
 
@@ -66,6 +77,17 @@ sections:
           rng = np.random.default_rng(5)
           rng.permutation(6)
         desc: 0…5 in a random order; pass an array to get it shuffled instead.
+      - code: |-
+          np.random.seed(0)
+          np.random.randn(2, 3).round(2)
+        desc: Standard normal samples from the older global API; `np.random.seed` fixes them.
+      - code: np.random.binomial(1, 0.5, size=8)
+        desc: Coin flips, 1 trial each with p = 0.5; handy for dropout masks.
+      - code: np.random.shuffle(a)
+        desc: Shuffles `a` in place along its first axis and returns None.
+        setup: a = np.arange(6)
+        show: [a.copy()]
+        result: a
 
   - title: Inspecting
     entries:
@@ -269,6 +291,21 @@ sections:
         desc: The absolute value of each value.
         op: abs
         setup: a = np.array([-2, 0, 3, -5])
+        show: [a]
+      - code: np.absolute(a)
+        desc: The full name of `np.abs`; same function, same result.
+        op: abs
+        setup: a = np.array([-1.5, 2, -3])
+        show: [a]
+      - code: np.sqrt(a)
+        desc: The square root of each value; negatives give NaN (use complex input for those).
+        op: sqrt
+        setup: a = np.array([1, 4, 9, 2.25])
+        show: [a]
+      - code: np.sign(a)
+        desc: -1 for negatives, 0 for zero, 1 for positives.
+        op: sign
+        setup: a = np.array([-3, 0, 2, -0.5])
         show: [a]
       - code: np.maximum(a, b)
         desc: The larger of each pair; not the same as `np.max`, which reduces.
@@ -538,6 +575,30 @@ sections:
         show: [a]
       - code: np.array([1., -1., 0.]) / 0
         desc: Dividing by zero gives inf, -inf or NaN (with a warning), not an error.
+      - code: np.isinf(a)
+        desc: True where the value is `np.inf` or `-np.inf`; `np.isfinite` is the opposite.
+        setup: a = np.array([1., np.inf, -np.inf, 0.])
+        show: [a]
+      - code: np.inf > 1e308
+        desc: "`np.inf` is bigger than any float, which makes it a handy starting minimum."
+
+  - title: Printing
+    blurb: How arrays look when printed; it changes only the display, never the values.
+    entries:
+      - code: np.set_printoptions(precision=3)
+        desc: Print floats with 3 decimals from now on, for the whole session.
+        run: false
+        badge: global setting
+      - code: np.set_printoptions(suppress=True)
+        desc: Print small numbers as 0.0001 instead of 1e-04.
+        run: false
+        badge: global setting
+      - code: |-
+          with np.printoptions(precision=2):
+              print(a)
+        desc: The same options for just one block of code.
+        setup: a = np.array([3.14159, 2.71828, 1.41421])
+        show: [a]
 
   - title: Saving & loading
     blurb: Shown, not run here, since they touch files.
